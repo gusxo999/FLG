@@ -12,6 +12,7 @@ import {
   type SidebarCategory,
 } from '../../factorio/entityCategory';
 import { allowedSurfaces } from '../../factorio/surfaceConditions';
+import ModuleList from './lineTable/ModuleList';
 
 type TabKey = SidebarCategory;
 
@@ -25,6 +26,7 @@ const DIRECTION_LABELS: Record<number, string> = {
 
 export default function Sidebar() {
   const t = useT();
+  const [mode, setMode] = useState<'entities' | 'modules'>('entities');
   const [activeTab, setActiveTab] = useState<TabKey>('assembler');
   const [filter, setFilter] = useState('');
   const inspect = useInspectStore((s) => s.inspect);
@@ -99,6 +101,20 @@ export default function Sidebar() {
       className="relative flex flex-col bg-gray-900 border-r border-gray-700 shrink-0 overflow-hidden"
       style={{ width: `${sidebarWidth}px` }}
     >
+      {/* 무엇을 늘어놓나 — 놓을 엔티티 · 위저드 설정이 만드는 모듈(고르면 오른쪽에 줄 표) */}
+      <div className="grid grid-cols-2 border-b border-gray-700 text-[11px]">
+        {(['entities', 'modules'] as const).map((m) => (
+          <button
+            key={m}
+            onClick={() => setMode(m)}
+            className={`py-1.5 transition-colors ${mode === m ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white hover:bg-gray-800'}`}
+          >
+            {m === 'entities' ? '엔티티' : '모듈'}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'modules' ? <ModuleList /> : (<>
       {/* 상단 고정: 선택된 엔티티 정보 */}
       <div className="border-b border-gray-700 bg-gray-800 p-2">
         <div className="flex items-center gap-1.5 text-[10px] text-gray-500">
@@ -200,6 +216,7 @@ export default function Sidebar() {
           );
         })}
       </div>
+      </>)}
 
       {/* 리사이저 — 오른쪽 가장자리 드래그로 폭 조절 */}
       <div

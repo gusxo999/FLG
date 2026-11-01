@@ -10,6 +10,7 @@ import CustomRecipeModal from './UI/components/CustomRecipeModal';
 import CustomRecipeList from './UI/components/CustomRecipeList';
 import AutoLayoutSidebar from './UI/components/AutoLayoutModal';
 import ModuleInfoPanel from './UI/components/ModuleInfoPanel';
+import LineTablePanel from './UI/components/lineTable/LineTablePanel';
 import FlowSummary from './UI/components/flow/FlowSummary';
 import LayoutLinkBar from './UI/components/LayoutLinkBar';
 import CellNoteList from './UI/components/CellNoteList';
@@ -162,6 +163,9 @@ export default function App() {
             <div>{t('shortcuts.rotateUndo')}</div>
           </div>
         </main>
+
+        {/* 줄 표 — 왼쪽 사이드바의 모듈 목록에서 고르면 열린다(폭 조절) */}
+        <LineTablePanel />
 
         {/* Right sidebar — 자동 레이아웃 패널 (항상 표시) */}
         <AutoLayoutSidebar />

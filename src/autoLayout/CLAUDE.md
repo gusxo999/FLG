@@ -30,6 +30,8 @@ run/build/layered.runLayeredWizard        ← 레시피 트리 전개 + 머신 �
       → 실패: LayoutIssue (그 문구가 UI 실패 라벨로 그대로 나간다)
 ```
 
+**줄 표는 이 경로 밖이다**(2026-11-01 · 흐름 2 의 첫 조각) — `run/build/lineTable.ts` 가 위저드 입력에서 모듈과 품목 줄을 뽑고 `link/lineTable/` 이 줄 수마다 split belt 후보를 늘어놓고 빼서(SQL 쿼리처럼) 화면에 넘긴다. 배치하지 않고, 위 경로의 `module/arith/cut.ts` 등을 부르지 않는다. 정의는 `tempPlanDocs/split-belt-…-정리/` 의 3판.
+
 **실패는 삼키지 않는다.** 콘솔 `[autoLayout] 모듈 경로 포기 [<kind>]: <detail>` 이 단일 출처다.
 자리가 없으면 **만들어 내지 말고** 정직하게 실패시킨다 — 사유 카탈로그는 `shared/issue.ts` 이고,
 그 issue 를 **짓는 곳은 `run/policy.ts` 하나**다.
