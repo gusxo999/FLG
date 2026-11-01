@@ -1,0 +1,705 @@
+{
+ "title": "U11 제안 배치 — 자식 2 의 3/s 를 새 줄로 부모 2 에 곧장(끊는 자리 15 · 18 · 30) — 안 선다: 새 줄 하나에 자리도 물건도 3 만 남아야 한다",
+ "prototypes": "kit.json",
+ "recipes": [
+  {
+   "id": 311,
+   "name": "u11-자식",
+   "localised_name": "u11-자식",
+   "category": "test",
+   "energy_required": 1,
+   "enabled": true,
+   "ingredients": [
+    {
+     "name": "plate",
+     "amount": 1,
+     "type": "item"
+    }
+   ],
+   "products": [
+    {
+     "name": "u11-품목",
+     "amount": 9,
+     "type": "item"
+    }
+   ]
+  },
+  {
+   "id": 312,
+   "name": "u11-부모",
+   "localised_name": "u11-부모",
+   "category": "test",
+   "energy_required": 1,
+   "enabled": true,
+   "ingredients": [
+    {
+     "name": "u11-품목",
+     "amount": 15,
+     "type": "item"
+    }
+   ],
+   "products": [
+    {
+     "name": "u11-완",
+     "amount": 1,
+     "type": "item"
+    }
+   ]
+  }
+ ],
+ "inserterOverrides": {
+  "inserter": {
+   "throughput": 100
+  }
+ },
+ "place": [
+  {
+   "x": 4,
+   "y": 0,
+   "name": "plant",
+   "recipe": "u11-자식"
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "name": "infinity-chest",
+   "supply": [
+    "plate"
+   ]
+  },
+  {
+   "x": 7,
+   "y": 1,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "name": "plant",
+   "recipe": "u11-자식"
+  },
+  {
+   "x": 3,
+   "y": 4,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 2,
+   "y": 4,
+   "name": "infinity-chest",
+   "supply": [
+    "plate"
+   ]
+  },
+  {
+   "x": 7,
+   "y": 3,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 7,
+   "y": 5,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 4,
+   "y": 6,
+   "name": "plant",
+   "recipe": "u11-자식"
+  },
+  {
+   "x": 3,
+   "y": 7,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 2,
+   "y": 7,
+   "name": "infinity-chest",
+   "supply": [
+    "plate"
+   ]
+  },
+  {
+   "x": 7,
+   "y": 7,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 4,
+   "y": 9,
+   "name": "plant",
+   "recipe": "u11-자식"
+  },
+  {
+   "x": 3,
+   "y": 10,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 2,
+   "y": 10,
+   "name": "infinity-chest",
+   "supply": [
+    "plate"
+   ]
+  },
+  {
+   "x": 7,
+   "y": 9,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 7,
+   "y": 11,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 4,
+   "y": 12,
+   "name": "plant",
+   "recipe": "u11-자식"
+  },
+  {
+   "x": 3,
+   "y": 13,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 2,
+   "y": 13,
+   "name": "infinity-chest",
+   "supply": [
+    "plate"
+   ]
+  },
+  {
+   "x": 7,
+   "y": 13,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 20,
+   "y": 2,
+   "name": "plant",
+   "recipe": "u11-부모"
+  },
+  {
+   "x": 23,
+   "y": 3,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 24,
+   "y": 3,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 19,
+   "y": 4,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 20,
+   "y": 5,
+   "name": "plant",
+   "recipe": "u11-부모"
+  },
+  {
+   "x": 23,
+   "y": 6,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 24,
+   "y": 6,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 19,
+   "y": 5,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 19,
+   "y": 7,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 20,
+   "y": 8,
+   "name": "plant",
+   "recipe": "u11-부모"
+  },
+  {
+   "x": 23,
+   "y": 9,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 24,
+   "y": 9,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 19,
+   "y": 9,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 8,
+   "y": 1,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 8,
+   "y": 2,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 8,
+   "y": 3,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 8,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 9,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 10,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 11,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 12,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 13,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 14,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 15,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 16,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 17,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 18,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 9,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 10,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 11,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 12,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 13,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 14,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 15,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 16,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 17,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 18,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 7,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 8,
+   "y": 8,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 8,
+   "y": 9,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 8,
+   "y": 10,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 9,
+   "y": 10,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 10,
+   "y": 10,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 11,
+   "y": 10,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 12,
+   "y": 10,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 12,
+   "y": 9,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 12,
+   "y": 8,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 12,
+   "y": 7,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 13,
+   "y": 7,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 14,
+   "y": 7,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 15,
+   "y": 7,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 16,
+   "y": 7,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 17,
+   "y": 7,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 18,
+   "y": 7,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 8,
+   "y": 12,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 8,
+   "y": 13,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 8,
+   "y": 14,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 9,
+   "y": 14,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 10,
+   "y": 14,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 11,
+   "y": 14,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 12,
+   "y": 14,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 13,
+   "y": 14,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 14,
+   "y": 14,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 14,
+   "y": 13,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 14,
+   "y": 12,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 14,
+   "y": 11,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 14,
+   "y": 10,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 14,
+   "y": 9,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 15,
+   "y": 9,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 16,
+   "y": 9,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 17,
+   "y": 9,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 18,
+   "y": 9,
+   "name": "belt",
+   "dir": "E"
+  }
+ ],
+ "labels": [
+  {
+   "x": 8,
+   "y": 5,
+   "text": "계획 — 자식 2 는 줄 1 에 6 · 새 줄에 3. 부모 2 는 새 줄에서 3 · 줄 3 에서 12. 자식 4 는 줄 3 에 3 · 줄 4 에 6. 방정식은 풀린다"
+  },
+  {
+   "x": 10,
+   "y": 5,
+   "text": "새 줄은 자식 2 하나가 싣고 부모 2 하나가 받는다. 두 머신 다 반이 아닌 나눔의 작은 쪽(3)이 새 줄이다"
+  },
+  {
+   "x": 14,
+   "y": 5,
+   "text": "자식 2 가 새 줄에 3 만 실으려면 새 줄에 자리가 3 만 남아야 하고, 부모 2 가 새 줄에서 3 만 받으려면 새 줄에 물건이 3 만 와야 한다. 3 만 나르는 줄에서 둘은 함께 안 된다 — 자리가 모자란 줄은 물건이 남고, 물건이 모자란 줄은 자리가 남는다"
+  },
+  {
+   "x": 15,
+   "y": 7,
+   "text": "반반으로 따라가면 — 자식 2 는 4.5 · 4.5, 부모 2 는 새 줄의 4.5 를 다 받고 줄 3 에서 10.5. 배치 1 과 같은 길로 부모 1 이 모자라고 자식 5 가 막힌다"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "text": "자식 1 · 9/s"
+  },
+  {
+   "x": 5,
+   "y": 4,
+   "text": "자식 2 · 9/s"
+  },
+  {
+   "x": 5,
+   "y": 7,
+   "text": "자식 3 · 9/s"
+  },
+  {
+   "x": 5,
+   "y": 10,
+   "text": "자식 4 · 9/s"
+  },
+  {
+   "x": 5,
+   "y": 13,
+   "text": "자식 5 · 9/s"
+  },
+  {
+   "x": 21,
+   "y": 3,
+   "text": "부모 1 · 15/s"
+  },
+  {
+   "x": 21,
+   "y": 6,
+   "text": "부모 2 · 15/s"
+  },
+  {
+   "x": 21,
+   "y": 9,
+   "text": "부모 3 · 15/s"
+  }
+ ]
+}

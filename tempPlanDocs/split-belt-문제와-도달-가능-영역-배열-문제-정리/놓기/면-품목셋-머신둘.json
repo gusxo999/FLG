@@ -1,0 +1,338 @@
+{
+ "title": "품목 셋이 머신 둘을 함께 쓴다 — 줄마다 머신마다 칸 하나",
+ "prototypes": "kit.json",
+ "recipes": [
+  {
+   "id": 300,
+   "name": "col-recipe",
+   "localised_name": "col-recipe",
+   "category": "test",
+   "energy_required": 1,
+   "enabled": true,
+   "ingredients": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 1,
+     "type": "item"
+    },
+    {
+     "name": "copper-cable",
+     "amount": 1,
+     "type": "item"
+    },
+    {
+     "name": "iron-stick",
+     "amount": 1,
+     "type": "item"
+    }
+   ],
+   "products": [
+    {
+     "name": "col-out",
+     "amount": 1,
+     "type": "item"
+    }
+   ]
+  }
+ ],
+ "inserterOverrides": {
+  "inserter": {
+   "throughput": 100
+  }
+ },
+ "place": [
+  {
+   "x": 4,
+   "y": 5,
+   "name": "plant",
+   "recipe": "col-recipe"
+  },
+  {
+   "x": 3,
+   "y": 6,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 6,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 4,
+   "y": 8,
+   "name": "plant",
+   "recipe": "col-recipe"
+  },
+  {
+   "x": 3,
+   "y": 9,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 9,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 8,
+   "y": 5,
+   "name": "underground-belt",
+   "dir": "S",
+   "ug": "input"
+  },
+  {
+   "x": 7,
+   "y": 5,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 8,
+   "name": "underground-belt",
+   "dir": "S",
+   "ug": "output"
+  },
+  {
+   "x": 7,
+   "y": 8,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 6,
+   "name": "fast-underground-belt",
+   "dir": "S",
+   "ug": "input"
+  },
+  {
+   "x": 7,
+   "y": 6,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 9,
+   "name": "fast-underground-belt",
+   "dir": "S",
+   "ug": "output"
+  },
+  {
+   "x": 7,
+   "y": 9,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 7,
+   "name": "express-underground-belt",
+   "dir": "S",
+   "ug": "input"
+  },
+  {
+   "x": 7,
+   "y": 7,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 10,
+   "name": "express-underground-belt",
+   "dir": "S",
+   "ug": "output"
+  },
+  {
+   "x": 7,
+   "y": 10,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 9,
+   "y": 5,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 10,
+   "y": 5,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 11,
+   "y": 5,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 12,
+   "y": 5,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 13,
+   "y": 5,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 14,
+   "y": 5,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 15,
+   "y": 5,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-gear-wheel"
+   ]
+  },
+  {
+   "x": 9,
+   "y": 6,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 10,
+   "y": 6,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 11,
+   "y": 6,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 12,
+   "y": 6,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 13,
+   "y": 6,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 14,
+   "y": 6,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 15,
+   "y": 6,
+   "name": "infinity-chest",
+   "supply": [
+    "copper-cable"
+   ]
+  },
+  {
+   "x": 9,
+   "y": 7,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 10,
+   "y": 7,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 11,
+   "y": 7,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 12,
+   "y": 7,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 13,
+   "y": 7,
+   "name": "belt",
+   "dir": "W"
+  },
+  {
+   "x": 14,
+   "y": 7,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 15,
+   "y": 7,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-stick"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "x": 5,
+   "y": 6,
+   "text": "머신 1"
+  },
+  {
+   "x": 5,
+   "y": 9,
+   "text": "머신 2"
+  },
+  {
+   "x": 9,
+   "y": 5,
+   "text": "출입구 X1-2↓ — 다른 면 ↓(북쪽 레인)(정해지지 않아 짓는 법이 맞춤) · 옆 입구"
+  },
+  {
+   "x": 9,
+   "y": 6,
+   "text": "출입구 Y1-2↓ — 다른 면 ↓(북쪽 레인)(정해지지 않아 짓는 법이 맞춤) · 옆 입구"
+  },
+  {
+   "x": 9,
+   "y": 7,
+   "text": "출입구 Z1-2↓ — 다른 면 ↓(북쪽 레인)(정해지지 않아 짓는 법이 맞춤) · 옆 입구"
+  },
+  {
+   "x": 8,
+   "y": 5,
+   "text": "X 의 첫 칸 — 칸 하나짜리 첫 덩어리라 옆에서 붙인 지하 입구(옆 입구 · 한 레인만 · C8). 노랑 땅속으로 행 3 까지"
+  },
+  {
+   "x": 8,
+   "y": 6,
+   "text": "Y 의 첫 칸 — 옆 입구. 빨강 땅속으로 행 4 까지 — X 의 땅속과 같은 행을 지나므로 종류가 달라야 한다(C7-2)"
+  },
+  {
+   "x": 8,
+   "y": 7,
+   "text": "Z 의 첫 칸 — 옆 입구. 파랑 땅속 — 셋이 다 ↓ 로 같은 행들을 지나니 종류 셋이 다 든다. 줄 하나를 ↑ 로 돌릴 수 있으면 노랑 하나로도 선다(방향이 다르면 서로 모른다)"
+  },
+  {
+   "x": 8,
+   "y": 8,
+   "text": "X 의 끝 칸(출구) — 줄이 여기서 끝나서 칸 하나로 된다. 머신을 하나 더 붙여 이 줄이 지나가야 하면 칸 둘(출구 · 입구)이 든다"
+  }
+ ]
+}
