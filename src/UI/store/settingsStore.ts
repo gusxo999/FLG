@@ -19,7 +19,7 @@ interface Settings {
   sidebarWidth: number;
   /** Auto layout sidebar width in pixels */
   autoLayoutSidebarWidth: number;
-  /** 줄 표 창(오른쪽) 폭 — 왼쪽 사이드바에서 모듈을 고르면 열린다 */
+  /** 줄 표 창(위저드 옆) 폭 — 위저드 재료 트리의 *줄 표* 단추로 열린다 */
   lineTablePanelWidth: number;
 }
 

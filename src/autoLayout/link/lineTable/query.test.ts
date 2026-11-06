@@ -2,10 +2,10 @@
  * 줄 표의 셈 — `끊는-길.cjs`(정한 규칙의 셈)와 같은 답을 내나, 그리고 빠진 행이 까닭을 들고 남나.
  *
  * 남는 행 수의 기준값은 그 스크립트로 잰 것이다(`node 끊는-길.cjs 판 <N> <d> <p> <L>` 의 *양 끝을 볼 때 split belt 후보*).
- * 스크립트는 C4 · R18 을 늘어놓으며 쳐냈고 여기는 다 늘어놓은 뒤 WHERE 로 뺀다 — 남는 수가 같아야 한다.
+ * 스크립트는 C4 · R18 을 늘어놓으며 쳐냈고 여기는 빠진 후보를 까닭과 함께 남긴다 — 남는 수가 같아야 한다.
  */
 import { describe, expect, it } from "vitest";
-import { amountsOf, lineCountBounds, queryLineTable, specIssue } from "./query";
+import { amountsOf, lineCountBounds, queryLineTable } from "./query";
 import type { Cut, LinkSpec } from "./types";
 
 const spec = (N: number, d: number, p: number, cap = 15): LinkSpec => ({
@@ -29,7 +29,7 @@ describe("남는 행 수 — 끊는-길.cjs 와 같다", () => {
 const side = (c: Cut["parent"]) => (c.kind === "boundary" ? `B${c.i}` : `S${c.i}${c.small[0]}`);
 const keyOf = (cuts: Cut[]) => cuts.map((c) => `${side(c.parent)}|${side(c.child)}`).join(" ");
 
-describe("U11 배치 2(끊는 자리 4.5 · 18 · 30) — 늘어놓기에 있고 C4 로 빠진다", () => {
+describe("U11 배치 2(줄 1 · 2 · 3 까지의 품목 누적 양 4.5 · 18 · 30) — 늘어놓기에 있고 C4 로 빠진다", () => {
   const s = spec(3, 15, 9);
   const res = queryLineTable(s, 4);
   // 부모 1 안(작은 몫 위 줄) · 자식 1 안(정확히 반 — 두 읽기) / 부모 2 안(위 줄) · 자식 2·3 사이 / 부모 2·3 사이 · 자식 4 안(위 줄)
@@ -60,6 +60,24 @@ describe("U11 배치 2(끊는 자리 4.5 · 18 · 30) — 늘어놓기에 있고
   });
 });
 
+describe("빼는 절이 읽는 값이 칸에 있다 — 판정과 칸이 같다", () => {
+  it.each([
+    [6, 7.5, 9, 4], [3, 15, 9, 4], [9, 5, 9, 4],
+  ] as const)("부모 %i × %f · 자식 × %f · 줄 %i", (N, d, p, L) => {
+    const res = queryLineTable(spec(N, d, p), L);
+    for (const c of res.candidates) {
+      const rows = res.lines.filter((l) => l.candidate === c.id);
+      expect(rows.map((l) => l.line)).toEqual(Array.from({ length: L }, (_, i) => i + 1));
+      // 줄마다 작은 몫 하나 — 칸의 작은 몫 수가 둘 이상인 줄 = 그 절에 걸린 줄
+      expect(rows.filter((l) => l.smalls.length > 1).map((l) => l.line))
+        .toEqual(c.removed.filter((r) => r.rule === "C4").map((r) => r.line));
+      // 머신마다 줄 둘 — 칸의 주고받는 줄이 셋인 머신이 있다 = 그 절에 걸렸다
+      const three = rows.some((l) => [...l.child, ...l.parent].some((m) => m.lines.length > 2));
+      expect(three).toBe(c.removed.some((r) => r.rule === "R18"));
+    }
+  });
+});
+
 describe("빠진 행도 남는다", () => {
   it("담은 빠진 행은 까닭이 꼭 하나다", () => {
     const res = queryLineTable(spec(3, 15, 9), 4);
@@ -75,9 +93,6 @@ describe("빠진 행도 남는다", () => {
 });
 
 describe("입력 범위", () => {
-  it("자식이 모자라면 셈하지 않는다", () => {
-    expect(specIssue({ parentCount: 3, parentRate: 15, childCount: 1, childRate: 9, lineCap: 15 })).toContain("자식이 모자란다");
-  });
   it("줄 수는 가장 적은 것부터 2 × min(N, M) 까지", () => {
     expect(lineCountBounds(spec(3, 15, 9))).toEqual({ min: 3, max: 6 });
   });

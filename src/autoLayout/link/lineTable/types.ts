@@ -1,16 +1,31 @@
 /**
  * 줄 표의 타입 — 흐름 2(정의 3판의 *SQL 쿼리처럼*)의 첫 조각.
  *
- * 품목 하나를 자식 모듈 한 무리에서 부모 모듈 한 무리로 나르는 줄들을 다룬다. 결과는 표 셋(관계)이다 —
- * split belt 후보 하나가 줄 여럿을, 줄 하나가 머신 여럿을 가지므로 한 표에 넣지 않고 나눈다(SQL 의 일대다):
+ * 품목 하나를 자식 모듈 한 무리에서 부모 모듈 한 무리로 나르는 줄들을 다룬다. 결과는 **표 하나**다(사용자 2026-11-03 — 옛 표 셋을 날 표로 합쳤다):
  *
- *   후보 표     [CandidateRow]  — split belt 후보 하나에 한 행. WHERE 의 판정(남음 · 빠짐과 까닭)이 여기 붙는다
- *   줄 표       [LineRow]       — (후보, 줄 번호) 에 한 행. 두 끝의 흐름 · 작은 몫
- *   줄의 머신 표 [MachineRow]    — (후보, 줄 번호, 끝, 머신) 에 한 행. 벨트가 지나는 차례 · 걸침 · 작은 몫
+ *   행 [LineRow]            — (split belt 후보, 줄 번호) 에 한 행. 싣는 머신 · 받는 머신(벨트가 지나는 차례대로) · 흐름 · 작은 몫의 수
+ *   행 묶음 [CandidateRow]  — split belt 후보 하나. 절이 남기고 빼는 단위다 — 줄이 나뉘는 곳마다 그 자리 · 걸친 머신 수 · 빠진 까닭
  *
+ * 옛 표 셋(후보 · 줄 · 줄의 머신 — 2026-11-01)은 *칸 하나에 값 하나* 를 지키려 일대다를 표로 나눈 것이었다. 그런데 빼는 절이 읽는 값
+ * (줄마다 작은 몫 · 머신마다 주고받는 줄)은 표 2 · 3 에 있고 빼는 행은 표 1 에 있어, 한 판정을 따라가려면 세 표를 오가야 했다.
+ * 지금은 줄 하나가 행이고 머신은 그 행의 칸에 목록으로 든다. 줄 기록(줄 · 싣는 머신 · 받는 머신 · 작은 몫 · 양 — 2026-11-04 한 꼴)은
+ * 행에서 [lineRecord](./record.ts) 가 적는다. 행은 벨트가 지나는 차례와 흐름도 든다 — 줄 기록에는 작은 몫에서 따라 나와 적지 않지만 배열이 받을 값이다.
+ * 줄이 나뉘는 곳은 행 묶음의 `cuts` 에 든다 — 행의 머신 칸에서도 읽히는 것을 늘어놓기의 열쇠로 든다. 절은 행 묶음(split belt 후보)을 통째로 남기거나 뺀다.
+ *
+ * *줄 표* 는 이 표를 보이는 창 전체의 이름이다(사용자 2026-11-01).
  * 줄의 양은 이어진 값이라 행에 수를 박지 않는다 — 양의 범위는 [amountsOf](./query.ts) 가 부등식으로 잰다(정의 3판 §3.2).
  * 지금 돌아가는 배치 코드(`module/arith/cut.ts` 등)와는 따로다 — 그 코드를 읽지도 부르지도 않는다.
  */
+
+/**
+ * 줄 표가 거는 절 — 날 표(FROM)에 값이 정해지는 차례로 하나씩 건다([lineTableSteps](./steps.ts)). 화면에는 번호 대신 문장이 나간다.
+ *
+ * `C1` 부모는 모두 다 받는다 · `U10` 자식 한 대는 낼 수 있는 양까지(아무 자식이나 덜 낸다) — 양만 읽는다. 행의 부등식 영역을 좁힌다.
+ *   이 둘이 머신 칸(부모 i 가 맡는 [i·d, (i+1)·d] · 자식 c 가 맡는 [y(c−1), y(c)])을 정하므로 줄 둘부터는 늘 걸려 있다.
+ * `C4` 줄마다 작은 몫 하나 · `R18` 머신마다 줄 둘 — 줄마다 맡는 머신을 읽는다. split belt 후보를 뺀다.
+ * `C2` 줄 하나는 줄 상한까지 — 양만 읽는다. 줄 상한은 위저드에서 벨트를 고르면 정해진다.
+ */
+export type ClauseId = "C1" | "U10" | "C4" | "R18" | "C2";
 
 /** 품목 하나의 줄을 셈하는 데 드는 입력. 양은 모두 /s. */
 export interface LinkSpec {
@@ -22,12 +37,13 @@ export interface LinkSpec {
   childCount: number;
   /** 자식 한 대가 낼 수 있는 양 p — 아무 자식이나 덜 돌아도 된다(U10) */
   childRate: number;
-  /** 줄 하나가 나를 수 있는 양 — 고른 벨트 가운데 가장 빠른 것의 레인 하나(C2) */
+  /** 줄 하나가 나를 수 있는 양 — 고른 벨트 가운데 가장 빠른 것의 레인 하나(C2). `C2` 를 걸지 않으면 읽지 않는다 */
   lineCap: number;
 }
 
 /**
- * 끊는 자리가 한쪽 기둥에서 어디에 떨어지나.
+ * 줄 k 와 k + 1 이 한쪽 기둥에서 어디서 나뉘나 — 행의 머신 칸(줄마다 맡는 머신 · 작은 몫)에서도 읽히는 것을, 늘어놓기가 위에서부터 놓으며
+ * 절을 판정하는 열쇠로 미리 든다. 정의에는 따로 이름이 없다 — 줄 기록에서 읽는다(정의 3판 §0.2 · 옛 이름 *끊는 자리* 는 2026-11-04 에 거뒀다).
  * `boundary` — 머신 `i − 1` 과 `i` 사이(0 부터 센다). `inside` — 머신 `i` 안 · 작은 몫이 위 줄(`up`)인가 아래 줄(`down`)인가.
  * 정확히 반이면 두 읽기가 다 따로 후보가 된다(U9).
  */
@@ -35,7 +51,7 @@ export type CutSide =
   | { kind: "boundary"; i: number }
   | { kind: "inside"; i: number; small: "up" | "down" };
 
-/** 끊는 자리 하나 — 부모 쪽과 자식 쪽에서 어디에 떨어지나 */
+/** 줄 k 와 k + 1 이 나뉘는 곳 하나 — 부모 쪽과 자식 쪽에서 어디인가 */
 export interface Cut {
   parent: CutSide;
   child: CutSide;
@@ -49,60 +65,66 @@ export interface Removal {
   rule: "C4" | "R18";
   /** 걸린 줄(1 부터) — C4 */
   line?: number;
-  /** 사람이 읽는 까닭 */
+  /** 사람이 읽는 까닭 — 화면에 그대로 나간다(정의 문서의 번호를 쓰지 않는다) */
   text: string;
 }
 
+/** 행 묶음 — split belt 후보 하나. 절은 이것을 통째로 남기거나 뺀다 */
 export interface CandidateRow {
   id: number;
   lineCount: number;
+  /** 줄이 나뉘는 곳마다(위에서부터) 부모 쪽 · 자식 쪽에서 어디인가 — 줄 k 와 k + 1 사이가 `cuts[k − 1]` */
   cuts: Cut[];
   /** 걸친 머신 수 — 두 끝 합쳐(O5 가 읽는 값) */
   straddles: number;
-  /** WHERE 의 판정. 빠진 행도 버리지 않고 까닭과 함께 남긴다 */
+  /** 빼는 절의 판정. 빠진 행도 버리지 않고 까닭과 함께 남긴다 */
   removed: Removal[];
 }
 
-export interface LineRow {
-  candidate: number;
-  /** 1 부터 — 위에서부터 */
-  line: number;
-  childFlow: EndFlow;
-  parentFlow: EndFlow;
-}
-
-export interface MachineRow {
-  candidate: number;
-  line: number;
-  end: "child" | "parent";
+/** 행의 머신 칸 하나 — 머신 하나가 이 줄과 주고받는 것 */
+export interface MachineCell {
   /** 1 부터 — 기둥의 위에서부터 */
   machine: number;
-  /** 벨트가 지나는 차례(1 부터). 흐름이 자유면 위에서부터 센다 */
-  order: number;
-  /** 이 머신이 두 줄 이상에 걸쳤나 */
-  spans: boolean;
+  /** 이 머신이 주고받는 줄 번호 전부 — 둘이면 걸침, 셋이면 *머신마다 줄 둘* 에 걸린다(그 절이 읽는 값) */
+  lines: number[];
   /** 이 줄이 이 머신의 작은 몫인가 */
   small: boolean;
 }
 
+/** 행 — split belt 후보 하나의 줄 하나. 사용자의 줄 기록과 같은 칸이다 */
+export interface LineRow {
+  candidate: number;
+  /** 1 부터 — 위에서부터 */
+  line: number;
+  /** 싣는 머신 · 받는 머신 — 벨트가 지나는 차례대로(마지막이 그쪽 끝). 흐름이 자유면 위에서부터 */
+  child: MachineCell[];
+  parent: MachineCell[];
+  childFlow: EndFlow;
+  parentFlow: EndFlow;
+  /** 이 줄이 받는 작은 몫 — 두 끝 합쳐, 부모 쪽 먼저. 그 수가 *줄마다 작은 몫 하나* 가 읽는 값이다 */
+  smalls: { end: "child" | "parent"; machine: number }[];
+}
+
 /**
- * 쿼리 결과. 남는 행은 다 담는다. 빠진 행은 **까닭이 하나뿐인 것만** 담는다 —
- * 까닭이 둘 이상인 행까지 다 늘어놓으면 판에 따라 수십만 행이 되어(격자 실측) 늘어놓는 도중에 쳐낸다.
- * SQL 엔진이 WHERE 를 늘어놓기 안으로 밀어 넣는 것과 같다 — 남는 행은 그대로이고, *왜 없나* 의 보기만 줄어든다.
+ * 쿼리 결과 — 줄 수 하나에서 건 절까지의 표. 남는 split belt 후보는 다 담는다. 빠진 것은 **까닭이 하나뿐인 것만** 담는다 —
+ * 까닭이 둘 이상인 것까지 다 늘어놓으면 판에 따라 수십만이 되어(격자 실측) 늘어놓는 도중에 쳐낸다.
+ * SQL 엔진이 WHERE 를 늘어놓기 안으로 밀어 넣는 것과 같다 — 남는 것은 그대로이고, *왜 없나* 의 보기만 줄어든다.
  */
 export interface LineTableResult {
   spec: LinkSpec;
   lineCount: number;
-  /** 남는 행 수 */
+  /** 남는 split belt 후보 수 */
   keptCount: number;
-  /** 까닭이 하나뿐인 빠진 행 수 */
+  /** 까닭이 하나뿐인 빠진 split belt 후보 수 */
   nearMissCount: number;
-  /** 행 수 한도에서 멈췄나 — 멈췄으면 그 뒤의 행은 담지 않았다(조용히 자르지 않고 알린다) */
+  /** 담는 한도에서 멈췄나 — 멈췄으면 그 뒤의 것은 담지 않았다(조용히 자르지 않고 알린다) */
   keptTruncated: boolean;
   nearMissTruncated: boolean;
+  /** 건 절 */
+  clauses: ClauseId[];
   candidates: CandidateRow[];
+  /** 행 — 후보마다 줄 1 부터 차례로 */
   lines: LineRow[];
-  machines: MachineRow[];
 }
 
 /** 양의 범위 — 닫힌 범위 [lo, hi] */

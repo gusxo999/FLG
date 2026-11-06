@@ -1,4 +1,4 @@
-// 품목 둘(X · Y)이 같은 부모 N 대를 함께 쓸 때 — 거르기가 읽는 값(옛 *함께 쓰는 면이 세는 것*)만으로 짝을 맞추면 무엇이 달라지나(2026-10-28 · 견적서 S12 · S14 · 정의 3판 §6.3)
+// 품목 둘(X · Y)이 같은 부모 N 대를 함께 쓸 때 — 조합에 앉는 요구가 품목 하나에서 읽는 값(옛 *함께 쓰는 면이 세는 것* · *거르기가 읽는 값*)만으로 짝을 맞추면 무엇이 달라지나(2026-10-28 · 견적서 S12 · S14 · 정의 3판 §6.3)
 //   node 품목-둘-짝.cjs
 // 품목마다 끊는-길.cjs(U9 · 자식은 마지막만 덜 낸다 — U10 없음)의 split belt 후보를 *함께 쓰는 면이 세는 것* — 부모 쪽 걸친 머신들 · 걸친 머신 수(두 끝 합쳐) — 으로 묶는다.
 // 칸 셋 · 품목 둘 · 부모 머신마다 두 품목을 다 받는다 → 한 부모 머신에서 두 품목이 함께 걸치지 않으면 칸이 맞다(정의 3판 §6.1).
@@ -35,7 +35,7 @@ const show = (xs) => `가운데 ${q(xs, 0.5)} · 90% ${q(xs, 0.9)} · 가장 많
 const all = [...items.values()].flat();
 console.log(`# 품목-둘-짝.cjs — ${OLD ? 'U9 켬 · 자식은 마지막만 덜 낸다(옛 셈 · U10 없음)' : '정한 규칙의 셈(U9 · U10)'} · 칸 셋 · 품목 둘이 같은 부모 N 대(2 ~ 8)를 쓴다 · 머신 한 대의 양은 끊는-길.cjs 의 격자`);
 console.log(`품목 하나(범위 안 ${all.length} 판 · 줄 수 최소) — split belt 후보 ${show(all.map((x) => x.s[0].shapes))}`);
-console.log(`  거르기가 읽는 값으로 split belt 후보 묶음에 묶으면 ${show(all.map((x) => x.s[0].list.length))}`);
+console.log(`  조합에 앉는 요구가 읽는 값으로 split belt 후보 묶음에 묶으면 ${show(all.map((x) => x.s[0].list.length))}`);
 console.log(`  그 가운데 걸친 머신이 가장 적은 것 ${show(all.map((x) => { const mn = Math.min(...x.s[0].list.map((s) => s.st)); return x.s[0].list.filter((s) => s.st === mn).length; }))}`);
 
 const fits = (a, b) => { for (const i of a.ps) if (b.ps.has(i)) return false; return true; };

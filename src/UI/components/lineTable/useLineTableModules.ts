@@ -1,5 +1,5 @@
 /**
- * 위저드 설정에서 모듈과 그 사이의 품목 줄을 뽑는 훅 — 왼쪽 모듈 목록과 오른쪽 줄 표 창이 같은 값을 읽는다.
+ * 위저드 설정에서 모듈과 부모 모듈마다의 줄 표(받는 품목 줄)를 뽑는 훅 — 줄 표 창이 읽는다(위저드 1 단계 재료 트리의 *줄 표* 단추가 그 모듈 키를 고른다).
  * 위저드의 미리보기 트리처럼 설정이 바뀌면 다시 셈한다. 배치(레이아웃 생성)는 필요 없다.
  */
 import { useMemo } from "react";
@@ -34,7 +34,7 @@ export function useLineTableModules(): LineTableModules & { loaded: boolean } {
       inserterOverrides: w.inserterOverrides,
       externalPortsDefault: "top-left",
     };
-    if (!loaded) return { modules: [], links: [], lineCap: 0, issue: "게임데이터를 먼저 불러온다", loaded };
+    if (!loaded) return { modules: [], tables: [], lineCap: 0, lineBelt: null, beltCount: 0, issue: "게임데이터를 먼저 불러온다", loaded };
     return { ...lineTableModulesOf(input, gameDataLookupOf({ recipeMap, entityMap, itemToRecipe })), loaded };
   }, [w, loaded, recipeMap, entityMap, itemToRecipe]);
 }

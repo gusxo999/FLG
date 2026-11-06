@@ -28,6 +28,7 @@ import {
 } from '../store/wizardStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useAutoLayoutRunStore } from '../store/autoLayoutRunStore';
+import { useLineTableStore } from '../store/lineTableStore';
 
 type Step = WizardStep;
 const STEPS = WIZARD_STEPS;
@@ -907,6 +908,8 @@ type RecipeMapLike = Map<string, Recipe>;
 interface TreeViewProps {
   node: RecipeTreeNode;
   depth?: number;
+  /** 트리 안의 자리 — 루트 `0`, 그 자식 `0.1` … 줄 표의 모듈 키(`run/build/lineTable.ts` 의 `LineModule.key`)와 같다 */
+  path?: string;
   recipeMap: RecipeMapLike;
   recipesByProduct: Map<string, string[]>;
   internalIngredients: Set<string>;
@@ -919,6 +922,7 @@ interface TreeViewProps {
 function TreeView({
   node,
   depth = 0,
+  path = '0',
   recipeMap,
   recipesByProduct,
   internalIngredients,
@@ -930,6 +934,10 @@ function TreeView({
   const isExternal = node.external;
   const isRoot = depth === 0;
   const canToggle = !isRoot; // root 는 항상 내부 생산
+  // 자식 모듈이 하나라도 있는 모듈은 줄 표가 있다 — 관계가 생기는 여기서 연다(사용자 2026-11-02 · 옛 왼쪽 사이드바 목록)
+  const hasLineTable = !isExternal && !!node.recipeName && node.children.some((c) => !c.external && !!c.recipeName);
+  const openLineTableKey = useLineTableStore((s) => s.moduleKey);
+  const openLineTable = useLineTableStore((s) => s.select);
 
   // 이 아이템을 만들 수 있는 레시피들. 2개 이상이면 대체 제작법 선택 UI 노출.
   const altRecipes = isRoot ? [] : recipesByProduct.get(node.itemName) ?? [];
@@ -1018,12 +1026,29 @@ function TreeView({
         {!isExternal && node.recipeName && (
           <span className="text-[10px] ml-auto opacity-80">×{node.machineCount}</span>
         )}
+        {hasLineTable && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              openLineTable(openLineTableKey === path ? null : path);
+            }}
+            title="이 모듈이 자식 모듈들에게서 받는 품목 줄의 줄 표를 연다"
+            className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${
+              openLineTableKey === path
+                ? 'bg-amber-600 border-amber-400 text-white'
+                : 'border-amber-600/60 text-amber-200 hover:bg-amber-600/30'
+            }`}
+          >
+            줄 표
+          </button>
+        )}
       </div>
       {node.children.map((c, i) => (
         <TreeView
           key={c.itemName + ':' + i}
           node={c}
           depth={depth + 1}
+          path={`${path}.${i}`}
           recipeMap={recipeMap}
           recipesByProduct={recipesByProduct}
           internalIngredients={internalIngredients}
