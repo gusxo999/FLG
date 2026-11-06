@@ -33,7 +33,7 @@ export default function SimPlayer() {
 
   const btn = 'px-2 py-0.5 rounded border border-gray-600 text-gray-200 hover:bg-gray-700 transition-colors';
   return (
-    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-30 w-max max-w-[calc(100%-1rem)] bg-gray-950/90 border border-sky-800/70 rounded-lg shadow-lg text-xs px-3 py-2 space-y-1.5 pointer-events-auto">
+    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100%-1rem)] bg-gray-950/90 border border-sky-800/70 rounded-lg shadow-lg text-xs px-3 py-2 space-y-1.5 pointer-events-auto">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sky-300 font-semibold">{t('flow.play.open')}</span>
         <span className="text-[10px] px-1 rounded border border-sky-700/60 text-sky-200">{unit}</span>
