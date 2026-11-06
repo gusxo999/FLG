@@ -61,7 +61,7 @@ export function setAutoLayoutLinkLadder(v: boolean): void {
 
 /**
  * AUTO_LAYOUT_LANE_MERGE — **레인 합류** 스위치
- * (`docs/factorio/belt-lane-semantics.md` · `tempPlanDocs/벨트-레인/`).
+ * (`docs/factorio/belt-lane-semantics.md`).
  *
  * 인서터는 먼 레인 하나에만 떨구므로 **줄 하나는 벨트의 절반만 쓴다.** 그래서 45/s 수요는
  * 줄 둘이 된다. `true` 면 그 둘을 **한 물리 벨트의 좌/우 레인**에 하나씩 실어 벨트를

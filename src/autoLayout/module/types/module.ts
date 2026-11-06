@@ -159,7 +159,7 @@ export interface ModulePort {
    * ([Link.beltEntityName]). 모르면 `undefined`(기본 벨트).
    *
    * 모듈 **밖**(납품·반출)은 아직 이 값을 안 쓴다 — 쓰려면 지하벨트 티어도 함께 맞춰야
-   * 한다(안 맞추면 점프 칸이 그 줄을 목 조른다). → `tempPlanDocs/배선-형태/`
+   * 한다(안 맞추면 점프 칸이 그 줄을 목 조른다).
    */
   beltEntityName?: string;
   /**

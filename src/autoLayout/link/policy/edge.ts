@@ -282,8 +282,8 @@ function edgePourInput(child: NodeSpec, parent: NodeSpec, item: string, config: 
   // **머신이 한 면에 가진 좌석 수** — 한 줄이 머신 한 대와 주고받는 최대(좌석 수 × 인서터 운반량)는 붓기가 낸다.
   // 좌석 수는 [faceSeatArms] 가 낸다 — 여기서 다시 유도하지 않는다(2026-08-23).
   // `fluidRows = 0` 은 **일부러 낙관**이다: 이 함수는 간선 하나만 보고 돌아서 그 줄이 어느
-  // 면에 앉을지(= 그 면의 파이프가 몇 칸을 먹었는지) 알 수 없다. 좁힐지는 계측이 답한다
-  // (`tempPlanDocs/배선-형태/judgements.md` J2 — 실패 0건이면 영구 폐기).
+  // 면에 앉을지(= 그 면의 파이프가 몇 칸을 먹었는지) 알 수 없다. 그래서 유체 면에 앉게 될 줄에는
+  // 과대평가이고, 그 줄은 배정에서 자리를 못 찾아 다른 면 · gap 으로 밀리거나 못 깔린다. 좁히지는 않았다.
   const limits = {
     inserter,
     fromFaceSeats: faceSeatArms(child.machine.h, 0),

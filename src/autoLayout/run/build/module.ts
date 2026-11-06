@@ -254,7 +254,7 @@ function deliveryConfigOf(
  * 트리가 납품에서 거절돼도 남는다(그게 진단이다 — 어디까지 갔는지).
  *
  * **다툰 칸** — 같은 열쇠가 두 번 이상 나오면 그 자리를 셋 이상이 다툰 것이다
- * (`셀장부/judgements.md` J-충돌차수 의 트리거. 읽는 법은 `ExitDemotion` 주석).
+ * (읽는 법은 `ExitDemotion` 주석).
  */
 function recordPlanStats(pack: PackResult, deliveryRes: DeliveryResult): void {
   const cellHits = new Map<string, number>();

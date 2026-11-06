@@ -5,7 +5,7 @@ import { determineBeltCount } from "../../shared/arith/belt";
 
 /**
  * **레인 공유 짝짓기** — 줄 **둘**을 한 물리 벨트의 좌/우 레인에 하나씩.
- * 모델은 `docs/factorio/belt-lane-semantics.md`, 계획은 `tempPlanDocs/벨트-레인/`.
+ * 모델은 `docs/factorio/belt-lane-semantics.md`.
  *
  * 인서터는 먼 레인 하나에만 떨구므로 **줄 하나는 벨트의 절반만 쓴다.** 그래서 45/s 수요는
  * 줄 둘이 되고, 합류가 그 둘을 벨트 하나로 되돌린다 — **처리량은 안 늘고 물리 벨트 수가 준다.**

@@ -1,11 +1,15 @@
 /**
  * 채널 계획 — S-LAYER 의 인접 레이어 사이 라우팅 채널 폭 산정.
  *
- * 단일 출처: docs/auto-layout-wizard.s-layer-channel-reservation.md §4 / §5.
+ * 단일 출처: docs/auto-layout/channel/s-layer-channel-reservation.md §4 / §5.
  *
  * 한 채널 경계를 가로지르는 연결들을 **세로 구간(interval)** 으로 보고, 서로
  * 겹치지 않는 구간끼리 같은 **트랙(세로선)** 을 공유하도록 배정한다 (left-edge
  * interval partitioning = interval graph 채색). 필요한 트랙 수 = 그 채널의 폭.
+ *
+ * **지금 기본 경로에서는 이 수가 폭이 아니라 하계다** — 열 채널 장부(`geometry.ts`)는 경로를 도형으로
+ * 배정하고, left-edge 는 탐색을 시작할 트랙 수로만 쓴다. 폭은 그 배정의 결과다
+ * (docs/auto-layout/channel/channel-geometry-reservation.md §6).
  *
  * 두 가지 폭 산정을 모두 제공한다:
  *  - `crossingCount`     (A안) — 연결 1개당 트랙 1개. 단순 카운트. 과대 추정.

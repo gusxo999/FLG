@@ -69,8 +69,7 @@ export interface ExitPlanCounters {
    * **셋 이상이 다툰 자리 수** — 같은 `cell` 열쇠가 강등 기록에 두 번 이상 나온 것
    * (먼저 앉은 하나 + 강등된 둘 이상).
    *
-   * `tempPlanDocs/셀장부/judgements.md` **J-충돌차수** 의 트리거가 이 수다 —
-   * *"셋 이상이 다투는 자리가 실제로 몇 건인가"*. `ExitDemotion` 이 2026-09-10 에 그
+   * *"셋 이상이 다투는 자리가 실제로 몇 건인가"* 를 세는 자리다. `ExitDemotion` 이 2026-09-10 에 그
    * 재료를 만들었지만 **세는 자리가 없었다**(2026-09-11 재감사).
    */
   contestedCells: number;
@@ -88,9 +87,7 @@ export interface ExitPlanCounters {
  * 방출의 `dijkstraFallback` 보다 **한 단계 앞**이다: 저건 *"계획을 못 썼다"* 이고 이건
  * *"계획이 아예 없었다"* 라, 같은 경로가 두 곳에 잡힐 수도 한 곳에만 잡힐 수도 있다.
  *
- * **만들어지기만 하고 읽는 곳이 0곳이었다**(2026-09-11 재감사에서 발견). 그동안
- * `채널-장부-충실도` J-교차지하가 이 수를 보고 있다고 적었다(*"관측 방법: report 에 찍힌다"*
- * 는 거짓이었다). 사유가 *완전 교차*(`crossing-needs-underground`)와 *폭 · 탐욕*(`no-surface-assignment`)으로
+ * **만들어지기만 하고 읽는 곳이 0곳이었다**(2026-09-11 재감사에서 발견). 사유가 *완전 교차*(`crossing-needs-underground`)와 *폭 · 탐욕*(`no-surface-assignment`)으로
  * 갈린 것은 2026-10-01 부터다(`channel-geometry-reservation.md` §10.4 T-C).
  */
 export interface ChannelLedgerCounters {
@@ -169,7 +166,7 @@ export interface FaceDepthCounters {
    *
    * `ends` 의 낟알은 「면 × 끝」이라 한 줄이 N 을 잡으면 그 끝 바깥이 통째로 잠긴다.
    * 그런데 포트 칸은 **각자 자기 깊이**에 서므로 깊이가 다르면 안 부딪힌다 — 이 수가
-   * 그 잃은 자리다(`tempPlanDocs/구간-밖-주행/` §3.4 값 ①).
+   * 그 잃은 자리다(`docs/auto-layout/common/layout-models.md` §3.5 전수표 #2 의 예외).
    *
    * **실패가 아니라 저하**라 다른 어떤 수에도 안 나타난다. 0이면 이 트리에선 안 잃었다.
    */
@@ -260,9 +257,9 @@ export interface FaceDepthCounters {
 
 /**
  * **레인 공유** — 벨트 한 줄에 두 품목을 좌/우 레인으로 실은 횟수
- * (`docs/factorio/belt-lane-semantics.md` · `tempPlanDocs/벨트-레인/`).
+ * (`docs/factorio/belt-lane-semantics.md`).
  *
- * **이 수가 그 계획의 값이다.** 기하를 만들기 전에 *"실물 트리에서 자격을 통과하는 쌍이
+ * **이 수가 레인 공유의 값이다.** 기하를 만들기 전에 *"실물 트리에서 자격을 통과하는 쌍이
  * 몇이나 되나"* 를 먼저 세려고 둔다 — 0에 가까우면 뒤 단계를 지을 이유가 없다.
  */
 export interface LaneShareCounters {

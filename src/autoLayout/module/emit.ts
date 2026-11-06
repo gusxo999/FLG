@@ -208,7 +208,7 @@ function pushLinkPortEnd(o: {
  *
  * 싣는 쪽은 벨트가 **둘**이라야 두 레인이 다 찬다(팔이 각자 먼 레인에 떨군다). 그 둘을
  * **기둥 끝 바깥 한 행**에서 마주 보게 해 합친다 — 자리가 규칙적이라 좌표로 계산된다
- * (`docs/factorio/belt-lane-semantics.md` ③ · `tempPlanDocs/벨트-레인/` ㉡-3):
+ * (`docs/factorio/belt-lane-semantics.md` ③):
  *
  * **갈린 두 줄은 같은 깊이에 위/아래로 쌓인다** — 구간이 안 겹쳐 한 깊이를 나눠 쓰기
  * 때문이다. 그래서 도형이 이렇게 된다(포트가 위쪽 끝, `d` = 둘의 공통 깊이):

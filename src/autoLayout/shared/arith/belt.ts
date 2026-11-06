@@ -72,7 +72,7 @@ export function laneCapOfTier(tier: { throughput: number } | undefined): number 
  * 실패다. 그래서 여기서 세는 단위는 **줄이 아니라 레인**이다.
  *
  * 줄을 둘로 늘려도 물리 벨트가 둘이 되는 것은 아니다 — 두 줄을 **합류**시키면 한 벨트의
- * 좌/우 레인에 하나씩 실린다(`tempPlanDocs/벨트-레인/`). 합류는 **처리량을 안 늘리고
+ * 좌/우 레인에 하나씩 실린다(`docs/factorio/belt-lane-semantics.md`). 합류는 **처리량을 안 늘리고
  * 물리 벨트 수를 줄인다.**
  *
  * @param rate 초당 수요(items/sec). **부모 수요 기준**이다 — 자식이 과잉 생산해도 남는 건

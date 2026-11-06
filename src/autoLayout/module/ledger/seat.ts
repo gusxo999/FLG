@@ -434,7 +434,8 @@ export function commitLinkFace(
     // **청구는 칸의 종류가 가른다** — 벨트는 표에 바로 적고(구간이라 기둥 밖도 표가 든다),
     // 합류 칸·포트는 [splitByTable] 로 표 안/밖을 갈라 밖은 `ctx.outside` 가 든다.
     // 그 비대칭은 오늘의 규약 그대로다 — **도형만 한 곳으로 모으고 청구 정책은 안 건드린다**
-    // (건드리면 배치가 바뀐다. 장부를 하나로 접는 것은 `구간-밖-주행` A2 의 일이다).
+    // (건드리면 배치가 바뀐다. 장부를 하나로 접는 일은 맡은 계획이 아직 없다 —
+    // `docs/auto-layout/common/layout-models.md` §3.5 전수표 #2 의 예외).
     const band = ctx.outside.get(cand.face) ?? new Set<string>();
     for (const c of shapeCells(shape)) {
       if (c.kind === "belt" || c.kind === "ugIn" || c.kind === "ugOut") {
@@ -477,7 +478,7 @@ export function commitLinkFace(
 
 /**
  * **짝의 둘째 줄을 첫 줄의 벨트에 얹는다** — 레인 공유
- * (`docs/factorio/belt-lane-semantics.md` · `tempPlanDocs/벨트-레인/`).
+ * (`docs/factorio/belt-lane-semantics.md`).
  *
  * ## 비대칭이 이 함수의 존재 이유다
  * ```

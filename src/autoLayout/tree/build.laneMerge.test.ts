@@ -8,7 +8,7 @@ import { readRunStats } from "../../debug/runStats";
 
 /**
  * **레인 합류 — 집는 쪽은 벨트 하나다**
- * (`docs/factorio/belt-lane-semantics.md` · `tempPlanDocs/벨트-레인/`).
+ * (`docs/factorio/belt-lane-semantics.md`).
  *
  * 인서터는 먼 레인 하나에만 떨구므로 **줄 하나는 벨트의 절반만 쓴다.** 그래서 레인을 넘는
  * 수요는 줄 둘이 되고([determineBeltCount]), 그 둘을 한 물리 벨트의 좌/우 레인에 하나씩

@@ -286,9 +286,9 @@ export interface LinkFaceContext {
    *
    * **왜 필요한가** — `ends` 의 낟알은 「면 × 끝」이라 한 줄이 N 을 잡으면 그 끝 바깥이
    * 통째로 잠긴다. 그런데 포트 칸은 **각자 자기 깊이**에 서므로 깊이가 다르면 안 부딪힌다.
-   * 그 잃은 자리를 `endsCoarse` 가 센다(`tempPlanDocs/구간-밖-주행/` 트랙 A).
+   * 그 잃은 자리를 `endsCoarse` 가 센다(`docs/auto-layout/common/layout-models.md` §3.5 전수표 #2 의 예외).
    *
-   * **아직 결정은 `ends` 가 한다**(A1). 이 장부는 나란히 돌면서 두 답을 대조한다 —
+   * **아직 결정은 `ends` 가 한다.** 이 장부는 나란히 돌면서 두 답을 대조한다 —
    * `endsDisagree` 가 0이 아니면 모델이 틀린 것이다.
    */
   outside: Map<PortFace, Set<string>>;
