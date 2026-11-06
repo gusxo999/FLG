@@ -23,8 +23,8 @@ import { useGameDataStore } from './gameDataStore';
 import { useLayoutStore } from './layoutStore';
 import { useWizardStore } from './wizardStore';
 
-/** 분석의 입력 — 스토어 셋에서 모은다. `key` 는 메모의 열쇠(참조로 견준다). */
-function flowInputs() {
+/** 분석의 입력 — 스토어 셋에서 모은다. `key` 는 메모의 열쇠(참조로 견준다). 움직임(`simPlayerStore`)도 이것으로 셈을 만든다. */
+export function flowInputs() {
   // `externalAreaBbox` 는 이름과 달리 **블루프린트 안쪽**이다(바깥 영역은 그 밖의 링). 분석은 그것으로
   // 무한상자의 안팎을 가른다 — 바깥 상자는 사용자가 잇는 포트, 안쪽 상자는 갇힌 포트다.
   const { grid, externalAreaBbox } = useLayoutStore.getState();
@@ -37,7 +37,7 @@ function flowInputs() {
   };
 }
 
-const sameKey = (a: readonly unknown[], b: readonly unknown[]) => a.every((v, i) => v === b[i]);
+export const sameKey = (a: readonly unknown[], b: readonly unknown[]) => a.every((v, i) => v === b[i]);
 
 let memo: { key: readonly unknown[]; result: FlowResult } | null = null;
 

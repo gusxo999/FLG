@@ -11,6 +11,7 @@
 import type { FlowResult } from '../../../analysis/flow/types';
 import { useT } from '../../i18n/index';
 import { useCurrentFlow, useCurrentSim, useFlowStore } from '../../store/flowStore';
+import { useSimPlayerStore } from '../../store/simPlayerStore';
 import { useGameDataStore } from '../../store/gameDataStore';
 
 export default function FlowSummary() {
@@ -20,45 +21,48 @@ export default function FlowSummary() {
   const show = useFlowStore((s) => s.showMachines);
   const setShow = useFlowStore((s) => s.setShowMachines);
   const s = result.summary;
-  if (s.total === 0) return null;
+  // 머신이 없어도 벨트가 있으면 시간 셈 줄은 뜬다 — 벨트만 놓은 판도 움직임으로 본다(첫 줄은 머신이 있을 때만)
+  if (s.total === 0 && (result.belts.size === 0 || !loaded)) return null;
 
   return (
     <div className="absolute top-2 left-2 z-30 flex flex-col gap-1 bg-gray-950/85 border border-gray-700 rounded-lg px-2.5 py-1 text-xs shadow-lg pointer-events-auto">
-      <div className="flex items-center gap-2" title={t('flow.summary.tooltip')}>
-        <span className="text-gray-400 font-semibold">{t('flow.summary.title')}</span>
-        {!loaded ? (
-          <span className="text-gray-500">{t('flow.summary.noData')}</span>
-        ) : (
-          <>
-            <span className="text-gray-300">{t('flow.summary.machines', { n: s.total })}</span>
-            {s.short === 0 && s.unknown === 0 && s.failed === 0 && (
-              <span className="text-emerald-400">{t('flow.summary.allFull')}</span>
-            )}
-            {s.failed > 0 && (
-              <span className="text-red-200 font-bold bg-red-900/60 border border-red-500 rounded px-1">
-                ⚠ {t('flow.summary.failed', { n: s.failed })}
-              </span>
-            )}
-            {s.short > 0 && (
-              <span className="text-red-300 font-semibold">✗ {t('flow.summary.short', { n: s.short })}</span>
-            )}
-            {s.unknown > 0 && (
-              <span className="text-orange-300">? {t('flow.summary.unknown', { n: s.unknown })}</span>
-            )}
-            {!result.converged && <span className="text-amber-500">{t('flow.approx')}</span>}
-            <button
-              onClick={() => setShow(!show)}
-              className={`ml-1 px-1.5 py-0.5 rounded border text-[10px] transition-colors ${
-                show
-                  ? 'border-red-700/60 text-red-200 bg-red-900/30 hover:bg-red-900/50'
-                  : 'border-gray-600 text-gray-400 hover:text-gray-200'
-              }`}
-            >
-              {show ? t('flow.summary.hide') : t('flow.summary.show')}
-            </button>
-          </>
-        )}
-      </div>
+      {s.total > 0 && (
+        <div className="flex items-center gap-2" title={t('flow.summary.tooltip')}>
+          <span className="text-gray-400 font-semibold">{t('flow.summary.title')}</span>
+          {!loaded ? (
+            <span className="text-gray-500">{t('flow.summary.noData')}</span>
+          ) : (
+            <>
+              <span className="text-gray-300">{t('flow.summary.machines', { n: s.total })}</span>
+              {s.short === 0 && s.unknown === 0 && s.failed === 0 && (
+                <span className="text-emerald-400">{t('flow.summary.allFull')}</span>
+              )}
+              {s.failed > 0 && (
+                <span className="text-red-200 font-bold bg-red-900/60 border border-red-500 rounded px-1">
+                  ⚠ {t('flow.summary.failed', { n: s.failed })}
+                </span>
+              )}
+              {s.short > 0 && (
+                <span className="text-red-300 font-semibold">✗ {t('flow.summary.short', { n: s.short })}</span>
+              )}
+              {s.unknown > 0 && (
+                <span className="text-orange-300">? {t('flow.summary.unknown', { n: s.unknown })}</span>
+              )}
+              {!result.converged && <span className="text-amber-500">{t('flow.approx')}</span>}
+              <button
+                onClick={() => setShow(!show)}
+                className={`ml-1 px-1.5 py-0.5 rounded border text-[10px] transition-colors ${
+                  show
+                    ? 'border-red-700/60 text-red-200 bg-red-900/30 hover:bg-red-900/50'
+                    : 'border-gray-600 text-gray-400 hover:text-gray-200'
+                }`}
+              >
+                {show ? t('flow.summary.hide') : t('flow.summary.show')}
+              </button>
+            </>
+          )}
+        </div>
+      )}
       {loaded && <SimRow />}
     </div>
   );
@@ -71,6 +75,9 @@ function SimRow() {
   const items = useFlowStore((s) => s.simItems);
   const setItems = useFlowStore((s) => s.setSimItems);
   const run = useFlowStore((s) => s.runSim);
+  const playerOpen = useSimPlayerStore((s) => s.open);
+  const openPlayer = useSimPlayerStore((s) => s.openPlayer);
+  const closePlayer = useSimPlayerStore((s) => s.close);
   const s = sim?.summary;
   return (
     <div className="flex items-center gap-2" title={t('flow.sim.tooltip', { window: sim?.window ?? 60 })}>
@@ -97,6 +104,17 @@ function SimRow() {
           {t('flow.sim.run')}
         </button>
       )}
+      <button
+        onClick={() => (playerOpen ? closePlayer() : openPlayer())}
+        title={t('flow.play.openHint')}
+        className={`px-1.5 py-0.5 rounded border text-[10px] transition-colors ${
+          playerOpen
+            ? 'border-sky-400 text-white bg-sky-700/70 hover:bg-sky-700'
+            : 'border-sky-700/60 text-sky-200 bg-sky-900/30 hover:bg-sky-900/50'
+        }`}
+      >
+        {t('flow.play.open')}
+      </button>
     </div>
   );
 }

@@ -26,13 +26,14 @@ import { computeBeltNetworks } from '../../analysis/beltNetwork';
 import { summarizeRoutings, type ModuleInfo } from '../../autoLayout/module/inspect';
 import { overlaySource, overlayView, useAutoLayoutRunStore } from '../store/autoLayoutRunStore';
 import { useModuleInspectStore } from '../store/moduleInspectStore';
-import { undergroundExitOf } from '../../analysis/flow/graph';
+import { isBeltLike, undergroundExitOf } from '../../analysis/flow/graph';
 import { centerAnchorOrigin, directionToVec, isInExternalArea, isOverwriteAllowed } from './pixi-draw-utils';
 import { drawPipeShape } from './pixi-draw-pipe';
 import { drawInteractionPoints } from './pixi-draw-entity';
 import { drawUndergroundBeltCover } from './pixi-draw-belt';
 import { drawFlowOverlay } from './pixi-draw-flow';
 import { currentFlow, useFlowStore } from '../store/flowStore';
+import { useSimPlayerStore } from '../store/simPlayerStore';
 import { useCellNoteStore } from '../store/cellNoteStore';
 
 // ---------------------------------------------------------------------------
@@ -60,6 +61,8 @@ const NOTE_TEXT_MIN_TILE     = 20;        // 칸이 이보다 작으면 글을 �
 export const pixiObjects = {
   app:           null as PIXI.Application | null,
   gridContainer: null as PIXI.Container   | null,
+  /** 움직임(애니메이션) 층 — 그리드 위. 프레임마다 다시 그린다(`pixi-draw-sim`) */
+  simContainer:  null as PIXI.Container   | null,
   hoverGfx:      null as PIXI.Graphics    | null,
   coordsEl:      null as HTMLElement      | null,
   appCanvas:     null as HTMLCanvasElement | null,
@@ -405,7 +408,10 @@ export function renderGrid() {
 
   // 상호작용 점은 몸통을 다 그린 뒤에 — 인서터의 고리 · 화살표는 이웃 칸까지 뻗는데,
   // 칸을 그리는 차례대로 그리면 뒤에 그려지는 이웃(오른쪽 · 아래)의 몸통이 덮는다.
+  // 움직임이 열려 있으면 벨트의 화살표는 움직임 층이 레인마다 그린다 — 겹치지 않게 여기서는 뺀다(움직임.md §3.3.1).
+  const simOpen = useSimPlayerStore.getState().open;
   for (const p of interactionPoints) {
+    if (simOpen && isBeltLike(p.entityType)) continue;
     drawInteractionPoints(
       gfx,
       p.x, p.y, p.entityType, p.entityName, p.direction,

@@ -12,6 +12,7 @@ import AutoLayoutSidebar from './UI/components/AutoLayoutModal';
 import ModuleInfoPanel from './UI/components/ModuleInfoPanel';
 import LineTablePanel from './UI/components/lineTable/LineTablePanel';
 import FlowSummary from './UI/components/flow/FlowSummary';
+import SimPlayer from './UI/components/flow/SimPlayer';
 import LayoutLinkBar from './UI/components/LayoutLinkBar';
 import CellNoteList from './UI/components/CellNoteList';
 import { CellNoteModal } from './UI/components/CellNotePanel';
@@ -146,6 +147,7 @@ export default function App() {
         <main className="flex-1 relative overflow-hidden bg-[#1a1a2e]">
           <GridCanvas />
           <FlowSummary />
+          <SimPlayer />
           <CellNoteList />
           <ModuleInfoPanel />
           <Tutorial />

@@ -1,0 +1,174 @@
+/**
+ * 움직임(애니메이션)의 조작 — 계획 `tempPlanDocs/가동률-검사-시간-흐름/움직임.md`.
+ *
+ * 움직임은 시간 셈([FlowSim](../../analysis/flow/simulate.ts))을 앱 안에서 한 걸음씩 돌리고 그 상태를 캔버스에 그린다.
+ * 칩의 *셈하기* 숫자(`simulateLayout`)와 같은 클래스 · 같은 옵션 · 같은 씨앗이라, 같은 초에 가면 같은 상태다(움직임.md §4).
+ *
+ * **셈 상태는 스토어 밖(`player`)에 둔다.** 걸음마다 바뀌는 큰 상태를 React 가 구독하지 않게 — 스토어는 조작 줄이 보일 것
+ * (열림 · 재생 · 빠르기 · 지금 걸음)만 든다. 걸음을 돌리고 그리는 것은 캔버스의 프레임(`pixi-manager` 의 ticker)이 `advanceFrame` 으로 한다.
+ */
+
+import { create } from 'zustand';
+import { FlowSim, TICKS_PER_SECOND } from '../../analysis/flow/simulate';
+import { laneGeoms, type LaneGeom } from '../pixi/simGeometry';
+import { flowInputs, sameKey, simUnit } from './flowStore';
+
+export const SIM_SPEEDS = [1, 4, 16] as const;
+/** 한 프레임에 걸음을 돌리는 시간의 위 끝(ms) — 넘으면 그 프레임은 거기서 멈추고 *실제 빠르기* 가 낮아진다 */
+const FRAME_BUDGET_MS = 12;
+/** 운반량을 모르는 레인의 화살표 빠르기(칸/초) */
+const UNKNOWN_ARROW_SPEED = 1.875;
+
+export interface SimPlayer {
+  sim: FlowSim;
+  /** 셈을 만든 입력 — 바뀌면 움직임을 닫는다 */
+  key: readonly unknown[];
+  /** 레인마다 그리는 자리(`sim.lanes` 와 같은 번호) */
+  geo: LaneGeom[];
+  /** 레인마다 화살표의 자리(0 ~ 1) — 움직인 몫만큼 흐른다(움직임.md §3.3.1) */
+  phase: Float64Array;
+  /** 레인마다 화살표가 흐르는 빠르기(칸/초) — 그 레인의 벨트 빠르기 */
+  arrowSpeed: Float64Array;
+  /** 이 프레임에 팔마다 놓은 양 — 인서터 칸을 밝힌다 */
+  armMovedFrame: Float64Array;
+  /** 프레임마다 생기는 걸음의 소수 몫 */
+  carry: number;
+}
+
+let player: SimPlayer | null = null;
+
+/** 열린 움직임 — 없으면 null. 캔버스가 그릴 때 읽는다 */
+export function currentPlayer(): SimPlayer | null {
+  return player;
+}
+
+function newPlayer(): SimPlayer {
+  const { key, grid, ctx } = flowInputs();
+  const sim = new FlowSim(grid, ctx, { unit: simUnit() });
+  const L = sim.lanes.length;
+  const arrowSpeed = new Float64Array(L);
+  sim.lanes.forEach((ln, l) => { arrowSpeed[l] = Number.isFinite(ln.cap) ? ln.cap / 4 : UNKNOWN_ARROW_SPEED; });
+  return {
+    sim, key, geo: laneGeoms(sim, grid), phase: new Float64Array(L), arrowSpeed,
+    armMovedFrame: new Float64Array(sim.g.arms.length), carry: 0,
+  };
+}
+
+/** 이 프레임에 돌릴 걸음 수 — 빠르기 × 지난 시간 × 60 에 지난 프레임의 소수 몫을 더한다. 시험한다 */
+export function stepsForFrame(speed: number, dtMs: number, carry: number): { steps: number; carry: number } {
+  const want = carry + (speed * Math.max(0, dtMs) * TICKS_PER_SECOND) / 1000;
+  const steps = Math.floor(want);
+  return { steps, carry: want - steps };
+}
+
+interface SimPlayerState {
+  open: boolean;
+  playing: boolean;
+  speed: number;
+  /** 지금 걸음 — 조작 줄의 표시(프레임마다 갱신) */
+  tick: number;
+  /** 지난 프레임의 실제 빠르기 — 걸음이 밀리면 `speed` 보다 낮다 */
+  realSpeed: number;
+  openPlayer: () => void;
+  close: () => void;
+  setPlaying: (v: boolean) => void;
+  setSpeed: (v: number) => void;
+  step: () => void;
+  reset: () => void;
+  /** 그 초로 — 지금보다 앞이면 처음부터 다시 돌린다(씨앗이 같아 같은 상태가 된다) */
+  seek: (seconds: number) => void;
+}
+
+const tickOf = () => (player ? Math.round(player.sim.seconds * TICKS_PER_SECOND) : 0);
+
+export const useSimPlayerStore = create<SimPlayerState>()((set, get) => ({
+  open: false,
+  playing: false,
+  speed: 1,
+  tick: 0,
+  realSpeed: 0,
+  openPlayer: () => {
+    player = newPlayer();
+    set({ open: true, playing: false, tick: 0, realSpeed: 0 });
+  },
+  close: () => {
+    player = null;
+    set({ open: false, playing: false, tick: 0, realSpeed: 0 });
+  },
+  setPlaying: (playing) => set({ playing }),
+  setSpeed: (speed) => set({ speed }),
+  step: () => {
+    if (!player) return;
+    set({ playing: false });
+    runSteps(player, 1);
+    set({ tick: tickOf() });
+  },
+  reset: () => {
+    if (!get().open) return;
+    player = newPlayer();
+    set({ playing: false, tick: 0, realSpeed: 0 });
+  },
+  seek: (seconds) => {
+    if (!get().open) return;
+    const target = Math.max(0, Math.round(seconds * TICKS_PER_SECOND));
+    if (!player || target < tickOf()) player = newPlayer();
+    const p = player;
+    for (let t = tickOf(); t < target; t++) p.sim.step();
+    p.armMovedFrame.fill(0);
+    set({ playing: false, tick: tickOf() });
+  },
+}));
+
+/** 걸음을 돌리며 이 프레임의 보는 칸을 모은다 — 화살표는 움직인 걸음의 몫만큼 흐른다 */
+function runSteps(p: SimPlayer, steps: number, dtSec = steps / TICKS_PER_SECOND, budgetMs = Infinity): number {
+  const { sim } = p;
+  const L = sim.lanes.length;
+  const moved = new Float64Array(L);
+  p.armMovedFrame.fill(0);
+  const t0 = performance.now();
+  let done = 0;
+  for (; done < steps; done++) {
+    if (done > 0 && performance.now() - t0 > budgetMs) break;
+    sim.step();
+    for (let l = 0; l < L; l++) if (sim.laneMoved[l] || sim.laneTotal[l] <= 1e-9) moved[l]++;
+    for (let k = 0; k < p.armMovedFrame.length; k++) p.armMovedFrame[k] += sim.armMoved[k];
+  }
+  if (done > 0) {
+    for (let l = 0; l < L; l++) p.phase[l] = (p.phase[l] + p.arrowSpeed[l] * dtSec * (moved[l] / done)) % 1;
+  }
+  return done;
+}
+
+/**
+ * 캔버스의 프레임마다 — 재생 중이면 걸음을 돌린다. 셈을 만든 입력(그리드 · 게임데이터 · 인서터 보정)이 바뀌었으면
+ * 움직임을 닫는다(바뀐 그리드 위에 옛 셈을 그리지 않는다 — 움직임.md §3.5). 단위가 바뀌었으면 처음으로. 그릴 것이 있으면 true.
+ */
+export function advanceFrame(dtMs: number): boolean {
+  const st = useSimPlayerStore.getState();
+  if (!st.open || !player) return false;
+  if (!sameKey(player.key, flowInputs().key)) {
+    st.close();
+    return false;
+  }
+  if (player.sim.unit !== simUnit()) {
+    st.reset(); // 낱개 단추를 바꾸면 처음으로(움직임.md §3.2)
+    return true;
+  }
+  if (!st.playing) {
+    // 재생 중이 아니어도 움직이는 레인의 화살표는 흐른다 — 지금 걸음의 상태로(사용자 2026-11-06)
+    const { sim } = player;
+    for (let l = 0; l < sim.lanes.length; l++) {
+      if (sim.laneMoved[l] || sim.laneTotal[l] <= 1e-9) player.phase[l] = (player.phase[l] + player.arrowSpeed[l] * Math.max(0, dtMs) / 1000) % 1;
+    }
+    return true;
+  }
+  const plan = stepsForFrame(st.speed, dtMs, player.carry);
+  player.carry = plan.carry;
+  // 화살표는 움직임의 빠르기를 곱하지 않는다 — 화면의 실제 시간만큼(움직임.md §3.3.1)
+  const done = runSteps(player, plan.steps, Math.max(0, dtMs) / 1000, FRAME_BUDGET_MS);
+  if (done < plan.steps) player.carry = 0;
+  const realSpeed = dtMs > 0 ? (done / TICKS_PER_SECOND) / (dtMs / 1000) : st.speed;
+  const tick = tickOf();
+  if (tick !== st.tick || Math.abs(realSpeed - st.realSpeed) > 0.05 * st.speed) useSimPlayerStore.setState({ tick, realSpeed });
+  return true;
+}

@@ -46,6 +46,8 @@ import { overlayView, useAutoLayoutRunStore } from '../store/autoLayoutRunStore'
 import { isBeltLike } from '../../analysis/flow/graph';
 import { useFlowStore } from '../store/flowStore';
 import { useWizardStore } from '../store/wizardStore';
+import { advanceFrame, currentPlayer, useSimPlayerStore } from '../store/simPlayerStore';
+import { clearSimLayer, drawSimFrame } from './pixi-draw-sim';
 
 // ---------------------------------------------------------------------------
 // 이벤트 핸들러
@@ -357,8 +359,33 @@ export async function initPixi(
   pixiObjects.gridContainer = new PIXI.Container();
   newApp.stage.addChild(pixiObjects.gridContainer);
 
+  pixiObjects.simContainer = new PIXI.Container();
+  newApp.stage.addChild(pixiObjects.simContainer);
+
   pixiObjects.hoverGfx = new PIXI.Graphics();
   newApp.stage.addChild(pixiObjects.hoverGfx);
+
+  // 움직임 — 프레임마다 걸음을 돌리고(재생 중이면) 움직임 층만 다시 그린다. 그리드 그림은 건드리지 않는다.
+  let simDrawn = false;
+  newApp.ticker.add((ticker) => {
+    const layer = pixiObjects.simContainer;
+    if (!layer) return;
+    const p = advanceFrame(ticker.deltaMS) ? currentPlayer() : null;
+    if (!p) {
+      if (simDrawn) { clearSimLayer(layer); simDrawn = false; }
+      return;
+    }
+    const { viewport, tileSize, grid } = useLayoutStore.getState();
+    const scaledTile = tileSize * viewport.zoom;
+    drawSimFrame(layer, p, {
+      scaledTile, offsetX: viewport.offsetX, offsetY: viewport.offsetY,
+      x1: Math.max(0, Math.floor(-viewport.offsetX / scaledTile)),
+      y1: Math.max(0, Math.floor(-viewport.offsetY / scaledTile)),
+      x2: Math.min(grid.width, Math.ceil((newApp.screen.width - viewport.offsetX) / scaledTile)),
+      y2: Math.min(grid.height, Math.ceil((newApp.screen.height - viewport.offsetY) / scaledTile)),
+    });
+    simDrawn = true;
+  });
 
   // 이벤트를 canvas에 직접 등록 — React passive 문제 없음
   const canvas = pixiObjects.appCanvas;
@@ -380,6 +407,10 @@ export async function initPixi(
   unsubFns.push(useFlowStore.subscribe(() => renderAll()));
   // 칸 설명 — 쓰고 지우고 짚는 칸이 바뀌면 다시 그린다.
   unsubFns.push(useCellNoteStore.subscribe(() => renderAll()));
+  // 움직임을 열고 닫을 때만 — 벨트 화살표를 그리드 그림에서 빼고 넣는다(걸음마다는 움직임 층만 그린다)
+  unsubFns.push(useSimPlayerStore.subscribe((s, prev) => {
+    if (s.open !== prev.open) renderAll();
+  }));
   unsubFns.push(useWizardStore.subscribe((s, prev) => {
     if (s.inserterOverrides !== prev.inserterOverrides) renderAll();
   }));
@@ -426,6 +457,7 @@ export function destroyPixi() {
   }
 
   pixiObjects.gridContainer = null;
+  pixiObjects.simContainer  = null;
   pixiObjects.hoverGfx      = null;
   pixiObjects.coordsEl      = null;
   inputState.lastCanvasPos  = null;
