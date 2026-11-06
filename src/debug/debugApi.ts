@@ -72,8 +72,8 @@ import {
   registerCommands,
 } from './registry';
 import { runLayout, type RunOverrides } from './runLayout';
-import { renderAt, renderBreaks, renderMachines } from './flowView';
-import { currentFlow } from '../UI/store/flowStore';
+import { renderAt, renderBreaks, renderCompare, renderMachines, renderTime } from './flowView';
+import { currentFlow, simulateCurrent, simUnit } from '../UI/store/flowStore';
 import {
   clearSnapshots,
   diffDigests,
@@ -422,6 +422,23 @@ const flow = defineGroup('flow', {
   result: {
     desc: '분석 결과 객체 그대로(FlowResult)',
     fn: () => currentFlow(),
+  },
+  time: {
+    usage: '(items?)',
+    desc: '시간을 따라 셈한 가동률 — 지금 검사와 머신마다 나란히(쌓이는 과정 · 출력 가득 참 · 재료 없음). 인자를 빼면 가동률 칩의 낱개 플래그를 따른다',
+    fn: (items?: boolean) => {
+      const s = renderTime(simulateCurrent(items === undefined ? simUnit() : items ? 'items' : 'amount'), currentFlow());
+      console.log(s);
+      return s;
+    },
+  },
+  compare: {
+    desc: '세 셈(지금 검사 · 양 · 낱개)을 머신마다 한 표로 — CLI flow <이름> compare 와 같다',
+    fn: () => {
+      const s = renderCompare(currentFlow(), simulateCurrent('amount'), simulateCurrent('items'));
+      console.log(s);
+      return s;
+    },
   },
 });
 

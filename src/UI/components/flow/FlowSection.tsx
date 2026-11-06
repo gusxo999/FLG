@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 import { machineVerdictAt } from '../../../analysis/flow/build';
 import type { BeltCellFlow, FlowResult, LaneFlow, MachineVerdict } from '../../../analysis/flow/types';
 import { useT } from '../../i18n/index';
-import { useCurrentFlow } from '../../store/flowStore';
+import { useCurrentFlow, useCurrentSim } from '../../store/flowStore';
 import { useInspectStore } from '../../store/inspectStore';
 import { useLayoutStore } from '../../store/layoutStore';
 
@@ -78,43 +78,68 @@ function MachineFlowView({ v, result }: { v: MachineVerdict; result: FlowResult 
   const shortItem = v.limit?.item;
 
   return (
-    <Frame title={t('flow.machine.title')} badge={badge} approx={!result.converged}>
-      {v.portFail.map((f, i) => (
-        <div key={i} className="rounded border border-red-500 bg-red-900/40 px-2 py-1 text-red-100">
-          <div className="font-bold">
-            ⚠ {t(f.role === 'output' ? 'flow.portFail.output' : 'flow.portFail.input')}
+    <>
+      <Frame title={t('flow.machine.title')} badge={badge} approx={!result.converged}>
+        {v.portFail.map((f, i) => (
+          <div key={i} className="rounded border border-red-500 bg-red-900/40 px-2 py-1 text-red-100">
+            <div className="font-bold">
+              ⚠ {t(f.role === 'output' ? 'flow.portFail.output' : 'flow.portFail.input')}
+            </div>
+            <div className="text-[11px] text-red-200/90">
+              {t('flow.portFail.where', { at: `${f.chest.x}, ${f.chest.y}`, items: f.items.join(', ') || '—' })}
+            </div>
+            <div className="text-[10px] text-red-200/70">{t('flow.portFail.note')}</div>
           </div>
-          <div className="text-[11px] text-red-200/90">
-            {t('flow.portFail.where', { at: `${f.chest.x}, ${f.chest.y}`, items: f.items.join(', ') || '—' })}
+        ))}
+        {why && <div className="text-red-300">✗ {why}</div>}
+        {v.unknown.length > 0 && (
+          <div className="text-orange-300/90 text-[11px]">
+            ? {v.unknown.map((u) => t(`flow.unknown.${u}`)).join(' · ')}
           </div>
-          <div className="text-[10px] text-red-200/70">{t('flow.portFail.note')}</div>
-        </div>
-      ))}
-      {why && <div className="text-red-300">✗ {why}</div>}
-      {v.unknown.length > 0 && (
-        <div className="text-orange-300/90 text-[11px]">
-          ? {v.unknown.map((u) => t(`flow.unknown.${u}`)).join(' · ')}
-        </div>
-      )}
-      {v.inputs.length > 0 && (
-        <RateTable
-          head={[t('flow.machine.ingredients'), t('flow.machine.got'), t('flow.machine.need')]}
-          rows={v.inputs.map((i) => ({ item: i.item, fluid: i.fluid, a: i.got, b: i.need, bad: i.item === shortItem && v.limit?.side === 'input' }))}
-          unit={t('flow.machine.perSec')}
-        />
-      )}
-      {v.outputs.length > 0 && (
-        <RateTable
-          head={[t('flow.machine.products'), t('flow.machine.sent'), t('flow.machine.made')]}
-          rows={v.outputs.map((o) => ({ item: o.item, fluid: o.fluid, a: o.sent, b: o.made, bad: o.item === shortItem && v.limit?.side === 'output' }))}
-          unit={t('flow.machine.perSec')}
-        />
-      )}
-      {Number.isFinite(v.craftsPerSec) && (
-        <Row label={t('flow.machine.crafts')} value={`${fmtRate(v.craftsPerSec)} ${t('flow.machine.craftsUnit')}`} />
-      )}
-      {v.assumed && <div className="text-amber-400/80 text-[10px]">⚠ {t('flow.machine.assumed')}</div>}
-    </Frame>
+        )}
+        {v.inputs.length > 0 && (
+          <RateTable
+            head={[t('flow.machine.ingredients'), t('flow.machine.got'), t('flow.machine.need')]}
+            rows={v.inputs.map((i) => ({ item: i.item, fluid: i.fluid, a: i.got, b: i.need, bad: i.item === shortItem && v.limit?.side === 'input' }))}
+            unit={t('flow.machine.perSec')}
+          />
+        )}
+        {v.outputs.length > 0 && (
+          <RateTable
+            head={[t('flow.machine.products'), t('flow.machine.sent'), t('flow.machine.made')]}
+            rows={v.outputs.map((o) => ({ item: o.item, fluid: o.fluid, a: o.sent, b: o.made, bad: o.item === shortItem && v.limit?.side === 'output' }))}
+            unit={t('flow.machine.perSec')}
+          />
+        )}
+        {Number.isFinite(v.craftsPerSec) && (
+          <Row label={t('flow.machine.crafts')} value={`${fmtRate(v.craftsPerSec)} ${t('flow.machine.craftsUnit')}`} />
+        )}
+        {v.assumed && <div className="text-amber-400/80 text-[10px]">⚠ {t('flow.machine.assumed')}</div>}
+      </Frame>
+      <SimMachineRows x={v.x} y={v.y} />
+    </>
+  );
+}
+
+/** 시간 셈의 이 머신 — 마지막 *셈하기*(가동률 칩)가 지금 그리드 · 지금 단위의 것일 때만. */
+function SimMachineRows({ x, y }: { x: number; y: number }) {
+  const t = useT();
+  const sim = useCurrentSim();
+  const m = sim?.machines.find((v) => v.x === x && v.y === y);
+  if (!sim || !m) return null;
+  const pct = (n: number) => (Number.isNaN(n) ? '?' : `${(n * 100).toFixed(1)}%`);
+  return (
+    <div className="pt-1 border-t border-gray-700 space-y-1">
+      <div className="text-sky-300 font-semibold">
+        {t('flow.sim.machine', { unit: t(sim.unit === 'items' ? 'flow.sim.unitItems' : 'flow.sim.unitAmount'), seconds: sim.seconds })}
+        {!sim.settled && <span className="text-amber-500"> · {t('flow.sim.unsettled')}</span>}
+      </div>
+      <Row label={t('flow.sim.u')} value={pct(m.u)} />
+      <Row label={t('flow.sim.outputFull')} value={pct(m.outputFull)} />
+      <Row label={t('flow.sim.starved')} value={pct(m.starved)} />
+      <Row label={t('flow.sim.timeline', { window: sim.window })} value={m.timeline.map((u) => Math.round(u * 100)).join(' · ')} />
+      <div className="text-gray-600 text-[10px] leading-snug">{t('flow.sim.note', { window: sim.window })}</div>
+    </div>
   );
 }
 
