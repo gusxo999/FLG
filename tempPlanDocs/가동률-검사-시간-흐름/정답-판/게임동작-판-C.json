@@ -1,0 +1,781 @@
+{
+ "title": "판 C — 빈자리 차례 · 꽉 찬 줄",
+ "entities": [
+  {
+   "id": 101,
+   "name": "assembling-machine-1",
+   "localised_name": "assembling-machine-1",
+   "type": "assembling-machine",
+   "tile_width": 3,
+   "tile_height": 3,
+   "crafting_speed": 0.5,
+   "crafting_categories": [
+    "crafting"
+   ]
+  },
+  {
+   "id": 102,
+   "name": "assembling-machine-2",
+   "localised_name": "assembling-machine-2",
+   "type": "assembling-machine",
+   "tile_width": 3,
+   "tile_height": 3,
+   "crafting_speed": 0.75,
+   "crafting_categories": [
+    "crafting"
+   ]
+  },
+  {
+   "id": 103,
+   "name": "assembling-machine-3",
+   "localised_name": "assembling-machine-3",
+   "type": "assembling-machine",
+   "tile_width": 3,
+   "tile_height": 3,
+   "crafting_speed": 1.25,
+   "crafting_categories": [
+    "crafting"
+   ]
+  },
+  {
+   "id": 110,
+   "name": "fast-inserter",
+   "localised_name": "fast-inserter",
+   "type": "inserter",
+   "tile_width": 1,
+   "tile_height": 1,
+   "inserter_pickup_position": {
+    "x": 0,
+    "y": -1
+   },
+   "inserter_drop_position": {
+    "x": 0,
+    "y": 1.2
+   },
+   "inserter_rotation_speed": 0.04
+  },
+  {
+   "id": 111,
+   "name": "transport-belt",
+   "localised_name": "transport-belt",
+   "type": "transport-belt",
+   "tile_width": 1,
+   "tile_height": 1,
+   "belt_speed": 0.03125
+  },
+  {
+   "id": 112,
+   "name": "infinity-chest",
+   "localised_name": "infinity-chest",
+   "type": "infinity-container",
+   "tile_width": 1,
+   "tile_height": 1
+  }
+ ],
+ "recipes": [
+  {
+   "id": 120,
+   "name": "iron-gear-wheel",
+   "localised_name": "iron-gear-wheel",
+   "category": "crafting",
+   "energy_required": 0.5,
+   "enabled": true,
+   "ingredients": [
+    {
+     "name": "iron-plate",
+     "amount": 2,
+     "type": "item"
+    }
+   ],
+   "products": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 1,
+     "type": "item"
+    }
+   ]
+  },
+  {
+   "id": 121,
+   "name": "transport-belt",
+   "localised_name": "transport-belt",
+   "category": "crafting",
+   "energy_required": 0.5,
+   "enabled": true,
+   "ingredients": [
+    {
+     "name": "iron-plate",
+     "amount": 1,
+     "type": "item"
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 1,
+     "type": "item"
+    }
+   ],
+   "products": [
+    {
+     "name": "transport-belt",
+     "amount": 2,
+     "type": "item"
+    }
+   ]
+  }
+ ],
+ "inserterOverrides": {
+  "fast-inserter": {
+   "throughput": 2.31
+  }
+ },
+ "place": [
+  {
+   "x": 2,
+   "y": 0,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "name": "assembling-machine-2",
+   "recipe": "iron-gear-wheel"
+  },
+  {
+   "x": 3,
+   "y": 5,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 7,
+   "y": 1,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 8,
+   "y": 1,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 7,
+   "y": 2,
+   "name": "assembling-machine-2",
+   "recipe": "iron-gear-wheel"
+  },
+  {
+   "x": 8,
+   "y": 5,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 3,
+   "y": 6,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 4,
+   "y": 6,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 5,
+   "y": 6,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 6,
+   "y": 6,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 7,
+   "y": 6,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 6,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 9,
+   "y": 6,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 10,
+   "y": 6,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 11,
+   "y": 6,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 12,
+   "y": 6,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 14,
+   "y": 5,
+   "name": "assembling-machine-2",
+   "recipe": "transport-belt"
+  },
+  {
+   "x": 13,
+   "y": 6,
+   "name": "fast-inserter",
+   "dir": "W"
+  },
+  {
+   "x": 15,
+   "y": 3,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 15,
+   "y": 4,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 14,
+   "y": 8,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 14,
+   "y": 9,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 15,
+   "y": 8,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 15,
+   "y": 9,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 2,
+   "y": 12,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 2,
+   "y": 13,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 3,
+   "y": 12,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 3,
+   "y": 13,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 2,
+   "y": 14,
+   "name": "assembling-machine-2",
+   "recipe": "iron-gear-wheel"
+  },
+  {
+   "x": 3,
+   "y": 17,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 7,
+   "y": 12,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 7,
+   "y": 13,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 8,
+   "y": 12,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 8,
+   "y": 13,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 7,
+   "y": 14,
+   "name": "assembling-machine-2",
+   "recipe": "iron-gear-wheel"
+  },
+  {
+   "x": 8,
+   "y": 17,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 12,
+   "y": 12,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 12,
+   "y": 13,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 13,
+   "y": 12,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 13,
+   "y": 13,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 12,
+   "y": 14,
+   "name": "assembling-machine-2",
+   "recipe": "iron-gear-wheel"
+  },
+  {
+   "x": 13,
+   "y": 17,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 17,
+   "y": 12,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 17,
+   "y": 13,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 18,
+   "y": 12,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 18,
+   "y": 13,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 17,
+   "y": 14,
+   "name": "assembling-machine-2",
+   "recipe": "iron-gear-wheel"
+  },
+  {
+   "x": 18,
+   "y": 17,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 22,
+   "y": 12,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 22,
+   "y": 13,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 23,
+   "y": 12,
+   "name": "infinity-chest",
+   "supply": [
+    "iron-plate"
+   ]
+  },
+  {
+   "x": 23,
+   "y": 13,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 22,
+   "y": 14,
+   "name": "assembling-machine-2",
+   "recipe": "iron-gear-wheel"
+  },
+  {
+   "x": 23,
+   "y": 17,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 3,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 4,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 5,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 6,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 7,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 9,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 10,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 11,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 12,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 13,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 14,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 15,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 16,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 17,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 18,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 19,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 20,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 21,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 22,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 23,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 24,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 25,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 26,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 27,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 28,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 29,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 30,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 31,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 32,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 33,
+   "y": 18,
+   "name": "transport-belt",
+   "dir": "E"
+  },
+  {
+   "x": 27,
+   "y": 19,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 27,
+   "y": 20,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 28,
+   "y": 19,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 28,
+   "y": 20,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 29,
+   "y": 19,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 29,
+   "y": 20,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 30,
+   "y": 19,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 30,
+   "y": 20,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 31,
+   "y": 19,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 31,
+   "y": 20,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 32,
+   "y": 19,
+   "name": "fast-inserter",
+   "dir": "N"
+  },
+  {
+   "x": 32,
+   "y": 20,
+   "name": "infinity-chest",
+   "sink": true
+  }
+ ]
+}

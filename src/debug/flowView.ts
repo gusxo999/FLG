@@ -7,6 +7,7 @@
 
 import { machineVerdictAt } from '../analysis/flow/build';
 import type { BeltCellFlow, FlowBreaks, FlowResult, MachineVerdict } from '../analysis/flow/types';
+import type { SimResult } from '../analysis/flow/simulate';
 
 const pct = (u: number) => (Number.isNaN(u) ? '  ?' : `${Math.round(u * 100)}%`.padStart(4));
 const rate = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : '∞');
@@ -134,4 +135,64 @@ export function renderAt(r: FlowResult, x: number, y: number): string {
   const v = machineVerdictAt(r, x, y);
   if (v) return renderMachine(v);
   return `(${x},${y}) 는 벨트도 머신도 아니다`;
+}
+
+/**
+ * 시간을 따라 셈한 가동률(`analysis/flow/simulate`)을 지금 가동률 검사와 머신마다 나란히 — 둘이 어디서 갈리나를 보려고(계획 `가동률-검사-시간-흐름` 1 단계).
+ * *출력 가득 참* · *재료 없음* 은 마지막 창에서 그 까닭으로 선 몫이고, 창은 처음 돌기 시작한 뒤 창마다의 가동률이다.
+ */
+export function renderTime(sim: SimResult, steady: FlowResult): string {
+  const s = sim.summary;
+  const out = [
+    `시간 셈(${sim.unit === 'items' ? '낱개' : '양'}) — ${sim.seconds}초까지 · 창 ${sim.window}초 · ${sim.settled ? '자리 잡음' : '**자리 안 잡음** — 마지막 창의 값'}`
+      + ` · ${s.total}대 · 100% ${s.full} · 미달 ${s.short} · 판정불가 ${s.unknown}`,
+    '  머신       레시피                 지금 검사  시간 셈  출력 가득 참  재료 없음  창마다',
+  ];
+  for (const m of sim.machines) {
+    const v = steady.machines.find((x) => x.x === m.x && x.y === m.y);
+    const pct1 = (u: number) => (Number.isNaN(u) ? '?' : `${(u * 100).toFixed(1)}%`);
+    const mark = m.state === 'short' ? '✗' : m.state === 'unknown' ? '?' : ' ';
+    const differs = v && !Number.isNaN(v.u) && !Number.isNaN(m.u) && Math.abs(v.u - m.u) >= 0.001 ? ' ←' : '';
+    out.push(
+      `${mark} (${m.x},${m.y})`.padEnd(11)
+      + `${(m.recipe ?? m.entityName ?? '?').padEnd(22)} ${pct1(v?.u ?? NaN).padStart(8)} ${pct1(m.u).padStart(8)}`
+      + `${`${Math.round(m.outputFull * 100)}%`.padStart(13)}${`${Math.round(m.starved * 100)}%`.padStart(11)}  `
+      + m.timeline.map((u) => (u >= 0.9995 ? '100' : (u * 100).toFixed(1))).join(' ')
+      + differs
+      + (m.assumedFluid ? '  [유체는 늘 있다고 놓음]' : ''),
+    );
+  }
+  if (sim.chests.length) {
+    out.push('받는 상자(마지막 창)');
+    for (const c of sim.chests) out.push(`  (${c.x},${c.y}) ${c.received.map((r) => `${r.item} ${rate(r.rate)}/s`).join(' · ')}`);
+  }
+  out.push('← 지금 검사와 0.1%p 넘게 갈린 머신');
+  return out.join('\n');
+}
+
+/**
+ * 세 셈을 머신마다 한 표로 — 지금 검사 · 양으로 시간 셈 · 낱개로 시간 셈. 낱개 플래그가 정말 다른 답을 내나를 보려고(사용자 2026-11-05).
+ */
+export function renderCompare(steady: FlowResult, amount: SimResult, items: SimResult): string {
+  const pct1 = (u: number | undefined) => (u === undefined || Number.isNaN(u) ? '?' : `${(u * 100).toFixed(1)}%`);
+  const settle = (r: SimResult) => `${r.seconds}초${r.settled ? '' : ' · 자리 안 잡음'}`;
+  const out = [
+    `세 셈 — 양 ${settle(amount)} · 낱개 ${settle(items)} · 창 ${amount.window}초`,
+    '  머신       레시피                 지금 검사      양    낱개   (양 출력 가득 참 · 재료 없음 / 낱개)',
+  ];
+  for (const m of amount.machines) {
+    const v = steady.machines.find((x) => x.x === m.x && x.y === m.y);
+    const i = items.machines.find((x) => x.x === m.x && x.y === m.y);
+    const us = [v?.u, m.u, i?.u].filter((u): u is number => u !== undefined && !Number.isNaN(u));
+    const differs = us.length > 1 && Math.max(...us) - Math.min(...us) >= 0.001 ? ' ←' : '';
+    const why = (r: { outputFull: number; starved: number } | undefined) =>
+      r ? `${Math.round(r.outputFull * 100)}% · ${Math.round(r.starved * 100)}%` : '?';
+    out.push(
+      `  (${m.x},${m.y})`.padEnd(11)
+      + `${(m.recipe ?? m.entityName ?? '?').padEnd(22)} ${pct1(v?.u).padStart(8)} ${pct1(m.u).padStart(7)} ${pct1(i?.u).padStart(7)}`
+      + `   (${why(m)} / ${why(i)})${differs}`,
+    );
+  }
+  out.push('← 세 셈이 0.1%p 넘게 갈린 머신');
+  return out.join('\n');
 }
