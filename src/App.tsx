@@ -12,6 +12,7 @@ import AutoLayoutSidebar from './UI/components/AutoLayoutModal';
 import ModuleInfoPanel from './UI/components/ModuleInfoPanel';
 import FlowSummary from './UI/components/flow/FlowSummary';
 import SimPlayer from './UI/components/flow/SimPlayer';
+import SimRelationPanel from './UI/components/flow/SimRelationPanel';
 import LayoutLinkBar from './UI/components/LayoutLinkBar';
 import CellNoteList from './UI/components/CellNoteList';
 import { CellNoteModal } from './UI/components/CellNotePanel';
@@ -147,6 +148,7 @@ export default function App() {
           <GridCanvas />
           <FlowSummary />
           <SimPlayer />
+          <SimRelationPanel />
           <CellNoteList />
           <ModuleInfoPanel />
           <Tutorial />

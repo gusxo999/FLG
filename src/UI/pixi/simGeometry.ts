@@ -8,9 +8,12 @@
  *  곡선 칸   유입이 옆 하나뿐인 칸(belt-lane-semantics ⑥ — 지하벨트 칸은 예외). 들어오는 옆 칸의 가장자리에서 앞 끝까지 사분원을 따라.
  *           안쪽 레인은 반지름 1/4, 바깥은 3/4 — 시간 셈은 두 레인을 같은 길이로 셈한다(움직임.md §2 의 4).
  *  땅속 칸   시간 셈이 끼운 땅속 레인(움직임.md §2.1) — 입구 방향의 곧은 칸.
+ *  머신      완성된 물건 — 가운데 칸에 4 × 4 까지 점 하나에 하나(`productDots`).
+ *  관계      마우스를 올린 머신 + 바로 위 부모 + 바로 아래 자식과 그것을 감싸는 사각형(`relationGroup`).
  */
 
-import type { FlowSim } from '../../analysis/flow/simulate';
+import type { MachineRelations } from '../../analysis/flow/relations';
+import type { FlowSim, MachineSim } from '../../analysis/flow/simulate';
 import type { LaneSide } from '../../analysis/flow/types';
 import { EntityType, type Direction, type LayoutGrid } from '../../types/layout';
 
@@ -86,4 +89,68 @@ export function lanePoint(gm: LaneGeom, p: number, offset = ITEM_OFFSET): { x: n
 /** 지하벨트 칸에서 p 가 덮개 밑인가 */
 export function underCover(gm: LaneGeom, p: number): boolean {
   return gm.cover === 'front' ? p > 0.5 : gm.cover === 'back' ? p < 0.5 : false;
+}
+
+/** 머신 가운데 칸에 그리는 완성된 물건의 줄 수 · 칸 수 — 4 × 4 = 16 까지(사용자 2026-11-06) */
+export const PRODUCT_GRID = 4;
+
+export interface ProductDot {
+  x: number;
+  y: number;
+  /** 시간 셈의 품목 번호 */
+  item: number;
+  /** 제작 칸에 든 끝난 한 벌(`holding` — 출력이 차서 못 옮겼다). 아니면 출력 칸(팔이 집어 갈 것) */
+  held: boolean;
+}
+
+/**
+ * 낱개 셈에서 머신 안의 완성된 물건 — 출력 칸(`outputs`)을 산출 차례로, 그다음 제작 칸에 든 한 벌. 머신 가운데 칸(2 × 2 처럼 가운데가
+ * 칸의 경계면 가운데에 걸친 한 칸)에 왼쪽 위부터 줄마다 넷씩, 16 까지 점 하나에 하나. 넘는 수는 `more` — 화면에 *+more* 로 쓴다.
+ */
+export function productDots(node: { x: number; y: number; w: number; h: number }, ms: MachineSim): { dots: ProductDot[]; more: number } {
+  const cap = PRODUCT_GRID * PRODUCT_GRID;
+  const x0 = node.x + node.w / 2 - 0.5, y0 = node.y + node.h / 2 - 0.5;
+  const dots: ProductDot[] = [];
+  let total = 0;
+  const add = (item: number, n: number, held: boolean) => {
+    total += n;
+    for (let k = 0; k < n && dots.length < cap; k++) {
+      const j = dots.length;
+      dots.push({ x: x0 + ((j % PRODUCT_GRID) + 0.5) / PRODUCT_GRID, y: y0 + (Math.floor(j / PRODUCT_GRID) + 0.5) / PRODUCT_GRID, item, held });
+    }
+  };
+  for (const p of ms.prod) add(p.i, Math.round(ms.outputs[p.i]), false);
+  if (ms.holding) for (const p of ms.prod) add(p.i, Math.round(p.per), true);
+  return { dots, more: total - dots.length };
+}
+
+/** 관계를 감싸는 사각형이 머신 밖으로 나온 몫(칸) — 테두리가 머신 가장자리와 겹치지 않게 */
+export const GROUP_PAD = 0.2;
+
+export interface GroupRow {
+  /** 머신 번호(`sim.g.machines`) */
+  m: number;
+  role: 'parent' | 'self' | 'child';
+}
+
+type Box = { x: number; y: number; w: number; h: number };
+
+/**
+ * 마우스를 올린 머신의 관계(계획 움직임.md §9.6) — 줄은 부모 · 그 머신 · 자식 차례(부모와 자식은 각각 위 → 아래 · 왼쪽 → 오른쪽).
+ * 줄의 차례가 캔버스의 번호다. `box` 는 줄의 머신을 다 감싸는 사각형(`GROUP_PAD` 만큼 밖으로) — 그 안에 관계가 아닌 머신이
+ * 들 수 있어 번호로 가른다.
+ */
+export function relationGroup(rel: readonly MachineRelations[], machines: readonly Box[], m: number): { rows: GroupRow[]; box: Box } {
+  const order = (ms: Iterable<number>) => [...ms].sort((a, b) => machines[a].y - machines[b].y || machines[a].x - machines[b].x);
+  const rows: GroupRow[] = [];
+  const seen = new Set<number>([m]);
+  for (const k of order(rel[m].parents.keys())) if (!seen.has(k)) { seen.add(k); rows.push({ m: k, role: 'parent' }); }
+  rows.push({ m, role: 'self' });
+  for (const k of order(rel[m].children.keys())) if (!seen.has(k)) { seen.add(k); rows.push({ m: k, role: 'child' }); }
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  for (const r of rows) {
+    const b = machines[r.m];
+    x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.w); y2 = Math.max(y2, b.y + b.h);
+  }
+  return { rows, box: { x: x1 - GROUP_PAD, y: y1 - GROUP_PAD, w: x2 - x1 + 2 * GROUP_PAD, h: y2 - y1 + 2 * GROUP_PAD } };
 }

@@ -2,7 +2,8 @@
  * 움직임(애니메이션)의 캔버스 그림 — 계획 `tempPlanDocs/가동률-검사-시간-흐름/움직임.md` §3.3.
  *
  * **시간 셈의 상태를 그대로 그린다.** 걸음 사이를 지어내 메우지 않고, 셈에 없는 것을 그리지 않는다(움직임.md §1).
- * 점 하나는 레인 위 물건 하나(`lanePos`), 인서터 칸의 점은 그 팔이 든 물건(`armHand`), 막대는 제작 진행(`progress`)이다.
+ * 점 하나는 레인 위 물건 하나(`lanePos`), 인서터 칸의 점은 그 팔이 든 물건(`armHand`), 막대는 제작 진행(`progress`),
+ * 머신 가운데 칸의 점은 완성된 물건(`outputs` · `holding`)이다.
  * 양으로 셈할 때는 점을 그리지 않고 레인을 담긴 양만큼 진하게 칠한다 — 낱개가 아닌데 점을 그리면 낱개로 읽힌다.
  *
  * 그리드 그림(`renderGrid`)과 따로 된 층에 프레임마다 다시 그린다 — 그리드 전체를 걸음마다 다시 그리지 않게.
@@ -10,8 +11,8 @@
 
 import * as PIXI from 'pixi.js';
 import { t } from '../i18n/index';
-import { FLASH_SECONDS, type SimPlayer } from '../store/simPlayerStore';
-import { ARROW_OFFSET, lanePoint, underCover } from './simGeometry';
+import { FLASH_SECONDS, useSimPlayerStore, type SimPlayer } from '../store/simPlayerStore';
+import { ARROW_OFFSET, lanePoint, PRODUCT_GRID, productDots, relationGroup, underCover } from './simGeometry';
 
 /** 품목마다 점의 색 — 시간 셈의 품목 번호 순. 조작 줄의 범례도 이것을 쓴다 */
 export const SIM_ITEM_COLORS = [0xffd166, 0x4cc9f0, 0xef476f, 0x06d6a0, 0xf78c6b, 0xc77dff, 0x90be6d, 0xf1f5f9] as const;
@@ -19,8 +20,10 @@ export const simItemColor = (i: number): number => SIM_ITEM_COLORS[((i % SIM_ITE
 
 const ARROW_MOVING = 0xf8fafc;
 const ARROW_STOPPED = 0x94a3b8;
-const STATUS_COLOR = { work: 0x34d399, outputFull: 0xfbbf24, starved: 0xf87171 } as const;
-const STATUS_KEY = { work: 'flow.play.work', outputFull: 'flow.sim.outputFull', starved: 'flow.sim.starved' } as const;
+export const STATUS_COLOR = { work: 0x34d399, outputFull: 0xfbbf24, starved: 0xf87171 } as const;
+/** 관계를 감싸는 사각형 · 줄 번호 — 칸 설명(하늘색) · 품목 점과 겹치지 않는 흰색 */
+const GROUP_COLOR = 0xf8fafc;
+export const STATUS_KEY = { work: 'flow.play.work', outputFull: 'flow.sim.outputFull', starved: 'flow.sim.starved' } as const;
 
 export interface SimView {
   scaledTile: number;
@@ -37,13 +40,15 @@ export interface SimView {
 interface Layer {
   gfx: PIXI.Graphics;
   texts: PIXI.Text[];
+  /** 글마다 지금 테두리 두께 — 바뀔 때만 스타일을 고친다 */
+  outlines: number[];
 }
 const layers = new WeakMap<PIXI.Container, Layer>();
 
 function layerOf(c: PIXI.Container): Layer {
   let l = layers.get(c);
   if (!l) {
-    l = { gfx: new PIXI.Graphics(), texts: [] };
+    l = { gfx: new PIXI.Graphics(), texts: [], outlines: [] };
     c.addChild(l.gfx);
     layers.set(c, l);
   }
@@ -59,10 +64,10 @@ export function clearSimLayer(c: PIXI.Container): void {
 }
 
 export function drawSimFrame(c: PIXI.Container, p: SimPlayer, v: SimView): void {
-  const { gfx, texts } = layerOf(c);
+  const { gfx, texts, outlines } = layerOf(c);
   gfx.clear();
   let nText = 0;
-  const text = (s: string, x: number, y: number, size: number, color: number) => {
+  const text = (s: string, x: number, y: number, size: number, color: number, outline = true) => {
     let tx = texts[nText];
     if (!tx) {
       tx = new PIXI.Text({ text: '', style: { fontSize: 10, fill: 0xffffff, fontWeight: 'bold', stroke: { color: 0x000000, width: 3 } } });
@@ -75,6 +80,11 @@ export function drawSimFrame(c: PIXI.Container, p: SimPlayer, v: SimView): void 
     if (tx.text !== s) tx.text = s;
     if (tx.style.fontSize !== size) tx.style.fontSize = size;
     if (tx.style.fill !== color) tx.style.fill = color;
+    const sw = outline ? 3 : 0;
+    if (outlines[nText - 1] !== sw) {
+      tx.style.stroke = { color: 0x000000, width: sw };
+      outlines[nText - 1] = sw;
+    }
     tx.position.set(x, y);
   };
 
@@ -173,6 +183,27 @@ export function drawSimFrame(c: PIXI.Container, p: SimPlayer, v: SimView): void 
     if (frac > 0) gfx.rect(bx, by, bw * frac, bh).fill({ color: STATUS_COLOR[ms.status === 'starved' ? 'work' : ms.status] });
     gfx.rect(bx, by, bw, bh).stroke({ width: 1, color: 0x000000, alpha: 0.8 });
     if (showText) text(t(STATUS_KEY[ms.status]), px(node.x + node.w / 2), py(node.y + 0.42), fontPx, STATUS_COLOR[ms.status]);
+
+    // 완성된 물건 — 가운데 칸에 4 × 4 까지 점 하나에 하나 · 넘으면 +나머지(사용자 2026-11-06). 속 찬 점은 출력 칸,
+    // 속 빈 점은 제작 칸에 든 끝난 한 벌(출력이 차서 못 옮겼다 — 벨트의 멈춘 화살표처럼 모양으로 가른다).
+    // 양이면 점 대신 담긴 양을 쓴다 — 낱개가 아닌데 점을 그리면 낱개로 읽힌다.
+    if (items) {
+      const { dots, more } = productDots(node, ms);
+      const r = (T / PRODUCT_GRID) * 0.36;
+      for (const d of dots) {
+        if (d.held) {
+          gfx.circle(px(d.x), py(d.y), r).stroke({ width: Math.max(2, T * 0.045), color: 0x000000, alpha: 0.7 });
+          gfx.circle(px(d.x), py(d.y), r).stroke({ width: Math.max(1, T * 0.022), color: simItemColor(d.item) });
+        } else {
+          gfx.circle(px(d.x), py(d.y), r).fill({ color: simItemColor(d.item) }).stroke({ width: Math.max(1, T * 0.02), color: 0x000000, alpha: 0.6 });
+        }
+      }
+      if (more > 0 && showText) text(`+${more}`, px(node.x + node.w / 2), py(node.y + node.h / 2 + 0.68), fontPx, 0xffffff);
+    } else if (showText) {
+      let done = 0;
+      for (const pr of ms.prod) done += ms.outputs[pr.i] + (ms.holding ? pr.per : 0);
+      if (done > 1e-6) text(done.toFixed(1), px(node.x + node.w / 2), py(node.y + node.h / 2), fontPx, 0xffffff);
+    }
   });
 
   // ── 중계 상자 — 든 수
@@ -182,6 +213,23 @@ export function drawSimFrame(c: PIXI.Container, p: SimPlayer, v: SimView): void 
       let n = 0;
       for (let i = 0; i < I; i++) n += sim.chestStock[ci * I + i];
       if (n > 1e-6) text(items ? String(Math.round(n)) : n.toFixed(1), px(ch.x + 0.5), py(ch.y + 0.5), fontPx, 0xffffff);
+    });
+  }
+
+  // ── 마우스를 올린 머신의 관계 — 그 머신 + 바로 위 부모 + 바로 아래 자식을 감싸는 사각형 · 머신마다 옆 창의 줄 번호(움직임.md §9.6).
+  //    사각형 안에 관계가 아닌 머신이 들 수 있어 번호가 관계를 가른다. 올린 머신은 테두리를 한 겹 더.
+  const hover = useSimPlayerStore.getState().hover;
+  if (hover !== null && hover < sim.g.machines.length) {
+    const { rows, box } = relationGroup(p.rel, sim.g.machines, hover);
+    gfx.rect(px(box.x), py(box.y), box.w * T, box.h * T).stroke({ width: Math.max(4, T * 0.12), color: 0x000000, alpha: 0.55 });
+    gfx.rect(px(box.x), py(box.y), box.w * T, box.h * T).stroke({ width: Math.max(2, T * 0.06), color: GROUP_COLOR, alpha: 0.95 });
+    const self = sim.g.machines[hover];
+    gfx.rect(px(self.x), py(self.y), self.w * T, self.h * T).stroke({ width: Math.max(2, T * 0.07), color: GROUP_COLOR, alpha: 0.9 });
+    const badge = Math.max(16, T * 0.5);
+    rows.forEach((r, k) => {
+      const n = sim.g.machines[r.m];
+      gfx.rect(px(n.x), py(n.y), badge, badge).fill({ color: GROUP_COLOR, alpha: 0.95 }).stroke({ width: 1, color: 0x000000, alpha: 0.8 });
+      text(String(k + 1), px(n.x) + badge / 2, py(n.y) + badge / 2, Math.floor(badge * 0.72), 0x0f172a, false);
     });
   }
 

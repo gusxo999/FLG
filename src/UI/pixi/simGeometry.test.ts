@@ -3,9 +3,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { cellsOfPlacements, gridFromPayload, prototypesOf, type LayoutLinkPayload, type Placement } from '../../layoutLink/codec';
-import { FlowSim } from '../../analysis/flow/simulate';
+import { FlowSim, type MachineSim } from '../../analysis/flow/simulate';
 import type { Entity } from '../../types/gameData';
-import { ARROW_OFFSET, ITEM_OFFSET, lanePoint, laneGeoms, underCover, type LaneGeom } from './simGeometry';
+import type { MachineRelations } from '../../analysis/flow/relations';
+import { ARROW_OFFSET, GROUP_PAD, ITEM_OFFSET, lanePoint, laneGeoms, productDots, relationGroup, underCover, type LaneGeom } from './simGeometry';
 import kitRaw from '../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw';
 
 const g = (o: Partial<LaneGeom>): LaneGeom => ({ x: 0, y: 0, dir: 0, side: 'left', turnFrom: null, hidden: false, cover: null, ...o });
@@ -94,5 +95,60 @@ describe('그리드에서 — 곡선 · 땅속 칸 · 덮개', () => {
     const entrance = geo.find((x) => x.x === 3)!, exit = geo.find((x) => x.x === 7)!;
     expect([entrance.cover, exit.cover]).toEqual(['front', 'back']);
     expect([underCover(entrance, 0.75), underCover(entrance, 0.25), underCover(exit, 0.25)]).toEqual([true, false, true]);
+  });
+});
+
+describe('머신 안의 완성된 물건 — 가운데 칸에 4 × 4 까지 · 넘으면 +나머지', () => {
+  const ms = (o: { prod: { i: number; per: number }[]; outputs: number[]; holding?: boolean }) =>
+    ({ prod: o.prod, outputs: Float64Array.from(o.outputs), holding: o.holding ?? false }) as unknown as MachineSim;
+
+  it('3 × 3 머신(10,20) — 가운데 칸(11,21)의 왼쪽 위부터 줄마다 넷', () => {
+    const { dots, more } = productDots({ x: 10, y: 20, w: 3, h: 3 }, ms({ prod: [{ i: 0, per: 1 }], outputs: [6] }));
+    expect(more).toBe(0);
+    expect(dots).toHaveLength(6);
+    near(dots[0], 11.125, 21.125);
+    near(dots[3], 11.875, 21.125);
+    near(dots[4], 11.125, 21.375);
+  });
+
+  it('2 × 2 머신 — 가운데가 칸 경계라 한 칸을 가운데에 걸친다', () => {
+    const { dots } = productDots({ x: 0, y: 0, w: 2, h: 2 }, ms({ prod: [{ i: 0, per: 1 }], outputs: [1] }));
+    near(dots[0], 0.625, 0.625);
+  });
+
+  it('출력 칸 다음에 제작 칸에 든 한 벌 — 산출 차례로', () => {
+    const { dots } = productDots({ x: 0, y: 0, w: 3, h: 3 },
+      ms({ prod: [{ i: 2, per: 1 }, { i: 5, per: 2 }], outputs: [0, 0, 2, 0, 0, 3], holding: true }));
+    expect(dots.map((d) => `${d.item}${d.held ? '*' : ''}`)).toEqual(['2', '2', '5', '5', '5', '2*', '5*', '5*']);
+  });
+
+  it('16 을 넘으면 점은 16 · 나머지는 more', () => {
+    const { dots, more } = productDots({ x: 0, y: 0, w: 3, h: 3 }, ms({ prod: [{ i: 0, per: 10 }], outputs: [20], holding: true }));
+    expect(dots).toHaveLength(16);
+    expect(more).toBe(14);
+    near(dots[15], 1.875, 1.875);
+  });
+});
+
+describe('관계 — 부모 · 그 머신 · 자식 차례와 감싸는 사각형', () => {
+  // 0 부모(20,3) · 1 ~ 3 자식 · 4 관계 없는 머신
+  const machines = [
+    { x: 20, y: 3, w: 3, h: 3 }, { x: 4, y: 6, w: 3, h: 3 }, { x: 4, y: 0, w: 3, h: 3 }, { x: 4, y: 3, w: 3, h: 3 }, { x: 20, y: 0, w: 3, h: 3 },
+  ];
+  const r = (children: number[], parents: number[]): MachineRelations => ({
+    children: new Map(children.map((c) => [c, new Set(['x'])])), parents: new Map(parents.map((c) => [c, new Set(['x'])])), external: new Set(),
+  });
+  const rel = [r([1, 2, 3], []), r([], [0]), r([], [0]), r([], [0]), r([], [])];
+
+  it('부모에 올리면 그 머신 다음 자식이 위에서 아래로', () => {
+    const { rows, box } = relationGroup(rel, machines, 0);
+    expect(rows).toEqual([{ m: 0, role: 'self' }, { m: 2, role: 'child' }, { m: 3, role: 'child' }, { m: 1, role: 'child' }]);
+    expect(box).toEqual({ x: 4 - GROUP_PAD, y: -GROUP_PAD, w: 19 + 2 * GROUP_PAD, h: 9 + 2 * GROUP_PAD });
+  });
+  it('자식에 올리면 부모가 먼저', () => {
+    expect(relationGroup(rel, machines, 3).rows).toEqual([{ m: 0, role: 'parent' }, { m: 3, role: 'self' }]);
+  });
+  it('관계가 없으면 그 머신 하나', () => {
+    expect(relationGroup(rel, machines, 4).rows).toEqual([{ m: 4, role: 'self' }]);
   });
 });

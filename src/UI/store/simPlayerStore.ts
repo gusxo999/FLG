@@ -9,8 +9,9 @@
  */
 
 import { create } from 'zustand';
+import { machineRelations, type MachineRelations } from '../../analysis/flow/relations';
 import { FlowSim, TICKS_PER_SECOND } from '../../analysis/flow/simulate';
-import { laneGeoms, type LaneGeom } from '../pixi/simGeometry';
+import { laneGeoms, relationGroup, type LaneGeom } from '../pixi/simGeometry';
 import { flowInputs, sameKey, simUnit } from './flowStore';
 
 /** 빠르기 — 1/10 · 1/4 배는 물건이 하나씩 올라가는 것을 보려고(사용자 2026-11-06) */
@@ -38,6 +39,8 @@ export interface SimPlayer {
   dropFlash: Float64Array;
   /** 프레임마다 생기는 걸음의 소수 몫 */
   carry: number;
+  /** 머신마다 자식 · 부모 · 바깥 공급(`sim.g.machines` 와 같은 번호) — 마우스를 올린 머신의 관계(움직임.md §9.6) */
+  rel: MachineRelations[];
 }
 
 let player: SimPlayer | null = null;
@@ -55,7 +58,7 @@ function newPlayer(): SimPlayer {
   sim.lanes.forEach((ln, l) => { arrowSpeed[l] = Number.isFinite(ln.cap) ? ln.cap / 4 : UNKNOWN_ARROW_SPEED; });
   return {
     sim, key, geo: laneGeoms(sim, grid), phase: new Float64Array(L), arrowSpeed,
-    armFlash: new Float64Array(sim.g.arms.length), dropFlash: new Float64Array(L), carry: 0,
+    armFlash: new Float64Array(sim.g.arms.length), dropFlash: new Float64Array(L), carry: 0, rel: machineRelations(sim.g),
   };
 }
 
@@ -74,6 +77,8 @@ interface SimPlayerState {
   tick: number;
   /** 지난 프레임의 실제 빠르기 — 걸음이 밀리면 `speed` 보다 낮다 */
   realSpeed: number;
+  /** 마우스를 올린 머신(`sim.g.machines` 번호) — 그 머신 + 바로 위 부모 + 바로 아래 자식을 감싸 보이고 옆 창에 적는다 */
+  hover: number | null;
   openPlayer: () => void;
   close: () => void;
   setPlaying: (v: boolean) => void;
@@ -92,13 +97,14 @@ export const useSimPlayerStore = create<SimPlayerState>()((set, get) => ({
   speed: 1,
   tick: 0,
   realSpeed: 0,
+  hover: null,
   openPlayer: () => {
     player = newPlayer();
-    set({ open: true, playing: false, tick: 0, realSpeed: 0 });
+    set({ open: true, playing: false, tick: 0, realSpeed: 0, hover: null });
   },
   close: () => {
     player = null;
-    set({ open: false, playing: false, tick: 0, realSpeed: 0 });
+    set({ open: false, playing: false, tick: 0, realSpeed: 0, hover: null });
   },
   setPlaying: (playing) => set({ playing }),
   setSpeed: (speed) => set({ speed }),
@@ -111,7 +117,7 @@ export const useSimPlayerStore = create<SimPlayerState>()((set, get) => ({
   reset: () => {
     if (!get().open) return;
     player = newPlayer();
-    set({ playing: false, tick: 0, realSpeed: 0 });
+    set({ playing: false, tick: 0, realSpeed: 0, hover: null });
   },
   seek: (seconds) => {
     if (!get().open) return;
@@ -124,6 +130,36 @@ export const useSimPlayerStore = create<SimPlayerState>()((set, get) => ({
     set({ playing: false, tick: tickOf() });
   },
 }));
+
+/** 관계 창의 표시 — 캔버스를 벗어나 이 창으로 들어갔으면 관계를 풀지 않는다(창을 굴려 읽게 — 움직임.md §9.6) */
+export const RELATION_PANEL_ATTR = 'data-sim-relation-panel';
+
+export function inRelationPanel(t: EventTarget | null): boolean {
+  return t instanceof Element && t.closest(`[${RELATION_PANEL_ATTR}]`) !== null;
+}
+
+export function clearHover(): void {
+  if (useSimPlayerStore.getState().hover !== null) useSimPlayerStore.setState({ hover: null });
+}
+
+/**
+ * 마우스가 그리드 좌표(칸 단위 · 소수)에 있다 — 지금 관계를 감싸는 사각형 안이면 **안의 머신과 상관없이** 그대로, 밖이면
+ * 머신 위일 때 그 머신 · 아니면 없다. 사각형 안의 다른 머신이 관계를 바꾸면 창으로 가는 길이 머신에 막혀 창을 못 굴린다
+ * (사용자 2026-11-06). 다른 머신으로 바꾸려면 사각형 밖으로 한 번 나간다. 캔버스를 벗어나면 `clearHover` — 관계 창으로
+ * 들어갔을 때는 빼고.
+ */
+export function hoverAt(gx: number, gy: number): void {
+  const st = useSimPlayerStore.getState();
+  if (!player) return;
+  const { machines } = player.sim.g;
+  if (st.hover !== null) {
+    const { box } = relationGroup(player.rel, machines, st.hover);
+    if (gx >= box.x && gx < box.x + box.w && gy >= box.y && gy < box.y + box.h) return;
+  }
+  const m = machines.findIndex((n) => gx >= n.x && gx < n.x + n.w && gy >= n.y && gy < n.y + n.h);
+  const next = m < 0 ? null : m;
+  if (next !== st.hover) useSimPlayerStore.setState({ hover: next });
+}
 
 /** 걸음을 돌리며 이 프레임의 보는 칸을 모은다 — 화살표는 움직인 걸음의 몫만큼 흐르고, 옮긴 팔 · 놓은 자리는 밝힌다 */
 function runSteps(p: SimPlayer, steps: number, dtSec = steps / TICKS_PER_SECOND, budgetMs = Infinity): number {

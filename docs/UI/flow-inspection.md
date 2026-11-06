@@ -63,7 +63,11 @@ tags: [visualization]
 같은 줄의 **움직임** 단추는 시간 셈을 캔버스에서 한 걸음씩 돌린다(조작 줄은 캔버스 아래 가운데 —
 [SimPlayer](../../src/UI/components/flow/SimPlayer.tsx) · 그림은 [pixi-draw-sim](../../src/UI/pixi/pixi-draw-sim.ts)).
 그리는 것은 시간 셈의 상태 그대로다 — 낱개면 물건 점, 양이면 레인의 진하기 · 레인마다 화살표(움직이면 흐르고
-멈추면 윤곽으로 선다) · 인서터가 든 물건 · 머신의 진행 막대와 상태. 게임과 다르게 보이는 곳은 조작 줄의
+멈추면 윤곽으로 선다) · 인서터가 든 물건 · 머신의 진행 막대와 상태 · 머신 안의 완성된 물건. 움직임 중에 머신에 마우스를
+올리면 그 머신 + 바로 위 부모 + 바로 아래 자식을 감싸는 사각형과 머신마다 번호가 뜨고, 사각형 옆 창
+([SimRelationPanel](../../src/UI/components/flow/SimRelationPanel.tsx))에 머신마다 상태 · 제작 진행 · 재료(넣기 한도까지의
+막대 · 한 벌 눈금) · 산출이 걸음마다 나온다 — 관계는 그리드에서 낸다([relations](../../src/analysis/flow/relations.ts)).
+게임과 다르게 보이는 곳은 조작 줄의
 *게임과 다른 곳* 에 적었다. 설계와 까닭은 `tempPlanDocs/가동률-검사-시간-흐름/움직임.md`.
 
 ### 2.2 정보 모달의 흐름 섹션 — [FlowSection](../../src/UI/components/flow/FlowSection.tsx)

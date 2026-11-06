@@ -46,7 +46,7 @@ import { overlayView, useAutoLayoutRunStore } from '../store/autoLayoutRunStore'
 import { isBeltLike } from '../../analysis/flow/graph';
 import { useFlowStore } from '../store/flowStore';
 import { useWizardStore } from '../store/wizardStore';
-import { advanceFrame, currentPlayer, useSimPlayerStore } from '../store/simPlayerStore';
+import { advanceFrame, clearHover, currentPlayer, hoverAt, inRelationPanel, useSimPlayerStore } from '../store/simPlayerStore';
 import { clearSimLayer, drawSimFrame } from './pixi-draw-sim';
 
 // ---------------------------------------------------------------------------
@@ -143,6 +143,13 @@ function handlePointerDown(e: PointerEvent) {
 function handlePointerMove(e: PointerEvent) {
   const { cx, cy } = getCanvasCoords(e);
   inputState.lastCanvasPos = { cx, cy };
+
+  // 움직임 — 머신 위에 마우스를 올리면 그 머신 + 바로 위 부모 + 바로 아래 자식(움직임.md §9.6). 다른 hover 와 함께 돈다.
+  if (!inputState.isDragging && currentPlayer()) {
+    const { viewport, tileSize } = useLayoutStore.getState();
+    const s = tileSize * viewport.zoom;
+    hoverAt((cx - viewport.offsetX) / s, (cy - viewport.offsetY) / s);
+  }
 
   // 모듈 hover (모드 무관, 팬 중 제외) — 이름표 위든 모듈 본체 위든 같은 모듈 키를
   // active 로 잡아 강조(테두리+포트)를 통일한다. 이름표 위에서만 커서 pointer + 다른
@@ -300,8 +307,10 @@ function handlePointerUp() {
   }
 }
 
-function handlePointerLeave() {
+function handlePointerLeave(e: PointerEvent) {
   inputState.isDragging = false;
+  // 관계 창으로 들어갔으면 관계를 그대로 둔다 — 창을 굴려 읽는다(움직임.md §9.6)
+  if (!inRelationPanel(e.relatedTarget)) clearHover();
   if (placementDrag.active) {
     placementDrag.active        = false;
     placementDrag.lastPlacedCell = null;
