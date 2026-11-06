@@ -1,4 +1,4 @@
-> 상태: **진행 중 — 2 단계까지 지었다**(2026-11-05 · 양 · 낱개 · 팔이 들고 있다 · 세 셈 견줌 — 정답 판 여섯이 두 단위 다 게임과 같다). 결과는 계획서 §10 · §11. 다음은 3 단계(움직임). 계획서는 [가동률-검사-시간-흐름.md](가동률-검사-시간-흐름.md).
+> 상태: **진행 중 — 2 단계까지 지었고, 앱에 낱개 단추를 달았다**(2026-11-05 · 11-06 — 정답 판 여섯이 두 단위 다 게임과 같다). 결과는 계획서 §10 · §11 · §12. 다음은 3 단계(움직임) — **계획서 [움직임.md](움직임.md) 를 사용자가 보고 §8 의 물음에 답한 뒤 짓는다.** 큰 계획서는 [가동률-검사-시간-흐름.md](가동률-검사-시간-흐름.md).
 
 # 가동률 검사 — 시간을 따라 셈한다(이름 미정)
 
@@ -10,7 +10,7 @@
 
 - [docs/analysis/flow-model.md](../../docs/analysis/flow-model.md) — 지금 검사의 모델. **§3 의 *틱 단위 시뮬레이션* 기각**(이 계획이 그 결정을 어떻게 다루나는 계획서 §1) · §4 의 게임 확인 · §5 모델링하지 않는 것 · §7 알려진 결함
 - [src/analysis/CLAUDE.md](../../src/analysis/CLAUDE.md) — 그리드만 읽는다 · 화면과 콘솔은 `flowStore.currentFlow()` 로
-- 지은 것 — `src/analysis/flow/simulate.ts` · `simulate.test.ts` · CLI `flow <이름> time [--items]` · `flow <이름> compare`(`cli/commands/flow.ts`) · `src/debug/flowView.ts` 의 `renderTime` · `renderCompare`
+- 지은 것 — `src/analysis/flow/simulate.ts` · `simulate.test.ts` · CLI `flow <이름> time [--items]` · `flow <이름> compare`(`cli/commands/flow.ts`) · `src/debug/flowView.ts` 의 `renderTime` · `renderCompare` · 앱 — `src/UI/store/flowStore.ts`(낱개 플래그 · `runSim` · `freshSim`) · `FlowSummary.tsx`(칩의 *시간 셈* 줄) · `FlowSection.tsx`(정보 창의 시간 셈 칸) · 콘솔 `flg.flow.time` · `flg.flow.compare`
 - 코드 — `src/analysis/flow/graph.ts`(레인 노드 · 팔 · 머신 · 상자 · 투입 순서) · `gamedata.ts`(머신 정격 · 인서터 운반량 · 레인 상한) · `solve.ts` 머리말 · `build.ts`(`analyzeLayout` · 판정) · `src/UI/store/flowStore.ts` · `src/UI/pixi/pixi-draw-flow.ts` · `src/UI/pixi/pixi-renderer.ts` · `src/UI/components/flow/FlowSection.tsx` · `cli/commands/flow.ts` · `src/debug/flowView.ts`
 - [docs/UI/flow-inspection.md](../../docs/UI/flow-inspection.md) — 지금 결과가 화면에 어떻게 나오나 · [belt-lane-semantics](../../docs/factorio/belt-lane-semantics.md) — 레인 규칙
 - [정답-판/](정답-판/) — 게임에서 결과를 본 판 넷(블루프린트 · 놓기 파일 · 짓는 스크립트). 결과는 계획서 §6
@@ -38,3 +38,5 @@
 | 2026-11-05 | **팔은 집은 것을 놓을 때까지 들고 있다** — 손에 드는 양은 물건 하나, 한 걸음에 하나를 넘는 팔(키트 100/s)은 한 걸음 몫 | 들고 있지 않으면 걸음마다 지금 놓을 수 있는 만큼만 집어, 빈틈이 많은 쪽 팔이 몫을 더 가져갔다 — 게임의 팔은 들고 기다린다 | *"네 들고있게해주세요 진행바랍니다"* |
 | 2026-11-05 | 팔을 보는 차례는 마지막으로 집은 지 오래된 팔부터 · 출력이 막아 재료를 못 받는 것도 *출력 가득 참* · 낱개의 놓는 빈틈은 앞뒤 1/4 칸씩 *(AI — 정하고 보고 · 계획서 §11)* | 난수로만 섞으면 한 창 안에서도 쏠린다 · 사용자가 판 C 위에서 본 것이 *출력 가득 참* · 빈틈은 게임 확인 전(§8 의 5) | — |
 | 2026-11-06 | **게임 사실 — 인서터가 벨트에 물건 하나를 놓으려면 틈이 올 때까지 기다린다.** 틈의 크기는 물건 하나가 설 자리(앞뒤 1/4 칸씩)로 그대로 둔다 | 레인에서 물건이 1/4 칸 간격으로 선다(계획서 §8 의 1)에서 따라 나온다 | *"게임사실: 인서터가 벨트에 물건 하나를 놓으려면 틈이 올 때까지 기다립니다."* |
+| 2026-11-06 | 낱개 단추는 가동률 칩의 둘째 줄 *시간 셈* 에 — 단추 · *셈하기* · 결과를 함께 · 시간 셈은 *셈하기* 를 누를 때만 돈다 · 결과는 그리드 · 단위가 그대로일 때만 보인다 *(AI — 정하고 보고 · 계획서 §12)* | 단추가 바꿀 것(시간 셈의 단위)이 앱에 있어야 단추가 뜻을 갖는다. 저절로 돌리면 큰 판에서 그리드를 고칠 때마다 무거워진다. 낡은 결과를 지금 그리드의 것처럼 보이지 않는다 | *"낱개단추는 바로 착수하셔도좋습니다."* |
+| 2026-11-06 | 움직임은 **계획서를 먼저**([움직임.md](움직임.md)) — 그리는 것은 시간 셈의 상태 그대로 · 게임과 다르게 보일 자리를 미리 적는다 | 앱에 없던 기능이라 오해 없이 짓는 것이 먼저다 | *"애니메이션은 기존까지 없던 기능이라 오해없게 개발하는게 중요합니다. 어떻게 개발할지 계획서를 작성해보세요."* |
