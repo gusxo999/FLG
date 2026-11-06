@@ -84,8 +84,12 @@ export interface StepView {
   meta: StepMeta;
   /** 읽는 값이 정해졌나 — 안 정해졌으면 이 절은 걸지 않고 앞 절까지의 표가 그대로다 */
   decided: boolean;
+  /** 사람이 끈 절이다 — 값은 정해졌어도 걸지 않고 앞 절까지의 표가 그대로다(규칙의 절만 끈다 — 위저드.md §3.4) */
+  off: boolean;
   /** 이 절까지 건 절 — 정해진 것만 */
   applied: ClauseId[];
+  /** 이 절까지 가운데 사람이 꺼서 안 건 절 — 정해진 것만. 켜면 `applied` 에 든다(끄는 바람에 돌아온 후보를 가르는 데 쓴다) */
+  skipped: ClauseId[];
   /** 남는 후보가 처음 나오는 줄 수. null — 멈췄다(`stop`) */
   lineCount: number | null;
   /** 1 부터 줄 수마다 막은 절 — `lineCount` 바로 앞까지(멈췄으면 셈한 데까지) */
@@ -98,8 +102,11 @@ export interface StepView {
   stop: StepStop | null;
 }
 
-/** 날 표에서 절을 하나씩 건 표들 — `stepsOf()` 차례로 하나씩 */
-export function lineTableSteps(values: LinkValues): StepView[] {
+/** 사람이 끌 수 있는 절 — 규칙의 절. 값의 절은 위저드의 선택이 켜고 끈다(위저드.md §3.4) */
+export const SWITCHABLE: readonly ClauseId[] = ["C4", "R18"];
+
+/** 날 표에서 절을 하나씩 건 표들 — `stepsOf()` 차례로 하나씩. `off` — 사람이 끈 규칙의 절(걸지 않는다) */
+export function lineTableSteps(values: LinkValues, off: readonly ClauseId[] = []): StepView[] {
   const spec: LinkSpec | null = values.parent && values.child
     ? {
       parentCount: values.parent.count, parentRate: values.parent.rate,
@@ -110,23 +117,26 @@ export function lineTableSteps(values: LinkValues): StepView[] {
   const cap = values.lineCap ?? 0;
   const views: StepView[] = [];
   const applied: ClauseId[] = [];
+  const skipped: ClauseId[] = [];
   let stopped = false;
   for (const meta of stepsOf()) {
     const decided = isDecided(meta.id, values);
-    if (!decided) {
+    const isOff = decided && meta.id !== "FROM" && SWITCHABLE.includes(meta.id) && off.includes(meta.id);
+    if (!decided || isOff) {
+      if (isOff) skipped.push(meta.id as ClauseId);
       const prev = views[views.length - 1];
-      views.push({ ...prev, meta, decided, applied: [...applied] });
+      views.push({ ...prev, meta, decided, off: isOff, applied: [...applied], skipped: [...skipped] });
       continue;
     }
     if (meta.id !== "FROM") applied.push(meta.id);
     const cl = [...applied];
     if (stopped) {
-      views.push({ meta, decided, applied: cl, lineCount: null, history: [], table: null, stop: { kind: "blocked-before" } });
+      views.push({ meta, decided, off: false, applied: cl, skipped: [...skipped], lineCount: null, history: [], table: null, stop: { kind: "blocked-before" } });
       continue;
     }
     const v = viewOf(cl);
     if (v.stop) stopped = true;
-    views.push({ meta, decided, applied: cl, ...v });
+    views.push({ meta, decided, off: false, applied: cl, skipped: [...skipped], ...v });
   }
   return views;
 
@@ -143,7 +153,7 @@ export function lineTableSteps(values: LinkValues): StepView[] {
     return cl.filter((c) => REMOVABLE.includes(c) && standsWith(L, cl.filter((x) => x !== c)));
   }
 
-  function viewOf(cl: ClauseId[]): Omit<StepView, "meta" | "decided" | "applied"> {
+  function viewOf(cl: ClauseId[]): Omit<StepView, "meta" | "decided" | "off" | "applied" | "skipped"> {
     const none = { lineCount: null, history: [], table: null };
     if (cl.includes("C1") && cl.includes("U10") && values.child!.count * values.child!.rate < T - 1e-9) {
       return { ...none, stop: { kind: "children-short" } };

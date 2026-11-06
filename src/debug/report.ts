@@ -21,6 +21,7 @@ import { useAutoLayoutRunStore } from '../UI/store/autoLayoutRunStore';
 import { useGameDataStore } from '../UI/store/gameDataStore';
 import { useLayoutStore } from '../UI/store/layoutStore';
 import { useWizardStore } from '../UI/store/wizardStore';
+import { currentWizardDecided } from '../UI/store/wizardDecided';
 import { checkLayout, formatViolations } from './checkRules';
 import { currentView, type LayoutView } from './layoutView';
 import { formatJournal, hasScope } from './registry';
@@ -43,7 +44,9 @@ export function screenState(): string {
 
   const origins = grid.grid.cells.filter((c) => c.entityId && c.isOrigin).length;
   const panel = hasScope('autoLayoutPanel');
-  const canRun = gd.loaded && !!w.targetRecipe && w.selectedMachines.length > 0;
+  // 정한 값 — 사람이 고른 것, 안 골랐고 후보가 하나면 그 하나(화면 · 줄 표와 같은 함수)
+  const { picks } = currentWizardDecided();
+  const canRun = gd.loaded && !!w.targetRecipe && picks.machine.picked.size > 0;
 
   return [
     line('게임데이터', gd.loaded ? `loaded · 레시피 ${gd.recipes.length} · 엔티티 ${gd.entities.length}` : '없음'),
@@ -51,8 +54,9 @@ export function screenState(): string {
       + ` · undo ${grid.undoStack.length}/redo ${grid.redoStack.length}`),
     line('위저드', `${w.step} · 타깃 ${w.targetRecipe || '없음'} · ${w.countMode}`
       + (w.countMode === 'manual' ? `(${w.perTarget}/s)` : '')),
-    sub(`머신 ${w.selectedMachines.length} · 인서터 ${w.selectedInserters.length} · 벨트 ${w.selectedBelts.length}`
-      + ` · 지하벨트 ${w.selectedUndergroundBelts.length} · 파이프 ${w.selectedPipes.length}`),
+    sub(`머신 ${picks.machine.picked.size} · 인서터 ${picks.inserter.picked.size} · 벨트 ${picks.belt.picked.size}`
+      + ` · 지하벨트 ${picks.undergroundBelt.picked.size} · 파이프 ${picks.pipe.picked.size}`
+      + (Object.values(picks).some((p) => p.auto) ? ' (후보가 하나라 정해진 것 포함)' : '')),
     line('실행', `${run.status}${run.error ? ` — ${run.error}` : ''} · 적용 ${run.applied ? '됨' : '안 됨'}`),
     line('버튼', `레이아웃 생성 ${canRun ? '✓' : '✗(' + (!gd.loaded ? '게임데이터 없음' : !w.targetRecipe ? '타깃 없음' : '머신 미선택') + ')'}`
       + ` · 6단계 패널 ${panel ? '떠 있음' : '닫힘 — flg.wizard.go("review")'}`),

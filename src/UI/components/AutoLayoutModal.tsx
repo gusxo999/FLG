@@ -4,15 +4,7 @@ import { useGameDataStore } from '../store/gameDataStore';
 import type { Entity, Recipe } from '../store/gameDataStore';
 import { useCustomEditorStore } from '../store/customEditorStore';
 import { useT } from '../i18n/index';
-import {
-  expandRecipeTree,
-  flattenTree,
-  collectInternalRecipes,
-  assignMinimumCounts,
-  assignThroughputCounts,
-} from '../../autoLayout/tree/arith/recipe';
-import { makeMachineParamsLookup } from '../../autoLayout/run/gamedata/picker';
-import { gameDataLookupOf } from '../../types/gameData';
+import { flattenTree, collectInternalRecipes } from '../../autoLayout/tree/arith/recipe';
 import type { RecipeTreeNode } from '../../autoLayout/tree/types/recipe';
 import AutoLayoutContainerPanel from './AutoLayoutContainerPanel';
 import AutoLayoutDebugTab from './AutoLayoutDebugTab';
@@ -29,6 +21,8 @@ import {
 import { useSettingsStore } from '../store/settingsStore';
 import { useAutoLayoutRunStore } from '../store/autoLayoutRunStore';
 import { useLineTableStore } from '../store/lineTableStore';
+import { useWizardDecided } from '../store/wizardDecided';
+import LineTablePanel from './lineTable/LineTablePanel';
 
 type Step = WizardStep;
 const STEPS = WIZARD_STEPS;
@@ -38,6 +32,8 @@ export default function AutoLayoutSidebar() {
 
   const autoLayoutSidebarWidth = useSettingsStore((s) => s.autoLayoutSidebarWidth);
   const setAutoLayoutSidebarWidth = useSettingsStore((s) => s.setAutoLayoutSidebarWidth);
+  const collapsed = useSettingsStore((s) => s.autoLayoutSidebarCollapsed);
+  const setCollapsed = useSettingsStore((s) => s.setAutoLayoutSidebarCollapsed);
   const resizingRef = useRef(false);
 
   const handleMove = useCallback((e: MouseEvent) => {
@@ -71,20 +67,16 @@ export default function AutoLayoutSidebar() {
   const {
     recipes,
     recipeMap,
-    itemToRecipe,
     recipesByProduct,
     entityMap,
     loaded,
-    getMachinesForCategory,
   } = useGameDataStore(
     useShallow((s) => ({
       recipes: s.recipes,
       recipeMap: s.recipeMap,
-      itemToRecipe: s.itemToRecipe,
       recipesByProduct: s.recipesByProduct,
       entityMap: s.entityMap,
       loaded: s.loaded,
-      getMachinesForCategory: s.getMachinesForCategory,
     })),
   );
 
@@ -101,10 +93,6 @@ export default function AutoLayoutSidebar() {
   const setInserterOverrides = useWizardStore((s) => s.setInserterOverrides);
   const recipeOverrides = useWizardStore((s) => s.recipeOverrides);
   const setRecipeOverrides = useWizardStore((s) => s.setRecipeOverrides);
-  const recipeOverridesMap = useMemo(
-    () => new Map(Object.entries(recipeOverrides)),
-    [recipeOverrides],
-  );
 
   // Set 값은 배열로 저장되므로 useMemo 로 변환
   const _intIngr = useWizardStore((s) => s.internalIngredients);
@@ -147,72 +135,20 @@ export default function AutoLayoutSidebar() {
     [recipes],
   );
 
-  // 1단계 트리 미리보기 (외부 토글 + countMode 반영)
-  // manual 모드의 처리량 카운트는 선택된 머신의 crafting_speed 가 필요하므로 selectedMachines 로 lookup.
-  // (effectiveMachines 는 machineCandidates→previewTree 에 의존해 순환되므로 raw set 사용; 머신 미선택 시 1대 폴백)
-  const previewTree: RecipeTreeNode | null = useMemo(() => {
-    if (!targetRecipe) return null;
-    const tree = expandRecipeTree(
-      targetRecipe,
-      recipeMap,
-      itemToRecipe,
-      internalIngredients,
-      recipeOverridesMap,
-    );
-    if (countMode === 'manual') {
-      return assignThroughputCounts(
-        tree,
-        perTarget,
-        recipeMap,
-        // 배치와 같은 단계로 게임데이터를 넘긴다 — 필요한 셋만 떼어서([gameDataLookupOf]).
-        makeMachineParamsLookup(Array.from(selectedMachines), undefined, gameDataLookupOf({ recipeMap, entityMap, itemToRecipe })),
-      );
-    }
-    return assignMinimumCounts(tree);
-  }, [targetRecipe, recipeMap, itemToRecipe, entityMap, internalIngredients, recipeOverridesMap, countMode, perTarget, selectedMachines]);
+  // 정한 값 — 미리보기 트리 · 단계마다 후보 · 사람이 고른 것과 후보가 하나라 정해진 것. 줄 표 · 콘솔과 같은 함수다([wizardDecided])
+  const { tree: previewTree, picks } = useWizardDecided();
+  const machineCandidates = picks.machine.candidates;
+  const inserterCandidates = picks.inserter.candidates;
+  const beltCandidates = picks.belt.candidates;
+  const undergroundPipeCandidates = picks.pipe.candidates;
+  const undergroundBeltCandidates = picks.undergroundBelt.candidates;
+  const effectiveMachines = picks.machine.picked;
+  const effectiveInserters = picks.inserter.picked;
+  const effectiveBelts = picks.belt.picked;
+  const effectivePipes = picks.pipe.picked;
+  const effectiveUndergroundBelts = picks.undergroundBelt.picked;
 
-  // 2단계 머신 후보: 트리 안 비-외부 레시피의 category 합집합을 처리할 수 있는 머신
-  const machineCandidates: Entity[] = useMemo(() => {
-    if (!previewTree) return [];
-    const internalRecipes = collectInternalRecipes(previewTree);
-    const categories = new Set<string>();
-    for (const name of internalRecipes) {
-      const r = recipeMap.get(name);
-      if (r) categories.add(r.category);
-    }
-    const cand = new Set<string>();
-    const entities: Entity[] = [];
-    for (const cat of categories) {
-      for (const m of getMachinesForCategory(cat)) {
-        if (cand.has(m.name)) continue;
-        cand.add(m.name);
-        entities.push(m);
-      }
-    }
-    return entities;
-  }, [previewTree, recipeMap, getMachinesForCategory]);
-
-  const inserterCandidates: Entity[] = useMemo(
-    () => Array.from(entityMap.values()).filter((e) => e.type === 'inserter'),
-    [entityMap],
-  );
-
-  const beltCandidates: Entity[] = useMemo(
-    () => Array.from(entityMap.values()).filter((e) => e.type === 'transport-belt'),
-    [entityMap],
-  );
-
-  const undergroundPipeCandidates: Entity[] = useMemo(
-    () => Array.from(entityMap.values()).filter((e) => e.type === 'pipe-to-ground'),
-    [entityMap],
-  );
-
-  const undergroundBeltCandidates: Entity[] = useMemo(
-    () => Array.from(entityMap.values()).filter((e) => e.type === 'underground-belt'),
-    [entityMap],
-  );
-
-  // 후보 1개뿐인 단계는 자동 선택 + 다음 단계로 점프 시 스킵
+  // 후보 1개뿐인 단계는 다음 · 이전 단계로 옮길 때 건너뛴다 — 그 하나는 정한 값이 된다([wizardDecided])
   function shouldSkip(s: Step): boolean {
     if (s === 'machine') return machineCandidates.length <= 1;
     if (s === 'inserter') return inserterCandidates.length <= 1;
@@ -222,42 +158,15 @@ export default function AutoLayoutSidebar() {
     return false;
   }
 
-  // 후보가 1개뿐인 단계의 자동 선택은 derived 값으로 처리 — 사용자 토글이 우선.
-  const effectiveMachines = useMemo(
-    () =>
-      selectedMachines.size === 0 && machineCandidates.length === 1
-        ? new Set([machineCandidates[0].name])
-        : selectedMachines,
-    [selectedMachines, machineCandidates],
-  );
-  const effectiveInserters = useMemo(
-    () =>
-      selectedInserters.size === 0 && inserterCandidates.length === 1
-        ? new Set([inserterCandidates[0].name])
-        : selectedInserters,
-    [selectedInserters, inserterCandidates],
-  );
-  const effectiveBelts = useMemo(
-    () =>
-      selectedBelts.size === 0 && beltCandidates.length === 1
-        ? new Set([beltCandidates[0].name])
-        : selectedBelts,
-    [selectedBelts, beltCandidates],
-  );
-  const effectivePipes = useMemo(
-    () =>
-      selectedPipes.size === 0 && undergroundPipeCandidates.length === 1
-        ? new Set([undergroundPipeCandidates[0].name])
-        : selectedPipes,
-    [selectedPipes, undergroundPipeCandidates],
-  );
-  const effectiveUndergroundBelts = useMemo(
-    () =>
-      selectedUndergroundBelts.size === 0 && undergroundBeltCandidates.length === 1
-        ? new Set([undergroundBeltCandidates[0].name])
-        : selectedUndergroundBelts,
-    [selectedUndergroundBelts, undergroundBeltCandidates],
-  );
+  /** 건너뛴 단계 칩의 풀이 — 후보가 하나라 정해진 값 */
+  function autoNote(s: Step): string | undefined {
+    const key = s === 'pipe' ? 'pipe' : s === 'machine' || s === 'inserter' || s === 'belt' ? s : null;
+    if (!key) return undefined;
+    const p = picks[key];
+    if (p.auto) return `후보가 하나라 정해졌다 — ${[...p.picked].map((n) => entityMap.get(n)?.localised_name || n).join(', ')}`;
+    if (p.candidates.length === 0) return '후보가 없다';
+    return undefined;
+  }
 
   function toggle(set: Set<string>, name: string, setter: (s: Set<string>) => void) {
     const next = new Set(set);
@@ -298,6 +207,25 @@ export default function AutoLayoutSidebar() {
   const internalRecipes = previewTree ? collectInternalRecipes(previewTree) : new Set<string>();
   const totalMachines = previewTree ? sumMachineCounts(previewTree) : 0;
 
+  // 숨겼으면 오른쪽 가장자리에 다시 여는 단추만 — 위저드 전체(줄 표 포함)가 숨는다
+  if (collapsed) {
+    return (
+      <div className="shrink-0 border-l border-gray-700 bg-gray-900 flex flex-col items-center gap-2 h-full w-7 py-2">
+        <button
+          type="button"
+          onClick={() => setCollapsed(false)}
+          title="위저드를 다시 연다"
+          className="text-gray-400 hover:text-white hover:bg-gray-800 rounded px-1.5 py-0.5 text-sm leading-none"
+        >
+          &lt;
+        </button>
+        <span className="text-[10px] text-gray-500 select-none" style={{ writingMode: 'vertical-rl' }}>
+          {t('autoLayoutModal.title')}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div className="relative shrink-0 border-l border-gray-700 bg-gray-900 flex flex-col h-full overflow-hidden" style={{ width: `${autoLayoutSidebarWidth}px` }}>
       {/* 리사이저 — 왼쪽 가장자리 드래그로 폭 조절 */}
@@ -307,25 +235,9 @@ export default function AutoLayoutSidebar() {
         title="드래그하여 폭 조절 / 더블클릭으로 초기화"
         className="absolute top-0 left-0 w-1 h-full cursor-col-resize hover:bg-orange-500/60 active:bg-orange-500 transition-colors z-10"
       />
-      {/* Header */}
-      <div className="flex items-start justify-between px-4 pt-4 pb-2 border-b border-gray-800 shrink-0">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-white font-bold text-sm">
-              {t('autoLayoutModal.title')}
-            </h2>
-            <span className="text-[10px] uppercase tracking-wider text-yellow-300 bg-yellow-900/40 border border-yellow-700/50 rounded px-1.5 py-0.5">
-              {t('autoLayoutModal.experimentalBadge')}
-            </span>
-          </div>
-          <p className="text-gray-400 text-[11px] leading-relaxed">
-            {t('autoLayoutModal.subtitle')}
-          </p>
-        </div>
-      </div>
-
-        {/* Stepper — 칸 클릭 시 해당 단계로 즉시 이동 (skip 단계도 클릭 가능) */}
-        <div className="flex items-center gap-1 px-4 pt-2 pb-1 text-[10px] overflow-x-auto shrink-0 flex-wrap gap-y-1">
+        {/* Stepper — 칸 클릭 시 해당 단계로 즉시 이동 (skip 단계도 클릭 가능) · 오른쪽 끝 > 는 위저드를 숨긴다 */}
+        <div className="flex items-start gap-2 px-4 pt-3 pb-1 shrink-0">
+        <div className="flex-1 min-w-0 flex items-center gap-1 text-[10px] flex-wrap gap-y-1">
           {STEPS.map((s, i) => {
             const skip = shouldSkip(s);
             const active = step === s;
@@ -334,6 +246,7 @@ export default function AutoLayoutSidebar() {
                 <button
                   type="button"
                   onClick={() => setStep(s)}
+                  title={autoNote(s)}
                   className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
                     active
                       ? 'bg-orange-500 text-white'
@@ -348,6 +261,15 @@ export default function AutoLayoutSidebar() {
               </div>
             );
           })}
+        </div>
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            title="위저드를 숨긴다"
+            className="shrink-0 text-gray-400 hover:text-white hover:bg-gray-800 rounded px-1.5 py-0.5 text-sm leading-none"
+          >
+            &gt;
+          </button>
         </div>
 
         {/* Body */}
@@ -466,6 +388,9 @@ export default function AutoLayoutSidebar() {
           )}
 
           {step === 'debug' && <AutoLayoutDebugTab />}
+
+          {/* 줄 표 — 단계 화면 안에 늘 있다(사용자 2026-11-06 — 창 하나). 단계를 지나며 정한 값으로 절이 켜진다 */}
+          {step !== 'debug' && <LineTablePanel />}
         </div>
 
         {/* Footer */}
@@ -1032,7 +957,7 @@ function TreeView({
               e.stopPropagation();
               openLineTable(openLineTableKey === path ? null : path);
             }}
-            title="이 모듈이 자식 모듈들에게서 받는 품목 줄의 줄 표를 연다"
+            title="이 모듈이 자식 모듈들에게서 받는 품목 줄을 아래 줄 표에 보인다 — 다시 누르면 날 표로"
             className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${
               openLineTableKey === path
                 ? 'bg-amber-600 border-amber-400 text-white'

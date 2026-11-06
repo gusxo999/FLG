@@ -10,7 +10,6 @@ import CustomRecipeModal from './UI/components/CustomRecipeModal';
 import CustomRecipeList from './UI/components/CustomRecipeList';
 import AutoLayoutSidebar from './UI/components/AutoLayoutModal';
 import ModuleInfoPanel from './UI/components/ModuleInfoPanel';
-import LineTablePanel from './UI/components/lineTable/LineTablePanel';
 import FlowSummary from './UI/components/flow/FlowSummary';
 import SimPlayer from './UI/components/flow/SimPlayer';
 import LayoutLinkBar from './UI/components/LayoutLinkBar';
@@ -166,10 +165,7 @@ export default function App() {
           </div>
         </main>
 
-        {/* 줄 표 — 위저드 1 단계 재료 트리의 *줄 표* 단추로 열린다(폭 조절) · 위저드 단계를 지나도 열려 있다 */}
-        <LineTablePanel />
-
-        {/* Right sidebar — 자동 레이아웃 패널 (항상 표시) */}
+        {/* Right sidebar — 자동 레이아웃 패널(> 단추로 숨기고 < 단추로 다시 연다). 줄 표는 이 위저드의 단계 화면 안에 있다 */}
         <AutoLayoutSidebar />
       </div>
 

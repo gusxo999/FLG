@@ -20,11 +20,11 @@
  * 이 함수는 어느 쪽이었는지 반환값에 적는다.
  */
 
-import { collectInternalRecipes, expandRecipeTree } from '../autoLayout/tree/arith/recipe';
 import type { ContainerWizardInput } from '../autoLayout/shared/types';
 import { signatureOf, useAutoLayoutRunStore } from '../UI/store/autoLayoutRunStore';
 import { useGameDataStore } from '../UI/store/gameDataStore';
 import { useWizardStore } from '../UI/store/wizardStore';
+import { wizardDecidedOf } from '../UI/store/wizardDecided';
 import { hasScope } from './registry';
 
 export interface RunOverrides {
@@ -64,34 +64,6 @@ export interface RunSummary {
 }
 
 /** 후보가 1개뿐인 단계는 화면이 자동 선택한다 — 명령도 같아야 한다. */
-function effective(selected: string[], candidates: string[]): string[] {
-  if (selected.length > 0) return selected;
-  return candidates.length === 1 ? [candidates[0]] : [];
-}
-
-function entitiesOfType(type: string): string[] {
-  const { entityMap } = useGameDataStore.getState();
-  return [...entityMap.values()].filter((e) => e.type === type).map((e) => e.name);
-}
-
-/**
- * 지금 화면이 쓸 머신 후보 — 트리 안 비-외부 레시피의 category 를 처리할 수 있는 머신.
- * (`AutoLayoutModal.machineCandidates` 와 같은 계산. 자동 선택 판정에 필요하다.)
- */
-function machineCandidates(target: string, internal: Set<string>, overrides: Record<string, string>): string[] {
-  const { recipeMap, itemToRecipe, getMachinesForCategory } = useGameDataStore.getState();
-  if (!target) return [];
-  const tree = expandRecipeTree(target, recipeMap, itemToRecipe, internal, new Map(Object.entries(overrides)));
-  const cats = new Set<string>();
-  for (const name of collectInternalRecipes(tree)) {
-    const r = recipeMap.get(name);
-    if (r) cats.add(r.category);
-  }
-  const out = new Set<string>();
-  for (const c of cats) for (const m of getMachinesForCategory(c)) out.add(m.name);
-  return [...out];
-}
-
 /** 현재 위저드 설정(+ 덮어쓰기)으로 실행 입력을 짓는다. */
 export function buildInput(ov: RunOverrides = {}): { input: ContainerWizardInput; signature: string } {
   const w = useWizardStore.getState();
@@ -103,14 +75,18 @@ export function buildInput(ov: RunOverrides = {}): { input: ContainerWizardInput
     ov.internal ?? (target === w.targetRecipe ? w.internalIngredients : []),
   );
 
-  const machines = effective(
-    ov.machines ?? w.selectedMachines,
-    machineCandidates(target, internal, w.recipeOverrides),
-  );
-  const inserters = effective(ov.inserters ?? w.selectedInserters, entitiesOfType('inserter'));
-  const belts = effective(ov.belts ?? w.selectedBelts, entitiesOfType('transport-belt'));
-  const ugBelts = effective(ov.ugBelts ?? w.selectedUndergroundBelts, entitiesOfType('underground-belt'));
-  const pipes = effective(ov.pipes ?? w.selectedPipes, entitiesOfType('pipe-to-ground'));
+  // 후보가 하나면 그 하나 — 화면 · 줄 표와 같은 함수(`wizardDecided`)로 정한다
+  const { picks } = wizardDecidedOf({
+    targetRecipe: target, countMode: mode, perTarget, internalIngredients: [...internal], recipeOverrides: w.recipeOverrides,
+    selectedMachines: ov.machines ?? w.selectedMachines, selectedInserters: ov.inserters ?? w.selectedInserters,
+    selectedBelts: ov.belts ?? w.selectedBelts, selectedPipes: ov.pipes ?? w.selectedPipes,
+    selectedUndergroundBelts: ov.ugBelts ?? w.selectedUndergroundBelts,
+  }, useGameDataStore.getState());
+  const machines = [...picks.machine.picked];
+  const inserters = [...picks.inserter.picked];
+  const belts = [...picks.belt.picked];
+  const ugBelts = [...picks.undergroundBelt.picked];
+  const pipes = [...picks.pipe.picked];
 
   const input: ContainerWizardInput = {
     targetRecipe: target,

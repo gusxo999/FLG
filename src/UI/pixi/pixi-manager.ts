@@ -431,6 +431,11 @@ export async function initPixi(
   };
   watchDpr();
 
+  // 캔버스 칸의 크기는 창 크기 말고도 바뀐다(오른쪽 위저드를 숨기고 열 때 · 사이드바 폭을 끌 때) — resizeTo 는 창 크기만 듣는다
+  const containerObserver = new ResizeObserver(() => pixiObjects.app?.queueResize());
+  containerObserver.observe(container);
+  unsubFns.push(() => containerObserver.disconnect());
+
   renderGrid();
 }
 

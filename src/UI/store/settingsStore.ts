@@ -3,6 +3,8 @@ import { persist } from 'zustand/middleware';
 
 export type Theme = 'dark' | 'light';
 export type GridOverlay = 'none' | 'lines' | 'dots';
+/** 캔버스에 칸 설명을 어디까지 그리나 — 글까지 · 번호만 · 숨김. 열어 둔 설명의 칸은 늘 다 그린다(`pixi-renderer` 칸 설명) */
+export type CellNoteShow = 'all' | 'numbers' | 'hide';
 
 interface Settings {
   theme: Theme;
@@ -19,8 +21,10 @@ interface Settings {
   sidebarWidth: number;
   /** Auto layout sidebar width in pixels */
   autoLayoutSidebarWidth: number;
-  /** 줄 표 창(위저드 옆) 폭 — 위저드 재료 트리의 *줄 표* 단추로 열린다 */
-  lineTablePanelWidth: number;
+  /** 오른쪽 위저드를 숨겼나 — 숨기면 가장자리에 다시 여는 단추만 남는다(줄 표도 위저드 안이라 함께 숨는다) */
+  autoLayoutSidebarCollapsed: boolean;
+  /** 칸 설명 목록(캔버스 왼쪽 아래)의 단추 — 보는 사람의 고름이라 링크로 연 탭에서도 저장한다 */
+  cellNoteShow: CellNoteShow;
 }
 
 interface SettingsState extends Settings {
@@ -33,7 +37,8 @@ interface SettingsState extends Settings {
   toggleChunkBoundaries: () => void;
   setSidebarWidth: (px: number) => void;
   setAutoLayoutSidebarWidth: (px: number) => void;
-  setLineTablePanelWidth: (px: number) => void;
+  setAutoLayoutSidebarCollapsed: (v: boolean) => void;
+  setCellNoteShow: (v: CellNoteShow) => void;
   resetToDefaults: () => void;
 }
 
@@ -47,15 +52,15 @@ const DEFAULT_SETTINGS: Settings = {
   showChunkBoundaries: false,
   sidebarWidth: 256,
   autoLayoutSidebarWidth: 320,
-  lineTablePanelWidth: 440,
+  autoLayoutSidebarCollapsed: false,
+  cellNoteShow: 'all',
 };
 
 const MIN_SIDEBAR_WIDTH = 180;
 const MAX_SIDEBAR_WIDTH = 600;
 const MIN_AUTO_LAYOUT_SIDEBAR_WIDTH = 240;
-const MAX_AUTO_LAYOUT_SIDEBAR_WIDTH = 700;
-const MIN_LINE_TABLE_PANEL_WIDTH = 280;
-const MAX_LINE_TABLE_PANEL_WIDTH = 1000;
+// 줄 표가 위저드 안에 들어 넓게 펼 수 있어야 한다(옛 줄 표 창의 최대 폭)
+const MAX_AUTO_LAYOUT_SIDEBAR_WIDTH = 1000;
 
 export const useSettingsStore = create<SettingsState>()(
   persist(
@@ -76,8 +81,8 @@ export const useSettingsStore = create<SettingsState>()(
         set({ sidebarWidth: Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, px)) }),
       setAutoLayoutSidebarWidth: (px) =>
         set({ autoLayoutSidebarWidth: Math.max(MIN_AUTO_LAYOUT_SIDEBAR_WIDTH, Math.min(MAX_AUTO_LAYOUT_SIDEBAR_WIDTH, px)) }),
-      setLineTablePanelWidth: (px) =>
-        set({ lineTablePanelWidth: Math.max(MIN_LINE_TABLE_PANEL_WIDTH, Math.min(MAX_LINE_TABLE_PANEL_WIDTH, px)) }),
+      setAutoLayoutSidebarCollapsed: (autoLayoutSidebarCollapsed) => set({ autoLayoutSidebarCollapsed }),
+      setCellNoteShow: (cellNoteShow) => set({ cellNoteShow }),
       resetToDefaults: () => set(DEFAULT_SETTINGS),
     }),
     {

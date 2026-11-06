@@ -51,8 +51,6 @@ export const ko = {
 
   autoLayoutModal: {
     title: '레이아웃 자동완성',
-    subtitle: '레시피와 사용 엔티티를 단계별로 선택하면 필요한 머신 수가 자동 산출되어 그리드에 배치됩니다.',
-    experimentalBadge: '실험 기능',
 
     steps: {
       recipe: '레시피',

@@ -53,9 +53,6 @@ export const en: Translations = {
 
   autoLayoutModal: {
     title: 'Auto Layout',
-    subtitle:
-      'Pick a recipe and the entities you want to use; the wizard computes machine counts and lays them onto the grid.',
-    experimentalBadge: 'experimental',
 
     steps: {
       recipe: 'Recipe',
