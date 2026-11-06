@@ -284,7 +284,9 @@ function handlePointerUp() {
       store.clearMultiSelection();
     } else {
       // 빈칸 단일 클릭 — 그 칸에 설명이 있으면 설명 창을 연다(엔티티 칸의 설명은 정보 모달 아래에 뜬다).
-      if (isClick && noteAt(useCellNoteStore.getState().notes, startCell.x, startCell.y)) {
+      // 칸 설명을 숨겼으면 열지 않는다 — 안 보이는 설명 창이 빈칸에서 튀어나온다(목록에서는 연다).
+      if (isClick && useSettingsStore.getState().cellNoteShow !== 'hide'
+        && noteAt(useCellNoteStore.getState().notes, startCell.x, startCell.y)) {
         useCellNoteStore.getState().open({ x: startCell.x, y: startCell.y });
       }
       store.selectEntitiesInRect(

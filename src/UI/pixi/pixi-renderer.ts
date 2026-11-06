@@ -811,13 +811,19 @@ export function renderGrid() {
   //    글은 **자리가 날 때만** 칸에 닿는 자리(위 → 아래 → 오른쪽 → 왼쪽 → 네 귀)에 번호를 붙여 쓴다. 이미 앉은 글이나
   //    다른 설명 칸과 겹치는 자리는 건너뛰고, 자리가 없으면 글을 안 쓴다 — 번호가 목록(`CellNoteList`)과 이어 주므로
   //    어느 칸의 설명인지는 잃지 않는다. 짚고 있는 칸(정보 모달 · 설명 창이 열린 칸)의 글을 먼저 앉히고 흰색으로 그린다.
+  //
+  //    어디까지 그리나는 보는 사람이 고른다(`cellNoteShow` — 목록의 단추): 글까지 · 번호만(테두리와 번호) · 숨김.
+  //    짚은 칸은 고른 것과 상관없이 다 그린다 — 목록이나 정보 모달에서 연 설명이 어느 칸인지 보이게.
   const { notes, focus } = useCellNoteStore.getState();
+  const { cellNoteShow } = useSettingsStore.getState();
   if (notes.length > 0 && scaledTile >= 6) {
     type Rect = { x: number; y: number; w: number; h: number };
     const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     const cellRect = (n: { x: number; y: number }): Rect =>
       ({ x: n.x * scaledTile + offsetX, y: n.y * scaledTile + offsetY, w: scaledTile, h: scaledTile });
     const focused = (n: { x: number; y: number }) => focus.some((f) => f.x === n.x && f.y === n.y);
+    const shown = (n: { x: number; y: number }) => cellNoteShow !== 'hide' || focused(n);
+    const withText = (n: { x: number; y: number }) => cellNoteShow === 'all' || focused(n);
     const noteGfx = new PIXI.Graphics();
     gridContainer.addChild(noteGfx);
     const texts: PIXI.Text[] = [];
@@ -825,6 +831,7 @@ export function renderGrid() {
 
     // ① 테두리 + 칸 안 왼쪽 위의 번호 — 칸마다 하나라 서로 겹치지 않는다.
     notes.forEach((n, i) => {
+      if (!shown(n)) return;
       const r = cells[i];
       const color = focused(n) ? NOTE_FOCUS_COLOR : NOTE_COLOR;
       noteGfx.rect(r.x, r.y, r.w, r.h).stroke({ width: focused(n) ? 3 : 2, color, alpha: 1 });
@@ -842,7 +849,7 @@ export function renderGrid() {
 
     // ② 글 — 짚은 칸 먼저, 그다음 번호 순. 칸이 작아지면(축소) 글이 배치를 덮으므로 번호만 남긴다.
     if (scaledTile >= NOTE_TEXT_MIN_TILE) {
-      const order = notes.map((n, i) => ({ n, i }))
+      const order = notes.map((n, i) => ({ n, i })).filter(({ n }) => withText(n))
         .sort((a, b) => Number(focused(b.n)) - Number(focused(a.n)) || a.i - b.i);
       const placed: Rect[] = [];
       for (const { n, i } of order) {
@@ -875,7 +882,7 @@ export function renderGrid() {
         ];
         const spot = spots.find((s) =>
           s.x >= 0 && s.y >= 0 && s.x + s.w <= W && s.y + s.h <= H
-          && !placed.some((p) => hit(p, s)) && !cells.some((c, k) => k !== i && hit(c, s)));
+          && !placed.some((p) => hit(p, s)) && !cells.some((c, k) => k !== i && shown(notes[k]) && hit(c, s)));
         if (!spot) {
           text.destroy();
           continue;

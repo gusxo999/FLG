@@ -36,6 +36,10 @@ export const en: Translations = {
     remove: 'Delete this note',
     empty: 'No notes',
     list: 'Cell notes {count}',
+    showAll: 'Text',
+    showNumbers: 'Numbers',
+    showHide: 'Hidden',
+    showHint: 'How much of the cell notes to draw on the canvas — text · numbers only · hidden. The cell of an open note is always drawn',
   },
 
   layoutLink: {

@@ -34,6 +34,10 @@ export const ko = {
     remove: '이 설명 지우기',
     empty: '설명이 없습니다',
     list: '칸 설명 {count}',
+    showAll: '글',
+    showNumbers: '번호',
+    showHide: '숨김',
+    showHint: '캔버스에 칸 설명을 어디까지 그리나 — 글까지 · 번호만 · 숨김. 열어 둔 설명의 칸은 늘 그린다',
   },
 
   layoutLink: {
