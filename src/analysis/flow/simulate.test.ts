@@ -5,11 +5,12 @@
 import { describe, expect, it } from 'vitest';
 import { cellsOfPlacements, gridFromPayload, prototypesOf, type LayoutLinkPayload, type Placement } from '../../layoutLink/codec';
 import type { Entity, Recipe } from '../../types/gameData';
-import { insertLimit, simulateLayout, type SimResult, type SimUnit } from './simulate';
+import { FlowSim, insertLimit, simulateLayout, type SimResult, type SimUnit } from './simulate';
 import boardA from '../../../tempPlanDocs/가동률-검사-시간-흐름/정답-판/게임동작-판-A.json?raw';
 import boardB from '../../../tempPlanDocs/가동률-검사-시간-흐름/정답-판/게임동작-판-B.json?raw';
 import boardC from '../../../tempPlanDocs/가동률-검사-시간-흐름/정답-판/게임동작-판-C.json?raw';
 import boardD from '../../../tempPlanDocs/가동률-검사-시간-흐름/정답-판/게임동작-판-D.json?raw';
+import kitRaw from '../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw';
 
 interface PlaceFile {
   entities: Entity[];
@@ -89,5 +90,33 @@ describe('처음 돌기 시작한 뒤 쌓이는 과정', () => {
     expect(end.timeline[0]).toBeLessThan(0.99);
     expect(r.settled).toBe(true);
     expect(Math.abs(end.timeline.at(-1)! - end.timeline.at(-2)!)).toBeLessThanOrEqual(0.002);
+  });
+});
+
+describe('땅속 구간 — 지하벨트 입구와 출구 사이 땅속 칸마다 곧은 벨트 한 칸(계획 움직임.md §2.1)', () => {
+  // 무한 상자 → 인서터 → 벨트 → 지하 입구(3,0) · 땅속 칸 셋 · 출구(7,0) → 벨트(8,0) — 끝이 막혀 물건이 쌓인다
+  const place: Placement[] = [
+    { x: 0, y: 0, name: 'infinity-chest', supply: ['plate'] },
+    { x: 1, y: 0, name: 'inserter', dir: 'W' },
+    { x: 2, y: 0, name: 'belt', dir: 'E' },
+    { x: 3, y: 0, name: 'underground-belt', dir: 'E', ug: 'input' },
+    { x: 7, y: 0, name: 'underground-belt', dir: 'E', ug: 'output' },
+    { x: 8, y: 0, name: 'belt', dir: 'E' },
+  ];
+  it.each(['amount', 'items'] as const)('땅속 칸마다 레인 둘이 생기고, 끝이 막히면 거기에도 레인마다 넷이 선다(%s)', (unit) => {
+    const kit = JSON.parse(kitRaw) as { entities: Entity[] };
+    const payload: LayoutLinkPayload = { v: 1, entities: kit.entities, recipes: [], modules: [], cells: [] };
+    const lookup = prototypesOf(payload);
+    const { cells, problems } = cellsOfPlacements(place, lookup.entityMap);
+    expect(problems).toEqual([]);
+    const sim = new FlowSim(gridFromPayload({ ...payload, cells }), lookup, { unit });
+    expect(sim.tunnel.map((t) => `${t.x},${t.y} ${t.side}`).sort()).toEqual(
+      ['4,0 left', '4,0 right', '5,0 left', '5,0 right', '6,0 left', '6,0 right'],
+    );
+    for (let t = 0; t < 120 * 60; t++) sim.step();
+    const base = sim.g.lanes.length;
+    const full = sim.tunnel.map((t, h) => ({ side: t.side, n: sim.laneTotal[base + h] })).filter((x) => x.n > 0);
+    expect(full).toHaveLength(3); // 인서터가 놓는 레인 하나만 찬다
+    for (const x of full) expect(x.n).toBeCloseTo(4, 6);
   });
 });

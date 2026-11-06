@@ -16,6 +16,8 @@
  *          인서터는 지나가는 빈틈에만 놓는다(게임 사실 — 틈이 올 때까지 기다린다 · wiki *Inserters* · 사용자 2026-11-06).
  *    양    레인 노드마다 담긴 양. 한 걸음에 *담긴 양 × 속도(칸/걸음)* 만큼 하류로 가되 하류 칸의 빈자리까지. 인서터가 놓는 양은
  *          그 칸의 빈자리이면서 *레인 운반량 − 이 걸음에 그 칸으로 들어온 양* 까지(칸의 빈자리만 보면 빠른 팔이 레인 운반량보다 많이 싣는다).
+ *          **땅속 구간** — 지하벨트 입구와 출구 사이 땅속 칸마다 곧은 벨트 한 칸과 같은 레인 둘을 끼운다(계획 `움직임.md` §2.1 · 사용자 2026-11-06 —
+ *          땅속에도 물건이 올라가는 자리가 있다는 것만 · 정확한 수는 게임 확인 전). 그래프(지금 검사와 같은 것)는 바꾸지 않는다 — 길이는 시간의 일이다.
  *    낱개  레인 노드마다 물건의 자리(칸 안에서 0 ~ 1 · 물건의 가운데). 한 걸음에 속도만큼 가되 앞 물건과 1/4 칸 밑으로 붙지 않는다.
  *          벨트 끝(하류가 없는 칸)에서는 맨 앞 물건이 칸 끝에서 1/8 칸 앞에 선다 — 칸 하나에 넷. 인서터는 칸 가운데에 놓고,
  *          그 칸의 어느 물건과도 1/4 칸 밑으로 붙지 않을 때만 놓는다 — 틈의 크기를 *물건 하나가 설 자리* 로 놓은 것(물건 사이 1/4 칸에서).
@@ -33,7 +35,8 @@
  * 유체는 시간으로 셈하지 않는다 — 유체 재료는 늘 있고 유체 산출은 늘 빠진다고 놓는다(계획서 §3).
  */
 
-import { buildFlowGraph, type ArmNode, type FlowGraph } from './graph';
+import { dirVec } from './gamedata';
+import { buildFlowGraph, type ArmNode, type FlowGraph, type LaneNode } from './graph';
 import type { FlowCtx, LaneSide, MachineState, UnknownReason } from './types';
 
 export const TICKS_PER_SECOND = 60;
@@ -120,7 +123,10 @@ export interface SimResult {
   summary: { total: number; full: number; short: number; unknown: number };
 }
 
-interface MachineSim {
+/** 머신의 이 걸음 상태(화면이 읽는다) — `none` 은 율을 몰라 셈하지 않는 머신 */
+export type SimMachineStatus = 'work' | 'outputFull' | 'starved' | 'none';
+
+export interface MachineSim {
   known: boolean;
   craftSeconds: number;
   /** 재료 — 품목 번호 · 한 벌 · 넣기 한도 */
@@ -138,6 +144,8 @@ interface MachineSim {
   starved: number;
   timeline: number[];
   lastU: number;
+  /** 이 걸음이 끝났을 때의 상태 — 보는 칸(셈은 읽지 않는다) */
+  status: SimMachineStatus;
 }
 
 /** 진행 방향 d(0 · 4 · 8 · 12)의 오른쪽(그리드는 y 가 아래로) — graph 의 것과 같다 */
@@ -157,11 +165,20 @@ export class FlowSim {
   readonly g: FlowGraph;
   readonly unit: SimUnit;
   readonly items: string[] = [];
+  /**
+   * 시간 셈의 레인 — 앞 `g.lanes.length` 개는 그래프의 레인 그대로(번호도 같다), 그 뒤는 땅속 레인. 땅속 레인의 `cell` 은 입구 칸이다
+   * (한 레인으로 들어오는 차례를 셀 때 출구 칸이 입구 칸을 *뒤* 로 알아보게).
+   */
+  readonly lanes: LaneNode[];
+  /** 땅속 레인의 자리 — `lanes[g.lanes.length + h]` 가 `tunnel[h]` 칸의 그 레인이다. 방향은 입구의 방향 */
+  readonly tunnel: { x: number; y: number; dir: number; side: LaneSide }[] = [];
   private readonly itemIdx = new Map<string, number>();
   /** 양 — 레인 × 품목의 담긴 양 */
   readonly lane: Float64Array;
   /** 레인마다 담긴 양의 합(낱개면 물건 수) */
   readonly laneTotal: Float64Array;
+  /** 보는 칸 — 이 걸음에 벨트가 이 레인의 물건을 옮겼나(칸 안에서 나아갔거나 · 넘어갔거나 · 넘어왔다). 인서터가 놓고 집은 것은 안 센다 */
+  readonly laneMoved: Uint8Array;
   /** 낱개 — 레인마다 물건의 자리(앞에서부터 · 칸 안 0 ~ 1)와 품목 번호 */
   readonly lanePos: number[][];
   readonly laneItem: number[][];
@@ -176,14 +193,16 @@ export class FlowSim {
   private readonly armBudget: Float64Array;
   readonly armHandItem: Int32Array;
   readonly armHand: Float64Array;
+  /** 보는 칸 — 이 걸음에 팔이 놓은 양 */
+  readonly armMoved: Float64Array;
   /** 팔이 벨트에서 집을 때 먼저 보는 레인(가까운 레인) */
   private readonly armNearLane: Int32Array;
   /** 팔을 보는 차례 — 걸음마다 섞고, 마지막으로 집은 지 오래된 팔부터 */
   private readonly armOrder: number[];
   private readonly armLastPick: Float64Array;
   readonly machines: MachineSim[];
-  /** 상자 × 품목 — 중계 상자에 든 양 */
-  private readonly chestStock: Float64Array;
+  /** 상자 × 품목 — 중계 상자에 든 양(움직임이 읽는다) */
+  readonly chestStock: Float64Array;
   /** 상자 × 품목 — 이 창에서 받은 양 */
   private readonly chestGot: Float64Array;
   private lastChestGot: Float64Array;
@@ -207,15 +226,17 @@ export class FlowSim {
     }
     for (const c of g.chests) for (const it of [...c.role.supply, ...c.role.sinkItems]) this.idx(it);
     const I = this.items.length;
-    const L = g.lanes.length;
+    this.lanes = this.withTunnels();
+    const L = this.lanes.length;
     this.lane = new Float64Array(this.unit === 'amount' ? L * I : 0);
     this.laneTotal = new Float64Array(L);
-    this.lanePos = g.lanes.map(() => []);
-    this.laneItem = g.lanes.map(() => []);
+    this.laneMoved = new Uint8Array(L);
+    this.lanePos = this.lanes.map(() => []);
+    this.laneItem = this.lanes.map(() => []);
     this.laneSpeed = new Float64Array(L);
     this.laneIn = new Float64Array(L);
     for (let l = 0; l < L; l++) {
-      const cap = g.lanes[l].cap; // 레인 하나의 운반량(/s) = 속도(칸/s) × 4
+      const cap = this.lanes[l].cap; // 레인 하나의 운반량(/s) = 속도(칸/s) × 4
       this.laneSpeed[l] = Number.isFinite(cap) ? Math.min(1, cap / (LANE_SLOTS * TICKS_PER_SECOND)) : 1;
     }
     this.laneOrder = this.orderLanes();
@@ -225,6 +246,7 @@ export class FlowSim {
     this.armBudget = new Float64Array(A);
     this.armHandItem = new Int32Array(A).fill(-1);
     this.armHand = new Float64Array(A);
+    this.armMoved = new Float64Array(A);
     this.armNearLane = new Int32Array(A).fill(-1);
     g.arms.forEach((a, k) => {
       const perTick = Math.min(a.cap, UNKNOWN_CAP) * DT;
@@ -244,6 +266,31 @@ export class FlowSim {
     this.windowTicks = Math.max(1, Math.round((opts.window ?? 60) * TICKS_PER_SECOND));
   }
 
+  /**
+   * 그래프의 레인에 땅속 레인을 끼운다 — 하류 칸이 붙어 있지 않은 레인이 지하 입구다(다른 이음은 다 이웃 칸이다).
+   * 그 사이 칸마다 레인 하나를 같은 운반량으로 놓아 입구 → 땅속 칸들 → 출구로 잇는다. 레인은 그대로다(왼쪽은 왼쪽).
+   */
+  private withTunnels(): LaneNode[] {
+    const { lanes, belts } = this.g;
+    const out = lanes.map((ln) => ({ ...ln }));
+    lanes.forEach((ln, u) => {
+      if (ln.next < 0) return;
+      const a = belts[ln.cell], b = belts[lanes[ln.next].cell];
+      const gap = Math.abs(b.x - a.x) + Math.abs(b.y - a.y) - 1;
+      if (gap <= 0) return;
+      const v = dirVec(a.dir);
+      let prev = u;
+      for (let k = 1; k <= gap; k++) {
+        out[prev].next = out.length;
+        prev = out.length;
+        out.push({ cell: ln.cell, side: ln.side, cap: ln.cap, capKnown: ln.capKnown, next: -1 });
+        this.tunnel.push({ x: a.x + v.x * k, y: a.y + v.y * k, dir: a.dir, side: ln.side });
+      }
+      out[prev].next = ln.next;
+    });
+    return out;
+  }
+
   private idx(item: string): number {
     let i = this.itemIdx.get(item);
     if (i === undefined) { i = this.items.length; this.items.push(item); this.itemIdx.set(item, i); }
@@ -259,7 +306,7 @@ export class FlowSim {
     const I = this.items.length;
     const base = {
       inputs: new Float64Array(I), outputs: new Float64Array(I), holding: false, crafting: false, progress: 0,
-      active: 0, outFull: 0, starved: 0, timeline: [] as number[], lastU: NaN,
+      active: 0, outFull: 0, starved: 0, timeline: [] as number[], lastU: NaN, status: 'none' as SimMachineStatus,
     };
     if (!r || !(r.craftsPerSec > 0)) return { known: false, craftSeconds: Infinity, ing: [], prod: [], ...base };
     const craftSeconds = 1 / r.craftsPerSec;
@@ -277,7 +324,7 @@ export class FlowSim {
 
   /** 하류부터 상류로 — 뿌리(하류가 없는 레인)에서 거슬러 올라가는 너비 우선. 고리는 아무 데서나 끊는다 */
   private orderLanes(): number[] {
-    const { lanes, belts } = this.g;
+    const { belts } = this.g, lanes = this.lanes;
     const up: number[][] = lanes.map(() => []);
     lanes.forEach((ln, u) => { if (ln.next >= 0) up[ln.next].push(u); });
     // 한 레인으로 들어오는 것 — 그 칸의 유입 차례(뒤 → 왼 옆 → 오른 옆), 같은 칸이면 왼 레인 먼저
@@ -307,9 +354,13 @@ export class FlowSim {
 
   /** 한 걸음 — 벨트 → 인서터 → 머신. 창이 끝나면 머신마다 가동률을 적는다 */
   step(): void {
+    this.laneMoved.fill(0);
     if (this.unit === 'items') this.moveItems(); else this.moveAmounts();
     this.moveArms();
-    for (const m of this.machines) this.craft(m);
+    for (const m of this.machines) {
+      this.craft(m);
+      m.status = !m.known ? 'none' : m.crafting ? 'work' : this.blockedByOutput(m) ? 'outputFull' : 'starved';
+    }
     this.tick++;
     if (this.tick % this.windowTicks === 0) this.closeWindow();
   }
@@ -317,7 +368,7 @@ export class FlowSim {
   // ── ① 벨트 ────────────────────────────────────────────────────────────────
 
   private moveAmounts(): void {
-    const I = this.items.length, { lanes } = this.g, q = this.lane, tot = this.laneTotal;
+    const I = this.items.length, lanes = this.lanes, q = this.lane, tot = this.laneTotal;
     this.laneIn.fill(0);
     for (const u of this.laneOrder) {
       const v = lanes[u].next;
@@ -334,11 +385,13 @@ export class FlowSim {
       tot[u] -= out;
       tot[v] += out;
       this.laneIn[v] += out;
+      this.laneMoved[u] = 1;
+      this.laneMoved[v] = 1;
     }
   }
 
   private moveItems(): void {
-    const { lanes } = this.g;
+    const lanes = this.lanes;
     for (const u of this.laneOrder) {
       const pos = this.lanePos[u];
       if (pos.length === 0) continue;
@@ -352,7 +405,7 @@ export class FlowSim {
           limit = pv.length ? 1 + pv[pv.length - 1] - GAP : Infinity;
         }
         const np = Math.min(pos[j] + s, limit);
-        if (np > pos[j]) pos[j] = np;
+        if (np > pos[j]) { pos[j] = np; this.laneMoved[u] = 1; }
       }
       // 칸을 넘은 물건은 다음 칸의 맨 뒤로 — 위의 한계 덕에 그 칸의 맨 뒤 물건보다 1/4 칸 뒤다
       while (v >= 0 && pos.length && pos[0] >= 1 - EPS) {
@@ -360,6 +413,7 @@ export class FlowSim {
         this.laneItem[v].push(its.shift()!);
         this.laneTotal[u]--;
         this.laneTotal[v]++;
+        this.laneMoved[v] = 1;
       }
     }
   }
@@ -373,6 +427,7 @@ export class FlowSim {
       const t = o[j]; o[j] = o[r]; o[r] = t;
     }
     o.sort((x, y) => last[x] - last[y]); // 안정 정렬 — 같으면 섞인 차례
+    this.armMoved.fill(0);
     for (const k of o) this.armStep(k);
   }
 
@@ -418,6 +473,7 @@ export class FlowSim {
     if (amt <= EPS) return;
     this.give(a, i, amt);
     this.armHand[k] -= amt;
+    this.armMoved[k] += amt;
   }
 
   /** 팔의 집는 쪽이 내놓는 품목 — 머신에 넣으면 한도에서 가장 먼 재료부터 */
