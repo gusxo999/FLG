@@ -61,5 +61,5 @@ node factoriolayoutgen.mjs link --clipboard --as <이름>     # 사람이 화면
 ```powershell
 npx tsc -p tsconfig.app.json --noEmit   # 반드시 -p. 인자 없는 tsc 는 0개 검사하고 조용히 성공한다
 npx tsc -p tsconfig.cli.json --noEmit   # CLI(cli/) — Node 타입을 켠 설정. 앱 빌드는 이것을 검사하지 않는다
-npx vitest run                          # 기준선: 타입 0 · 88파일 1117테스트 (**2건은 기존 실패** — trunkPipe 유체 면)
+npx vitest run                          # 기준선: 타입 0 · 88파일 1121테스트 (**2건은 기존 실패** — trunkPipe 유체 면)
 ```

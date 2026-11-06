@@ -54,20 +54,28 @@ export function laneGeoms(sim: FlowSim, grid: Readonly<LayoutGrid>): LaneGeom[] 
   });
 }
 
-/** 레인 위 자리 p(0 뒤 끝 ~ 1 앞 끝)의 좌표와 그 자리의 진행 방향(단위 벡터) */
-export function lanePoint(gm: LaneGeom, p: number): { x: number; y: number; dx: number; dy: number } {
+/** 물건이 서는 줄 — 벨트 가운데 줄에서 레인 쪽으로 1/4 칸 */
+export const ITEM_OFFSET = 0.25;
+/** 레인 화살표의 줄 — 레인의 바깥 가장자리 쪽(물건 점과 겹치지 않게 — 움직임.md §3.3.1) */
+export const ARROW_OFFSET = 0.42;
+
+/**
+ * 레인 위 자리 p(0 뒤 끝 ~ 1 앞 끝)의 좌표와 그 자리의 진행 방향(단위 벡터). `offset` 은 벨트 가운데 줄에서 레인 쪽으로 떨어진 거리 —
+ * 물건은 `ITEM_OFFSET`, 화살표는 `ARROW_OFFSET`.
+ */
+export function lanePoint(gm: LaneGeom, p: number, offset = ITEM_OFFSET): { x: number; y: number; dx: number; dy: number } {
   const f = vec(gm.dir);
   const r = { x: -f.y, y: f.x };
   const cx = gm.x + 0.5, cy = gm.y + 0.5;
   const s = gm.side === 'right' ? 1 : -1;
   if (!gm.turnFrom) {
-    return { x: cx + (p - 0.5) * f.x + 0.25 * s * r.x, y: cy + (p - 0.5) * f.y + 0.25 * s * r.y, dx: f.x, dy: f.y };
+    return { x: cx + (p - 0.5) * f.x + offset * s * r.x, y: cy + (p - 0.5) * f.y + offset * s * r.y, dx: f.x, dy: f.y };
   }
   // 왼쪽에서 들어오면 앞 왼쪽 모서리가 중심(왼쪽 레인이 안쪽), 오른쪽에서 들어오면 앞 오른쪽 모서리(오른쪽 레인이 안쪽)
   const k = gm.turnFrom === 'left' ? -1 : 1;
   const ox = cx + 0.5 * k * r.x + 0.5 * f.x, oy = cy + 0.5 * k * r.y + 0.5 * f.y;
   const inner = gm.side === gm.turnFrom;
-  const R = inner ? 0.25 : 0.75;
+  const R = inner ? 0.5 - offset : 0.5 + offset;
   const phi = (p * Math.PI) / 2;
   const c = Math.cos(phi), sn = Math.sin(phi);
   // 중심에서 본 방향 — 뒤(−f)에서 시작해 들어온 쪽의 반대 옆(−k·r)으로 돈다

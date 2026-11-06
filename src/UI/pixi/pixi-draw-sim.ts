@@ -10,8 +10,8 @@
 
 import * as PIXI from 'pixi.js';
 import { t } from '../i18n/index';
-import type { SimPlayer } from '../store/simPlayerStore';
-import { lanePoint, underCover } from './simGeometry';
+import { FLASH_SECONDS, type SimPlayer } from '../store/simPlayerStore';
+import { ARROW_OFFSET, lanePoint, underCover } from './simGeometry';
 
 /** 품목마다 점의 색 — 시간 셈의 품목 번호 순. 조작 줄의 범례도 이것을 쓴다 */
 export const SIM_ITEM_COLORS = [0xffd166, 0x4cc9f0, 0xef476f, 0x06d6a0, 0xf78c6b, 0xc77dff, 0x90be6d, 0xf1f5f9] as const;
@@ -86,7 +86,7 @@ export function drawSimFrame(c: PIXI.Container, p: SimPlayer, v: SimView): void 
   const I = sim.items.length;
   const items = sim.unit === 'items';
 
-  // ── 벨트 — 물건(아래) · 화살표(위). 화살표를 위에 그려야 꽉 차 멈춘 레인에서도 화살표가 보인다
+  // ── 벨트 — 물건은 레인 가운데 줄, 화살표는 레인의 바깥 가장자리 쪽 줄(겹치지 않는다 — 움직임.md §3.3.1)
   const arrows: number[] = [];
   for (let l = 0; l < geo.length; l++) {
     const gm = geo[l];
@@ -122,27 +122,36 @@ export function drawSimFrame(c: PIXI.Container, p: SimPlayer, v: SimView): void 
   }
   for (const l of arrows) {
     const moving = sim.laneMoved[l] === 1 || sim.laneTotal[l] <= 1e-9;
-    const a = lanePoint(geo[l], phase[l]);
+    const a = lanePoint(geo[l], phase[l], ARROW_OFFSET);
     const n = { x: -a.dy, y: a.dx };
-    const tip = { x: a.x + 0.11 * a.dx, y: a.y + 0.11 * a.dy };
-    const bl = { x: a.x - 0.08 * a.dx + 0.1 * n.x, y: a.y - 0.08 * a.dy + 0.1 * n.y };
-    const br = { x: a.x - 0.08 * a.dx - 0.1 * n.x, y: a.y - 0.08 * a.dy - 0.1 * n.y };
+    // 길이 0.14 · 반폭 0.06 — 바깥 가장자리의 빈 띠(가운데 줄에서 0.35 ~ 0.5)에 든다
+    const tip = { x: a.x + 0.075 * a.dx, y: a.y + 0.075 * a.dy };
+    const bl = { x: a.x - 0.065 * a.dx + 0.06 * n.x, y: a.y - 0.065 * a.dy + 0.06 * n.y };
+    const br = { x: a.x - 0.065 * a.dx - 0.06 * n.x, y: a.y - 0.065 * a.dy - 0.06 * n.y };
     const tri = [px(tip.x), py(tip.y), px(bl.x), py(bl.y), px(br.x), py(br.y)];
-    // 멈춘 레인은 서고 속이 빈 윤곽으로 — 색이 아니라 모양으로 가른다(움직임.md §3.3.1). 물건 위라 어두운 테를 먼저 두른다
+    // 멈춘 레인은 서고 속이 빈 윤곽으로 — 색이 아니라 모양으로 가른다(움직임.md §3.3.1)
     if (moving) {
-      gfx.poly(tri).fill({ color: ARROW_MOVING, alpha: 0.75 }).stroke({ width: 1, color: 0x000000, alpha: 0.5 });
+      gfx.poly(tri).fill({ color: ARROW_MOVING, alpha: 0.85 }).stroke({ width: 1, color: 0x000000, alpha: 0.5 });
     } else {
-      gfx.poly(tri).stroke({ width: Math.max(2, T * 0.06), color: 0x000000, alpha: 0.6 });
-      gfx.poly(tri).stroke({ width: Math.max(1, T * 0.03), color: ARROW_STOPPED, alpha: 0.95 });
+      gfx.poly(tri).stroke({ width: Math.max(2, T * 0.045), color: 0x000000, alpha: 0.6 });
+      gfx.poly(tri).stroke({ width: Math.max(1, T * 0.022), color: ARROW_STOPPED, alpha: 0.95 });
     }
   }
 
-  // ── 인서터 — 들고 있으면 칸 가운데에 점 · 이 프레임에 옮겼으면 칸 테두리를 밝힌다
+  // ── 인서터가 벨트에 놓은 자리 — 놓은 걸음부터 실제 시간 0.3 초 동안 고리가 흐려진다(움직임.md §3.3)
+  for (let l = 0; l < p.dropFlash.length; l++) {
+    const f = p.dropFlash[l];
+    if (f <= 0 || !seen(geo[l].x, geo[l].y)) continue;
+    const a = lanePoint(geo[l], 0.5);
+    gfx.circle(px(a.x), py(a.y), T * 0.17).stroke({ width: Math.max(1.5, T * 0.05), color: 0xffffff, alpha: 0.9 * (f / FLASH_SECONDS) });
+  }
+
+  // ── 인서터 — 들고 있으면 칸 가운데에 점 · 옮긴 걸음부터 실제 시간 0.3 초 동안 칸 테두리를 밝힌다
   sim.g.arms.forEach((a, k) => {
     if (!seen(a.x, a.y)) return;
-    if (p.armMovedFrame[k] > 1e-9) {
+    if (p.armFlash[k] > 0) {
       gfx.rect(px(a.x) + T * 0.06, py(a.y) + T * 0.06, T * 0.88, T * 0.88)
-        .stroke({ width: Math.max(1, T * 0.05), color: 0xffffff, alpha: 0.8 });
+        .stroke({ width: Math.max(1, T * 0.05), color: 0xffffff, alpha: 0.85 * (p.armFlash[k] / FLASH_SECONDS) });
     }
     if (sim.armHand[k] > 1e-9 && sim.armHandItem[k] >= 0) {
       const r = items ? 0.13 : 0.06 + 0.08 * Math.min(1, sim.armHand[k]);

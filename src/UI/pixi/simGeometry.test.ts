@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { cellsOfPlacements, gridFromPayload, prototypesOf, type LayoutLinkPayload, type Placement } from '../../layoutLink/codec';
 import { FlowSim } from '../../analysis/flow/simulate';
 import type { Entity } from '../../types/gameData';
-import { lanePoint, laneGeoms, underCover, type LaneGeom } from './simGeometry';
+import { ARROW_OFFSET, ITEM_OFFSET, lanePoint, laneGeoms, underCover, type LaneGeom } from './simGeometry';
 import kitRaw from '../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw';
 
 const g = (o: Partial<LaneGeom>): LaneGeom => ({ x: 0, y: 0, dir: 0, side: 'left', turnFrom: null, hidden: false, cover: null, ...o });
@@ -28,6 +28,17 @@ describe('곧은 칸 — 뒤 끝에서 앞 끝으로 · 레인은 가운데 줄�
     const p = lanePoint(g({ dir, side }), 0);
     near(p, x, y);
     expect([p.dx, p.dy]).toEqual([dx, dy]);
+  });
+});
+
+describe('화살표 줄 — 레인의 바깥 가장자리 쪽이라 물건 점(반지름 0.1)과 안 겹친다', () => {
+  it('북쪽 칸의 오른쪽 레인 — 화살표는 가운데 줄에서 0.42, 물건은 0.25', () => {
+    expect(lanePoint(g({ side: 'right' }), 0.5, ARROW_OFFSET).x - 0.5).toBeCloseTo(0.42, 9);
+    expect(lanePoint(g({ side: 'right' }), 0.5).x - 0.5).toBeCloseTo(0.25, 9);
+    expect(ARROW_OFFSET - 0.06 - (ITEM_OFFSET + 0.1)).toBeGreaterThan(0); // 화살표 반폭 0.06 · 점 반지름 0.1
+  });
+  it('곡선의 안쪽 레인 화살표는 모서리에 더 붙는다(반지름 0.08)', () => {
+    near(lanePoint(g({ side: 'left', turnFrom: 'left' }), 0, ARROW_OFFSET), 0, 0.08);
   });
 });
 

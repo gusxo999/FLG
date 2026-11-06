@@ -13,7 +13,10 @@ import { FlowSim, TICKS_PER_SECOND } from '../../analysis/flow/simulate';
 import { laneGeoms, type LaneGeom } from '../pixi/simGeometry';
 import { flowInputs, sameKey, simUnit } from './flowStore';
 
-export const SIM_SPEEDS = [1, 4, 16] as const;
+/** 빠르기 — 1/10 · 1/4 배는 물건이 하나씩 올라가는 것을 보려고(사용자 2026-11-06) */
+export const SIM_SPEEDS = [0.1, 0.25, 1, 4, 16] as const;
+/** 인서터가 옮긴 칸 · 벨트에 놓은 자리를 밝혀 두는 실제 시간(초) — 한 프레임이면 눈에 안 보인다(움직임.md §3.3) */
+export const FLASH_SECONDS = 0.3;
 /** 한 프레임에 걸음을 돌리는 시간의 위 끝(ms) — 넘으면 그 프레임은 거기서 멈추고 *실제 빠르기* 가 낮아진다 */
 const FRAME_BUDGET_MS = 12;
 /** 운반량을 모르는 레인의 화살표 빠르기(칸/초) */
@@ -29,8 +32,10 @@ export interface SimPlayer {
   phase: Float64Array;
   /** 레인마다 화살표가 흐르는 빠르기(칸/초) — 그 레인의 벨트 빠르기 */
   arrowSpeed: Float64Array;
-  /** 이 프레임에 팔마다 놓은 양 — 인서터 칸을 밝힌다 */
-  armMovedFrame: Float64Array;
+  /** 팔마다 — 옮긴 뒤 남은 밝힘(실제 초, `FLASH_SECONDS` 에서 0 으로) */
+  armFlash: Float64Array;
+  /** 레인마다 — 인서터가 그 레인에 놓은 뒤 남은 밝힘(실제 초) */
+  dropFlash: Float64Array;
   /** 프레임마다 생기는 걸음의 소수 몫 */
   carry: number;
 }
@@ -50,14 +55,14 @@ function newPlayer(): SimPlayer {
   sim.lanes.forEach((ln, l) => { arrowSpeed[l] = Number.isFinite(ln.cap) ? ln.cap / 4 : UNKNOWN_ARROW_SPEED; });
   return {
     sim, key, geo: laneGeoms(sim, grid), phase: new Float64Array(L), arrowSpeed,
-    armMovedFrame: new Float64Array(sim.g.arms.length), carry: 0,
+    armFlash: new Float64Array(sim.g.arms.length), dropFlash: new Float64Array(L), carry: 0,
   };
 }
 
 /** 이 프레임에 돌릴 걸음 수 — 빠르기 × 지난 시간 × 60 에 지난 프레임의 소수 몫을 더한다. 시험한다 */
 export function stepsForFrame(speed: number, dtMs: number, carry: number): { steps: number; carry: number } {
   const want = carry + (speed * Math.max(0, dtMs) * TICKS_PER_SECOND) / 1000;
-  const steps = Math.floor(want);
+  const steps = Math.floor(want + 1e-9);
   return { steps, carry: want - steps };
 }
 
@@ -114,29 +119,46 @@ export const useSimPlayerStore = create<SimPlayerState>()((set, get) => ({
     if (!player || target < tickOf()) player = newPlayer();
     const p = player;
     for (let t = tickOf(); t < target; t++) p.sim.step();
-    p.armMovedFrame.fill(0);
+    p.armFlash.fill(0);
+    p.dropFlash.fill(0);
     set({ playing: false, tick: tickOf() });
   },
 }));
 
-/** 걸음을 돌리며 이 프레임의 보는 칸을 모은다 — 화살표는 움직인 걸음의 몫만큼 흐른다 */
+/** 걸음을 돌리며 이 프레임의 보는 칸을 모은다 — 화살표는 움직인 걸음의 몫만큼 흐르고, 옮긴 팔 · 놓은 자리는 밝힌다 */
 function runSteps(p: SimPlayer, steps: number, dtSec = steps / TICKS_PER_SECOND, budgetMs = Infinity): number {
   const { sim } = p;
   const L = sim.lanes.length;
   const moved = new Float64Array(L);
-  p.armMovedFrame.fill(0);
   const t0 = performance.now();
   let done = 0;
   for (; done < steps; done++) {
     if (done > 0 && performance.now() - t0 > budgetMs) break;
     sim.step();
     for (let l = 0; l < L; l++) if (sim.laneMoved[l] || sim.laneTotal[l] <= 1e-9) moved[l]++;
-    for (let k = 0; k < p.armMovedFrame.length; k++) p.armMovedFrame[k] += sim.armMoved[k];
+    sim.g.arms.forEach((a, k) => {
+      if (sim.armMoved[k] <= 1e-9) return;
+      p.armFlash[k] = FLASH_SECONDS;
+      if (a.to.kind === 'belt' && a.dropLane >= 0) p.dropFlash[a.dropLane] = FLASH_SECONDS;
+    });
   }
   if (done > 0) {
     for (let l = 0; l < L; l++) p.phase[l] = (p.phase[l] + p.arrowSpeed[l] * dtSec * (moved[l] / done)) % 1;
   }
   return done;
+}
+
+/** 걸음이 없는 프레임 — 지금 걸음의 상태로 움직이는 레인의 화살표만 흐른다(재생을 멈췄을 때 · 느린 빠르기에서 걸음 사이) */
+function flowIdle(p: SimPlayer, dtSec: number): void {
+  const { sim } = p;
+  for (let l = 0; l < sim.lanes.length; l++) {
+    if (sim.laneMoved[l] || sim.laneTotal[l] <= 1e-9) p.phase[l] = (p.phase[l] + p.arrowSpeed[l] * dtSec) % 1;
+  }
+}
+
+/** 밝힘이 실제 시간으로 흐려진다 */
+function fade(p: SimPlayer, dtSec: number): void {
+  for (const f of [p.armFlash, p.dropFlash]) for (let i = 0; i < f.length; i++) if (f[i] > 0) f[i] = Math.max(0, f[i] - dtSec);
 }
 
 /**
@@ -154,20 +176,27 @@ export function advanceFrame(dtMs: number): boolean {
     st.reset(); // 낱개 단추를 바꾸면 처음으로(움직임.md §3.2)
     return true;
   }
+  const dtSec = Math.max(0, dtMs) / 1000;
+  fade(player, dtSec);
   if (!st.playing) {
     // 재생 중이 아니어도 움직이는 레인의 화살표는 흐른다 — 지금 걸음의 상태로(사용자 2026-11-06)
-    const { sim } = player;
-    for (let l = 0; l < sim.lanes.length; l++) {
-      if (sim.laneMoved[l] || sim.laneTotal[l] <= 1e-9) player.phase[l] = (player.phase[l] + player.arrowSpeed[l] * Math.max(0, dtMs) / 1000) % 1;
-    }
+    flowIdle(player, dtSec);
     return true;
   }
   const plan = stepsForFrame(st.speed, dtMs, player.carry);
   player.carry = plan.carry;
+  if (plan.steps === 0) {
+    flowIdle(player, dtSec); // 느린 빠르기에서 걸음 사이의 프레임
+    return true;
+  }
   // 화살표는 움직임의 빠르기를 곱하지 않는다 — 화면의 실제 시간만큼(움직임.md §3.3.1)
-  const done = runSteps(player, plan.steps, Math.max(0, dtMs) / 1000, FRAME_BUDGET_MS);
-  if (done < plan.steps) player.carry = 0;
-  const realSpeed = dtMs > 0 ? (done / TICKS_PER_SECOND) / (dtMs / 1000) : st.speed;
+  const done = runSteps(player, plan.steps, dtSec, FRAME_BUDGET_MS);
+  // 실제 빠르기는 한 프레임의 셈 시간이 위 끝을 넘어 걸음을 덜 돌렸을 때만 낮다
+  let realSpeed = st.speed;
+  if (done < plan.steps) {
+    player.carry = 0;
+    realSpeed = dtSec > 0 ? done / TICKS_PER_SECOND / dtSec : st.speed;
+  }
   const tick = tickOf();
   if (tick !== st.tick || Math.abs(realSpeed - st.realSpeed) > 0.05 * st.speed) useSimPlayerStore.setState({ tick, realSpeed });
   return true;
