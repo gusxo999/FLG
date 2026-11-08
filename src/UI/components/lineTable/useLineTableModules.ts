@@ -48,7 +48,8 @@ export function useLineTableModules(): LineTableModules & { loaded: boolean; mac
       inserterOverrides: w.inserterOverrides,
       externalPortsDefault: "top-left",
     };
-    if (!loaded) return { modules: [], tables: [], lineCap: 0, lineBelt: null, beltCount: 0, issue: "게임데이터를 먼저 불러온다", loaded, machineHow, beltHow };
-    return { ...lineTableModulesOf(input, gameDataLookupOf({ recipeMap, entityMap, itemToRecipe })), loaded, machineHow, beltHow };
+    if (!loaded) return { modules: [], tables: [], globalRows: [], lineCap: 0, lineBelt: null, beltCount: 0, issue: "게임데이터를 먼저 불러온다", loaded, machineHow, beltHow };
+    const auto = { machine: picks.machine.auto, belt: picks.belt.auto };
+    return { ...lineTableModulesOf(input, gameDataLookupOf({ recipeMap, entityMap, itemToRecipe }), auto), loaded, machineHow, beltHow };
   }, [w, picks, loaded, recipeMap, entityMap, itemToRecipe]);
 }

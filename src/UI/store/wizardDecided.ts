@@ -28,7 +28,7 @@ export type PickStep = 'machine' | 'inserter' | 'belt' | 'pipe' | 'undergroundBe
 
 export interface WizardPick {
   candidates: Entity[];
-  /** 정한 값 — 사람이 고른 것. 안 골랐고 후보가 하나면 그 하나 */
+  /** 정한 값 — 사람이 후보 가운데서 고른 것. 안 골랐고 후보가 하나면 그 하나 */
   picked: Set<string>;
   /** 후보가 하나라 정해졌다(사람이 안 골랐다) */
   auto: boolean;
@@ -61,10 +61,21 @@ export interface WizardGameData {
   getMachinesForCategory: (category: string) => Entity[];
 }
 
+/**
+ * 정한 값 — 저장소의 선택 가운데 **지금 후보에 드는 것**. 그것이 없고 후보가 하나면 그 하나.
+ *
+ * 저장소의 선택은 레시피 · 게임데이터와 상관없는 목록 하나라, 다른 레시피에서 고른 머신이 그대로 남는다(만들 레시피를 바꿔도
+ * 자체 생산 재료만 지운다 · 저장소는 localStorage 에 남고 링크로 연 탭에도 읽혀 들어온다). 단계 화면은 후보만 그려 그것이 안 보였는데,
+ * 예전에는 여기서 거르지 않아 선택 표 · 검토의 머신 수에 그대로 나왔고, 남은 이름 때문에 *후보가 하나면 그 하나* 가 꺼져 줄 표와
+ * 배치 생성이 머신을 못 찾았다(2026-11-07 사용자 — *선택할 수 없는 레시피로 돌아오면 그대로 보이는 버그*).
+ * 저장소는 지우지 않는다 — 그 레시피로 돌아가면 거기서 고른 것이 돌아온다.
+ */
 function pickOf(candidates: Entity[], selected: readonly string[]): WizardPick {
-  return selected.length === 0 && candidates.length === 1
+  const names = new Set(candidates.map((c) => c.name));
+  const mine = selected.filter((n) => names.has(n));
+  return mine.length === 0 && candidates.length === 1
     ? { candidates, picked: new Set([candidates[0].name]), auto: true }
-    : { candidates, picked: new Set(selected), auto: false };
+    : { candidates, picked: new Set(mine), auto: false };
 }
 
 /** 위저드가 정한 값 — 순수 함수(콘솔 · 시험이 부른다). 화면은 [useWizardDecided] */

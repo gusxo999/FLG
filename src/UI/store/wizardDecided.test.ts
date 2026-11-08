@@ -44,6 +44,31 @@ describe('후보가 하나인 단계는 그 하나가 정한 값이다', () => {
   });
 });
 
+describe('다른 레시피에서 고른 것이 저장소에 남아 있어도 정한 값은 지금 후보 가운데서다(2026-11-07 버그)', () => {
+  // 다른 레시피 · 다른 게임데이터(SE)에서 고른 이름 — 이 판의 후보가 아니다
+  const stale = choices({
+    selectedMachines: ['electric-furnace', 'chemical-plant', 'se-pulveriser'],
+    selectedBelts: ['express-transport-belt'],
+    selectedInserters: ['se-space-inserter'],
+  });
+  it('남은 이름은 정한 값에 들지 않고, 후보가 하나면 그 하나가 정해진다', () => {
+    const { picks } = wizardDecidedOf(stale, gd);
+    expect([...picks.machine.picked]).toEqual(['plant']);
+    expect(picks.machine.auto).toBe(true);
+    expect([...picks.belt.picked]).toEqual(['belt']);
+    expect(picks.belt.auto).toBe(true);
+    expect(picks.inserter.picked.size).toBe(0);
+  });
+  it('남은 이름 곁에 지금 후보를 고른 것이 있으면 그것만', () => {
+    const { picks } = wizardDecidedOf({ ...stale, selectedInserters: ['se-space-inserter', 'fast-inserter'] }, gd);
+    expect([...picks.inserter.picked]).toEqual(['fast-inserter']);
+    expect(picks.inserter.auto).toBe(false);
+  });
+  it('처리량 기준의 대수도 남은 이름 없이 셈한 것과 같다', () => {
+    expect(wizardDecidedOf(stale, gd).tree!.machineCount).toBe(3);
+  });
+});
+
 describe('처리량 기준의 머신 대수는 정한 머신으로 셈한다', () => {
   it('완성품 3/s — 부모 3 대(15/s 씩) · 자식 5 대(9/s 씩)', () => {
     const { tree } = wizardDecidedOf(choices(), gd);

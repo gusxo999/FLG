@@ -32,28 +32,17 @@ import {
 import type {
   CandidateRow, ClauseId, LineRow, LineTableResult, LinkSpec, Removal,
 } from "../../../autoLayout/link/lineTable/types";
+import type { ValueRow } from "../../../autoLayout/run/build/lineValues";
+import { STAGE_NAME, STAGE_NO, clauseLabel, stopShort, viewShort } from "./text";
+import ValueTable from "./ValueTable";
 
 /** 표에 처음 보이는 split belt 후보 수 — 넘으면 *모두 보기* */
 const SHOW_CANDIDATES = 40;
 /** 위저드 단계 — 화면의 번호와 이름 */
 const WIZARD_STEP: Record<1 | 2 | 4, string> = { 1: "1. 레시피", 2: "2. 조립기계", 4: "4. 벨트" };
-/** 위저드 단계의 번호 — 저장소의 이름에서 */
-const STAGE_NO: Record<string, number> = { recipe: 1, machine: 2, inserter: 3, belt: 4, pipe: 5, review: 6 };
-const STAGE_NAME: Record<number, string> = { 1: "1. 레시피", 2: "2. 조립기계", 3: "3. 투입기", 4: "4. 벨트", 5: "5. 지하파이프", 6: "6. 검토 및 실행" };
 
 /** 줄 하나가 나르는 양을 정한 벨트 — 화면 이름과 고른 벨트 수 */
 interface BeltSource { name: string | null; count: number }
-
-/** 절의 짧은 이름 — 막은 절 · 빠진 까닭별 수에 쓴다 */
-function clauseLabel(id: ClauseId | Removal["rule"]): string {
-  switch (id) {
-    case "C1": return "부모는 모두 다 받는다";
-    case "U10": return "자식 한 대는 낼 수 있는 양까지";
-    case "C4": return "줄마다 작은 몫은 하나까지";
-    case "R18": return "머신마다 줄은 둘까지";
-    case "C2": return "줄 하나는 줄 상한까지";
-  }
-}
 
 /** 절이 하는 일 — 절 목록의 문장 */
 function clauseText(id: StepId): string {
@@ -129,7 +118,7 @@ export default function LineTablePanel() {
   const moduleKey = useLineTableStore((s) => s.moduleKey);
   const select = useLineTableStore((s) => s.select);
   const targetRecipe = useWizardStore((s) => s.targetRecipe);
-  const { modules, tables, lineCap, lineBelt, beltCount, loaded, machineHow, beltHow } = useLineTableModules();
+  const { modules, tables, globalRows, lineCap, lineBelt, beltCount, loaded, machineHow, beltHow } = useLineTableModules();
   const recipeMap = useGameDataStore((s) => s.recipeMap);
   const entityMap = useGameDataStore((s) => s.entityMap);
   // 모듈을 안 골랐을 때의 날 표 — 머신 값은 모듈이 있어야 정해지고, 줄 상한은 벨트만 고르면 정해진다
@@ -179,10 +168,10 @@ export default function LineTablePanel() {
         ? (
           <ModuleTables
             key={table.parentKey} links={table.links} belt={belt} how={how}
-            childOf={(l) => moduleOf(l.childKey)} nameOf={nameOf}
+            childOf={(l) => moduleOf(l.childKey)} nameOf={nameOf} moduleName={(key) => nameOf(moduleOf(key))}
           />
         )
-        : <LinkSteps values={rawValues} belt={belt} how={how} relation={false} />}
+        : <LinkSteps values={rawValues} rows={globalRows} belt={belt} how={how} relation={false} moduleName={(key) => nameOf(moduleOf(key))} />}
     </section>
   );
 }
@@ -191,9 +180,10 @@ export default function LineTablePanel() {
  * 부모 모듈 하나의 줄 표 — 받는 품목마다 셈을 따로 한다(지금은 품목을 함께 보는 셈이 없다). 품목 단추로 하나를 골라 그 품목의 표를 보인다.
  * 빼는 규칙은 품목마다가 아니라 창 전체에 건다 — 같은 규칙으로 품목들을 견주어 보게.
  */
-function ModuleTables({ links, belt, how, childOf, nameOf }: {
+function ModuleTables({ links, belt, how, childOf, nameOf, moduleName }: {
   links: LineLink[]; belt: BeltSource; how: DecidedHow;
   childOf: (l: LineLink) => LineModule | undefined; nameOf: (m: LineModule | undefined) => string;
+  moduleName: (key: string) => string;
 }) {
   // 처음엔 줄로 나르는 첫 품목 — 유체는 파이프라 줄 표 밖이다
   const [pickedKey, setPickedKey] = useState(() => (links.find((l) => !l.fluid) ?? links[0]).key);
@@ -225,13 +215,24 @@ function ModuleTables({ links, belt, how, childOf, nameOf }: {
       </div>
       {link.issue
         ? <div className="rounded border border-red-800/60 bg-red-950/30 text-red-200 px-2 py-1">{link.issue}</div>
-        : <LinkSteps key={link.key} values={link.values} belt={belt} how={how} />}
+        : (
+          <LinkSteps
+            key={link.key} values={link.values} rows={link.rows} belt={belt} how={how}
+            roles={{ parentKey: link.parentKey, childKey: link.childKey }} moduleName={moduleName}
+          />
+        )}
     </>
   );
 }
 
-/** 품목 하나 — 절 목록 · 줄 수의 내력 · 표. `relation` — 어느 모듈 · 품목의 줄인지 정해졌나(모듈을 안 골랐으면 날 표의 자리가 비었다) */
-function LinkSteps({ values, belt, how, relation = true }: { values: LinkValues; belt: BeltSource; how: DecidedHow; relation?: boolean }) {
+/**
+ * 품목 하나 — 이 단계 상자 · 값 표 · 절 목록 · 줄 수의 내력 · 표. `relation` — 어느 모듈 · 품목의 줄인지 정해졌나
+ * (모듈을 안 골랐으면 날 표의 자리가 비었다). `rows` — 이 품목 줄의 값 표(모듈을 안 골랐으면 모듈 밖의 행만), `roles` — 어느 모듈이 부모 · 자식인가
+ */
+function LinkSteps({ values, rows, belt, how, relation = true, roles = null, moduleName }: {
+  values: LinkValues; rows: ValueRow[]; belt: BeltSource; how: DecidedHow; relation?: boolean;
+  roles?: { parentKey: string; childKey: string } | null; moduleName: (key: string) => string;
+}) {
   const off = useLineTableStore((s) => s.off);
   const stage = STAGE_NO[useWizardStore((s) => s.step)] ?? 6;
   const steps = useMemo(() => lineTableSteps(values, off), [values, off]);
@@ -241,24 +242,20 @@ function LinkSteps({ values, belt, how, relation = true }: { values: LinkValues;
   return (
     <div className="space-y-3">
       <StageBox stage={stage} steps={steps} values={values} belt={belt} how={how} relation={relation} onPick={setPickedStep} />
+      <ValueTable rows={rows} steps={steps} stage={stage} relation={relation} roles={roles} moduleName={moduleName} />
       <StepList steps={steps} picked={view.meta.id} onPick={setPickedStep} values={values} belt={belt} how={how} relation={relation} stage={stage} />
       <StepDetail key={`${view.meta.id}:${view.skipped.join(",")}`} view={view} values={values} />
     </div>
   );
 }
 
-/** 표 하나를 짧게 — 줄 수 · 남는 후보, 멈췄으면 그 까닭 */
-function viewShort(v: StepView): string {
-  if (!v.decided) return "아직";
-  if (v.stop) return stopShort(v.stop);
-  return `줄 ${v.lineCount} · 남는 후보 ${v.table ? `${v.table.keptCount}${v.table.keptTruncated ? "+" : ""}` : "?"}`;
-}
-
 /** 위저드 단계에서 그 단계의 값이 정해지면 무엇이 켜지나 — 아직이면 무엇을 정하면 되나 */
-function stageWaits(stage: number, relation: boolean): string {
+function stageWaits(stage: number, relation: boolean, how: DecidedHow): string {
   switch (stage) {
     case 1: return relation ? "" : "만들 레시피를 고르고, 재료 트리에서 재료를 자체 생산으로 바꾼 뒤 *줄 표* 단추로 부모 모듈을 고르면 어느 모듈 · 품목의 줄인지 정해진다.";
-    case 2: return "레시피마다 머신을 고르면 켜진다 — 머신이 정해져야 머신 대수와 한 대의 양이 정해진다.";
+    case 2: return !relation && how.machine.names
+      ? `머신은 정했다(${how.machine.names}). 머신 대수와 한 대의 양은 레시피와 머신이 함께 정해서, 1. 레시피의 재료 트리에서 *줄 표* 단추로 부모 모듈을 고르면 켜진다.`
+      : "레시피마다 머신을 고르면 켜진다 — 머신이 정해져야 머신 대수와 한 대의 양이 정해진다.";
     case 4: return "벨트를 고르면 켜진다 — 고른 벨트 가운데 가장 빠른 것의 운반량 ÷ 2 가 줄 하나가 나르는 양이다.";
     default: return "";
   }
@@ -286,10 +283,10 @@ function StageBox({ stage, steps, values, belt, how, relation, onPick }: {
         <>
           <div className="text-[11px] text-gray-300">
             {stage === 1 ? "이 단계가 정하는 것 — 날 표의 자리(어느 모듈 · 품목의 줄인가)" : `이 단계의 값이 정해지면 켜지는 절 ${mine.length}`}
-            {stage !== 1 && <span className="text-gray-500"> · {decided ? decidedText(stage as 2 | 4, how) : "아직 안 정해졌다"}</span>}
+            {stage !== 1 && <span className="text-gray-500"> · {decided ? decidedText(stage as 2 | 4, how) : waitingText(stage as 2 | 4, how, relation)}</span>}
           </div>
-          {!decided && stageWaits(stage, relation) && <div className="text-[11px] text-gray-400">{stageWaits(stage, relation)}</div>}
-          {stage === 1 && !relation && <div className="text-[11px] text-gray-400">{stageWaits(1, relation)}</div>}
+          {!decided && stageWaits(stage, relation, how) && <div className="text-[11px] text-gray-400">{stageWaits(stage, relation, how)}</div>}
+          {stage === 1 && !relation && <div className="text-[11px] text-gray-400">{stageWaits(1, relation, how)}</div>}
           <ul className="space-y-1">
             {mine.map((s) => (
               <li key={s.meta.id} className="text-[11px] leading-snug">
@@ -327,16 +324,6 @@ function StageBox({ stage, steps, values, belt, how, relation, onPick }: {
 const th = "border border-gray-700 bg-gray-800 text-gray-300 font-normal px-1 py-0.5 whitespace-nowrap text-left";
 const td = "border border-gray-800 px-1 py-0.5 align-top";
 
-/** 절이 멈춘 까닭 — 짧게(절 목록) */
-function stopShort(stop: StepStop): string {
-  switch (stop.kind) {
-    case "children-short": return "멈춤 — 자식이 모자란다";
-    case "machine-over-cap": return "멈춤 — 이 셈의 범위 밖";
-    case "child-unknown": return "멈춤 — 자식 머신을 고르면 이어 간다";
-    case "upper-bound": return `없다 — 줄 ${stop.max} 개까지`;
-    case "blocked-before": return "앞 절에서 멈췄다";
-  }
-}
 
 /** 위저드가 정한 머신 · 벨트 — 사람이 골랐나 · 후보가 하나라 정해졌나 · 이름 */
 interface DecidedHow {
@@ -349,6 +336,14 @@ function decidedText(step: 1 | 2 | 4, how: DecidedHow): string {
   const of = step === 2 ? how.machine : step === 4 ? how.belt : null;
   if (!of) return "정해졌다";
   return of.auto ? `후보가 하나라 정해졌다 — ${of.names}` : `정해졌다 — ${of.names}`;
+}
+
+/**
+ * *정해지는 곳* 이 아직일 때의 밑줄. 머신을 골랐어도 부모 모듈을 안 골랐으면 머신 쪽 절은 안 켜진다 — 머신 대수와 한 대의 양은
+ * 레시피와 머신이 함께 정하는데, 날 표는 아직 어느 레시피의 줄인지 모른다. 벨트는 모듈과 상관없어 날 표에서도 켜진다
+ */
+function waitingText(step: 1 | 2 | 4, how: DecidedHow, relation: boolean): string {
+  return step === 2 && !relation && how.machine.names ? "아직 — 머신은 정했다 · 재료 트리의 줄 표 단추로 볼 부모 모듈을 고르면 정해진다" : "아직 안 정해졌다";
 }
 
 /** 절 목록 — 날 표와 절을 거는 차례로. 값이 정해진 절만 누를 수 있다 */
@@ -389,7 +384,7 @@ function StepList({ steps, picked, onPick, values, belt, how, relation, stage }:
                     !usable ? "text-gray-600" : on ? "bg-amber-900/40 text-white cursor-pointer" : "text-gray-200 hover:bg-gray-800 cursor-pointer"
                   }`}
                 >
-                  <td className={`${td} font-mono text-sky-400 whitespace-nowrap`}>{s.meta.id === "FROM" ? "FROM" : `WHERE ${i}`}</td>
+                  <td className={`${td} font-mono text-sky-400 whitespace-nowrap`}>{s.meta.id === "FROM" ? "날 표" : `WHERE ${i}`}</td>
                   <td className={td}>
                     <div>{clauseText(s.meta.id)}</div>
                     <div className="text-[10px] text-gray-500">{kindText(s.meta.kind)}</div>
@@ -410,7 +405,7 @@ function StepList({ steps, picked, onPick, values, belt, how, relation, stage }:
                   </td>
                   <td className={`${td} whitespace-nowrap`}>
                     {WIZARD_STEP[s.meta.wizardStep]}
-                    <div className="text-[10px] text-gray-500">{placed ? decidedText(s.meta.wizardStep, how) : "아직 안 정해졌다"}</div>
+                    <div className="text-[10px] text-gray-500 whitespace-normal">{placed ? decidedText(s.meta.wizardStep, how) : waitingText(s.meta.wizardStep, how, relation)}</div>
                   </td>
                   <td className={`${td} whitespace-nowrap`}>{status}</td>
                 </tr>
@@ -490,7 +485,7 @@ function StepDetail({ view, values }: { view: StepView; values: LinkValues }) {
             </span>
             <div className="text-[10px] text-gray-500">
               행 하나 = split belt 후보 하나의 줄 하나. 굵은 머리 줄이 split belt 후보 하나다.
-              절은 split belt 후보를 통째로 남기거나 뺀다. 머신은 위에서부터 센 번호의 범위다 — 두 줄에 나오는 머신이 걸친 머신이다.
+              절은 split belt 후보를 통째로 남기거나 뺀다. From 은 싣는 쪽(자식) · To 는 받는 쪽(부모)의 머신이고, 위에서부터 센 번호의 범위다 — 두 줄에 나오는 머신이 걸친 머신이다.
             </div>
           </div>
           {res ? <ResultTable res={res} values={values} returned={returned} /> : <RawTable view={view} values={values} />}
@@ -544,14 +539,16 @@ function RawTable({ view, values }: { view: StepView; values: LinkValues }) {
         <tbody>
           <tr className="text-gray-200">
             <td className={td}>1</td>
-            <td className={td}>자식 모듈 전부</td>
-            <td className={td}>부모 모듈 전부</td>
+            <td className={td}>자식 *</td>
+            <td className={td}>부모 *</td>
             <td className={td}>없음</td>
             <td className={`${td} whitespace-nowrap`}>{rawAmount(view.applied, values)}</td>
           </tr>
         </tbody>
       </table>
-      <div className="text-[10px] text-gray-500">두 쪽 머신을 다 골라야 머신 칸이 생긴다 — 위저드 2. 조립기계.</div>
+      <div className="text-[10px] text-gray-500">
+        <code>*</code> 는 그 모듈의 머신 전부다 — 아직 대수를 모른다. 두 쪽의 머신 대수와 한 대의 양이 정해지면 위에서부터 센 번호의 범위가 된다.
+      </div>
     </div>
   );
 }
@@ -566,7 +563,7 @@ function TableHead() {
   return (
     <thead>
       <tr>
-        {["줄", "싣는 머신", "받는 머신", "작은 몫", "양"].map((h) => <th key={h} className={th}>{h}</th>)}
+        {["줄", "From", "To", "작은 몫", "양"].map((h) => <th key={h} className={th}>{h}</th>)}
       </tr>
     </thead>
   );

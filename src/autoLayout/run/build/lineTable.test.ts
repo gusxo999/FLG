@@ -1,0 +1,180 @@
+/**
+ * 줄 표의 입구 — 절이 읽는 값을 값 표의 행에서 꺼내고(사용자 2026-11-07 — 값 표), 그 수가 위저드 미리보기의 머신 대수와 같다.
+ * 값 표를 위저드 단계로 묶어 놓으면 어느 행이든 그 행이 읽는 행이 위에 있다(2026-11-08 — 선택 표를 합쳤다).
+ * 판은 U11 의 시험 레시피(부모 15/s · 자식 9/s)와 시험 키트, 그리고 세 층 트리(올림이 실제로 올리는 판).
+ */
+import { describe, expect, it } from "vitest";
+import type { Entity, GameDataLookup, Recipe } from "../../../types/gameData";
+import type { ContainerWizardInput } from "../../shared/types";
+import { assignThroughputCounts, clusterLineRate, expandRecipeTree, perMachineItemsPerSec } from "../../tree/arith/recipe";
+import type { RecipeTreeNode } from "../../tree/types/recipe";
+import { makeMachineParamsLookup } from "../gamedata/picker";
+import { lineTableModulesOf } from "./lineTable";
+import { byStage, type ValueRow } from "./lineValues";
+import kitRaw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw";
+import u11Raw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/U11-줄셋.json?raw";
+
+const kit = (JSON.parse(kitRaw) as { entities: Entity[] }).entities;
+
+function gameDataOf(recipes: Recipe[], extra: Entity[] = []): GameDataLookup {
+  return {
+    recipeMap: new Map(recipes.map((r) => [r.name, r])),
+    entityMap: new Map([...kit, ...extra].map((e) => [e.name, e])),
+    itemToRecipe: new Map(recipes.flatMap((r) => r.products.map((p) => [p.name, r.name] as [string, string]))),
+  };
+}
+
+function inputOf(o: Partial<ContainerWizardInput>): ContainerWizardInput {
+  return {
+    targetRecipe: null, countMode: { perTarget: 1 }, internalIngredients: new Set(), recipeOverrides: {},
+    selectedMachines: ["plant"], selectedInserters: [], selectedBelts: ["belt"], selectedUndergroundPipes: [], selectedUndergroundBelts: [],
+    inserterOverrides: {}, externalPortsDefault: "top-left", ...o,
+  } as ContainerWizardInput;
+}
+
+/** 값 표의 성질 — 단계로 묶은 차례에서 어느 행이든 그 행이 읽는 행(같은 값 표 안의 것)이 앞에 있다 */
+function expectReadsAbove(rows: ValueRow[]) {
+  const at = new Map(byStage(rows).map((r, i) => [r.id, i]));
+  for (const r of rows) {
+    for (const id of r.reads) if (at.has(id)) expect(at.get(id)!, `${r.id} 이 읽는 ${id}`).toBeLessThan(at.get(r.id)!);
+  }
+}
+
+const u11 = gameDataOf((JSON.parse(u11Raw) as { recipes: Recipe[] }).recipes);
+const u11Input = (o: Partial<ContainerWizardInput> = {}) =>
+  inputOf({ targetRecipe: "u11-부모", countMode: { perTarget: 3 }, internalIngredients: new Set(["u11-품목"]), ...o });
+
+describe("U11 — 절이 읽는 값은 값 표의 행에서 온다", () => {
+  const r = lineTableModulesOf(u11Input(), u11, { machine: true, belt: true });
+  const link = r.tables[0].links[0];
+  const row = (id: string) => link.rows.find((x) => x.id === id)!;
+
+  it("부모 3 대 × 15/s · 자식 5 대 × 9/s · 줄 하나 15/s", () => {
+    expect(link.values).toEqual({ parent: { count: 3, rate: 15 }, child: { count: 5, rate: 9 }, lineCap: 15 });
+    expect(r.modules.map((m) => m.machineCount)).toEqual([3, 5]);
+  });
+
+  it("값마다 식이 있고, 식의 수가 그 값을 낸다", () => {
+    expect(row("0:out").formula).toBe("산출 1개 × 제작 속도 1 ÷ 제작 시간 1초");
+    expect(row("0:count").formula).toBe("올림(3/s ÷ 1/s)");
+    expect(row("0:take:u11-품목").formula).toBe("재료 15개 × 제작 속도 1 ÷ 제작 시간 1초");
+    expect(row("0:total:u11-품목").formula).toBe("3대 × 15/s");
+    expect(row("0.0:count").formula).toBe("올림(45/s ÷ 9/s)");
+    expect(row("lineCap").formula).toBe("belt 운반량 30/s ÷ 2");
+  });
+
+  it("행은 절이 읽는 것에서 읽는 값을 끝까지 따라간 것 — 트리를 걸은 차례", () => {
+    expect(link.rows.map((x) => x.id)).toEqual([
+      "mode", "target", "lineCap",
+      "0:machine", "0:recipe", "0:out", "0:count", "0:take:u11-품목", "0:total:u11-품목",
+      "0.0:machine", "0.0:recipe", "0.0:out", "0.0:count",
+    ]);
+    expect(row("0:count").reads).toEqual(["mode", "target", "0:out"]);
+    expect(row("0.0:count").reads).toEqual(["mode", "0:total:u11-품목", "0.0:out"]);
+  });
+
+  it("단계로 묶은 차례 — 1. 레시피 · 2. 조립기계 · 4. 벨트, 읽는 행은 늘 위에", () => {
+    expect(byStage(link.rows).map((x) => x.id)).toEqual([
+      "mode", "target", "0:recipe", "0.0:recipe",
+      "0:machine", "0:out", "0:count", "0:take:u11-품목", "0:total:u11-품목", "0.0:machine", "0.0:out", "0.0:count",
+      "lineCap",
+    ]);
+    expectReadsAbove(link.rows);
+    expectReadsAbove(lineTableModulesOf(u11Input({ selectedMachines: [] }), u11).tables[0].links[0].rows);
+  });
+
+  it("정해지는 단계 — 읽는 값 가운데 가장 늦은 것 · 절이 바로 읽는 행", () => {
+    expect([row("mode").stage, row("target").stage, row("0:recipe").stage]).toEqual([1, 1, 1]);
+    expect([row("0:machine").stage, row("0:out").stage, row("0:count").stage, row("0.0:count").stage]).toEqual([2, 2, 2, 2]);
+    expect(row("lineCap").stage).toBe(4);
+    expect(row("0:count").clauses).toEqual(["C1"]);
+    expect(row("0.0:out").clauses).toEqual(["U10"]);
+    expect(row("lineCap").clauses).toEqual(["C2"]);
+    expect(row("0:machine").source).toEqual({ kind: "wizard", stage: 2, auto: true });
+  });
+});
+
+describe("최소값 — 모든 모듈이 한 대이고, 1. 레시피에서 정해진다", () => {
+  it("부모 1 대 × 15/s · 자식 1 대 × 9/s", () => {
+    const link = lineTableModulesOf(u11Input({ countMode: "min" }), u11).tables[0].links[0];
+    expect(link.values).toEqual({ parent: { count: 1, rate: 15 }, child: { count: 1, rate: 9 }, lineCap: 15 });
+    const count = link.rows.find((x) => x.id === "0:count")!;
+    expect([count.num, count.stage, count.reads]).toEqual([1, 1, ["mode"]]);
+  });
+});
+
+describe("머신을 안 골랐으면 — 대수와 한 대의 양은 아직이다(한 대로 지어내지 않는다)", () => {
+  it("처리량 기준 — 대수도 아직 · 무엇을 정하면 되나를 물려받는다", () => {
+    const r = lineTableModulesOf(u11Input({ selectedMachines: [] }), u11);
+    const link = r.tables[0].links[0];
+    expect(link.values).toEqual({ parent: null, child: null, lineCap: 15 });
+    expect(r.modules.map((m) => m.machineCount)).toEqual([null, null]);
+    const count = link.rows.find((x) => x.id === "0:count")!;
+    expect(count.decided).toBe(false);
+    expect(count.waiting).toContain("2. 조립기계");
+  });
+  it("최소값 — 대수는 한 대로 정해졌고 한 대의 양만 아직", () => {
+    const r = lineTableModulesOf(u11Input({ selectedMachines: [], countMode: "min" }), u11);
+    expect(r.modules.map((m) => m.machineCount)).toEqual([1, 1]);
+    expect(r.tables[0].links[0].values.parent).toBeNull();
+  });
+  it("레시피를 안 골랐으면 모듈 밖의 행만", () => {
+    const r = lineTableModulesOf(inputOf({}), u11);
+    expect(r.globalRows.map((x) => x.id)).toEqual(["mode", "target", "lineCap"]);
+  });
+});
+
+describe("세 층 트리 — 대수가 위저드 미리보기(assignThroughputCounts)와 같고, 줄 표가 읽는 값이 예전 셈과 같다", () => {
+  const recipe = (name: string, energy: number, ingredients: [string, number][], product: [string, number]): Recipe => ({
+    name, localised_name: name, category: "test", energy_required: energy, enabled: true,
+    ingredients: ingredients.map(([n, amount]) => ({ name: n, amount, type: "item" })),
+    products: [{ name: product[0], amount: product[1], type: "item" }],
+  } as Recipe);
+  const recipes = [
+    recipe("r-a", 2, [["b", 3], ["plate", 1]], ["a", 1]),
+    recipe("r-b", 0.5, [["c", 2]], ["b", 2]),
+    recipe("r-c", 3.2, [["plate", 1]], ["c", 1]),
+  ];
+  // 느린 머신을 함께 고르면 가장 빠른 것(plant)을 쓴다
+  const slow = { ...kit.find((e) => e.name === "plant")!, name: "slow-plant", localised_name: "slow-plant", crafting_speed: 0.5 } as Entity;
+  const gd = gameDataOf(recipes, [slow]);
+  const input = inputOf({
+    targetRecipe: "r-a", countMode: { perTarget: 1.7 }, internalIngredients: new Set(["b", "c"]), selectedMachines: ["slow-plant", "plant"],
+  });
+  const r = lineTableModulesOf(input, gd);
+
+  it("대수 4 · 2 · 26 — 미리보기의 트리와 같다", () => {
+    const params = makeMachineParamsLookup(input.selectedMachines, undefined, gd);
+    const tree = assignThroughputCounts(expandRecipeTree("r-a", gd.recipeMap, gd.itemToRecipe, new Set(["b", "c"])), 1.7, gd.recipeMap, params);
+    const counts: number[] = [];
+    const walk = (n: RecipeTreeNode) => { if (!n.external && n.recipeName) { counts.push(n.machineCount); n.children.forEach(walk); } };
+    walk(tree);
+    expect(r.modules.map((m) => m.machineCount)).toEqual(counts);
+    expect(counts).toEqual([4, 2, 26]);
+  });
+
+  it("줄 표가 읽는 값이 예전 셈(트리의 대수 · clusterLineRate · perMachineItemsPerSec)과 같다", () => {
+    const params = makeMachineParamsLookup(input.selectedMachines, undefined, gd);
+    const [ab, bc] = r.tables.map((t) => t.links[0]);
+    expect(ab.values.parent).toEqual({ count: 4, rate: clusterLineRate(gd.recipeMap.get("r-a")!, "input", "b", 1, params("r-a")!) });
+    expect(ab.values.child).toEqual({ count: 2, rate: perMachineItemsPerSec(gd.recipeMap.get("r-b")!, "b", params("r-b")!) });
+    expect(bc.values.parent).toEqual({ count: 2, rate: clusterLineRate(gd.recipeMap.get("r-b")!, "input", "c", 1, params("r-b")!) });
+    expect(bc.values.child).toEqual({ count: 26, rate: perMachineItemsPerSec(gd.recipeMap.get("r-c")!, "c", params("r-c")!) });
+  });
+
+  it("단계로 묶은 차례에서 어느 행이든 읽는 행이 위에 있다 — 손자 모듈 줄까지", () => {
+    for (const link of r.tables.flatMap((t) => t.links)) expectReadsAbove(link.rows);
+    for (const mode of ["min", { perTarget: 1.7 }] as const) {
+      for (const t of lineTableModulesOf({ ...input, countMode: mode }, gd).tables) expectReadsAbove(t.links[0].rows);
+    }
+  });
+
+  it("손자 모듈의 대수는 위 모듈의 대수에서 내려온다 — 그 줄의 값 표가 맨 위까지 따라간다", () => {
+    const bc = r.tables[1].links[0];
+    const ids = bc.rows.map((x) => x.id);
+    expect(ids).toContain("0:count");
+    expect(ids).toContain("0:total:b");
+    expect(bc.rows.find((x) => x.id === "0.0.0:count")!.formula).toBe("올림(8/s ÷ 0.313/s)");
+    expect(bc.rows.find((x) => x.id === "0:machine")!.text).toBe("plant · 제작 속도 1");
+  });
+});
