@@ -11,7 +11,7 @@
  * 행의 차례는 [byStage] — 어느 행이든 그 행이 읽는 행이 늘 위에 있어, 행을 누르면 표시되는 사슬이 위로만 올라간다. 지금 위저드 단계의 묶음에 주황 줄.
  * 선택 표는 지금 상태를 보였고 합친 표도 같다 — 뒤로 가서 바꾸면 그 단계의 머리와 행이 다시 쓰인다(절이 위저드 단계가 아니라 *값이 정해졌나* 로 켜지는 것과 같다).
  *
- * 행은 [valueRowsOf](../../../autoLayout/run/build/lineValues.ts) 가 내고, 줄 표가 읽는 수도 같은 행에서 꺼낸다 — 화면의 수와 절이 읽는 수가 하나다.
+ * 행은 [valueRowsOf](../../../autoLayout/run/gamedata/lineValues.ts) 가 내고, 줄 표가 읽는 수도 같은 행에서 꺼낸다 — 화면의 수와 절이 읽는 수가 하나다.
  */
 import { useMemo, useState } from "react";
 import { useShallow } from "zustand/shallow";
@@ -19,7 +19,7 @@ import { useWizardStore } from "../../store/wizardStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useWizardDecided, type WizardPick } from "../../store/wizardDecided";
 import type { StepView } from "../../../autoLayout/link/lineTable/steps";
-import { byStage, type ValueRow } from "../../../autoLayout/run/build/lineValues";
+import { byStage, type ValueRow } from "../../../autoLayout/run/gamedata/lineValues";
 import { STAGE_NAME, clauseLabel, viewShort } from "./text";
 
 type Roles = { parentKey: string; childKey: string } | null;

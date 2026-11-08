@@ -18,7 +18,7 @@ import { productYield, type GameDataLookup, type Recipe } from "../../../types/g
 import type { ContainerWizardInput } from "../../shared/types";
 import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { clusterLineRate, perMachineItemsPerSec } from "../../tree/arith/recipe";
-import { makeMachineParamsLookup, makeMachinePicker } from "../gamedata/picker";
+import { makeMachineParamsLookup, makeMachinePicker } from "./picker";
 import { laneThroughput } from "../../shared/arith/belt";
 import { fmt } from "../../link/lineTable/query";
 import type { ClauseId } from "../../link/lineTable/types";

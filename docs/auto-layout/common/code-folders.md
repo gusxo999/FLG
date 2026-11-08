@@ -133,6 +133,8 @@ autoLayout/
 │   ├ build/module.ts            ★ 배치 전체 진입점 — 여덟 단계를 순서대로 부르는 뼈대
 │   ├ gamedata/tree.ts           어댑터 — 트리 + 게임데이터 → NodeSpec · 유체 머신 · 사거리
 │   ├ gamedata/picker.ts         어댑터 — 머신 픽커 · 머신 파라미터 조회
+│   ├ gamedata/lineTable.ts      어댑터 — 위저드 입력 + 게임데이터 → 줄 표의 입력(부모 모듈마다 품목 줄 · 절이 읽는 값). 배치 실행 밖(흐름 2)
+│   ├ gamedata/lineValues.ts     어댑터 — 레시피 · 머신 · 벨트 → 값 표의 행(절이 읽는 값과 그 값을 만드는 값 · 식)
 │   ├ policy.ts                  정책 — 받을지 물릴지 · 처방 (**LayoutIssue 를 짓는 곳**)
 │   ├ ledger.ts                  장부 — 유체 관망 · 모듈 지하벨트 구간(종착 · 지하 횡단)
 │   ├ emit.ts                    찍기 — CandidateLeaf(Area · Routing) · 실패 그림

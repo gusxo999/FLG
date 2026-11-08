@@ -17,7 +17,7 @@ import type { GameDataLookup } from "../../../types/gameData";
 import type { ContainerWizardInput } from "../../shared/types";
 import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { expandRecipeTree } from "../../tree/arith/recipe";
-import { makeMachinePicker } from "../gamedata/picker";
+import { makeMachinePicker } from "./picker";
 import type { LinkValues } from "../../link/lineTable/steps";
 import { globalRows, lineCapOf, linkRows, valueRowsOf, type PickedAuto, type ValueRow } from "./lineValues";
 

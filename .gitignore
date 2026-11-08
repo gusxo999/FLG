@@ -17,7 +17,8 @@ env/
 .env
 *.egg-info/
 dist/
-build/
+# 맨 위의 Python 빌드 산출물만 — 묶지 않으면 src/autoLayout/run/build/ 에도 걸려 새 파일이 소리 없이 빠진다(2026-11-08)
+/build/
 *.so
 
 # ---- Alembic ----

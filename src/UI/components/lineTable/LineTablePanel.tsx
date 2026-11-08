@@ -21,7 +21,7 @@ import { useLineTableStore } from "../../store/lineTableStore";
 import { useWizardStore } from "../../store/wizardStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useLineTableModules } from "./useLineTableModules";
-import type { LineLink, LineModule } from "../../../autoLayout/run/build/lineTable";
+import type { LineLink, LineModule } from "../../../autoLayout/run/gamedata/lineTable";
 import {
   amountsOf, fmt, lineCountBounds, queryLineTable, MAX_KEPT_ROWS, MAX_NEAR_MISS_ROWS,
 } from "../../../autoLayout/link/lineTable/query";
@@ -32,7 +32,7 @@ import {
 import type {
   CandidateRow, ClauseId, LineRow, LineTableResult, LinkSpec, Removal,
 } from "../../../autoLayout/link/lineTable/types";
-import type { ValueRow } from "../../../autoLayout/run/build/lineValues";
+import type { ValueRow } from "../../../autoLayout/run/gamedata/lineValues";
 import { STAGE_NAME, STAGE_NO, clauseLabel, stopShort, viewShort } from "./text";
 import ValueTable from "./ValueTable";
 

@@ -30,7 +30,7 @@ run/build/layered.runLayeredWizard        ← 레시피 트리 전개 + 머신 �
       → 실패: LayoutIssue (그 문구가 UI 실패 라벨로 그대로 나간다)
 ```
 
-**줄 표는 이 경로 밖이다**(2026-11-01 · 흐름 2 의 첫 조각) — `run/build/lineTable.ts` 가 위저드 입력에서 모듈과 부모 모듈마다의 줄 표(그 모듈이 자식 모듈마다 받는 품목 줄 — 줄 표는 부모 모듈마다 하나)를 뽑고 `link/lineTable/` 이 품목마다 날 표(줄 1)에서 출발해 위저드에서 값이 정해질 때마다 절을 하나씩 걸어 split belt 후보를 늘어놓고 빼서(SQL 쿼리처럼) 표 하나로 화면에 넘긴다. 절이 읽는 값(대수 · 한 대의 양 · 줄 상한)은 `run/build/lineValues.ts` 의 값 표 행에서 꺼낸다 — 화면의 값 표와 같은 수다. 배치하지 않고, 위 경로의 `module/arith/cut.ts` 등을 부르지 않는다. 계획 · 결정은 `tempPlanDocs/줄-표/`, 정의는 `tempPlanDocs/split-belt-…-정리/` 의 3판.
+**줄 표는 이 경로 밖이다**(2026-11-01 · 흐름 2 의 첫 조각) — `run/gamedata/lineTable.ts` 가 위저드 입력에서 모듈과 부모 모듈마다의 줄 표(그 모듈이 자식 모듈마다 받는 품목 줄 — 줄 표는 부모 모듈마다 하나)를 뽑고 `link/lineTable/` 이 품목마다 날 표(줄 1)에서 출발해 위저드에서 값이 정해질 때마다 절을 하나씩 걸어 split belt 후보를 늘어놓고 빼서(SQL 쿼리처럼) 표 하나로 화면에 넘긴다. 절이 읽는 값(대수 · 한 대의 양 · 줄 상한)은 `run/gamedata/lineValues.ts` 의 값 표 행에서 꺼낸다 — 화면의 값 표와 같은 수다. 배치하지 않고, 위 경로의 `module/arith/cut.ts` 등을 부르지 않는다. 계획 · 결정은 `tempPlanDocs/줄-표/`, 정의는 `tempPlanDocs/split-belt-…-정리/` 의 3판.
 
 **실패는 삼키지 않는다.** 콘솔 `[autoLayout] 모듈 경로 포기 [<kind>]: <detail>` 이 단일 출처다.
 자리가 없으면 **만들어 내지 말고** 정직하게 실패시킨다 — 사유 카탈로그는 `shared/issue.ts` 이고,

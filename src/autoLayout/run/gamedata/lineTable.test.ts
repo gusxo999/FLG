@@ -8,7 +8,7 @@ import type { Entity, GameDataLookup, Recipe } from "../../../types/gameData";
 import type { ContainerWizardInput } from "../../shared/types";
 import { assignThroughputCounts, clusterLineRate, expandRecipeTree, perMachineItemsPerSec } from "../../tree/arith/recipe";
 import type { RecipeTreeNode } from "../../tree/types/recipe";
-import { makeMachineParamsLookup } from "../gamedata/picker";
+import { makeMachineParamsLookup } from "./picker";
 import { lineTableModulesOf } from "./lineTable";
 import { byStage, type ValueRow } from "./lineValues";
 import kitRaw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw";
