@@ -143,8 +143,8 @@ export default function App() {
         {/* Left sidebar */}
         <Sidebar />
 
-        {/* Canvas area */}
-        <main className="flex-1 relative overflow-hidden bg-[#1a1a2e]">
+        {/* Canvas area — 위저드를 넓혀도 끄는 자리만큼은 남는다(min-w · 위저드는 줄어들 수 있다) */}
+        <main className="flex-1 min-w-[120px] relative overflow-hidden bg-[#1a1a2e]">
           <GridCanvas />
           <FlowSummary />
           <SimPlayer />

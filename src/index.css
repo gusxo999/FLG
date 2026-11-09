@@ -1,5 +1,48 @@
 @import "tailwindcss";
 
+/* 값 표 · 줄 표에서 찾는 수의 지금 자리 — 찾기 띠의 < > 로 옮긴다(lineTable/pieces.tsx).
+   노란 테두리 · 옮길 때마다 번쩍임 · 위에 몇째인가를 적은 딱지(data-num-current="k / n"). 다른 수는 흐려진다 */
+@keyframes num-current-flash {
+  0% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.9), 0 0 22px 8px rgba(251, 191, 36, 0.8); }
+  100% { box-shadow: 0 0 0 2px #fbbf24, 0 0 10px 2px rgba(251, 191, 36, 0.55); }
+}
+@keyframes num-current-flash-rect {
+  0% { stroke-width: 7px; }
+  100% { stroke-width: 3px; }
+}
+span[data-num-current] {
+  position: relative;
+  opacity: 1 !important;
+  box-shadow: 0 0 0 2px #fbbf24, 0 0 10px 2px rgba(251, 191, 36, 0.55);
+  animation: num-current-flash 0.7s ease-out 2;
+  z-index: 1;
+}
+span[data-num-current]::after {
+  content: attr(data-num-current);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 3px);
+  transform: translateX(-50%);
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #fbbf24;
+  color: #111827;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+rect[data-num-current] {
+  opacity: 1 !important;
+  stroke: #fbbf24;
+  stroke-width: 3px;
+  animation: num-current-flash-rect 0.7s ease-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  span[data-num-current], rect[data-num-current] { animation: none; }
+}
+
 /* Factorio Layout Generator - global styles */
 *, *::before, *::after {
   box-sizing: border-box;

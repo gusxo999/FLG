@@ -23,6 +23,8 @@ interface Settings {
   autoLayoutSidebarWidth: number;
   /** 오른쪽 위저드를 숨겼나 — 숨기면 가장자리에 다시 여는 단추만 남는다(줄 표도 위저드 안이라 함께 숨는다) */
   autoLayoutSidebarCollapsed: boolean;
+  /** 위저드를 창 전체로 폈나 — 값 표 · 줄 표를 넓게 볼 때. 폭(`autoLayoutSidebarWidth`)은 그대로 두었다가 돌아온다 */
+  autoLayoutSidebarFullscreen: boolean;
   /** 칸 설명 목록(캔버스 왼쪽 아래)의 단추 — 보는 사람의 고름이라 링크로 연 탭에서도 저장한다 */
   cellNoteShow: CellNoteShow;
 }
@@ -38,6 +40,7 @@ interface SettingsState extends Settings {
   setSidebarWidth: (px: number) => void;
   setAutoLayoutSidebarWidth: (px: number) => void;
   setAutoLayoutSidebarCollapsed: (v: boolean) => void;
+  setAutoLayoutSidebarFullscreen: (v: boolean) => void;
   setCellNoteShow: (v: CellNoteShow) => void;
   resetToDefaults: () => void;
 }
@@ -53,14 +56,16 @@ const DEFAULT_SETTINGS: Settings = {
   sidebarWidth: 256,
   autoLayoutSidebarWidth: 320,
   autoLayoutSidebarCollapsed: false,
+  autoLayoutSidebarFullscreen: false,
   cellNoteShow: 'all',
 };
 
 const MIN_SIDEBAR_WIDTH = 180;
 const MAX_SIDEBAR_WIDTH = 600;
 const MIN_AUTO_LAYOUT_SIDEBAR_WIDTH = 240;
-// 줄 표가 위저드 안에 들어 넓게 펼 수 있어야 한다(옛 줄 표 창의 최대 폭)
-const MAX_AUTO_LAYOUT_SIDEBAR_WIDTH = 1000;
+// 줄 표 · 값 표가 위저드 안에 들어 넓게 펼 수 있어야 한다 — 창보다 넓게는 화면이 막는다(위저드의 maxWidth · 끌 때의 끝)
+// 2026-11-08 사용자 — *왼쪽으로 드래그할 수 있는 범위를 넓혀 주세요*(옛 1000)
+const MAX_AUTO_LAYOUT_SIDEBAR_WIDTH = 4000;
 
 export const useSettingsStore = create<SettingsState>()(
   persist(
@@ -82,6 +87,7 @@ export const useSettingsStore = create<SettingsState>()(
       setAutoLayoutSidebarWidth: (px) =>
         set({ autoLayoutSidebarWidth: Math.max(MIN_AUTO_LAYOUT_SIDEBAR_WIDTH, Math.min(MAX_AUTO_LAYOUT_SIDEBAR_WIDTH, px)) }),
       setAutoLayoutSidebarCollapsed: (autoLayoutSidebarCollapsed) => set({ autoLayoutSidebarCollapsed }),
+      setAutoLayoutSidebarFullscreen: (autoLayoutSidebarFullscreen) => set({ autoLayoutSidebarFullscreen }),
       setCellNoteShow: (cellNoteShow) => set({ cellNoteShow }),
       resetToDefaults: () => set(DEFAULT_SETTINGS),
     }),

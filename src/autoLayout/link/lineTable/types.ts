@@ -134,6 +134,70 @@ export type Range = readonly [number, number];
 export interface CandidateAmounts {
   /** 줄 번호(1 부터) → 줄의 양 */
   lines: Range[];
+  /** 줄 k 까지의 품목 누적 양(k = 1 ~ 줄 수 − 1 — `cumulative[k − 1]`). 마지막 줄의 끝은 부모 받는 합이라 없다 */
+  cumulative: Range[];
   /** `${line}:${end}:${machine}` → 그 머신이 그 줄과 주고받는 양 */
   machines: Map<string, Range>;
+}
+
+// ── 값 표 ────────────────────────────────────────────────────────────────────
+// 줄 표의 절이 읽는 값(대수 · 한 대의 양 · 줄 상한)과 그 값을 만드는 값 · 줄 표가 그 값으로 셈한 값을 행 하나에 하나씩(사용자 2026-11-07 ·
+// 2026-11-08). 행은 `run/gamedata/lineValues.ts` 가 위저드 입력에서 내고, 줄 표가 셈한 행과 *줄 표에서* 는 [lineTableRows](./values.ts) 가 더한다.
+
+/** 값이 정해지는 위저드 단계 — 1 레시피 · 2 조립기계 · 4 벨트(줄 표가 읽는 값을 정하는 단계만) */
+export type ValueStage = 1 | 2 | 4;
+
+/** 값이 어디서 왔나 */
+export type ValueSource =
+  /** 위저드에서 정했다 — 사람이 골랐거나, 후보가 하나라 정해졌다(`auto`) */
+  | { kind: "wizard"; stage: ValueStage; auto: boolean }
+  /** 게임 데이터(레시피) */
+  | { kind: "data"; what: string }
+  /** 다른 행을 읽어 식으로 셈했다 */
+  | { kind: "calc" };
+
+/**
+ * 글의 조각 — 값 표 · 줄 표의 수 · 식 · 쓰는 곳을 이것으로 적는다(사용자 2026-11-08 — 수마다 제 색 · 마우스를 올리면 설명).
+ * 수는 어느 값의 수인가(`ref`)를 든다 — 화면은 그 값의 색으로 칠하고 그 값의 설명([NumberInfo])을 띄운다. 같은 15 라도 부모 한 대가 받는 양 ·
+ * 줄 상한 · 줄 1 까지의 누적 양은 ref 가 달라 색이 다르다. `key` 는 그 수가 정해지는 자리(굵게) · `strong` 은 굵은 글.
+ */
+export type Piece = string | { ref: string; text: string; key?: true } | { strong: string };
+
+/** 수 하나의 설명 — 이름 · 어떻게 나왔나 · 어디에 쓰이나. `constant` 는 규칙 속 상수(레인 둘 · 반 · 머신마다 줄 둘 · 0) */
+export interface NumberInfo { id: string; name: string; how: string; use: string; constant?: true }
+
+/** 값 표의 행 하나 */
+export interface ValueRow {
+  id: string;
+  /** 어느 모듈의 값인가 — 레시피 트리 안의 자리(`LineModule.key`). 모듈 밖의 값(머신 수 정하는 법 · 목표 처리량 · 벨트 · 줄 상한 · 줄 표가 셈한 것)이면 null */
+  moduleKey: string | null;
+  /** 사람이 읽는 이름 — 모듈 안의 값이면 모듈을 빼고(`대수` · `한 대가 받는 양 — 철판`) */
+  name: string;
+  /** 정해졌나 */
+  decided: boolean;
+  /** 수로 쓰는 값 — 줄 표가 읽는 수가 이것이다. 수가 아닌 값(머신 수 정하는 법 · 레시피 · 머신 칸)이면 null */
+  num: number | null;
+  /** 화면의 값(수 칸) — 아직이면 null. 이 행의 수는 `{ ref: id, key }`, 레시피처럼 수가 여럿이면 저마다의 ref(설명은 `parts`) */
+  text: Piece[] | null;
+  /** 식 — 읽는 값의 수를 넣어. 위저드 · 게임 데이터에서 바로 온 값이면 null */
+  formula: Piece[] | null;
+  /** 셈 안의 규칙 — 사람의 말로 */
+  rule: string | null;
+  source: ValueSource;
+  /** 이 값을 셈하려고 읽는 행 */
+  reads: string[];
+  /** 이 값이 정해지는 위저드 단계 — 제 출처와 읽는 행 가운데 가장 늦은 것(아직이어도 정해질 단계) */
+  stage: ValueStage;
+  /** 아직일 때 — 무엇을 정하면 정해지나 */
+  waiting: string | null;
+  /** 게임 데이터에 수량이 없어 셈할 수 없다 — 줄 표는 이 줄을 셈하지 않는다 */
+  unknown: boolean;
+  /** 이 값을 바로 읽는 절 — 품목 줄 하나의 값 표에서만 채운다 */
+  clauses: ClauseId[];
+  /** 줄 표에서 — 줄 표가 이 값을 어디에 쓰나. null 이면 줄 표가 바로 쓰지 않는다(화면이 이 값을 읽는 행을 적는다) */
+  use: Piece[] | null;
+  /** 수 칸의 수 가운데 이 행 자신이 아닌 것의 설명 — 레시피의 제작 시간 · 재료 수량 · 산출 */
+  parts: NumberInfo[];
+  /** 줄 표가 값 표의 수로 셈한 행이다([lineTableRows](./values.ts)) — 판정 안에서 쓰는 그 식이다 */
+  derived: boolean;
 }

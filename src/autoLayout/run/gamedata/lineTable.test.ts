@@ -1,6 +1,7 @@
 /**
  * 줄 표의 입구 — 절이 읽는 값을 값 표의 행에서 꺼내고(사용자 2026-11-07 — 값 표), 그 수가 위저드 미리보기의 머신 대수와 같다.
  * 값 표를 위저드 단계로 묶어 놓으면 어느 행이든 그 행이 읽는 행이 위에 있다(2026-11-08 — 선택 표를 합쳤다).
+ * 줄 표가 셈한 행은 판정이 쓰는 그 식이고(lineCountBounds), 화면의 수는 모두 출처(값 표 행 · 레시피 안의 수 · 상수)가 있다(2026-11-08).
  * 판은 U11 의 시험 레시피(부모 15/s · 자식 9/s)와 시험 키트, 그리고 세 층 트리(올림이 실제로 올리는 판).
  */
 import { describe, expect, it } from "vitest";
@@ -10,7 +11,9 @@ import { assignThroughputCounts, clusterLineRate, expandRecipeTree, perMachineIt
 import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { makeMachineParamsLookup } from "./picker";
 import { lineTableModulesOf } from "./lineTable";
-import { byStage, type ValueRow } from "./lineValues";
+import { byStage, candidateProvenance, CONSTANTS, DERIVED, piecesText } from "../../link/lineTable/values";
+import { amountsOf, lineCountBounds, queryLineTable } from "../../link/lineTable/query";
+import type { NumberInfo, Piece, ValueRow } from "../../link/lineTable/types";
 import kitRaw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw";
 import u11Raw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/U11-줄셋.json?raw";
 
@@ -40,6 +43,14 @@ function expectReadsAbove(rows: ValueRow[]) {
   }
 }
 
+/** 화면의 수는 모두 출처가 있다 — 조각의 ref 가 값 표의 행 · 레시피 안의 수 · 규칙 속 상수 · 더 받은 설명 가운데 하나다 */
+function expectRefsKnown(rows: ValueRow[], more: NumberInfo[] = [], pieces: (Piece[] | null)[] = []) {
+  const known = new Set([...rows.map((r) => r.id), ...rows.flatMap((r) => r.parts.map((x) => x.id)), ...Object.keys(CONSTANTS), ...more.map((x) => x.id)]);
+  const all = [...rows.flatMap((r) => [r.text, r.formula, r.use]), ...pieces];
+  for (const p of all) for (const x of p ?? []) if (typeof x !== "string" && "ref" in x) expect(known.has(x.ref), `출처 없는 수 ${x.text} (${x.ref})`).toBe(true);
+}
+const text = (p: Piece[] | null) => piecesText(p);
+
 const u11 = gameDataOf((JSON.parse(u11Raw) as { recipes: Recipe[] }).recipes);
 const u11Input = (o: Partial<ContainerWizardInput> = {}) =>
   inputOf({ targetRecipe: "u11-부모", countMode: { perTarget: 3 }, internalIngredients: new Set(["u11-품목"]), ...o });
@@ -55,19 +66,29 @@ describe("U11 — 절이 읽는 값은 값 표의 행에서 온다", () => {
   });
 
   it("값마다 식이 있고, 식의 수가 그 값을 낸다", () => {
-    expect(row("0:out").formula).toBe("산출 1개 × 제작 속도 1 ÷ 제작 시간 1초");
-    expect(row("0:count").formula).toBe("올림(3/s ÷ 1/s)");
-    expect(row("0:take:u11-품목").formula).toBe("재료 15개 × 제작 속도 1 ÷ 제작 시간 1초");
-    expect(row("0:total:u11-품목").formula).toBe("3대 × 15/s");
-    expect(row("0.0:count").formula).toBe("올림(45/s ÷ 9/s)");
-    expect(row("lineCap").formula).toBe("belt 운반량 30/s ÷ 2");
+    expect(text(row("0:out").formula)).toBe("산출 1 × 제작 속도 1 ÷ 제작 시간 1초");
+    expect(text(row("0:count").formula)).toBe("올림(3/s ÷ 1/s)");
+    expect(text(row("0:take:u11-품목").formula)).toBe("재료 15 × 제작 속도 1 ÷ 제작 시간 1초");
+    expect(text(row("0:total:u11-품목").formula)).toBe("3대 × 15/s");
+    expect(text(row("0.0:count").formula)).toBe("올림(45/s ÷ 9/s)");
+    expect(text(row("lineCap").formula)).toBe("30/s ÷ 2");
+    expect(text(row("belt").text)).toBe("belt · 운반량 30/s");
+    expect(text(row("0:recipe").text)).toBe("1초에 u11-품목 15개 → u11-완 1개");
   });
 
-  it("행은 절이 읽는 것에서 읽는 값을 끝까지 따라간 것 — 트리를 걸은 차례", () => {
+  it("수마다 출처가 다르다 — 같은 15 라도 한 대가 받는 양 · 줄 상한은 다른 수 · 레시피 안의 수는 저마다", () => {
+    const refs = (p: Piece[] | null) => (p ?? []).flatMap((x) => (typeof x !== "string" && "ref" in x ? [x.ref] : []));
+    expect(refs(row("0:take:u11-품목").formula)).toEqual(["0:recipe:in:u11-품목", "0:machine", "0:recipe:time"]);
+    expect(refs(row(DERIVED.rateVsCap).formula)).toEqual(["0:take:u11-품목", "lineCap", "0.0:out", "lineCap"]);
+    expectRefsKnown(link.rows);
+  });
+
+  it("행은 절이 읽는 것에서 읽는 값을 끝까지 따라간 것 — 트리를 걸은 차례 · 줄 표가 셈한 행이 뒤에", () => {
     expect(link.rows.map((x) => x.id)).toEqual([
-      "mode", "target", "lineCap",
+      "mode", "target", "belt", "lineCap",
       "0:machine", "0:recipe", "0:out", "0:count", "0:take:u11-품목", "0:total:u11-품목",
       "0.0:machine", "0.0:recipe", "0.0:out", "0.0:count",
+      ...Object.values(DERIVED),
     ]);
     expect(row("0:count").reads).toEqual(["mode", "target", "0:out"]);
     expect(row("0.0:count").reads).toEqual(["mode", "0:total:u11-품목", "0.0:out"]);
@@ -77,7 +98,8 @@ describe("U11 — 절이 읽는 값은 값 표의 행에서 온다", () => {
     expect(byStage(link.rows).map((x) => x.id)).toEqual([
       "mode", "target", "0:recipe", "0.0:recipe",
       "0:machine", "0:out", "0:count", "0:take:u11-품목", "0:total:u11-품목", "0.0:machine", "0.0:out", "0.0:count",
-      "lineCap",
+      DERIVED.childTotal, DERIVED.slack, DERIVED.shift, DERIVED.parentCells, DERIVED.parentHalf, DERIVED.childCells, DERIVED.childHalf, DERIVED.maxLines,
+      "belt", "lineCap", DERIVED.rateVsCap, DERIVED.minLines,
     ]);
     expectReadsAbove(link.rows);
     expectReadsAbove(lineTableModulesOf(u11Input({ selectedMachines: [] }), u11).tables[0].links[0].rows);
@@ -91,6 +113,38 @@ describe("U11 — 절이 읽는 값은 값 표의 행에서 온다", () => {
     expect(row("0.0:out").clauses).toEqual(["U10"]);
     expect(row("lineCap").clauses).toEqual(["C2"]);
     expect(row("0:machine").source).toEqual({ kind: "wizard", stage: 2, auto: true });
+  });
+
+  it("줄 표가 셈한 것 — 판정이 쓰는 그 식(줄 수의 아래 끝 · 위 끝은 lineCountBounds)", () => {
+    const v = (id: string) => text(row(id).text);
+    expect([v(DERIVED.childTotal), v(DERIVED.slack), v(DERIVED.shift), v(DERIVED.parentHalf), v(DERIVED.childHalf)]).toEqual(["45/s", "0/s", "표 — 덜 내는 길 하나(모두 0)", "7.5/s", "4.5/s"]);
+    // 행이 여럿인 값은 표가 든다 — 값 표의 수 칸은 그 표를 가리킨다(2026-11-09)
+    expect(v(DERIVED.parentCells)).toBe("표 — 부모 머신 3 행");
+    expect(v(DERIVED.childCells)).toBe("표 — 자식 머신 5 행");
+    expect(v(DERIVED.rateVsCap)).toBe("안이다");
+    const bounds = lineCountBounds({ parentCount: 3, parentRate: 15, childCount: 5, childRate: 9, lineCap: 15 });
+    expect([row(DERIVED.minLines).num, row(DERIVED.maxLines).num]).toEqual([bounds.min, bounds.max]);
+    expect(row(DERIVED.minLines).stage).toBe(4);
+    expect(row(DERIVED.maxLines).stage).toBe(2);
+    expect(text(row("0:count").use)).toContain("부모 머신 칸의 수");
+    expect(row("0:out").use).toBeNull();
+  });
+
+  it("줄 표의 표 — 칸마다 어느 수에서 나왔나(줄 셋 · 배치 1)", () => {
+    const spec = { parentCount: 3, parentRate: 15, childCount: 5, childRate: 9, lineCap: 15 };
+    const res = queryLineTable(spec, 3);
+    const cand = res.candidates[0];
+    const lines = res.lines.filter((l) => l.candidate === cand.id);
+    const prov = candidateProvenance(spec, cand, lines, amountsOf(spec, 3, cand.cuts), {
+      parentTotal: "0:total:u11-품목", parentCells: DERIVED.parentCells, childCells: DERIVED.childCells,
+      parentHalf: DERIVED.parentHalf, childHalf: DERIVED.childHalf,
+    });
+    expect(prov.lines.map((l) => text(l.cum))).toEqual(["0 → 15", "15 → 30", "30 → 45"]);
+    expect(prov.lines.map((l) => text(l.amount))).toEqual(["15", "15", "15"]);
+    expect(text(prov.lines[0].fromNote)).toBe("15 — 자식 칸 [9, 18](자식 2) 안 — 자식 2: 줄 1 에 6 · 줄 2 에 3");
+    expect(text(prov.lines[0].toNote)).toContain("의 경계라 걸치는 머신이 없다");
+    expect(text(prov.lines[1].smallNote)).toBe("자식 2 — 이 줄에 3 < 4.5 · 자식 4 — 이 줄에 3 < 4.5 — 줄마다 작은 몫은 하나까지에 걸린다");
+    expectRefsKnown(link.rows, prov.infos, prov.lines.flatMap((l) => [l.cum, l.cumNote, l.toNote, l.fromNote, l.smallNote, l.amount, l.amountNote]));
   });
 });
 
@@ -120,7 +174,8 @@ describe("머신을 안 골랐으면 — 대수와 한 대의 양은 아직이�
   });
   it("레시피를 안 골랐으면 모듈 밖의 행만", () => {
     const r = lineTableModulesOf(inputOf({}), u11);
-    expect(r.globalRows.map((x) => x.id)).toEqual(["mode", "target", "lineCap"]);
+    expect(r.globalRows.map((x) => x.id)).toEqual(["mode", "target", "belt", "lineCap"]);
+    expectRefsKnown(r.globalRows);
   });
 });
 
@@ -174,7 +229,8 @@ describe("세 층 트리 — 대수가 위저드 미리보기(assignThroughputCo
     const ids = bc.rows.map((x) => x.id);
     expect(ids).toContain("0:count");
     expect(ids).toContain("0:total:b");
-    expect(bc.rows.find((x) => x.id === "0.0.0:count")!.formula).toBe("올림(8/s ÷ 0.313/s)");
-    expect(bc.rows.find((x) => x.id === "0:machine")!.text).toBe("plant · 제작 속도 1");
+    expect(text(bc.rows.find((x) => x.id === "0.0.0:count")!.formula)).toBe("올림(8/s ÷ 0.313/s)");
+    expect(text(bc.rows.find((x) => x.id === "0:machine")!.text)).toBe("plant · 제작 속도 1");
+    for (const link of r.tables.flatMap((t) => t.links)) expectRefsKnown(link.rows);
   });
 });

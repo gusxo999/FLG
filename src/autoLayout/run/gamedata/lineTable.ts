@@ -19,7 +19,9 @@ import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { expandRecipeTree } from "../../tree/arith/recipe";
 import { makeMachinePicker } from "./picker";
 import type { LinkValues } from "../../link/lineTable/steps";
-import { globalRows, lineCapOf, linkRows, valueRowsOf, type PickedAuto, type ValueRow } from "./lineValues";
+import { globalRows, lineCapOf, linkRows, seedIds, valueRowsOf, type PickedAuto } from "./lineValues";
+import { lineTableRows } from "../../link/lineTable/values";
+import type { ValueRow } from "../../link/lineTable/types";
 
 export interface LineModule {
   /** 트리 안의 자리 — 루트 `0`, 그 자식 `0.1` … (위저드 설정이 같으면 같다) */
@@ -80,7 +82,9 @@ export function lineTableModulesOf(
   const { recipeMap, itemToRecipe } = gameData;
   const cap = lineCapOf(input, gameData);
   const belt = { lineCap: cap.cap, lineBelt: cap.belt, beltCount: cap.beltCount };
-  const none = (issue: string) => ({ modules: [], tables: [], globalRows: globalRows(valueRowsOf(input, gameData, null, auto)), ...belt, issue });
+  const none = (issue: string) => ({
+    modules: [], tables: [], globalRows: lineTableRows(globalRows(valueRowsOf(input, gameData, null, auto)), null), ...belt, issue,
+  });
   if (!input.targetRecipe) return none("위저드에서 레시피를 고르지 않았다");
   const tree = expandRecipeTree(
     input.targetRecipe, recipeMap, itemToRecipe, input.internalIngredients,
@@ -110,7 +114,8 @@ export function lineTableModulesOf(
     const item = child.itemName;
     const parentRecipe = recipeMap.get(parent.recipeName!), childRecipe = recipeMap.get(child.recipeName!);
     const fluid = parentRecipe?.ingredients.find((i) => i.name === item)?.type === "fluid";
-    const rows = linkRows(all, parentKey, childKey, item);
+    // 값 표 — 줄 표가 읽는 행과 그 행이 읽는 행, 그리고 줄 표가 그 수로 셈한 행 · *줄 표에서*(줄 표 쪽이 더한다)
+    const rows = lineTableRows(linkRows(all, parentKey, childKey, item), seedIds(parentKey, childKey, item));
     const base = { key: `${childKey}>${parentKey}`, item, childKey, parentKey, fluid, rows };
     const nothing: LinkValues = { parent: null, child: null, lineCap: null };
     if (fluid) return { ...base, values: nothing, issue: "유체 — 줄이 아니라 파이프로 나른다(줄 표 밖)" };
@@ -131,5 +136,5 @@ export function lineTableModulesOf(
   const tables = modules
     .map((m) => ({ parentKey: m.key, links: links.filter((l) => l.parentKey === m.key) }))
     .filter((t) => t.links.length > 0);
-  return { modules, tables, globalRows: globalRows(all), ...belt, issue: null };
+  return { modules, tables, globalRows: lineTableRows(globalRows(all), null), ...belt, issue: null };
 }

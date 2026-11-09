@@ -26,6 +26,8 @@ import LineTablePanel from './lineTable/LineTablePanel';
 
 type Step = WizardStep;
 const STEPS = WIZARD_STEPS;
+/** 위저드를 끌어 넓혀도 왼쪽에 남기는 캔버스 폭 — 끄는 자리를 다시 잡을 수 있게 */
+const CANVAS_KEEP = 120;
 
 export default function AutoLayoutSidebar() {
   const t = useT();
@@ -34,12 +36,29 @@ export default function AutoLayoutSidebar() {
   const setAutoLayoutSidebarWidth = useSettingsStore((s) => s.setAutoLayoutSidebarWidth);
   const collapsed = useSettingsStore((s) => s.autoLayoutSidebarCollapsed);
   const setCollapsed = useSettingsStore((s) => s.setAutoLayoutSidebarCollapsed);
+  const fullscreen = useSettingsStore((s) => s.autoLayoutSidebarFullscreen);
+  const setFullscreen = useSettingsStore((s) => s.setAutoLayoutSidebarFullscreen);
   const resizingRef = useRef(false);
+  const boxRef = useRef<HTMLDivElement>(null);
 
+  // 왼쪽 가장자리를 끄는 대로 — 캔버스(바로 왼쪽 이웃)는 끄는 자리만큼(CANVAS_KEEP) 남긴다(2026-11-08 사용자 — 끄는 범위를 넓혀 달라).
+  // 왼쪽 사이드바 너머로는 넓히지 않는다 — 창의 왼쪽 끝이 아니라 캔버스의 왼쪽 끝을 잰다
   const handleMove = useCallback((e: MouseEvent) => {
     if (!resizingRef.current) return;
-    setAutoLayoutSidebarWidth(window.innerWidth - e.clientX);
+    const box = boxRef.current?.getBoundingClientRect();
+    const canvas = boxRef.current?.previousElementSibling?.getBoundingClientRect();
+    const right = box?.right ?? window.innerWidth;
+    const max = canvas ? right - canvas.left - CANVAS_KEEP : window.innerWidth - CANVAS_KEEP;
+    setAutoLayoutSidebarWidth(Math.min(max, right - e.clientX));
   }, [setAutoLayoutSidebarWidth]);
+
+  // 창 전체로 폈을 때 Esc 로 돌아온다
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFullscreen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [fullscreen, setFullscreen]);
 
   const handleUp = useCallback(() => {
     if (!resizingRef.current) return;
@@ -227,14 +246,23 @@ export default function AutoLayoutSidebar() {
   }
 
   return (
-    <div className="relative shrink-0 border-l border-gray-700 bg-gray-900 flex flex-col h-full overflow-hidden" style={{ width: `${autoLayoutSidebarWidth}px` }}>
-      {/* 리사이저 — 왼쪽 가장자리 드래그로 폭 조절 */}
-      <div
-        onMouseDown={startResize}
-        onDoubleClick={() => setAutoLayoutSidebarWidth(320)}
-        title="드래그하여 폭 조절 / 더블클릭으로 초기화"
-        className="absolute top-0 left-0 w-1 h-full cursor-col-resize hover:bg-orange-500/60 active:bg-orange-500 transition-colors z-10"
-      />
+    <div
+      ref={boxRef}
+      className={fullscreen
+        ? 'fixed inset-0 z-40 bg-gray-900 flex flex-col overflow-hidden'
+        : 'relative shrink border-l border-gray-700 bg-gray-900 flex flex-col h-full overflow-hidden'}
+      // 창이 좁아져 저장된 폭이 안 들어가면 위저드가 줄어든다(캔버스는 min-w 로 끄는 자리를 지킨다)
+      style={fullscreen ? undefined : { width: `${autoLayoutSidebarWidth}px`, minWidth: 240 }}
+    >
+      {/* 리사이저 — 왼쪽 가장자리 드래그로 폭 조절(창 전체일 때는 없다) */}
+      {!fullscreen && (
+        <div
+          onMouseDown={startResize}
+          onDoubleClick={() => setAutoLayoutSidebarWidth(320)}
+          title="드래그하여 폭 조절 / 더블클릭으로 초기화"
+          className="absolute top-0 left-0 w-1 h-full cursor-col-resize hover:bg-orange-500/60 active:bg-orange-500 transition-colors z-10"
+        />
+      )}
         {/* Stepper — 칸 클릭 시 해당 단계로 즉시 이동 (skip 단계도 클릭 가능) · 오른쪽 끝 > 는 위저드를 숨긴다 */}
         <div className="flex items-start gap-2 px-4 pt-3 pb-1 shrink-0">
         <div className="flex-1 min-w-0 flex items-center gap-1 text-[10px] flex-wrap gap-y-1">
@@ -264,7 +292,24 @@ export default function AutoLayoutSidebar() {
         </div>
           <button
             type="button"
-            onClick={() => setCollapsed(true)}
+            onClick={() => setFullscreen(!fullscreen)}
+            title={fullscreen ? '창 전체에서 돌아온다(Esc)' : '위저드를 창 전체로 편다'}
+            aria-pressed={fullscreen}
+            className="shrink-0 text-gray-400 hover:text-white hover:bg-gray-800 rounded px-1 py-0.5 leading-none"
+          >
+            {fullscreen ? (
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M6 1v5H1M10 1v5h5M6 15v-5H1M10 15v-5h5" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M1 6V1h5M15 6V1h-5M1 10v5h5M15 10v5h-5" />
+              </svg>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => { setFullscreen(false); setCollapsed(true); }}
             title="위저드를 숨긴다"
             className="shrink-0 text-gray-400 hover:text-white hover:bg-gray-800 rounded px-1.5 py-0.5 text-sm leading-none"
           >

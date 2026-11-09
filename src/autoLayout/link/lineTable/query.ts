@@ -33,7 +33,12 @@ export const ALL_CLAUSES: readonly ClauseId[] = ["C1", "U10", "C4", "R18", "C2"]
 export function lineCountBounds(spec: LinkSpec): { min: number; max: number } {
   const T = spec.parentCount * spec.parentRate;
   const min = Math.max(1, Math.ceil(T / spec.lineCap - 1e-9));
-  return { min, max: Math.max(min, 2 * Math.min(spec.parentCount, spec.childCount)) };
+  return { min, max: Math.max(min, lineCountUpper(spec.parentCount, spec.childCount)) };
+}
+
+/** 줄 수의 위 끝 — 머신마다 줄은 둘까지(R18)라 작은 쪽 대수의 두 배보다 많은 줄은 없다. 벨트를 안 골랐어도 정해진다(값 표가 읽는다) */
+export function lineCountUpper(parentCount: number, childCount: number): number {
+  return 2 * Math.min(parentCount, childCount);
 }
 
 // ── FROM ─────────────────────────────────────────────────────────────────────
@@ -349,7 +354,9 @@ export function amountsOf(spec: LinkSpec, L: number, cuts: readonly Cut[], claus
     range([...hi.terms, ...lo.terms.map(([v, a]) => [v, -a] as const)], hi.c - lo.c);
 
   const lines: Range[] = [];
+  const cumulative: Range[] = [];
   const machines = new Map<string, Range>();
+  for (let k = 0; k < K; k++) cumulative.push(diff(cutAt(k), cutAt(-1)));
   for (let k = 0; k < L; k++) {
     lines.push(diff(cutAt(k), cutAt(k - 1)));
     const top = cuts[k - 1], bot = cuts[k];
@@ -368,7 +375,7 @@ export function amountsOf(spec: LinkSpec, L: number, cuts: readonly Cut[], claus
       }
     }
   }
-  return { lines, machines };
+  return { lines, cumulative, machines };
 }
 
 /** 줄 L 개에 남는 split belt 후보가 있나 — 하나를 찾으면 멈춘다 */
