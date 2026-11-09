@@ -4,9 +4,9 @@
  * 표의 내용은 [tablesOf] · [allocationRows] 가 낸다 — 여기는 그릴 뿐이다. 수는 값 표와 한 장부(같은 수는 같은 색).
  */
 import { useMemo, useState } from "react";
-import { amountsOf } from "../../../autoLayout/link/lineTable/query";
-import { allocationRows, type Cell, type TableCard } from "../../../autoLayout/link/lineTable/tables";
-import type { CandidateRow, LineTableResult } from "../../../autoLayout/link/lineTable/types";
+import { amountsOf } from "../../../autoLayout/lineTable/query";
+import { allocationRows, type Cell, type TableCard } from "../../../autoLayout/lineTable/tables";
+import type { CandidateRow, LineTableResult } from "../../../autoLayout/lineTable/types";
 import { Pieces } from "./pieces";
 import { reqBg, reqEdge, reqFg, reqLabel } from "./text";
 

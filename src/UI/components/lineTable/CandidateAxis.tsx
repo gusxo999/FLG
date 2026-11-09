@@ -2,11 +2,11 @@
  * 축 — split belt 후보 하나를 품목 누적 양의 축 위에 그린다: 부모 칸 · 줄 · 자식 칸, 줄이 나뉘는 곳, 걸친 머신이 두 줄과 주고받는 양
  * (사용자 2026-11-08 — 초안 ②). 표의 *칸마다 어느 수에서 나왔나* 를 읽게 돕는 그림이고, 칸과 수는 표와 같은 장부의 색이다.
  *
- * 칸은 [amountsOf](../../../autoLayout/link/lineTable/query.ts) 가 쓰는 칸 — 부모 i 는 [(i − 1)·d, i·d], 자식 c 는 [(c − 1)·p, c·p](덜 낸 몫이 0 일 때).
+ * 칸은 [amountsOf](../../../autoLayout/lineTable/query.ts) 가 쓰는 칸 — 부모 i 는 [(i − 1)·d, i·d], 자식 c 는 [(c − 1)·p, c·p](덜 낸 몫이 0 일 때).
  * 줄이 나뉘는 곳은 범위라, 범위의 가운데에 선을 긋고 범위가 있으면 그 폭을 옅게 칠한다. 자식 칸은 남는 몫이 있으면 덜 낸 만큼 당겨질 수 있다(그림은 0 일 때).
  */
-import type { CandidateAmounts, CandidateRow, LineRow, LinkSpec } from "../../../autoLayout/link/lineTable/types";
-import { fmt } from "../../../autoLayout/link/lineTable/query";
+import type { CandidateAmounts, CandidateRow, LineRow, LinkSpec } from "../../../autoLayout/lineTable/types";
+import { fmt } from "../../../autoLayout/lineTable/query";
 import { NumRect } from "./pieces";
 
 const W = 760, LEFT = 44, ROW = 26;

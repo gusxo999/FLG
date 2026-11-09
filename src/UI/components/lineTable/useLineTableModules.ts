@@ -12,7 +12,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useWizardDecided, type WizardPick } from "../../store/wizardDecided";
 import { gameDataLookupOf } from "../../../types/gameData";
 import type { ContainerWizardInput } from "../../../autoLayout/shared/types";
-import { lineTableModulesOf, type LineTableModules } from "../../../autoLayout/run/gamedata/lineTable";
+import { lineTableModulesOf, type LineTableModules } from "../../../autoLayout/lineTable/gamedata/modules";
 
 /** 정한 값이 어디서 왔나 — 줄 표의 *정해지는 곳* 칸이 밝힌다 */
 export interface PickedHow {

@@ -2,9 +2,9 @@
  * 값 표의 글과 설명 — 값 표([ValueTable](./ValueTable.tsx))와 줄 표([LineTablePanel](./LineTablePanel.tsx))가 함께 쓴다.
  * 행의 이름(부모 · 자식 · 위 모듈 이름을 앞에) · 어디서 · 이 값을 읽는 행 · 단계 머리의 줄 수 조각 · 수마다의 설명(색과 마우스를 올렸을 때의 글).
  */
-import type { StepView } from "../../../autoLayout/link/lineTable/steps";
-import type { NumberInfo, Piece, ValueRow } from "../../../autoLayout/link/lineTable/types";
-import { byStage, CONSTANTS, DERIVED, piecesText } from "../../../autoLayout/link/lineTable/values";
+import type { StepView } from "../../../autoLayout/lineTable/steps";
+import type { NumberInfo, Piece, ValueRow } from "../../../autoLayout/lineTable/types";
+import { byStage, CONSTANTS, DERIVED, piecesText } from "../../../autoLayout/lineTable/values";
 import { STAGE_NAME, clauseLabel, stopShort } from "./text";
 
 export type Roles = { parentKey: string; childKey: string } | null;

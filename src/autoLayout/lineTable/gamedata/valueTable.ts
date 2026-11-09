@@ -4,8 +4,8 @@
  *
  * 절이 읽는 값은 예전에 다 만들어진 수로 들어와, 어느 선택이 그 수를 어떻게 만들었나가 줄 표에 안 보였다. 여기서는 값마다
  * 수 · 식 · 셈 안의 규칙 · 정한 곳(위저드 단계 · 게임 데이터 · 셈) · 읽는 값을 함께 낸다. **줄 표가 읽는 값도 이 행에서 꺼낸다**
- * ([lineTableModulesOf](./lineTable.ts)) — 화면의 수와 절이 읽는 수가 하나다. 줄 표가 이 수로 셈하는 값과 *줄 표에서* 는
- * 줄 표 쪽([lineTableRows](../../link/lineTable/values.ts))이 더한다.
+ * ([lineTableModulesOf](./modules.ts)) — 화면의 수와 절이 읽는 수가 하나다. 줄 표가 이 수로 셈하는 값과 *줄 표에서* 는
+ * 줄 표 쪽([lineTableRows](../values.ts))이 더한다.
  *
  * 글은 조각(`Piece`)으로 낸다 — 수마다 어느 값의 수인가를 들어 화면이 그 값의 색으로 칠하고 설명을 띄운다(사용자 2026-11-08 — 수 전부).
  * 레시피의 제작 시간 · 재료 수량 · 산출은 레시피 행 하나 안의 수라 저마다의 id(`<모듈>:recipe:time` · `:in:<품목>` · `:out`)와 설명(`parts`)을 가진다.
@@ -22,13 +22,13 @@ import { productYield, type GameDataLookup, type Recipe } from "../../../types/g
 import type { ContainerWizardInput } from "../../shared/types";
 import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { clusterLineRate, perMachineItemsPerSec } from "../../tree/arith/recipe";
-import { makeMachineParamsLookup, makeMachinePicker } from "./picker";
+import { makeMachineParamsLookup, makeMachinePicker } from "../../run/gamedata/picker";
 import { beltThroughput, laneThroughput } from "../../shared/arith/belt";
-import { fmt } from "../../link/lineTable/query";
-import { type SeedIds } from "../../link/lineTable/values";
-import type { NumberInfo, Piece, ValueRow, ValueStage } from "../../link/lineTable/types";
+import { fmt } from "../query";
+import { type SeedIds } from "../values";
+import type { NumberInfo, Piece, ValueRow, ValueStage } from "../types";
 
-/** 후보가 하나라 정해졌나 — 위저드가 건너뛴 단계(`UI/store/wizardDecided.ts`) */
+/** 후보가 하나라 정해졌나 — 위저드가 건너뛴 단계(화면 쪽 스토어의 `wizardDecided.ts`) */
 export interface PickedAuto { machine: boolean; belt: boolean }
 
 /** 줄 상한을 정한 벨트 — 고른 벨트 가운데 가장 빠른 것의 레인 하나(C2) */

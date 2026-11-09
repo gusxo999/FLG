@@ -2,7 +2,7 @@
  * 값 표에서 줄 표가 맡는 것 — 값 표의 수가 줄 표의 어디에 쓰이나(*줄 표에서*) · 줄 표가 그 수로 안에서 셈하는 값(줄 표가 셈한 행) ·
  * 줄 표의 표 칸마다 어느 수에서 나왔나(사용자 2026-11-08 — *합친 표에 나와 있는 수들이 줄 표에 어떻게 적용되는지 전부 보고 싶다*).
  *
- * 값 표의 행은 `run/gamedata/lineValues.ts` 가 위저드 입력에서 낸다. 여기서는 그 행을 받아 줄 표의 뜻을 더할 뿐 셈을 새로 짓지 않는다 —
+ * 값 표의 행은 `gamedata/valueTable.ts` 가 위저드 입력에서 낸다. 여기서는 그 행을 받아 줄 표의 뜻을 더할 뿐 셈을 새로 짓지 않는다 —
  * 줄 수의 아래 끝 · 위 끝은 [lineCountBounds] · [lineCountUpper], 머신 칸은 [amountsOf](./query.ts) 가 쓰는 칸(부모 i 는 [(i − 1)·d, i·d],
  * 자식 c 는 덜 낸 몫만큼 당겨진 [(c − 1)·p, c·p]), 자식이 모자라나 · 머신 한 대의 양이 줄 상한을 넘나는 [lineTableSteps](./steps.ts) 의 판정과
  * 같은 식이다. 판정이 쓰는 수와 화면의 수가 하나여야 사람이 화면으로 같은 판정을 다시 낸다(계획서 목표 1).
@@ -53,7 +53,7 @@ export function byStage(rows: readonly ValueRow[]): ValueRow[] {
   return rows.map((r, i) => [r, i] as const).sort((a, b) => a[0].stage - b[0].stage || a[1] - b[1]).map(([r]) => r);
 }
 
-/** 품목 줄 하나에서 줄 표가 바로 읽는 행 — id 의 꼴은 행을 낸 쪽(`run/gamedata/lineValues.ts`)이 안다 */
+/** 품목 줄 하나에서 줄 표가 바로 읽는 행 — id 의 꼴은 행을 낸 쪽(`gamedata/valueTable.ts`)이 안다 */
 export interface SeedIds {
   parentCount: string; parentRate: string; parentTotal: string;
   childCount: string; childRate: string;

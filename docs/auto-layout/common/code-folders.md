@@ -29,6 +29,7 @@ tags: [auto-layout, placement, routing]
 | **`channel/`** | 모듈 사이 통로 | 여러 연결이 **공유하는 자원**을 다룬다 |
 | **`perimeter/`** | 배치 전체의 바깥 테두리 | **전역 외곽**을 안다 |
 | **`shared/`** | 관심사가 없는 것 | 위 여섯 중 **아무것도 import 하지 않는다** |
+| **`lineTable/`** | 줄 표 — 흐름 2(배치 실행 밖 · 2026-11-10) | 배치 실행의 어떤 단계도 부르지 않고 그것을 부르지도 않는다 — **화면만 부른다.** 입구(`gamedata/`)도 이 안에 있다 |
 
 ## 축 2 — 파일 이름: 무슨 종류의 일인가
 
@@ -133,8 +134,6 @@ autoLayout/
 │   ├ build/module.ts            ★ 배치 전체 진입점 — 여덟 단계를 순서대로 부르는 뼈대
 │   ├ gamedata/tree.ts           어댑터 — 트리 + 게임데이터 → NodeSpec · 유체 머신 · 사거리
 │   ├ gamedata/picker.ts         어댑터 — 머신 픽커 · 머신 파라미터 조회
-│   ├ gamedata/lineTable.ts      어댑터 — 위저드 입력 + 게임데이터 → 줄 표의 입력(부모 모듈마다 품목 줄 · 절이 읽는 값). 배치 실행 밖(흐름 2)
-│   ├ gamedata/lineValues.ts     어댑터 — 레시피 · 머신 · 벨트 → 값 표의 행(절이 읽는 값과 그 값을 만드는 값 · 식 — 수마다 출처를 든 조각)
 │   ├ policy.ts                  정책 — 받을지 물릴지 · 처방 (**LayoutIssue 를 짓는 곳**)
 │   ├ ledger.ts                  장부 — 유체 관망 · 모듈 지하벨트 구간(종착 · 지하 횡단)
 │   ├ emit.ts                    찍기 — CandidateLeaf(Area · Routing) · 실패 그림
@@ -168,9 +167,7 @@ autoLayout/
 │   │                                    · 단위 사이의 순서 규칙)
 │   ├ testSeat.ts                시험 전용 — 모듈 하나짜리 시험에 좌석을 제품 경로로 앉혀 준다
 │   ├ emit.ts                    찍기 — 체인 → 벨트 · 파이프 셀
-│   ├ build.ts                   조율 — 한 납품씩 부르고 신원을 찍는 18줄 뼈대
-│   └ lineTable/                 줄 표(흐름 2 — 배치 실행 밖) — types · query(늘어놓고 뺀다) · steps(날 표에서 요구를 하나씩) · sql(요구와 보이는 표를 낸 쿼리 — 요구 하나가 절 둘에 걸친다) · tables(그 쿼리가 부르는 표 전부) · record(줄 기록) · lp
-│                                    · values(값 표에서 줄 표가 맡는 것 — *줄 표에서* · 줄 표가 셈한 행 · 표 칸마다 어느 수에서)
+│   └ build.ts                   조율 — 한 납품씩 부르고 신원을 찍는 18줄 뼈대
 ├ channel/                     통로 — 여러 연결이 나눠 쓰는 자원
 │   ├ types.ts                   타입 — DeliveryInput · ExportInput · ChannelGeometryPlan
 │   ├ ledger/                    장부 — tracks(세로) · row(행) · assign(신원·순서) · geometry(배정·지하·폭·점프)
@@ -182,6 +179,14 @@ autoLayout/
 │   ├ shape/                     도형 — qualify(출구 자격) · rays(광선) · router(포트 → 바깥 변) · exits(입력 준비)
 │   ├ policy.ts                  정책 — 선호 순서 · 자유도 적은 상자 먼저 · 강등 · 강행
 │   └ late.ts                    늦은 결정 — 살아남은 상자를 전역 외곽으로 이사
+├ lineTable/                   줄 표 — 흐름 2(배치 실행 밖 · 화면만 부른다)
+│   ├ types.ts                   타입 — 줄 표의 행 · 요구 · 값 표의 행 · 글의 조각
+│   ├ query.ts · lp.ts           셈 — 늘어놓고(FROM) 칸을 셈하고(SELECT) 뺀다(WHERE) · 양의 범위(부등식)
+│   ├ steps.ts                   날 표에서 요구를 값이 정해지는 차례로 하나씩 · 줄 수의 내력(막은 요구)
+│   ├ sql.ts · tables.ts         요구와 보이는 표를 낸 쿼리(SQL 의 절 차례) · 그 쿼리가 부르는 표 전부
+│   ├ values.ts · record.ts      값 표에서 줄 표가 맡는 것(줄 표가 셈한 행 · 칸마다의 출처) · 줄 기록
+│   └ gamedata/{modules,valueTable}.ts  어댑터 — 위저드 입력 + 게임데이터 → 부모 모듈마다 품목 줄 · 값 표의 행
+│                                    (머신 픽커 `run/gamedata/picker` 를 부른다 — 아래 *자리를 정한 근거*)
 └ shared/                      관심사가 없는 것 — 위를 모른다
     ├ types.ts · issue.ts        Container · Port · PlacedCell · Area · LayoutIssue
     ├ grid.ts                    격자 위의 셈 — 아무것도 놓지 않는다
@@ -256,6 +261,7 @@ rg -l 'UI/store' src/autoLayout -g '*.ts' -g '!*.test.ts'   # → run/build/laye
 | `run/gamedata/picker` | `run/` (shared 아님) | 머신 픽커인데 `module/arith/arms` 와 `tree/arith/recipe` 를 **부른다**. 관심사를 아는 어댑터는 입구의 것이다 |
 | `module/inspect` | `module/` | 소비처가 UI 셋(렌더러 · 정보창 · 라우팅 모달)이지만 **주제는 모듈**이다 — 모듈 신원(`${moduleId}-m${j}`)의 규약에 묶여 있다 |
 | `perimeter/shape/rays` | `perimeter/` | 광선은 반출의 어휘다(`perimeter/types` 를 읽는다) |
+| 줄 표 전부 | `lineTable/` (2026-11-10 · 옛 `link/lineTable/` + `run/gamedata/line*`) | 늘 함께 바뀐다 — 줄 표 기능 커밋 넷 가운데 셋이 두 폴더를 함께 고쳤다(폴더를 관심사로 다시 짠 까닭과 같다). 관심사도 link 가 아니게 됐다 — 줄 표는 부모 모듈마다 하나라 자식 모듈 여럿 · 품목 여럿을 함께 보고, 뒤에 한 면을 나눠 쓰는 조합과 배열로 넘기는 일이 붙는다. 배치 실행과 따로 선 흐름이라 입구도 제 폴더(`gamedata/`) 안에 둔다 — *실행은 `run/` 한 곳에서 시작한다* 는 배치 실행의 말이다. **알고 둔 자리 하나** — `gamedata/` 가 입구의 머신 픽커(`run/gamedata/picker`)를 부른다. 입구가 다른 입구의 조회 어댑터를 부르는 것이고, 배치 실행이 부르는 아래 단계(`link/` 등)가 입구를 부르는 일은 여전히 없다 |
 
 **아직 안 가른 것 하나:** `channel/shape.materializeChannelGeometry` 는 납품(channel)과
 반출(perimeter)을 **한 번에** 훑는다. 둘이 같은 트랙 풀을 다투기 때문이다

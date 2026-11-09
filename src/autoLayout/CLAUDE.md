@@ -9,6 +9,7 @@ run/        한 번의 실행 전체 (입력 → 후보)        tree/       무�
 module/     모듈 안쪽 — 형제를 모른다              link/       두 모듈의 식별자를 안다
 channel/    여러 연결이 나눠 쓰는 자원             perimeter/  전역 외곽
 shared/     관심사가 없는 것 (타입 · 셈 · 격자 · 찍기 · 탐색)
+lineTable/  줄 표 — 흐름 2. 배치 실행 밖이고 화면만 부른다(입구 gamedata/ 도 이 안)
 ```
 
 **`planner/` 와 `execution/` 는 없다**(2026-09-16 · 구조-2축 계획 3). 계층은 폴더가 아니라
@@ -30,7 +31,7 @@ run/build/layered.runLayeredWizard        ← 레시피 트리 전개 + 머신 �
       → 실패: LayoutIssue (그 문구가 UI 실패 라벨로 그대로 나간다)
 ```
 
-**줄 표는 이 경로 밖이다**(2026-11-01 · 흐름 2 의 첫 조각) — `run/gamedata/lineTable.ts` 가 위저드 입력에서 모듈과 부모 모듈마다의 줄 표(그 모듈이 자식 모듈마다 받는 품목 줄 — 줄 표는 부모 모듈마다 하나)를 뽑고 `link/lineTable/` 이 품목마다 날 표(줄 목록 — 모든 줄 수 · 줄 1 부터 보는 것은 목표 *줄 수가 적은 것*)에서 출발해 위저드에서 값이 정해질 때마다 요구를 하나씩 켜 split belt 후보를 늘어놓고 빼서(SQL 쿼리처럼) 표 하나로 화면에 넘긴다. 요구와 그 요구가 낸 SQL 의 줄(요구 하나가 절 둘에 걸친다)은 `link/lineTable/sql.ts`, 그 쿼리가 부르는 표 전부(값 표 · 머신 표 · 줄 목록 · 할당 표 …의 칸과 행)는 `link/lineTable/tables.ts`. 절이 읽는 값(대수 · 한 대의 양 · 줄 상한)은 `run/gamedata/lineValues.ts` 의 값 표 행에서 꺼낸다 — 화면의 값 표와 같은 수다. 줄 표가 그 수로 셈하는 값(남는 몫 · 머신 칸 · 줄 수의 아래 · 위 끝)과 표 칸마다의 출처는 `link/lineTable/values.ts` 가 판정과 같은 식으로 낸다. 배치하지 않고, 위 경로의 `module/arith/cut.ts` 등을 부르지 않는다. 계획 · 결정은 `tempPlanDocs/줄-표/`, 정의는 `tempPlanDocs/split-belt-…-정리/` 의 3판.
+**줄 표는 이 경로 밖이다**(2026-11-01 · 흐름 2 의 첫 조각 · 2026-11-10 `lineTable/` 한 폴더로 모았다) — `lineTable/gamedata/modules.ts` 가 위저드 입력에서 모듈과 부모 모듈마다의 줄 표(그 모듈이 자식 모듈마다 받는 품목 줄 — 줄 표는 부모 모듈마다 하나)를 뽑고 `lineTable/` 이 품목마다 날 표(줄 목록 — 모든 줄 수 · 줄 1 부터 보는 것은 목표 *줄 수가 적은 것*)에서 출발해 위저드에서 값이 정해질 때마다 요구를 하나씩 켜 split belt 후보를 늘어놓고 빼서(SQL 쿼리처럼) 표 하나로 화면에 넘긴다. 요구와 그 요구가 낸 SQL 의 줄(요구 하나가 절 둘에 걸친다)은 `lineTable/sql.ts`, 그 쿼리가 부르는 표 전부(값 표 · 머신 표 · 줄 목록 · 할당 표 …의 칸과 행)는 `lineTable/tables.ts`. 절이 읽는 값(대수 · 한 대의 양 · 줄 상한)은 `lineTable/gamedata/valueTable.ts` 의 값 표 행에서 꺼낸다 — 화면의 값 표와 같은 수다. 줄 표가 그 수로 셈하는 값(남는 몫 · 머신 칸 · 줄 수의 아래 · 위 끝)과 표 칸마다의 출처는 `lineTable/values.ts` 가 판정과 같은 식으로 낸다. 배치하지 않고, 위 경로의 `module/arith/cut.ts` 등을 부르지 않는다. 계획 · 결정은 `tempPlanDocs/줄-표/`, 정의는 `tempPlanDocs/split-belt-…-정리/` 의 3판.
 
 **실패는 삼키지 않는다.** 콘솔 `[autoLayout] 모듈 경로 포기 [<kind>]: <detail>` 이 단일 출처다.
 자리가 없으면 **만들어 내지 말고** 정직하게 실패시킨다 — 사유 카탈로그는 `shared/issue.ts` 이고,
@@ -41,7 +42,7 @@ run/build/layered.runLayeredWizard        ← 레시피 트리 전개 + 머신 �
 ```
 ① 무엇에 대한 일인가      형제를 모르면 module · 두 모듈을 알면 link
                           공유 자원이면 channel · 전역 외곽이면 perimeter
-                          아무 데도 아니면 shared
+                          아무 데도 아니면 shared · 줄 표(흐름 2)면 lineTable
 ② 무슨 종류의 일인가      types · arith(셈) · ledger(장부) · shape(도형)
                           policy(정책) · emit(찍기) · build(조율) · late(늦은 결정) · gamedata(어댑터)
 ```
@@ -68,4 +69,5 @@ run/build/layered.runLayeredWizard        ← 레시피 트리 전개 + 머신 �
 ```
 module/ ↔ docs/auto-layout/module/     link/ ↔ .../link/     channel/ ↔ .../channel/
 perimeter/ ↔ .../perimeter/            나머지 ↔ .../common/
+lineTable/ ↔ .../lineTable/  — 줄 표가 완성되면 tempPlanDocs/줄-표/ 의 사실을 옮긴다(아직 없다)
 ```

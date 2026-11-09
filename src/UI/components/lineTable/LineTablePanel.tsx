@@ -26,26 +26,26 @@ import { useLineTableStore } from "../../store/lineTableStore";
 import { useWizardStore } from "../../store/wizardStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useLineTableModules } from "./useLineTableModules";
-import type { LineLink, LineModule } from "../../../autoLayout/run/gamedata/lineTable";
+import type { LineLink, LineModule } from "../../../autoLayout/lineTable/gamedata/modules";
 import {
   amountsOf, fmt, lineCountBounds, queryLineTable, MAX_KEPT_ROWS, MAX_NEAR_MISS_ROWS,
-} from "../../../autoLayout/link/lineTable/query";
-import { lineRecord, machinesText, rangeText, smallsText } from "../../../autoLayout/link/lineTable/record";
+} from "../../../autoLayout/lineTable/query";
+import { lineRecord, machinesText, rangeText, smallsText } from "../../../autoLayout/lineTable/record";
 import {
   lineTableSteps, SWITCHABLE, type LinkValues, type StepId, type StepStop, type StepView,
-} from "../../../autoLayout/link/lineTable/steps";
+} from "../../../autoLayout/lineTable/steps";
 import type {
   CandidateAmounts, CandidateRow, ClauseId, LineRow, LineTableResult, LinkSpec, NumberInfo, Piece, Removal, ValueRow,
-} from "../../../autoLayout/link/lineTable/types";
-import { candidateProvenance, DERIVED, piecesText, type LineProvenance, type SeedIds } from "../../../autoLayout/link/lineTable/values";
-import { REQUIREMENTS, sqlOf, type RequirementId } from "../../../autoLayout/link/lineTable/sql";
-import { seedIds } from "../../../autoLayout/run/gamedata/lineValues";
+} from "../../../autoLayout/lineTable/types";
+import { candidateProvenance, DERIVED, piecesText, type LineProvenance, type SeedIds } from "../../../autoLayout/lineTable/values";
+import { REQUIREMENTS, sqlOf, type RequirementId } from "../../../autoLayout/lineTable/sql";
+import { seedIds } from "../../../autoLayout/lineTable/gamedata/valueTable";
 import { STAGE_NAME, STAGE_NO, clauseLabel, reqBg, reqEdge, reqFg, reqLabel, stopShort, viewShort } from "./text";
 import ValueTable from "./ValueTable";
 import { rowName, valueInfos } from "./valueInfo";
 import CandidateAxis from "./CandidateAxis";
 import TablesBlock from "./TablesBlock";
-import { tablesOf } from "../../../autoLayout/link/lineTable/tables";
+import { tablesOf } from "../../../autoLayout/lineTable/tables";
 import { NumberBook, NumberBookMore, Pieces } from "./pieces";
 
 /**

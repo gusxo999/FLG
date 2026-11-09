@@ -11,7 +11,7 @@
  * 번쩍임 · 위에 몇째인가를 적은 딱지). 다른 수는 흐려져 지금 자리가 눈에 띈다(사용자 2026-11-08 — *현재 순서에 해당하는 숫자가 뭔지 화면에서*).
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { NumberInfo, Piece } from "../../../autoLayout/link/lineTable/types";
+import type { NumberInfo, Piece } from "../../../autoLayout/lineTable/types";
 
 interface Entry { info: NumberInfo; hue: number }
 interface Tip { entry: Entry; left: number; top: number; above: boolean; uses: number }

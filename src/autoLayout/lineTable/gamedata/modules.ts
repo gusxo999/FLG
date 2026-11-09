@@ -2,12 +2,12 @@
  * 줄 표의 입구 — 위저드 입력에서 **모듈과 그 사이의 품목 줄** 을 뽑는다. 배치는 하지 않는다.
  *
  * 모듈 하나 = 레시피 트리의 노드 하나(같은 레시피 머신의 기둥). 줄은 두 모듈 사이에 있다 — 자식 모듈이 품목 하나를
- * 싣고 부모 모듈이 받는다. 그 품목마다 위저드에서 지금까지 정해진 값([LinkValues])을 모으고, 셈은 [lineTableSteps](../../link/lineTable/steps.ts) 가 한다 —
+ * 싣고 부모 모듈이 받는다. 그 품목마다 위저드에서 지금까지 정해진 값([LinkValues])을 모으고, 셈은 [lineTableSteps](../steps.ts) 가 한다 —
  * 값이 안 정해졌으면 null 로 두고, 그 값을 읽는 절이 아직 안 걸린다(날 표에서 절을 하나씩 — 사용자 2026-11-02).
  * 줄 표는 **부모 모듈마다** 하나다 — 자식 모듈이 하나라도 있는 부모 모듈이 그 자식들에게서 받는 품목 줄을 함께 든다
  * (사용자 2026-11-02 — 같은 부모 면을 쓰는 품목들을 함께 봐야 거르기까지 간다. 옛 *관계마다 하나* 를 고쳤다).
  *
- * 절이 읽는 값(대수 · 한 대의 양 · 줄 상한)은 **값 표의 행**([valueRowsOf](./lineValues.ts))에서 꺼낸다 — 화면의 값 표가 보이는
+ * 절이 읽는 값(대수 · 한 대의 양 · 줄 상한)은 **값 표의 행**([valueRowsOf](./valueTable.ts))에서 꺼낸다 — 화면의 값 표가 보이는
  * 수와 절이 읽는 수가 하나다(사용자 2026-11-07). 행의 셈은 위저드 미리보기의 머신 대수와 같은 함수이고, 다른 것은 머신을 안 골랐거나
  * 수량을 모를 때 미리보기가 한 대로 놓는 자리를 *아직* 으로 두는 것뿐이다. 머신이 덜 도는 비율(`speedFraction` — 지금 배치 코드가
  * 팔을 앉혀 보고 정하는 값)은 넣지 않는다 — 줄 표는 부모가 100% 돈다(C1)는 데서 출발한다.
@@ -17,11 +17,11 @@ import type { GameDataLookup } from "../../../types/gameData";
 import type { ContainerWizardInput } from "../../shared/types";
 import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { expandRecipeTree } from "../../tree/arith/recipe";
-import { makeMachinePicker } from "./picker";
-import type { LinkValues } from "../../link/lineTable/steps";
-import { globalRows, lineCapOf, linkRows, seedIds, valueRowsOf, type PickedAuto } from "./lineValues";
-import { lineTableRows } from "../../link/lineTable/values";
-import type { ValueRow } from "../../link/lineTable/types";
+import { makeMachinePicker } from "../../run/gamedata/picker";
+import type { LinkValues } from "../steps";
+import { globalRows, lineCapOf, linkRows, seedIds, valueRowsOf, type PickedAuto } from "./valueTable";
+import { lineTableRows } from "../values";
+import type { ValueRow } from "../types";
 
 export interface LineModule {
   /** 트리 안의 자리 — 루트 `0`, 그 자식 `0.1` … (위저드 설정이 같으면 같다) */

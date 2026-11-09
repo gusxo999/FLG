@@ -878,7 +878,7 @@ type RecipeMapLike = Map<string, Recipe>;
 interface TreeViewProps {
   node: RecipeTreeNode;
   depth?: number;
-  /** 트리 안의 자리 — 루트 `0`, 그 자식 `0.1` … 줄 표의 모듈 키(`run/gamedata/lineTable.ts` 의 `LineModule.key`)와 같다 */
+  /** 트리 안의 자리 — 루트 `0`, 그 자식 `0.1` … 줄 표의 모듈 키(`lineTable/gamedata/modules.ts` 의 `LineModule.key`)와 같다 */
   path?: string;
   recipeMap: RecipeMapLike;
   recipesByProduct: Map<string, string[]>;
