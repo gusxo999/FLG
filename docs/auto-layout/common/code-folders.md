@@ -180,11 +180,12 @@ autoLayout/
 │   ├ policy.ts                  정책 — 선호 순서 · 자유도 적은 상자 먼저 · 강등 · 강행
 │   └ late.ts                    늦은 결정 — 살아남은 상자를 전역 외곽으로 이사
 ├ lineTable/                   줄 표 — 흐름 2(배치 실행 밖 · 화면만 부른다)
-│   ├ types.ts                   타입 — 줄 표의 행 · 요구 · 값 표의 행 · 글의 조각
-│   ├ query.ts · lp.ts           셈 — 늘어놓고(FROM) 칸을 셈하고(SELECT) 뺀다(WHERE) · 양의 범위(부등식)
-│   ├ steps.ts                   날 표에서 요구를 값이 정해지는 차례로 하나씩 · 줄 수의 내력(막은 요구)
-│   ├ sql.ts · tables.ts         요구와 보이는 표를 낸 쿼리(SQL 의 절 차례) · 그 쿼리가 부르는 표 전부
-│   ├ values.ts · record.ts      값 표에서 줄 표가 맡는 것(줄 표가 셈한 행 · 칸마다의 출처) · 줄 기록
+│   ├ types.ts                   타입 — 줄 표의 행 · 잎(부등식 · 묶임) · 값 표의 행 · 글의 조각
+│   ├ base.ts                    날 표가 서나 — 레시피 · 머신 · 벨트가 다 정해졌나 · 자식이 모자라나 · 가장 적은 줄 수
+│   ├ query.ts · lp.ts           셈 — 줄 수 하나의 split belt 후보를 늘어놓고(FROM) 칸을 셈한다(SELECT) · 잎의 부등식
+│   ├ tree.ts                    고른 겹의 나무 — 줄 수 · From-To · 걸친 머신 수를 고른 차례로 겹 삼아 담는다 · 이름 줄 수 L - n
+│   ├ sql.ts · tables.ts         날 표를 낸 쿼리(SQL 의 절 차례) · 그 쿼리가 부르는 표 전부
+│   ├ values.ts · record.ts      값 표에서 줄 표가 맡는 것(줄 표가 셈한 행 · 잎의 끝 수의 출처) · 줄 기록
 │   └ gamedata/{modules,valueTable}.ts  어댑터 — 위저드 입력 + 게임데이터 → 부모 모듈마다 품목 줄 · 값 표의 행
 │                                    (머신 픽커 `run/gamedata/picker` 를 부른다 — 아래 *자리를 정한 근거*)
 └ shared/                      관심사가 없는 것 — 위를 모른다
