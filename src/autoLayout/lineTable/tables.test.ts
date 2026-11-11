@@ -1,5 +1,5 @@
 /**
- * 날 표의 쿼리가 부르는 표 전부(사용자 2026-11-09). 판은 2026-11-08 의 물음에 쓴 것 — 부모 8 대 × 2.5/s · 자식 2 대 × 10/s · 줄 하나 15/s.
+ * 줄 표 기본값을 만든 표(사용자 2026-11-09). 판은 2026-11-08 의 물음에 쓴 것 — 부모 8 대 × 2.5/s · 자식 2 대 × 10/s · 줄 하나 15/s.
  */
 import { describe, expect, it } from "vitest";
 import { amountsOf, queryLineTable } from "./query";
@@ -16,15 +16,14 @@ const text = (rows: readonly (readonly Cell[])[]) => rows.map((row) => row.map((
 const side = (c: Cut["parent"]) => (c.kind === "boundary" ? `B${c.i}` : `S${c.i}${c.small[0]}`);
 const keyOf = (cuts: Cut[]) => cuts.map((c) => `${side(c.parent)}|${side(c.child)}`).join(" ");
 
-describe("표는 SQL 의 차례로 — 값 표 · 머신 표 · 덜 낸 몫 · 줄 목록 · 할당 표 · split belt 후보 · 결과", () => {
+describe("줄 표를 만든 표 — 머신 표 · 덜 낸 몫 · 줄 목록 · 할당 표", () => {
   const cards = tablesOf(spec, ids);
   const card = (id: string) => cards.find((c) => c.id === id)!;
 
   it("차례와 행을 보이는 법", () => {
-    expect(cards.map((c) => c.id)).toEqual(["values", "parentMachines", "childMachines", "shortfall", "lineList", "allocation", "candidates", "result"]);
-    expect(cards.map((c) => c.rows.kind)).toEqual(["elsewhere", "rows", "rows", "rows", "rule", "grouped", "elsewhere", "elsewhere"]);
+    expect(cards.map((c) => c.id)).toEqual(["parentMachines", "childMachines", "shortfall", "lineList", "allocation"]);
+    expect(cards.map((c) => c.rows.kind)).toEqual(["rows", "rows", "rows", "rule", "grouped"]);
     expect(card("shortfall").tentative).toBe(true);
-    expect(cards.map((c) => c.fact)).toEqual([null, "C1", "U10", "U10", null, null, null, null]);
   });
 
   it("부모 머신 — 값 표의 수 둘(8 대 · 2.5)로 행 8, 칸이 축을 빈틈없이 덮는다", () => {

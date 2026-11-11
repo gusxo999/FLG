@@ -1002,7 +1002,7 @@ function TreeView({
               e.stopPropagation();
               openLineTable(openLineTableKey === path ? null : path);
             }}
-            title="이 모듈이 자식 모듈들에게서 받는 품목 줄을 아래 줄 표에 보인다 — 다시 누르면 날 표로"
+            title="이 모듈이 자식 모듈들에게서 받는 품목 줄을 아래 줄 표에 보인다 — 다시 누르면 고른 모듈을 거둔다"
             className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${
               openLineTableKey === path
                 ? 'bg-amber-600 border-amber-400 text-white'

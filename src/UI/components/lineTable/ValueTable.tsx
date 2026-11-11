@@ -1,5 +1,5 @@
 /**
- * 값 표 — 날 표가 읽는 값(부모 · 자식 대수 · 한 대의 양 · 줄 상한)과 그 값을 만든 값 · 줄 표가 그 값으로 셈한 값을 값마다 한 행으로,
+ * 값 표 — 줄 표가 읽는 값(부모 · 자식 대수 · 한 대의 양 · 줄 상한)과 그 값을 만든 값 · 줄 표가 그 값으로 셈한 값을 값마다 한 행으로,
  * **위저드 단계로 묶어** 보인다.
  *
  * 2026-11-07 에 값 표(모듈로 묶음)와 선택 표(위저드 단계마다 한 행)를 따로 지어 단추로 하나를 골라 보이다가, 2026-11-08 에 하나로 합쳤다(사용자).
@@ -7,7 +7,7 @@
  * 거슬러 올라갈 수 없고 값 표에서는 어느 선택이 무엇을 바꿨나가 행마다 흩어졌다. 선택 표의 *그래서 정해진 값* 은 값 표의 행을 글로 한 번 더 적은 것이었다.
  * 같은 날 *줄 표에서* 칸과 줄 표가 셈한 행을 더하고, 수마다 제 색 · 마우스를 올리면 설명을 붙였다(사용자 — *수들이 줄 표에 어떻게 적용되는지 전부*).
  *
- *   단계 머리  그 단계에서 정한 것 · 그것이 날 표에 무엇을 주나(자리 · 머신 칸 · 줄 상한). 줄 표가 읽지 않는 단계(투입기 · 지하파이프)도 머리만 남는다.
+ *   단계 머리  그 단계에서 정한 것 · 그것이 줄 표에 무엇을 주나(자리 · 머신 칸 · 줄 상한). 줄 표가 읽지 않는 단계(투입기 · 지하파이프)도 머리만 남는다.
  *             옛 머리는 단계마다 줄 표가 앞뒤로 어떻게 바뀌었나(줄 수 · 남는 후보)를 적었다 — 날 표는 셋이 다 정해져야 서므로(사용자 2026-11-11) 걷었다
  *   행        값 하나 — 수 · 식과 셈 안의 규칙 · 어디서 · 줄 표에서. 모듈은 값 이름 앞의 부모 · 자식 · 위 모듈 이름으로. 줄 표가 셈한 행은 초록 줄
  *
@@ -57,7 +57,7 @@ export default function ValueTable({ rows, values, base, stage, relation, roles,
       <div className="text-[11px] text-gray-300">
         <span className="font-semibold text-gray-100">값 표</span>
         <span className="text-gray-400">
-          {" "}— 날 표가 읽는 값과 그 값을 만든 값 · 줄 표가 그 값으로 셈한 값(초록 줄)을 위저드 단계로 묶었다. 단계 머리에 그 단계에서 정한 것과 그것이 날 표에 주는 것.
+          {" "}— 줄 표가 읽는 값과 그 값을 만든 값 · 줄 표가 그 값으로 셈한 값(초록 줄)을 위저드 단계로 묶었다. 단계 머리에 그 단계에서 정한 것과 그것이 줄 표에 주는 것.
           행을 누르면 그 값이 읽는 행이 표시된다 — 읽는 행은 늘 위에 있다.
         </span>
         <span className="text-amber-200/80"> 주황은 지금 단계.</span>
@@ -139,7 +139,7 @@ export default function ValueTable({ rows, values, base, stage, relation, roles,
 }
 
 /**
- * 단계 머리 — 그 단계에서 정한 것 · 그것이 날 표에 무엇을 주나(자리 · 머신 칸 · 줄 상한).
+ * 단계 머리 — 그 단계에서 정한 것 · 그것이 줄 표에 무엇을 주나(자리 · 머신 칸 · 줄 상한).
  * `module` — 부모 모듈을 골랐나(안 골랐으면 머신 칸이 어느 모듈의 것인지 모른다)
  */
 function useStageHeads(values: LinkValues, relation: boolean, module: boolean) {
@@ -169,7 +169,7 @@ function useStageHeads(values: LinkValues, relation: boolean, module: boolean) {
   return (s: number): { chosen: string[]; table: Piece[]; sub: string | null } => {
     switch (s) {
       case 1:
-        return { chosen: chosen[s], table: [relation ? "날 표의 자리 — 이 품목의 줄" : "날 표의 자리 — 아직"], sub: relation ? null : "어느 부모 모듈 · 자식 모듈 · 품목의 줄인지 아직 모른다" };
+        return { chosen: chosen[s], table: [relation ? "줄 표의 자리 — 이 품목의 줄" : "줄 표의 자리 — 아직"], sub: relation ? null : "어느 부모 모듈 · 자식 모듈 · 품목의 줄인지 아직 모른다" };
       case 2:
         return !P || !C
           ? { chosen: chosen[s], table: ["머신 칸 — 아직"], sub: module ? null : "부모 모듈을 고르면 그 모듈의 대수 · 한 대의 양이 든다" }
@@ -182,11 +182,11 @@ function useStageHeads(values: LinkValues, relation: boolean, module: boolean) {
   };
 }
 
-/** 값 표 머리 아래의 한 줄 — 날 표가 섰나 */
+/** 값 표 머리 아래의 한 줄 — 줄 표가 섰나 */
 export function baseLine(base: BaseState): Piece[] {
   switch (base.kind) {
-    case "ready": return [{ strong: "날 표가 섰다" }, " — 줄 수 ≥ ", { ref: DERIVED.minLines, text: String(base.minLines) }];
-    case "children-short": return [{ strong: "날 표가 서지 않는다" }, " — 자식이 모자란다"];
-    case "waiting": return [{ strong: "날 표 — 아직" }, " — 레시피 · 머신 · 벨트가 다 정해지면 선다"];
+    case "ready": return [{ strong: "줄 표가 섰다" }, " — 줄 수 ≥ ", { ref: DERIVED.minLines, text: String(base.minLines) }];
+    case "children-short": return [{ strong: "줄 표가 서지 않는다" }, " — 자식이 모자란다"];
+    case "waiting": return [{ strong: "줄 표 — 아직" }, " — 레시피 · 머신 · 벨트가 다 정해지면 선다"];
   }
 }

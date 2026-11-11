@@ -1,12 +1,12 @@
 /**
- * 날 표 — 레시피 · 머신 · 벨트가 다 정해져야 선다(사용자 2026-11-11). 셋이 정해졌어도 자식이 모자라면 서지 않는다.
+ * 줄 표 — 레시피 · 머신 · 벨트가 다 정해져야 선다(사용자 2026-11-11). 셋이 정해졌어도 자식이 모자라면 서지 않는다.
  */
 import { describe, expect, it } from "vitest";
 import { baseOf, specOf, type LinkValues } from "./base";
 
 const all: LinkValues = { parent: { count: 8, rate: 2.5 }, child: { count: 2, rate: 10 }, lineCap: 15 };
 
-describe("날 표가 서나", () => {
+describe("줄 표가 서나", () => {
   it("셋이 다 정해지면 선다 — 줄 수는 받는 합 ÷ 줄 상한 올림부터", () => {
     expect(baseOf(all)).toEqual({ kind: "ready", spec: specOf(all), minLines: 2 });
   });

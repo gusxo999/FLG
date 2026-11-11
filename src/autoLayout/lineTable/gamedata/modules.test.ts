@@ -1,5 +1,5 @@
 /**
- * 줄 표의 입구 — 날 표가 읽는 값을 값 표의 행에서 꺼내고(사용자 2026-11-07 — 값 표), 그 수가 위저드 미리보기의 머신 대수와 같다.
+ * 줄 표의 입구 — 줄 표가 읽는 값을 값 표의 행에서 꺼내고(사용자 2026-11-07 — 값 표), 그 수가 위저드 미리보기의 머신 대수와 같다.
  * 값 표를 위저드 단계로 묶어 놓으면 어느 행이든 그 행이 읽는 행이 위에 있다(2026-11-08 — 선택 표를 합쳤다).
  * 줄 표가 셈한 행은 판정이 쓰는 그 식이고(minLineCount), 화면의 수는 모두 출처(값 표 행 · 레시피 안의 수 · 상수 · 잎의 끝)가 있다(2026-11-08).
  * 판은 U11 의 시험 레시피(부모 15/s · 자식 9/s)와 시험 키트, 그리고 세 층 트리(올림이 실제로 올리는 판).
@@ -11,8 +11,8 @@ import { assignThroughputCounts, clusterLineRate, expandRecipeTree, perMachineIt
 import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { makeMachineParamsLookup } from "../../run/gamedata/picker";
 import { lineTableModulesOf } from "./modules";
-import { boundInfos, boundPiece, byStage, CONSTANTS, DERIVED, leafNumbers, piecesText, type SeedIds } from "../values";
-import { leafOf, minLineCount, queryLineTable } from "../query";
+import { boundInfos, boundPiece, byStage, CONSTANTS, DERIVED, boundNumbers, piecesText, type SeedIds } from "../values";
+import { boundsOf, minLineCount, queryLineTable } from "../query";
 import type { NumberInfo, Piece, ValueRow } from "../types";
 import kitRaw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw";
 import u11Raw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/U11-줄셋.json?raw";
@@ -55,7 +55,7 @@ const u11 = gameDataOf((JSON.parse(u11Raw) as { recipes: Recipe[] }).recipes);
 const u11Input = (o: Partial<ContainerWizardInput> = {}) =>
   inputOf({ targetRecipe: "u11-부모", countMode: { perTarget: 3 }, internalIngredients: new Set(["u11-품목"]), ...o });
 
-describe("U11 — 날 표가 읽는 값은 값 표의 행에서 온다", () => {
+describe("U11 — 줄 표가 읽는 값은 값 표의 행에서 온다", () => {
   const r = lineTableModulesOf(u11Input(), u11, { machine: true, belt: true });
   const link = r.tables[0].links[0];
   const row = (id: string) => link.rows.find((x) => x.id === id)!;
@@ -83,7 +83,7 @@ describe("U11 — 날 표가 읽는 값은 값 표의 행에서 온다", () => {
     expectRefsKnown(link.rows);
   });
 
-  it("행은 날 표가 읽는 것에서 읽는 값을 끝까지 따라간 것 — 트리를 걸은 차례 · 줄 표가 셈한 행이 뒤에", () => {
+  it("행은 줄 표가 읽는 것에서 읽는 값을 끝까지 따라간 것 — 트리를 걸은 차례 · 줄 표가 셈한 행이 뒤에", () => {
     expect(link.rows.map((x) => x.id)).toEqual([
       "mode", "target", "belt", "lineCap",
       "0:machine", "0:recipe", "0:out", "0:count", "0:take:u11-품목", "0:total:u11-품목",
@@ -105,15 +105,13 @@ describe("U11 — 날 표가 읽는 값은 값 표의 행에서 온다", () => {
     expectReadsAbove(lineTableModulesOf(u11Input({ selectedMachines: [] }), u11).tables[0].links[0].rows);
   });
 
-  it("정해지는 단계 — 읽는 값 가운데 가장 늦은 것 · 날 표를 정하는 것이 바로 읽는 행", () => {
+  it("정해지는 단계 — 읽는 값 가운데 가장 늦은 것 · 줄 표가 바로 읽는 행에 *줄 표에서*", () => {
     expect([row("mode").stage, row("target").stage, row("0:recipe").stage]).toEqual([1, 1, 1]);
     expect([row("0:machine").stage, row("0:out").stage, row("0:count").stage, row("0.0:count").stage]).toEqual([2, 2, 2, 2]);
     expect(row("lineCap").stage).toBe(4);
-    expect(row("0:count").facts).toEqual(["C1"]);
-    expect(row("0.0:out").facts).toEqual(["U10"]);
-    expect(row("lineCap").facts).toEqual(["C2"]);
-    expect(text(row("lineCap").use)).toContain("줄 하나는 줄 상한까지(게임 사실)");
-    expect(text(row("0:total:u11-품목").use)).toContain("부모는 모두 다 받는다(앱의 목적)");
+    expect(text(row("lineCap").use)).toContain("줄 상한 — 줄마다 양 ≤ 15");
+    expect(text(row("0:total:u11-품목").use)).toContain("받는 합 — 줄 양의 합 · 마지막 줄의 Cumulative");
+    expect(row("0:out").use).toBeNull();
     expect(row("0:machine").source).toEqual({ kind: "wizard", stage: 2, auto: true });
   });
 
@@ -130,7 +128,7 @@ describe("U11 — 날 표가 읽는 값은 값 표의 행에서 온다", () => {
     expect(row("0:out").use).toBeNull();
   });
 
-  it("잎의 끝 수 — 받는 합 · 줄 상한 · 0 은 값 표의 행, 나머지는 그 수의 설명이 있다(줄 셋)", () => {
+  it("부등식의 끝 수 — 받는 합 · 줄 상한 · 0 은 값 표의 행, 나머지는 그 수의 설명이 있다(줄 셋)", () => {
     const spec = { parentCount: 3, parentRate: 15, childCount: 5, childRate: 9, lineCap: 15 };
     const ids: SeedIds = {
       parentCount: "0:count", parentRate: "0:take:u11-품목", parentTotal: "0:total:u11-품목",
@@ -140,15 +138,15 @@ describe("U11 — 날 표가 읽는 값은 값 표의 행에서 온다", () => {
     const pieces: Piece[][] = [];
     const vs: number[] = [];
     for (const cand of res.candidates) {
-      const leaf = leafOf(spec, 3, cand.cuts);
-      for (const b of [...leaf.cumulative, ...leaf.lines]) { vs.push(b.lo, b.hi); pieces.push([boundPiece(spec, b.lo, ids), boundPiece(spec, b.hi, ids)]); }
+      const bounds = boundsOf(spec, 3, cand.cuts);
+      for (const b of [...bounds.cumulative, ...bounds.lines]) { vs.push(b.lo, b.hi); pieces.push([boundPiece(spec, b.lo, ids), boundPiece(spec, b.hi, ids)]); }
     }
     // 줄 셋이 다 줄 상한까지 — 줄 1 까지 15 는 줄 상한의 행, 줄 2 까지 30 은 그 수의 설명
     expect(pieces.flat()).toContainEqual({ ref: "lineCap", text: "15" });
     expect(pieces.flat()).toContainEqual({ ref: "lt:b:30", text: "30" });
     expect(boundInfos(spec, [30])[0].how).toContain("줄 2 개가 줄 상한까지(2 × 15)");
-    // 미리 올린 수(leafNumbers)로 끝 수가 거의 다 덮인다 — 잎이 더하는 것까지 합치면 출처 없는 수가 없다
-    expectRefsKnown(link.rows, [...boundInfos(spec, leafNumbers(spec)), ...boundInfos(spec, vs)], pieces);
+    // 미리 올린 수(boundNumbers)로 끝 수가 거의 다 덮인다 — 후보가 더하는 것까지 합치면 출처 없는 수가 없다
+    expectRefsKnown(link.rows, [...boundInfos(spec, boundNumbers(spec)), ...boundInfos(spec, vs)], pieces);
     const info = boundInfos(spec, [7.5, 4.5]);
     expect(info.find((x) => x.id === "lt:b:7.5")!.how).toContain("부모 1 칸(0 ~ 15)의 가운데");
     expect(info.find((x) => x.id === "lt:b:4.5")!.how).toContain("자식 1 칸(0 ~ 9)의 가운데");

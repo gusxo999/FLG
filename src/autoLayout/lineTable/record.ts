@@ -46,7 +46,7 @@ export function undefinedSmalls(ln: LineRow): string[] {
 }
 
 /**
- * 줄 기록 — 양은 [amountsOf](./query.ts) 의 닫힌 범위(끝을 넣나 빼나는 잎의 칸이 말한다). `amounts` 가 없으면 줄의 양을 `lineAmount` 로 적는다.
+ * 줄 기록 — 양은 [amountsOf](./query.ts) 의 닫힌 범위(끝을 넣나 빼나는 줄 표의 부등식 칸이 말한다). `amounts` 가 없으면 줄의 양을 `lineAmount` 로 적는다.
  */
 export function lineRecord(lines: readonly LineRow[], amounts: CandidateAmounts | null, lineAmount = "—"): string {
   return lines.map((ln) => {

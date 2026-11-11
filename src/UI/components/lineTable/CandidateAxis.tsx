@@ -20,7 +20,8 @@ export default function CandidateAxis({ spec, cand, lines, amounts, ids }: {
   const sx = (v: number) => LEFT + (v / T) * W;
   const pre = `c${cand.id}:`;
   const mid = (r: readonly [number, number]) => (r[0] + r[1]) / 2;
-  const cuts = amounts.cumulative.map((r) => ({ r, x: mid(r) }));
+  // 줄이 나뉘는 곳 — 마지막 줄의 Cumulative 는 받는 합이라 나뉘는 곳이 아니다
+  const cuts = amounts.cumulative.slice(0, -1).map((r) => ({ r, x: mid(r) }));
   const yP = 8, yL = yP + ROW + 10, yC = yL + ROW + 10, yA = yC + ROW + 14;
   const cells = (count: number, width: number) => Array.from({ length: count }, (_, i) => [i * width, (i + 1) * width] as const);
   const wide = (a: number, b: number, px: number) => sx(b) - sx(a) >= px;

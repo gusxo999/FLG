@@ -1,12 +1,12 @@
 /**
- * 줄 표의 셈 — 날 표를 정하는 셋(부모는 모두 다 받는다 · 자식 한 대는 낼 수 있는 양까지 · 줄 하나는 줄 상한까지)만 걸고 split belt 후보를 늘어놓는다
+ * 줄 표 기본값의 셈 — 머신 칸 · 받는 합 · 줄 상한을 지키는 split belt 후보를 늘어놓는다
  * (사용자 2026-11-11 — 보류한 요구는 걷었다).
  *
  * 후보 수의 기준값은 따로 지은 손 셈(격자 위에서 누적 자리를 다 찍어 할당 표를 모으는 셈 — 2026-11-10 초안의 evaluator)과 맞춰 본 것이다.
  * 두 셈은 길이 다르다 — 이 셈은 칸마다의 조합을 부등식으로 거르고, 손 셈은 자리를 촘촘히 찍는다. 같은 수가 나와야 한다.
  */
 import { describe, expect, it } from "vitest";
-import { amountsOf, leafOf, minLineCount, queryLineTable } from "./query";
+import { amountsOf, boundsOf, minLineCount, queryLineTable } from "./query";
 import { undefinedSmalls } from "./record";
 import type { Cut, LinkSpec } from "./types";
 
@@ -68,6 +68,7 @@ describe("U11 배치 2(줄 1 · 2 · 3 까지의 품목 누적 양 4.5 · 18 · 
   it("양 — 줄 1 은 3 ~ 4.5(작은 몫이 위 줄인 읽기 · 줄 2 의 상한이 3 을 막는다), 부모 2 는 줄 2 에서 3 · 줄 3 에서 12", () => {
     const a = amountsOf(s, 4, up!.cuts);
     expect(a.lines).toEqual([[3, 4.5], [13.5, 15], [12, 12], [15, 15]]);
+    expect(a.cumulative.at(-1)).toEqual([45, 45]);
     expect(amountsOf(s, 4, down!.cuts).lines[0]).toEqual([4.5, 7.5]);
     expect(a.machines.get("2:parent:2")).toEqual([3, 3]);
     expect(a.machines.get("3:parent:2")).toEqual([12, 12]);
@@ -102,23 +103,24 @@ describe("줄 셋 이상과 주고받는 머신 — 작은 몫이 정의되지 �
   });
 });
 
-describe("잎 — 부등식(끝을 넣나 빼나까지)과 묶임", () => {
-  it("판 1 줄 둘 — 줄 1 까지가 5 < x ≤ 6.25 인 잎과 6.25 ≤ x < 7.5 인 잎이 있다", () => {
-    const leaves = queryLineTable(one, 2).candidates.map((c) => leafOf(one, 2, c.cuts).cumulative[0]);
-    expect(leaves).toContainEqual({ lo: 5, hi: 6.25, loIn: false, hiIn: true });
-    expect(leaves).toContainEqual({ lo: 6.25, hi: 7.5, loIn: true, hiIn: false });
+describe("split belt 후보의 부등식 — 끝을 넣나 빼나까지 · 묶임", () => {
+  it("판 1 줄 둘 — 줄 1 까지가 5 < x ≤ 6.25 인 후보와 6.25 ≤ x < 7.5 인 후보가 있다", () => {
+    const firsts = queryLineTable(one, 2).candidates.map((c) => boundsOf(one, 2, c.cuts).cumulative[0]);
+    expect(firsts).toContainEqual({ lo: 5, hi: 6.25, loIn: false, hiIn: true });
+    expect(firsts).toContainEqual({ lo: 6.25, hi: 7.5, loIn: true, hiIn: false });
   });
-  it("잎의 양 칸은 Cumulative 의 차 — 줄 둘이면 줄 2 는 받는 합 − 줄 1 까지", () => {
+  it("양 칸은 Cumulative 의 차 — 줄 둘이면 줄 2 는 받는 합 − 줄 1 까지 · 마지막 줄의 Cumulative 는 받는 합 하나", () => {
     for (const c of queryLineTable(one, 2).candidates) {
-      const leaf = leafOf(one, 2, c.cuts);
-      expect(leaf.lines[0]).toEqual(leaf.cumulative[0]);
-      expect(leaf.lines[1].lo).toBeCloseTo(20 - leaf.cumulative[0].hi);
-      expect(leaf.lines[1].hi).toBeCloseTo(20 - leaf.cumulative[0].lo);
+      const bounds = boundsOf(one, 2, c.cuts);
+      expect(bounds.lines[0]).toEqual(bounds.cumulative[0]);
+      expect(bounds.lines[1].lo).toBeCloseTo(20 - bounds.cumulative[0].hi);
+      expect(bounds.lines[1].hi).toBeCloseTo(20 - bounds.cumulative[0].lo);
+      expect(bounds.cumulative[1]).toEqual({ lo: 20, hi: 20, loIn: true, hiIn: true });
     }
   });
-  it("판 2(줄 상한 7.5) 줄 셋 — 묶인 잎이 둘, 묶임은 줄 2 의 양 ≤ 7.5", () => {
+  it("판 2(줄 상한 7.5) 줄 셋 — 묶인 후보가 둘, 묶임은 줄 2 의 양 ≤ 7.5", () => {
     const s = spec(8, 2.5, 10, 7.5);
-    const tied = queryLineTable(s, 3).candidates.map((c) => leafOf(s, 3, c.cuts)).filter((l) => l.ties.length > 0);
+    const tied = queryLineTable(s, 3).candidates.map((c) => boundsOf(s, 3, c.cuts)).filter((l) => l.ties.length > 0);
     expect(tied).toHaveLength(2);
     for (const l of tied) {
       expect(l.ties[0]).toMatchObject({ from: 1, to: 2, max: { v: 7.5 } });
@@ -129,10 +131,10 @@ describe("잎 — 부등식(끝을 넣나 빼나까지)과 묶임", () => {
       expect(b - a).toBeGreaterThan(7.5);
     }
   });
-  it("줄 하나 — 누적 칸이 없고 양은 받는 합 하나", () => {
+  it("줄 하나 — Cumulative 와 양이 다 받는 합 하나", () => {
     const s = spec(1, 15, 15);
-    const leaf = leafOf(s, 1, queryLineTable(s, 1).candidates[0].cuts);
-    expect(leaf.cumulative).toEqual([]);
-    expect(leaf.lines).toEqual([{ lo: 15, hi: 15, loIn: true, hiIn: true }]);
+    const bounds = boundsOf(s, 1, queryLineTable(s, 1).candidates[0].cuts);
+    expect(bounds.cumulative).toEqual([{ lo: 15, hi: 15, loIn: true, hiIn: true }]);
+    expect(bounds.lines).toEqual([{ lo: 15, hi: 15, loIn: true, hiIn: true }]);
   });
 });

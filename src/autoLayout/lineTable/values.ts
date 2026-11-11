@@ -1,17 +1,17 @@
 /**
  * 값 표에서 줄 표가 맡는 것 — 값 표의 수가 줄 표의 어디에 쓰이나(*줄 표에서*) · 줄 표가 그 수로 안에서 셈하는 값(줄 표가 셈한 행) ·
- * 잎의 끝 수가 어디서 왔나(사용자 2026-11-08 — *합친 표에 나와 있는 수들이 줄 표에 어떻게 적용되는지 전부 보고 싶다*).
+ * split belt 후보의 부등식의 끝 수가 어디서 왔나(사용자 2026-11-08 — *합친 표에 나와 있는 수들이 줄 표에 어떻게 적용되는지 전부 보고 싶다*).
  *
  * 값 표의 행은 `gamedata/valueTable.ts` 가 위저드 입력에서 낸다. 여기서는 그 행을 받아 줄 표의 뜻을 더할 뿐 셈을 새로 짓지 않는다 —
- * 가장 적은 줄 수는 [minLineCount], 머신 칸은 [leafOf](./query.ts) 가 쓰는 칸(부모 i 는 [(i − 1)·d, i·d], 자식 c 는 덜 낸 몫만큼 당겨진
+ * 가장 적은 줄 수는 [minLineCount], 머신 칸은 [boundsOf](./query.ts) 가 쓰는 칸(부모 i 는 [(i − 1)·d, i·d], 자식 c 는 덜 낸 몫만큼 당겨진
  * [(c − 1)·p, c·p]), 자식이 모자라나는 [baseOf](./base.ts) 의 판정과 같은 식이다. 판정이 쓰는 수와 화면의 수가 하나여야 사람이 화면으로 같은
  * 판정을 다시 낸다(계획서 목표 1).
  *
- * 날 표를 정하는 셋은 요구가 아니다(사용자 2026-11-11) — 줄 상한 · 자식 한 대의 양은 게임 사실, 부모는 모두 다 받는다는 앱의 목적이다.
+ * 줄 상한 · 받는 합 · 자식 한 대의 양은 줄 표의 기본값이 무엇인가를 정하는 수다 — 요구가 아니라 너무 당연해 이름을 따로 달지 않는다(사용자 2026-11-11).
  * 글은 조각([Piece])으로 낸다 — 수마다 어느 값의 수인가를 들어 화면이 그 값의 색으로 칠하고 설명을 띄운다.
  */
 import { fmt, minLineCount } from "./query";
-import type { FactId, LinkSpec, NumberInfo, Piece, ValueRow, ValueStage } from "./types";
+import type { LinkSpec, NumberInfo, Piece, ValueRow, ValueStage } from "./types";
 
 /** 규칙 속 상수 — 식에 나오는 수도 제 설명을 가진다(사용자 2026-11-08 — 수 전부) */
 export const CONSTANTS: Record<string, NumberInfo> = {
@@ -58,13 +58,6 @@ export const DERIVED = {
   childCells: "lt:childCells", childHalf: "lt:childHalf", minLines: "lt:minLines",
 } as const;
 
-/** 날 표를 정하는 것의 이름과 종류 — 요구가 아니다(사용자 2026-11-11) */
-export const FACT: Record<FactId, { name: string; kind: string }> = {
-  C1: { name: "부모는 모두 다 받는다", kind: "앱의 목적" },
-  U10: { name: "자식 한 대는 낼 수 있는 양까지", kind: "게임 사실 — 머신" },
-  C2: { name: "줄 하나는 줄 상한까지", kind: "게임 사실 — 벨트" },
-};
-
 /**
  * 품목 줄 하나의 값 표에 줄 표의 뜻을 더한다 — 줄 표가 바로 읽는 행에 *줄 표에서*, 그리고 줄 표가 그 수로 안에서 셈하는 값을 행으로 덧붙인다.
  * `ids` 가 null 이면(모듈을 안 골랐다 — 모듈 밖의 행만 있다) 줄 상한의 *줄 표에서* 만 적는다.
@@ -79,22 +72,20 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
     const v = num(id);
     return v === null ? "?" : { ref: id, text: `${fmt(v)}${unit}` };
   };
-  const setUse = (id: string, use: Piece[], facts: FactId[] = []) => {
+  const setUse = (id: string, use: Piece[]) => {
     const r = get(id);
-    if (r) { r.use = use; r.facts = facts; }
+    if (r) r.use = use;
   };
   const capId = ids?.lineCap ?? "lineCap";
-  setUse(capId, [{ strong: "줄 하나는 줄 상한까지(게임 사실)" }, " — 줄마다 양 ≤ ", n(capId), " · 가장 적은 줄 수"], ["C2"]);
+  setUse(capId, [{ strong: "줄 상한" }, " — 줄마다 양 ≤ ", n(capId), " · 가장 적은 줄 수"]);
   if (!ids) return out;
 
   const { parentCount: N, parentRate: d, parentTotal: T, childCount: M, childRate: p } = ids;
-  setUse(N, [{ strong: "부모 머신 칸의 수" }, " — To 칸의 번호가 부모 1 ~ ", n(N), " · 부모 받는 합"], ["C1"]);
-  setUse(d, [{ strong: "부모 머신 칸의 폭" }, " · 부모 받는 합 · 작은 몫의 기준"], ["C1"]);
-  setUse(T, [
-    { strong: "부모는 모두 다 받는다(앱의 목적)" }, " — 줄 양의 합이 ", n(T), " · 자식이 내야 할 양 · 남는 몫 · 가장 적은 줄 수",
-  ], ["C1"]);
-  setUse(M, [{ strong: "자식 머신 칸의 수" }, " — From 칸의 번호가 자식 1 ~ ", n(M), " · 자식이 낼 수 있는 합"], ["U10"]);
-  setUse(p, [{ strong: "자식 머신 칸의 폭" }, " · 자식 한 대는 낼 수 있는 양까지(게임 사실) · 작은 몫의 기준"], ["U10"]);
+  setUse(N, [{ strong: "부모 머신 칸의 수" }, " — To 칸의 번호가 부모 1 ~ ", n(N), " · 부모 받는 합"]);
+  setUse(d, [{ strong: "부모 머신 칸의 폭" }, " · 부모 받는 합 · 작은 몫의 기준"]);
+  setUse(T, [{ strong: "받는 합" }, " — 줄 양의 합 · 마지막 줄의 Cumulative · 남는 몫 · 가장 적은 줄 수"]);
+  setUse(M, [{ strong: "자식 머신 칸의 수" }, " — From 칸의 번호가 자식 1 ~ ", n(M), " · 자식이 낼 수 있는 합"]);
+  setUse(p, [{ strong: "자식 머신 칸의 폭" }, " — 자식 한 대가 이보다 많이 싣지 않는다 · 작은 몫의 기준"]);
 
   /** 줄 표가 셈한 행 하나 — 읽는 행이 다 정해졌을 때만 `calc` 를 부른다. 단계는 읽는 행 가운데 가장 늦은 것 */
   const derive = (
@@ -107,7 +98,7 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
     const stage = Math.max(1, ...reads.map((r) => r?.stage ?? 1)) as ValueStage;
     const common = {
       id: base.id, moduleKey: null, name: base.name, rule: base.rule ?? null, source: { kind: "calc" } as const, reads: base.reads,
-      stage, unknown: !!pending?.unknown, facts: [] as FactId[], parts: [], derived: true,
+      stage, unknown: !!pending?.unknown, parts: [], derived: true,
     };
     const row: ValueRow = pending
       ? { ...common, decided: false, num: null, text: null, formula: null, waiting: pending.waiting ?? "앞 값이 정해지면", use: useWaiting }
@@ -124,7 +115,7 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
   derive({ id: DERIVED.childTotal, name: "자식이 낼 수 있는 합", reads: [M, p] }, () => ({
     num: P0(), text: `${fmt(P0())}/s`, formula: [n(M), "대 × ", n(p, "/s")],
     // baseOf 의 *자식이 모자란다* 와 같은 비교
-    use: [{ strong: "자식이 모자라나" }, " — 부모 받는 합 ", n(T), " 보다 적으면 날 표가 서지 않는다",
+    use: [{ strong: "자식이 모자라나" }, " — 부모 받는 합 ", n(T), " 보다 적으면 줄 표가 서지 않는다",
       P0() < T0() - 1e-9 ? " — 적다" : " — 모자라지 않다"],
   }), [{ strong: "자식이 모자라나" }]);
   derive({ id: DERIVED.slack, name: "남는 몫", reads: [DERIVED.childTotal, T] }, () => {
@@ -132,7 +123,7 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
     return {
       num: s, text: `${fmt(s)}/s`, formula: [n(DERIVED.childTotal), " − ", n(T)],
       use: s < -1e-9
-        ? [{ strong: "자식이 모자란다" }, " — 0 보다 작아 날 표가 서지 않는다"]
+        ? [{ strong: "자식이 모자란다" }, " — 0 보다 작아 줄 표가 서지 않는다"]
         : [{ strong: "자식마다 덜 내는 몫의 위 끝" }, " — 어느 자식이든 합쳐 이만큼 덜 실어도 된다"],
     };
   }, [{ strong: "자식마다 덜 내는 몫의 위 끝" }]);
@@ -171,13 +162,13 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
     const min = minLineCount(spec);
     return {
       num: min, text: String(min), formula: ["올림(", n(T), " ÷ ", n(capId), ")"],
-      use: [{ strong: "줄 수 마디의 시작" }, ...(min > 1 ? [" — 이보다 적은 줄로는 줄 상한을 넘는다 · 줄 수는 여기부터 끝없이"] : [" — 줄 하나로 다 나른다 · 줄 수는 여기부터 끝없이"])],
+      use: [{ strong: "줄 수의 시작" }, ...(min > 1 ? [" — 이보다 적은 줄로는 줄 상한을 넘는다 · 줄 수는 여기부터 끝없이"] : [" — 줄 하나로 다 나른다 · 줄 수는 여기부터 끝없이"])],
     };
-  }, [{ strong: "줄 수 마디의 시작" }]);
+  }, [{ strong: "줄 수의 시작" }]);
   return out;
 }
 
-// ── 잎의 끝 수 — 어디서 왔나 ──────────────────────────────────────────────────
+// ── 부등식의 끝 수 — 어디서 왔나 ──────────────────────────────────────────────────
 
 const isInt = (x: number) => Math.abs(x - Math.round(x)) < 1e-9;
 
@@ -199,7 +190,7 @@ function placeOf(spec: LinkSpec, v: number): string[] {
 }
 
 /**
- * 잎의 끝 수의 조각 — 받는 합 · 줄 상한 · 0 은 값 표의 그 행, 나머지는 그 수 하나의 설명(`lt:b:수`)을 가리킨다(같은 수는 같은 색).
+ * 부등식의 끝 수의 조각 — 받는 합 · 줄 상한 · 0 은 값 표의 그 행, 나머지는 그 수 하나의 설명(`lt:b:수`)을 가리킨다(같은 수는 같은 색).
  * 설명은 [boundInfos] 가 낸다.
  */
 export function boundPiece(spec: LinkSpec, v: number, ids: SeedIds | null): Piece {
@@ -211,10 +202,10 @@ export function boundPiece(spec: LinkSpec, v: number, ids: SeedIds | null): Piec
 }
 
 /**
- * 잎의 끝에 나올 수 있는 수 — 머신 칸의 경계 · 가운데 · 줄 상한의 배수와, 받는 합에서 그것을 뺀 것(작은 것부터).
- * 화면이 잎을 펼치기 전에 장부에 올려 같은 수가 어느 잎에서든 같은 색이 되게 한다. 여기에 없는 수가 잎에 나오면 그 잎이 더한다.
+ * 부등식의 끝에 나올 수 있는 수 — 머신 칸의 경계 · 가운데 · 줄 상한의 배수와, 받는 합에서 그것을 뺀 것(작은 것부터).
+ * 화면이 split belt 후보를 펼치기 전에 장부에 올려 같은 수가 어느 후보에서든 같은 색이 되게 한다. 여기에 없는 수가 나오면 그 후보가 더한다.
  */
-export function leafNumbers(spec: LinkSpec): number[] {
+export function boundNumbers(spec: LinkSpec): number[] {
   const { parentCount: N, parentRate: d, childCount: M, childRate: p, lineCap: cap } = spec;
   const T = N * d, raw: number[] = [];
   for (let i = 1; i < 2 * N; i++) raw.push((i * d) / 2);
@@ -225,7 +216,7 @@ export function leafNumbers(spec: LinkSpec): number[] {
   return all.sort((a, b) => a - b).filter((v) => !seen.has(fmt(v)) && !!seen.add(fmt(v)));
 }
 
-/** 잎의 끝 수들의 설명 — 누적 축의 어떤 자리인가 · 받는 합에서 뺀 것인가 */
+/** 부등식의 끝 수들의 설명 — 누적 축의 어떤 자리인가 · 받는 합에서 뺀 것인가 */
 export function boundInfos(spec: LinkSpec, values: readonly number[]): NumberInfo[] {
   const T = spec.parentCount * spec.parentRate, seen = new Set<string>(), out: NumberInfo[] = [];
   for (const v of values) {
@@ -236,7 +227,7 @@ export function boundInfos(spec: LinkSpec, values: readonly number[]): NumberInf
     const how = here.length > 0 ? here.join(" · ")
       : rest.length > 0 ? `받는 합 ${fmt(T)} − ${fmt(T - v)} — ${fmt(T - v)} 은 ${rest.join(" · ")}`
         : "셈 — 다른 칸의 끝에서";
-    out.push({ id, name: `${text} — 잎의 끝`, how, use: "Cumulative · 양 칸의 부등식 — 이 수에서 From · To 나 작은 몫이 바뀐다" });
+    out.push({ id, name: `${text} — 부등식의 끝`, how, use: "Cumulative · 양 칸의 부등식 — 이 수에서 From · To 나 작은 몫이 바뀐다" });
   }
   return out;
 }

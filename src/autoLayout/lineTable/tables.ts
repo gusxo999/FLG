@@ -1,28 +1,26 @@
 /**
- * 날 표의 쿼리([sqlOf](./sql.ts))가 부르는 표 전부 — 표마다 SQL 의 어디인가 · 행 하나가 무엇인가 · 칸 · 행(사용자 2026-11-09 — *모든 표를 화면에*).
+ * 줄 표를 만든 표 — 줄 표 기본값이 어떻게 만들어지나를 표마다 보인다: 어디서 쓰나 · 행 하나가 무엇인가 · 칸 · 행(사용자 2026-11-09 — *모든 표를 화면에*).
  *
- * 화면에는 값 표와 결과의 나무만 있고, 그 사이의 표(머신 표 · 줄 목록 · 할당 표)는 SQL 의 글이나 값 표의 한 칸에 접혀 있다. 사람이 줄 표의
- * 수를 그 수가 나온 행까지 따라가려면 쿼리가 부르는 표가 다 보여야 한다(위저드.md — *이 수는 왜 이 수인가*).
+ * 2026-11-11 에 SQL 이 *FROM 줄 표* 로 바뀌어(줄 표 기본값이 FROM — [sqlOf](./sql.ts)) 이 표들은 쿼리가 부르는 표가 아니라 기본값을 만든 표다.
+ * 행이 화면의 다른 자리에 있는 표(값 표 · split belt 후보 · 결과)는 같은 날 걷었다(사용자 — *너무 당연하다*). 남은 표를 지울지는 판단 대기다.
  *
  * **표는 저장하는 곳이 아니라 한 걸음이 끝났을 때 결과의 모양이다** — 저장된 것은 위저드의 선택과 게임 데이터뿐이고, 나머지는 다 셈한다.
  * 그래서 칸마다 *담는 값* (그 행을 정하는 값)과 *셈* (같은 행이나 다른 표에서 나오는 값)을 가른다.
  *
- * 행을 보이는 방법은 넷이다.
+ * 행을 보이는 방법은 셋이다.
  *   rows       다 늘어놓는다 — 머신 표처럼 행이 셀 수 있게 적다
  *   rule       끝없이 많다 — 행을 늘어놓지 않고 칸마다의 범위와 묶는 식으로 적는다(자식마다 덜 낸 몫 · 줄 목록)
  *   grouped    끝없이 많다 — split belt 후보마다 묶어 범위로(할당 표). 같은 split belt 후보의 할당 표는 주고받는 양만 달라 그 칸만 범위가 된다.
  *              행은 부르는 쪽이 [allocationRows] 로 낸다 — 후보마다 부등식을 풀어 무겁다
- *   elsewhere  행이 화면의 다른 자리에 이미 있다 — 다시 늘어놓지 않고 어디인가를 적는다(값 표 · split belt 후보 · 결과의 나무)
  *
- * 날 표는 레시피 · 머신 · 벨트가 다 정해져야 서므로([baseOf](./base.ts)) 표도 그때만 부른다 — 아직 없는 표는 없다.
  * 이름 *자식마다 덜 낸 몫* 은 임시다(사용자 2026-11-09).
  */
 import { fmt } from "./query";
 import { rangeText } from "./record";
-import type { CandidateAmounts, CandidateRow, FactId, LineTableResult, LinkSpec, MachineCell, Piece } from "./types";
+import type { CandidateAmounts, CandidateRow, LineTableResult, LinkSpec, MachineCell, Piece } from "./types";
 import { DERIVED, type SeedIds } from "./values";
 
-export type TableId = "values" | "parentMachines" | "childMachines" | "shortfall" | "lineList" | "allocation" | "candidates" | "result";
+export type TableId = "parentMachines" | "childMachines" | "shortfall" | "lineList" | "allocation";
 
 /** 칸 하나 — `stored` 담는 값(그 행을 정한다) · 아니면 셈. `text` — 담는 값이면 뜻, 셈이면 식 */
 export interface TableField { name: string; stored: boolean; text: string }
@@ -33,30 +31,27 @@ export type Cell = Piece[];
 export type TableRows =
   | { kind: "rows"; columns: string[]; rows: Cell[][] }
   | { kind: "rule"; columns: string[]; rows: Cell[][] }
-  | { kind: "grouped"; columns: string[] }
-  | { kind: "elsewhere" };
+  | { kind: "grouped"; columns: string[] };
 
 export interface TableCard {
   id: TableId;
   name: string;
   /** 이름이 임시다 */
   tentative?: true;
-  /** SQL 의 어디 — 그 줄의 글과 같다 */
+  /** 줄 표를 만들 때 어디서 쓰나 */
   sql: string;
-  /** 이 표를 쿼리에 들이는 사실 · 목적 — SQL 의 그 줄과 같은 색. null 이면 쿼리의 뼈대다 */
-  fact: FactId | null;
   /** 행 하나가 무엇인가 */
   row: string;
   fields: TableField[];
   rows: TableRows;
-  /** 행을 어떻게 보이나 · 행이 어디 있나 */
+  /** 행을 어떻게 보이나 */
   note: Piece[];
 }
 
 const stored = (name: string, text: string): TableField => ({ name, stored: true, text });
 const calc = (name: string, text: string): TableField => ({ name, stored: false, text });
 
-/** 날 표의 쿼리가 부르는 표 — SQL 의 차례로. `ids` 가 없으면 값 표 행의 색을 쓰지 않는다 */
+/** 줄 표 기본값을 만든 표 — 만드는 차례로. `ids` 가 없으면 값 표 행의 색을 쓰지 않는다 */
 export function tablesOf(spec: LinkSpec, ids: SeedIds | null): TableCard[] {
   const { parentCount, parentRate, childCount, childRate } = spec;
   const s = Math.max(0, childCount * childRate - parentCount * parentRate);
@@ -65,18 +60,7 @@ export function tablesOf(spec: LinkSpec, ids: SeedIds | null): TableCard[] {
   const cards: TableCard[] = [];
 
   cards.push({
-    id: "values", name: "값 표", sql: "WITH", fact: null,
-    row: "값 하나 — 행 하나가 WITH 하나다",
-    fields: [
-      stored("값", "WITH 의 이름"), calc("수", "식으로 셈하거나 위저드 · 게임 데이터에서 온다"), stored("식 · 규칙", "WITH 의 AS ( ) 안"),
-      stored("어디서", "위저드 · 게임 데이터 · 셈"), stored("읽는 행", "식이 부르는 다른 WITH"),
-    ],
-    rows: { kind: "elsewhere" },
-    note: ["행은 위의 ", { strong: "값 표" }, ". 행이 여럿인 값(부모 · 자식 머신 칸 · 자식마다 덜 낸 몫)은 값 표에 식만 두고 행은 아래의 그 표가 든다."],
-  });
-
-  cards.push({
-    id: "parentMachines", name: "부모 머신", sql: "JOIN — 값 표의 대수 · 한 대가 받는 양으로 만든다", fact: "C1", row: "부모 머신 한 대",
+    id: "parentMachines", name: "부모 머신", sql: "줄 목록에 붙인다 — 값 표의 대수 · 한 대가 받는 양으로 만든다", row: "부모 머신 한 대",
     fields: [stored("머신", "위에서부터 1 ~ 대수"), calc("칸 시작", "(i − 1) × 한 대가 받는 양"), calc("칸 끝", "i × 한 대가 받는 양")],
     rows: {
       kind: "rows", columns: ["머신", "칸 시작", "칸 끝"],
@@ -89,7 +73,7 @@ export function tablesOf(spec: LinkSpec, ids: SeedIds | null): TableCard[] {
   });
 
   cards.push({
-    id: "childMachines", name: "자식 머신", sql: "JOIN — 값 표의 대수 · 한 대가 낼 수 있는 양으로 만든다", fact: "U10", row: "자식 머신 한 대",
+    id: "childMachines", name: "자식 머신", sql: "줄 목록에 붙인다 — 값 표의 대수 · 한 대가 낼 수 있는 양으로 만든다", row: "자식 머신 한 대",
     fields: [
       stored("머신", "위에서부터 1 ~ 대수"),
       calc("낼 수 있는 양", "값 표의 자식 한 대가 낼 수 있는 양"),
@@ -111,8 +95,8 @@ export function tablesOf(spec: LinkSpec, ids: SeedIds | null): TableCard[] {
     const slack = r(DERIVED.slack, fmt(s));
     const zero = s <= 1e-9;
     cards.push({
-      id: "shortfall", name: "자식마다 덜 낸 몫", tentative: true, sql: "CROSS JOIN — 값 표의 남는 몫으로 만든다 · 줄 목록과 모든 짝",
-      fact: "U10", row: "덜 내는 길 하나의 자식 하나",
+      id: "shortfall", name: "자식마다 덜 낸 몫", tentative: true, sql: "줄 목록과 모든 짝을 짓는다 — 값 표의 남는 몫으로 만든다",
+      row: "덜 내는 길 하나의 자식 하나",
       fields: [stored("번호", "덜 내는 길 하나"), stored("자식", "자식 1 ~ 대수"), stored("덜 낸 몫", "0 이상 · 번호마다 합이 남는 몫")],
       rows: zero
         ? {
@@ -131,7 +115,7 @@ export function tablesOf(spec: LinkSpec, ids: SeedIds | null): TableCard[] {
   }
 
   cards.push({
-    id: "lineList", name: "줄 목록", sql: "FROM — 날 표", fact: null, row: "줄 목록 하나의 줄 하나",
+    id: "lineList", name: "줄 목록", sql: "처음 늘어놓는 표 — 머신 표를 붙이기 전", row: "줄 목록 하나의 줄 하나",
     fields: [
       stored("번호", "줄 목록 하나"),
       stored("줄 수", "가장 적은 줄 수부터 끝이 없다"),
@@ -143,12 +127,12 @@ export function tablesOf(spec: LinkSpec, ids: SeedIds | null): TableCard[] {
       kind: "rule", columns: ["번호", "줄 수", "줄", "줄의 양", "Cumulative"],
       rows: [[cell("모든 번호"), cell("가장 적은 줄 수, 그다음, …"), cell("1 ~ 줄 수"), cell({ ref: "c-zero", text: "0" }, " < 양"), cell("줄 1 ~ 이 줄의 양의 합")]],
     },
-    note: ["줄 수도 양도 끝이 없어 행을 늘어놓지 않는다. 날 표를 정하는 셋을 지나 남은 줄 목록을 split belt 후보마다 묶은 범위가 아래 나무의 ",
+    note: ["줄 수도 양도 끝이 없어 행을 늘어놓지 않는다. 머신 칸 · 받는 합 · 줄 상한을 지키는 줄 목록을 split belt 후보마다 묶은 부등식이 줄 표의 ",
       { strong: "Cumulative" }, " · ", { strong: "양" }, " 칸이다."],
   });
 
   cards.push({
-    id: "allocation", name: "할당 표", sql: "JOIN 의 결과 — 줄 목록 × 자식마다 덜 낸 몫에 머신 표 둘을 칸이 겹치는 것끼리 붙인 행", fact: null,
+    id: "allocation", name: "할당 표", sql: "붙인 결과 — 줄 목록 × 자식마다 덜 낸 몫에 머신 표 둘을 칸이 겹치는 것끼리 붙인 행 · 줄 표는 이것을 split belt 후보마다 묶은 것",
     row: "할당 표 하나의 (줄 · 쪽 · 머신) 하나 — 머신마다 줄마다 주고받는 양",
     fields: [
       stored("줄 목록 번호 · 덜 내는 길 번호 · 반 읽기", "이 셋이 할당 표 하나를 정한다(정의 3판 — 할당 표 하나가 후보 하나)"),
@@ -160,35 +144,8 @@ export function tablesOf(spec: LinkSpec, ids: SeedIds | null): TableCard[] {
     ],
     rows: { kind: "grouped", columns: ["줄", "쪽", "머신", "주고받는 양", "작은 몫인가"] },
     note: ["끝없이 많다(줄 목록 × 자식마다 덜 낸 몫) — split belt 후보마다 묶는다. 같은 split belt 후보의 할당 표는 줄 · 쪽 · 머신 · 작은 몫인가가 같고 ",
-      "주고받는 양만 달라, 그 양을 범위로 적는다. 묶음의 이름은 아래 나무의 split belt 후보 이름과 같다. 범위는 행마다 따로라, 행끼리 묶인 양",
-      "(걸친 머신이 두 줄과 주고받는 합 · 자식 한 대가 낸 합)은 이 꼴로는 안 보인다 — 나무의 잎은 Cumulative 의 부등식과 묶임으로 보인다."],
-  });
-
-  cards.push({
-    id: "candidates", name: "split belt 후보", sql: "GROUP BY 의 묶음", fact: null,
-    row: "split belt 후보 하나 — 할당 표에서 주고받는 양을 뺀 모양(줄 · 쪽 · 머신 · 작은 몫인가)이 같은 할당 표들",
-    fields: [
-      stored("이름", "줄 수 L - n — n 은 줄 수 안에서 늘어놓은 차례(날 표에서 한 번 매긴다)"),
-      calc("줄 수", "줄 목록에서"),
-      calc("From-To", "줄마다 맡는 머신"),
-      calc("걸친 머신 수", "두 줄 이상에 나오는 머신을 센다"),
-    ],
-    rows: { kind: "elsewhere" },
-    note: ["행은 아래 나무의 잎이다 — 줄 수마다 펼칠 때 그 줄 수를 셈한다."],
-  });
-
-  cards.push({
-    id: "result", name: "나무 — 결과", sql: "SELECT … GROUP BY 의 결과", fact: null, row: "split belt 후보 하나의 줄 하나",
-    fields: [
-      stored("줄", "묶는 열쇠"),
-      calc("Cumulative", "줄 1 부터 이 줄까지의 양 — 묶음 안의 부등식(끝이 들어가나 · 안 들어가나)"),
-      calc("From", "할당 표의 자식 쪽 머신을 모아 적는다"),
-      calc("To", "할당 표의 부모 쪽 머신을 모아 적는다"),
-      calc("작은 몫", "할당 표에서 작은 몫인가가 그렇다인 머신"),
-      calc("양", "이 줄의 Cumulative − 앞 줄의 Cumulative — 묶음 안의 부등식"),
-    ],
-    rows: { kind: "elsewhere" },
-    note: ["행은 아래 ", { strong: "나무" }, " 의 잎. 줄끼리 묶인 양(Cumulative 둘이 함께 움직여 상자만큼 다 못 가는 짝)은 묶임 줄로 적는다."],
+      "주고받는 양만 달라, 그 양을 범위로 적는다. 묶음의 이름은 줄 표의 split belt 후보 이름과 같다. 범위는 행마다 따로라, 행끼리 묶인 양",
+      "(걸친 머신이 두 줄과 주고받는 합 · 자식 한 대가 낸 합)은 이 꼴로는 안 보인다 — 줄 표는 Cumulative 의 부등식과 묶임으로 보인다."],
   });
 
   return cards;
@@ -196,7 +153,7 @@ export function tablesOf(spec: LinkSpec, ids: SeedIds | null): TableCard[] {
 
 /**
  * 할당 표를 split belt 후보 하나로 묶은 행 — 줄마다 부모 쪽 · 자식 쪽 머신(번호 차례), 주고받는 양의 범위, 작은 몫인가.
- * `amounts` 는 [amountsOf](./query.ts) — 잎의 양 칸과 같은 부등식이다. 정확히 반을 주고받는 머신은 어느 줄로 읽었나를 적는다(U9).
+ * `amounts` 는 [amountsOf](./query.ts) — 줄 표의 양 칸과 같은 부등식의 닫힌 범위다. 정확히 반을 주고받는 머신은 어느 줄로 읽었나를 적는다(U9).
  */
 export function allocationRows(res: LineTableResult, cand: CandidateRow, amounts: CandidateAmounts): Cell[][] {
   const out: Cell[][] = [];

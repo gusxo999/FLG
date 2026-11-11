@@ -1,23 +1,22 @@
 /**
  * 줄 표 — 위저드의 단계 화면 안에 늘 있다(사용자 2026-11-06 — 옛 위저드 옆 창을 걷고 창 하나로).
- * 위저드 1 단계(레시피) 재료 트리의 *줄 표* 단추로 부모 모듈 하나를 고르면 그 모듈의 줄 표다. 줄 표는 이 칸 전체의 이름이고,
- * 자식 모듈이 하나라도 있는 부모 모듈마다 하나다(사용자 2026-11-02 · 옛 *관계마다*). 자식 모듈마다 품목 하나를 싣고 이 모듈이 받는다.
+ * 위저드 1 단계(레시피) 재료 트리의 *줄 표* 단추로 부모 모듈 하나를 고르면 그 모듈의 줄 표다. 자식 모듈이 하나라도 있는 부모 모듈마다 하나이고
+ * (사용자 2026-11-02 · 옛 *관계마다*), 자식 모듈마다 품목 하나를 싣고 이 모듈이 받는다.
  * 지금 셈은 품목마다 따로다 — 위의 품목 단추로 하나를 골라 보인다. 같은 면을 나눠 쓰는 품목들을 함께 보는 셈(조합)은 아직 없다.
  *
- * **날 표는 레시피 · 머신 · 벨트가 다 정해져야 선다**(사용자 2026-11-11 — *셋 중 하나라도 정해지지 않은 시점의 표는 볼 만한 결과가 없다*).
- * 그 전에는 준비 상자와 값 표만 보인다. 위에서 아래로(화면 교체 초안 — 사용자 2026-11-11 동의):
- *   준비 상자     셋 가운데 무엇이 아직인가 · 어디서 고르나. 다 정해지면 *날 표가 섰다* 와 가장 적은 줄 수(옛 *이 단계* 상자)
- *   값 표         수가 어떻게 만들어졌나 — 날 표가 서면 기본으로 접는다
- *   날 표 정의    날 표를 정하는 셋과 앱의 목적 — 요구가 아니다(게임 사실 · 앱의 목적 · 레시피). 끄는 단추가 없다.
- *                 보류한 요구(줄마다 작은 몫 · 머신마다 줄 둘 · 줄 수가 적은 것 · 한 대의 양 ≤ 줄 상한)는 흐리게 — 코드에 없고 문서에만 있다
+ * **줄 표는 레시피 · 머신 · 벨트가 다 정해져야 선다**(사용자 2026-11-11 — *셋 중 하나라도 정해지지 않은 시점의 표는 볼 만한 결과가 없다*).
+ * 서면 그것이 줄 표의 기본값이고, 요구는 그 위에 SQL 의 줄로 더한다(사용자 2026-11-11). 위에서 아래로:
+ *   준비 상자     셋 가운데 무엇이 아직인가 · 어디서 고르나. 다 정해지면 *줄 표가 섰다* 와 가장 적은 줄 수
+ *   값 표         수가 어떻게 만들어졌나 — 줄 표가 서면 기본으로 접는다
  *   멈춘 까닭     셋이 정해졌는데 자식이 모자랄 때만
- *   묶는 값       줄 수 · From-To · 걸친 머신 수 — 누른 차례가 나무의 겹의 차례([buildTree]). 저장해 둔다
- *   나무          잎이 split belt 후보 「줄 수 L - n」 — 칸 줄 · From · To · 작은 몫 · Cumulative · 양(부등식) · 묶임 · 정의 없음.
- *                 줄 수는 가장 적은 줄 수만 셈하고, 다음 줄 수는 누를 때 셈한다(담는 한도를 넘으면 알린다). 잎을 누르면 축에 그린다
- *   SQL · 표들    접어 둔다 — 이 나무를 낸 쿼리와, 그 쿼리가 부르는 표 전부
- * 옛 요구사항들 · 줄 수의 내력 · 요구 끄기 · 빠진 후보 접힘은 걷었다 — 걸던 요구가 보류한 요구라서다.
+ *   묶는 값       줄 수 · From-To · 걸친 머신 수 — 누른 차례가 묶는 차례([groupItems]). 저장해 둔다
+ *   축            split belt 후보의 머리를 누르면
+ *   줄 표         행 하나가 split belt 후보 하나의 줄 하나 — 칸 줄 · From · To · 작은 몫 · Cumulative · 양(부등식) · 묶임 · 정의 없음.
+ *                 줄 수는 가장 적은 줄 수만 셈하고, 다음 줄 수는 누를 때 셈한다(담는 한도를 넘으면 알린다)
+ *   SQL · 줄 표를 만든 표   접어 둔다
+ * 옛 요구사항들 · 날 표 정의 · 줄 수의 내력 · 요구 끄기 · 빠진 후보 접힘은 걷었다 — 날 표를 정하던 넷은 너무 당연하고(사용자 2026-11-11),
+ * 걸던 나머지 요구는 보류해 문서에만 있다.
  * 화면의 글에는 정의 문서의 번호(C4 등)를 쓰지 않는다 — 처음 보는 사람이 읽는 문장으로 쓴다(사용자 2026-11-01).
- * 배치(칸 · 지하 · 옆 입구)는 아직 없다. 폭은 위저드의 폭이다(위저드 왼쪽 가장자리를 끈다).
  */
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { useLineTableStore } from "../../store/lineTableStore";
@@ -26,18 +25,18 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useSettingsStore } from "../../store/settingsStore";
 import { useLineTableModules } from "./useLineTableModules";
 import type { LineLink, LineModule } from "../../../autoLayout/lineTable/gamedata/modules";
-import { amountsOf, fmt, leafOf, MAX_KEPT_ROWS, queryLineTable } from "../../../autoLayout/lineTable/query";
+import { amountsOf, boundsOf, fmt, MAX_KEPT_ROWS, queryLineTable } from "../../../autoLayout/lineTable/query";
 import { lineRecord, machinesText, smallsOnly, undefinedSmalls } from "../../../autoLayout/lineTable/record";
 import { baseOf, type BaseState, type LinkValues, type Missing } from "../../../autoLayout/lineTable/base";
 import {
-  buildTree, effectiveKeys, GROUP_KEYS, GROUP_NAME, DEFAULT_GROUPS, itemsOf, type GroupKey, type TreeItem, type TreeNode,
-} from "../../../autoLayout/lineTable/tree";
-import type { Bound, FactId, LineTableResult, LinkSpec, NumberInfo, Piece, ValueRow } from "../../../autoLayout/lineTable/types";
-import { boundInfos, boundPiece, DERIVED, leafNumbers, type SeedIds } from "../../../autoLayout/lineTable/values";
+  DEFAULT_GROUPS, effectiveKeys, GROUP_KEYS, GROUP_NAME, groupItems, itemsOf, type CandidateItem, type GroupKey, type GroupNode,
+} from "../../../autoLayout/lineTable/group";
+import type { Bound, LineTableResult, LinkSpec, NumberInfo, Piece, ValueRow } from "../../../autoLayout/lineTable/types";
+import { boundInfos, boundNumbers, boundPiece, DERIVED, type SeedIds } from "../../../autoLayout/lineTable/values";
 import { sqlOf } from "../../../autoLayout/lineTable/sql";
 import { seedIds } from "../../../autoLayout/lineTable/gamedata/valueTable";
 import { tablesOf } from "../../../autoLayout/lineTable/tables";
-import { STAGE_NO, factBg, factEdge, factFg, factKind, factLabel } from "./text";
+import { STAGE_NO } from "./text";
 import ValueTable from "./ValueTable";
 import { rowName, valueInfos } from "./valueInfo";
 import CandidateAxis from "./CandidateAxis";
@@ -45,12 +44,12 @@ import TablesBlock from "./TablesBlock";
 import { NumberBook, NumberBookMore, Pieces } from "./pieces";
 
 /**
- * 이 품목 줄에서 줄 표가 바로 읽는 값 표 행의 id — 날 표 정의 · SQL · 나무의 수를 그 행의 색으로 칠한다.
- * 모듈을 안 골랐으면 null — 날 표가 서지 않는다.
+ * 이 품목 줄에서 줄 표가 바로 읽는 값 표 행의 id — 준비 상자 · 줄 표의 수를 그 행의 색으로 칠한다.
+ * 모듈을 안 골랐으면 null — 줄 표가 서지 않는다.
  */
 const SeedIdsContext = createContext<SeedIds | null>(null);
 
-/** 마디 하나에 처음 보이는 자식 수 — 넘으면 *모두 보기* */
+/** 묶음 하나에 처음 보이는 수 — 넘으면 *모두 보기* */
 const SHOW_CHILDREN = 40;
 
 /** 줄 하나가 나르는 양을 정한 벨트 — 화면 이름과 고른 벨트 수 */
@@ -175,7 +174,7 @@ function ModuleTables({ links, belt, how, childOf, nameOf, moduleName }: {
 }
 
 /**
- * 품목 하나 — 준비 상자 · 값 표 · (날 표가 서면) 날 표 정의 · 묶는 값 · 나무 · SQL · 표들. `relation` — 어느 모듈 · 품목의 줄인지 정해졌나.
+ * 품목 하나 — 준비 상자 · 값 표 · (줄 표가 서면) 묶는 값 · 줄 표 · SQL · 줄 표를 만든 표. `relation` — 어느 모듈 · 품목의 줄인지 정해졌나.
  * `rows` — 이 품목 줄의 값 표(모듈을 안 골랐으면 모듈 밖의 행만), `roles` — 어느 모듈이 부모 · 자식인가
  */
 function LinkView({ values, rows, belt, how, relation = true, roles = null, moduleName, ids = null, item = null, parentName = null }: {
@@ -188,12 +187,12 @@ function LinkView({ values, rows, belt, how, relation = true, roles = null, modu
   const stage = STAGE_NO[useWizardStore((s) => s.step)] ?? 6;
   const base = useMemo(() => baseOf(values, relation), [values, relation]);
   const spec = base.kind === "waiting" ? null : base.spec;
-  // 수의 설명 — 값 표와 줄 표가 한 장부를 쓴다(같은 수는 같은 색 · 마우스를 올리면 설명 · 누르면 따라가기). 잎의 끝에 나올 수도 미리 올린다
+  // 수의 설명 — 값 표와 줄 표가 한 장부를 쓴다(같은 수는 같은 색 · 마우스를 올리면 설명 · 누르면 따라가기). 부등식의 끝에 나올 수도 미리 올린다
   const infos = useMemo(() => [
     ...valueInfos(rows, (r) => rowName(r, roles, moduleName)),
-    ...(spec ? boundInfos(spec, leafNumbers(spec)) : []),
+    ...(spec ? boundInfos(spec, boundNumbers(spec)) : []),
   ], [rows, roles, moduleName, spec]);
-  // 값 표는 날 표가 서면 기본으로 접는다 — 사람이 펴고 접은 것은 그대로
+  // 값 표는 줄 표가 서면 기본으로 접는다 — 사람이 펴고 접은 것은 그대로
   const [valuesOpen, setValuesOpen] = useState<boolean | null>(null);
   const open = valuesOpen ?? base.kind !== "ready";
   return (
@@ -204,7 +203,6 @@ function LinkView({ values, rows, belt, how, relation = true, roles = null, modu
           <Fold open={open} onToggle={() => setValuesOpen(!open)} title="값 표" note="수가 어떻게 만들어졌나">
             <ValueTable rows={rows} values={values} base={base} stage={stage} relation={relation} roles={roles} moduleName={moduleName} />
           </Fold>
-          {spec && <BaseBox spec={spec} belt={belt} item={item} parentName={parentName} />}
           {base.kind === "children-short" && <StopNote spec={base.spec} />}
           {base.kind === "ready" && <ReadyBody key={specKey(base.spec)} spec={base.spec} minLines={base.minLines} />}
         </div>
@@ -232,7 +230,7 @@ function Fold({ open, onToggle, title, note, children }: { open: boolean; onTogg
 const MISSING_WHERE: Record<Missing, string> = { recipe: "1. 레시피", machine: "2. 조립기계", belt: "4. 벨트" };
 
 /**
- * 준비 상자 — 날 표를 세우는 셋(레시피 · 머신 · 벨트) 가운데 무엇이 아직인가 · 어디서 고르나. 다 정해지면 *날 표가 섰다* 와 가장 적은 줄 수
+ * 준비 상자 — 줄 표를 세우는 셋(레시피 · 머신 · 벨트) 가운데 무엇이 아직인가 · 어디서 고르나. 다 정해지면 *줄 표가 섰다* 와 가장 적은 줄 수
  * (옛 *이 단계* 상자 — 단계마다 켜지는 요구를 보이던 것을 걷었다. 사용자 2026-11-11).
  */
 function ReadyBox({ base, values, belt, how, relation, item, parentName }: {
@@ -265,8 +263,8 @@ function ReadyBox({ base, values, belt, how, relation, item, parentName }: {
         : ["벨트 — 아직: 벨트를 고른다(고른 벨트 가운데 가장 빠른 것의 운반량 ÷ 2 가 줄 하나가 나르는 양이다)"],
     },
   ];
-  const title = base.kind === "ready" ? "준비 — 날 표가 섰다"
-    : base.kind === "children-short" ? "준비 — 셋은 정해졌지만 날 표가 서지 않는다"
+  const title = base.kind === "ready" ? "준비 — 줄 표가 섰다"
+    : base.kind === "children-short" ? "준비 — 셋은 정해졌지만 줄 표가 서지 않는다"
       : `준비 — 아직: ${missing.map((m) => MISSING_WHERE[m]).join(" · ")}`;
   const tone = base.kind === "ready" ? "border-green-700/70" : base.kind === "children-short" ? "border-red-800/70" : "border-amber-600/70 border-dashed";
   return (
@@ -291,89 +289,8 @@ function ReadyBox({ base, values, belt, how, relation, item, parentName }: {
         </div>
       )}
       {base.kind === "waiting" && (
-        <div className="text-[10.5px] text-gray-400">셋이 다 정해지면 날 표가 선다 — 그 전의 표는 볼 만한 결과가 없다. 지금은 값 표에서 무엇이 정해졌나를 본다.</div>
+        <div className="text-[10.5px] text-gray-400">셋이 다 정해지면 줄 표가 선다 — 그 전의 표는 볼 만한 결과가 없다. 지금은 값 표에서 무엇이 정해졌나를 본다.</div>
       )}
-    </section>
-  );
-}
-
-/** 날 표를 정하는 것의 이름을 그것의 색으로 — SQL 의 줄 · 표들의 카드가 같은 색이다 */
-function FactName({ id }: { id: FactId }) {
-  return (
-    <span className="rounded-[3px] px-1 font-semibold" style={{ background: factBg(id), boxShadow: `inset 2px 0 0 ${factEdge(id)}` }}>
-      {factLabel(id)}
-    </span>
-  );
-}
-
-/**
- * 날 표 정의 — 날 표를 정하는 셋(레시피 · 머신 · 벨트)이 뜻하는 것과 앱의 목적. 요구가 아니다(사용자 2026-11-11) — 끄는 단추가 없다.
- * 까닭은 줄마다 주석 — 정의가 바뀌면 여기를 찾아 고친다. 보류한 요구는 흐리게 — 걸지 않는다.
- */
-function BaseBox({ spec, belt, item, parentName }: { spec: LinkSpec; belt: BeltSource; item: string | null; parentName: string | null }) {
-  const ids = useContext(SeedIdsContext);
-  const r = (ref: string | undefined, text: string): Piece => (ref ? { ref, text } : text);
-  const T = spec.parentCount * spec.parentRate, P = spec.childCount * spec.childRate;
-  const rows: { name: ReactNode; kind: string; where: string; value: Piece[]; why: string }[] = [
-    {
-      name: <span className="font-semibold">품목마다 따로</span>, kind: "레시피", where: "1. 레시피",
-      value: [`부모 모듈 ${parentName ?? "?"} 이 품목 ${item ?? "?"} 을 받는다`],
-      // 레시피가 어느 자식이 어느 부모에 무엇을 싣나를 정한다 · 품목을 함께 보는 셈은 아직 없다
-      why: "레시피가 어느 자식 모듈이 어느 부모 모듈에 어느 품목을 싣나를 정한다. 품목마다 줄을 따로 셈한다.",
-    },
-    {
-      name: <FactName id="C1" />, kind: factKind("C1"), where: "늘 — 수는 2. 조립기계",
-      value: ["부모 ", r(ids?.parentCount, String(spec.parentCount)), " 대 × ", r(ids?.parentRate, `${fmt(spec.parentRate)}/s`), " = ", r(ids?.parentTotal, `${fmt(T)}/s`)],
-      // 3판 C1 — 앱이 하는 일이 부모 머신을 100% 돌리는 것이다(사용자 2026-11-11)
-      why: "부모 머신을 100% 돌리는 것이 이 앱이 하는 일이다. 받는 머신 하나가 굶으면 그만큼 완제품이 줄어든다.",
-    },
-    {
-      name: <FactName id="U10" />, kind: factKind("U10"), where: "2. 조립기계",
-      value: ["자식 ", r(ids?.childCount, String(spec.childCount)), " 대 × ", r(ids?.childRate, `${fmt(spec.childRate)}/s`), " = ",
-        r(ids ? DERIVED.childTotal : undefined, `${fmt(P)}/s`), " · 남는 몫 ", r(ids ? DERIVED.slack : undefined, `${fmt(P - T)}/s`)],
-      // 3판 U10(사용자 2026-10-27) — 머신은 정격보다 더 내지 못한다
-      why: "머신은 제 정격보다 더 내지 못한다. 자식 대수는 올림해 정하므로 필요보다 조금 더 낼 수 있고, 그 남는 만큼은 어느 자식이든 덜 내도 된다.",
-    },
-    {
-      name: <FactName id="C2" />, kind: factKind("C2"), where: "4. 벨트",
-      value: [`${belt.name ?? "벨트"} `, r("belt", `${fmt(spec.lineCap * 2)}/s`), " ÷ ", r("c-lanes", "2"), " = ", r(ids?.lineCap, `${fmt(spec.lineCap)}/s`)],
-      // 3판 C2 · 게임 사실(레인마다 한 칸에 넷 · 속도)
-      why: "한 줄의 인서터는 모두 같은 레인에 놓아 줄은 레인 하나만 쓴다. 레인 하나는 벨트 운반량의 절반까지 나른다.",
-    },
-  ];
-  return (
-    <section className="rounded border border-gray-700 px-2 py-1.5 space-y-1.5">
-      <div className="text-[11px]">
-        <span className="font-semibold text-gray-100">날 표 정의</span>
-        <span className="text-gray-400"> — 위저드에서 고를 때 정해진다. 요구가 아니라 split belt 후보가 무엇인가를 정하는 것이라 끄지 않는다.</span>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="text-[10.5px] border-collapse w-full">
-          <thead><tr>{["정하는 것", "종류", "정하는 곳", "값"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
-          <tbody>
-            {rows.map((x, i) => (
-              <tr key={i} className="text-gray-200">
-                <td className={td}>
-                  <div>{x.name}</div>
-                  <div className="text-[10px] text-amber-100/60">왜 — {x.why}</div>
-                </td>
-                <td className={`${td} whitespace-nowrap`}>{x.kind}</td>
-                <td className={`${td} whitespace-nowrap`}>{x.where}</td>
-                <td className={td}><Pieces p={x.value} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="text-[11px]">
-        <span className="font-semibold text-gray-500">보류한 요구</span>
-        <span className="text-gray-500"> — 걸지 않는다. 표 형식이 정해진 뒤 다시 필수인지 따진다(셈은 걷었고 문서에만 남겼다).</span>
-      </div>
-      <div className="flex flex-wrap gap-1">
-        {["줄마다 작은 몫은 하나까지", "머신마다 줄은 둘까지", "줄 수가 적은 것", "머신 한 대의 양 ≤ 줄 상한"].map((n) => (
-          <span key={n} className="text-[10.5px] rounded border border-dashed border-gray-600 text-gray-500 px-1.5">{n}</span>
-        ))}
-      </div>
     </section>
   );
 }
@@ -390,7 +307,7 @@ function StopNote({ spec }: { spec: LinkSpec }) {
 }
 
 /**
- * 날 표가 선 뒤 — 묶는 값 · 나무 · 축 · SQL · 표들. 줄 수는 가장 적은 줄 수만 셈하고, 다음 줄 수는 누를 때 셈한다(사용자 2026-11-11).
+ * 줄 표가 선 뒤 — 묶는 값 · 축 · 줄 표 · SQL · 줄 표를 만든 표. 줄 수는 가장 적은 줄 수만 셈하고, 다음 줄 수는 누를 때 셈한다(사용자 2026-11-11).
  * 셈한 줄 수는 이 창이 살아 있는 동안 기억한다(값이 바뀌면 `key` 로 새로).
  */
 function ReadyBody({ spec, minLines }: { spec: LinkSpec; minLines: number }) {
@@ -414,14 +331,14 @@ function ReadyBody({ spec, minLines }: { spec: LinkSpec; minLines: number }) {
     <div className="space-y-3">
       <GroupPicker groups={groups} onChange={setGroups} />
       {selItem && <AxisBlock item={selItem} onClose={() => setSel(null)} />}
-      <TreeTable
-        spec={spec} items={items} results={results} groups={groups} minLines={minLines} upTo={upTo} onNext={next}
+      <LineTable
+        items={items} results={results} groups={groups} minLines={minLines} upTo={upTo} onNext={next}
         sel={sel} onSel={(name) => setSel(name === sel ? null : name)}
       />
-      <Fold open={sqlOpen} onToggle={() => setSqlOpen(!sqlOpen)} title="SQL" note="이 나무를 낸 쿼리">
-        <SqlBlock spec={spec} groups={groups} />
+      <Fold open={sqlOpen} onToggle={() => setSqlOpen(!sqlOpen)} title="SQL" note="이 줄 표를 낸 쿼리">
+        <SqlBlock groups={groups} />
       </Fold>
-      <Fold open={tablesOpen} onToggle={() => setTablesOpen(!tablesOpen)} title="표들" note="쿼리가 부르는 표 전부(값 표 · 부모 머신 · 자식 머신 · 자식마다 덜 낸 몫 · 줄 목록 · 할당 표 · split belt 후보 · 결과)">
+      <Fold open={tablesOpen} onToggle={() => setTablesOpen(!tablesOpen)} title="줄 표를 만든 표" note="부모 머신 · 자식 머신 · 자식마다 덜 낸 몫 · 줄 목록 · 할당 표">
         <TablesBlock cards={cards} items={items} />
       </Fold>
     </div>
@@ -429,8 +346,8 @@ function ReadyBody({ spec, minLines }: { spec: LinkSpec; minLines: number }) {
 }
 
 /**
- * 묶는 값 — 누른 차례가 나무의 겹의 차례(사용자 2026-11-10 *사용자가 직접 고르게* · 초안 4). From-To 를 고르면 그 뒤에는 줄 수 · 걸친 머신 수를 못 고른다 —
- * From-To 가 같으면 둘도 같다([effectiveKeys]).
+ * 묶는 값 — 누른 차례가 묶는 차례(사용자 2026-11-10 *사용자가 직접 고르게* · 초안 4). 먼저 누른 값이 바깥 묶음이다.
+ * From-To 를 고르면 그 뒤에는 줄 수 · 걸친 머신 수를 못 고른다 — From-To 가 같으면 둘도 같다([effectiveKeys]).
  */
 function GroupPicker({ groups, onChange }: { groups: GroupKey[]; onChange: (g: GroupKey[]) => void }) {
   const seq = effectiveKeys(groups);
@@ -440,7 +357,7 @@ function GroupPicker({ groups, onChange }: { groups: GroupKey[]; onChange: (g: G
   return (
     <section className="rounded border border-gray-700 px-2 py-1.5 space-y-1">
       <div className="flex flex-wrap items-center gap-1">
-        <span className="text-[11px] font-semibold text-gray-100 mr-1">묶는 값 — 누른 차례가 겹의 차례</span>
+        <span className="text-[11px] font-semibold text-gray-100 mr-1">묶는 값 — 누른 차례가 묶는 차례</span>
         {GROUP_KEYS.map((k) => {
           const at = seq.indexOf(k);
           const disabled = at < 0 && hasFT && k !== "ft";
@@ -449,7 +366,7 @@ function GroupPicker({ groups, onChange }: { groups: GroupKey[]; onChange: (g: G
               key={k}
               disabled={disabled}
               onClick={() => toggle(k)}
-              title={disabled ? "From-To 가 같으면 줄 수 · 걸친 머신 수도 같다 — From-To 아래에서는 더 가르지 않는다" : undefined}
+              title={disabled ? "From-To 가 같으면 줄 수 · 걸친 머신 수도 같다 — From-To 안에서는 더 가르지 않는다" : undefined}
               className={`${btn} ${at >= 0 ? "bg-orange-700 border-orange-500 text-white" : disabled ? "border-gray-800 text-gray-600 cursor-not-allowed" : "border-gray-600 text-gray-300 hover:bg-gray-800"}`}
             >
               {at >= 0 ? `${at + 1} ` : ""}{GROUP_NAME[k]}
@@ -460,45 +377,44 @@ function GroupPicker({ groups, onChange }: { groups: GroupKey[]; onChange: (g: G
         <button onClick={() => onChange([...DEFAULT_GROUPS])} className={`${btn} border-gray-600 text-gray-400 hover:text-gray-200`}>기본(줄 수 → From-To)</button>
       </div>
       <div className="text-[10.5px] text-gray-400">
-        {seq.length > 0 ? `겹: ${seq.map((k) => GROUP_NAME[k]).join(" → ")} → split belt 후보(잎)` : "겹: 없음 — split belt 후보가 차례대로 늘어선다"}
+        {seq.length > 0 ? `묶는 차례: ${seq.map((k) => GROUP_NAME[k]).join(" → ")} → split belt 후보` : "묶지 않았다 — split belt 후보가 차례대로 늘어선다"}
         {" · "}묶음은 담는 모양일 뿐 후보를 지우거나 하나로 세지 않는다.
       </div>
     </section>
   );
 }
 
-/** 나무 — 고른 겹의 마디 · 잎(split belt 후보). 셈하지 않은 줄 수는 끝에 *셈하기* 로 */
-function TreeTable({ spec, items, results, groups, minLines, upTo, onNext, sel, onSel }: {
-  spec: LinkSpec; items: TreeItem[]; results: LineTableResult[]; groups: GroupKey[]; minLines: number; upTo: number; onNext: () => void;
+/** 줄 표 — 고른 값의 묶음 · split belt 후보. 셈하지 않은 줄 수는 끝에 *셈하기* 로 */
+function LineTable({ items, results, groups, minLines, upTo, onNext, sel, onSel }: {
+  items: CandidateItem[]; results: LineTableResult[]; groups: GroupKey[]; minLines: number; upTo: number; onNext: () => void;
   sel: string | null; onSel: (name: string) => void;
 }) {
-  const ids = useContext(SeedIdsContext);
   const keys = effectiveKeys(groups);
-  const nodes = useMemo(() => buildTree(items, keys), [items, keys.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nodes = useMemo(() => groupItems(items, keys), [items, keys.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   const [closed, setClosed] = useState<Set<string>>(() => new Set());
   const [all, setAll] = useState<Set<string>>(() => new Set());
   const flip = (set: Set<string>, p: string) => { const n = new Set(set); if (n.has(p)) n.delete(p); else n.add(p); return n; };
-  const T = spec.parentCount * spec.parentRate;
   const truncated = results.filter((r) => r.keptTruncated).map((r) => r.lineCount);
   const pad = (d: number) => ({ paddingLeft: 6 + d * 14 });
 
-  /** 마디 아래 첫 잎의 줄 수 — 줄 수 마디가 담는 한도에서 멈췄나를 본다 */
-  const leafL = (n: TreeNode): number => (n.kind === "leaf" ? n.item.L : leafL(n.children[0]));
-  /** 마디와 잎을 tbody 하나씩 나란히 — tbody 는 겹칠 수 없어 마디의 자식도 뒤에 잇는다 */
-  const render = (list: TreeNode[], d: number, parentPath: string): ReactNode[] => {
+  /** 묶음 안 첫 split belt 후보의 줄 수 — 줄 수 묶음이 담는 한도에서 멈췄나를 본다 */
+  const firstL = (n: GroupNode): number => (n.kind === "candidate" ? n.item.L : firstL(n.children[0]));
+  /** 묶음과 split belt 후보를 tbody 하나씩 나란히 — tbody 는 겹칠 수 없어 묶음의 안쪽도 뒤에 잇는다 */
+  const render = (list: GroupNode[], d: number, parentPath: string): ReactNode[] => {
     const shown = all.has(parentPath) ? list : list.slice(0, SHOW_CHILDREN);
     const out: ReactNode[] = [];
     for (const n of shown) {
-      if (n.kind === "leaf") {
-        out.push(<LeafBody key={n.path} item={n.item} depth={d} selected={sel === n.item.name} onSel={() => onSel(n.item.name)} />);
+      if (n.kind === "candidate") {
+        out.push(<CandidateBody key={n.path} item={n.item} depth={d} selected={sel === n.item.name} onSel={() => onSel(n.item.name)} />);
         continue;
       }
       const isClosed = closed.has(n.path);
-      const stopped = n.key === "L" && results.find((r) => r.lineCount === leafL(n))?.keptTruncated;
+      const stopped = n.key === "L" && results.find((r) => r.lineCount === firstL(n))?.keptTruncated;
       out.push(
         <tbody key={n.path}>
           <tr
             onClick={() => setClosed((c) => flip(c, n.path))}
+            title={n.title}
             className={`cursor-pointer ${d === 0 ? "bg-gray-800" : "bg-gray-800/50"} hover:bg-gray-700/60`}
           >
             <td className={`${td} w-3 text-center text-gray-500`}>{isClosed ? "▸" : "▾"}</td>
@@ -528,11 +444,11 @@ function TreeTable({ spec, items, results, groups, minLines, upTo, onNext, sel, 
   return (
     <section className="space-y-1">
       <div className="text-[11px] text-gray-300">
-        <span className="font-semibold text-gray-100">나무</span>
+        <span className="font-semibold text-gray-100">줄 표</span>
         <span className="text-gray-400">
-          {" "}— 잎 하나가 split belt 후보 하나(맡는 머신 · 작은 몫이 같은 할당 표들)다. 칸은 부등식으로 — 끝을 넣나(≤) 빼나(&lt;)까지.
+          {" "}— 행 하나가 split belt 후보 하나(맡는 머신 · 작은 몫이 같은 할당 표들)의 줄 하나다. 칸은 부등식으로 — 끝을 넣나(≤) 빼나(&lt;)까지.
           From 은 싣는 쪽(자식) · To 는 받는 쪽(부모)의 머신이고, 위에서부터 센 번호의 범위다 — 두 줄에 나오는 머신이 걸친 머신이다.
-          잎의 머리를 누르면 축에 그린다.
+          split belt 후보의 머리를 누르면 축에 그린다. From-To 묶음의 머리에 마우스를 올리면 줄마다 맡는 머신이 보인다.
         </span>
       </div>
       <div className="overflow-x-auto">
@@ -559,11 +475,6 @@ function TreeTable({ spec, items, results, groups, minLines, upTo, onNext, sel, 
                 </span>
               </td>
             </tr>
-            <tr className="text-gray-300">
-              <td className={td} />
-              <td className={td} colSpan={5} style={pad(0)}>양의 합 — 모든 split belt 후보에서</td>
-              <td className={td}><Pieces p={[ids ? { ref: ids.parentTotal, text: fmt(T) } : fmt(T)]} /></td>
-            </tr>
           </tbody>
         </table>
       </div>
@@ -577,20 +488,20 @@ function boundPieces(b: Bound, name: string, num: (v: number) => Piece): Piece[]
   return [num(b.lo), ` ${b.loIn ? "≤" : "<"} ${name} ${b.hiIn ? "≤" : "<"} `, num(b.hi)];
 }
 
-/** 잎 하나 — 머리 줄 · 줄마다 행 · 묶임. 부등식은 펼칠 때 푼다([leafOf]) */
-function LeafBody({ item, depth, selected, onSel }: { item: TreeItem; depth: number; selected: boolean; onSel: () => void }) {
+/** split belt 후보 하나 — 머리 줄 · 줄마다 행 · 묶임. 부등식은 펼칠 때 푼다([boundsOf]) */
+function CandidateBody({ item, depth, selected, onSel }: { item: CandidateItem; depth: number; selected: boolean; onSel: () => void }) {
   const ids = useContext(SeedIdsContext);
   const { res, cand, lines, L } = item;
-  const leaf = useMemo(() => leafOf(res.spec, L, cand.cuts), [res.spec, L, cand.cuts]);
+  const bounds = useMemo(() => boundsOf(res.spec, L, cand.cuts), [res.spec, L, cand.cuts]);
   const amounts = useMemo(() => amountsOf(res.spec, L, cand.cuts), [res.spec, L, cand.cuts]);
   const record = useMemo(() => lineRecord(lines, amounts), [lines, amounts]);
-  // 미리 올리지 못한 끝 수 — 이 잎이 더한다
+  // 미리 올리지 못한 끝 수 — 이 후보가 더한다
   const extra = useMemo(() => {
-    const vs = [...leaf.cumulative, ...leaf.lines].flatMap((b) => [b.lo, b.hi]);
-    return boundInfos(res.spec, [...vs, ...leaf.ties.flatMap((t) => [t.max?.v, t.min?.v]).filter((v): v is number => v !== undefined)]);
-  }, [leaf, res.spec]);
+    const vs = [...bounds.cumulative, ...bounds.lines].flatMap((b) => [b.lo, b.hi]);
+    return boundInfos(res.spec, [...vs, ...bounds.ties.flatMap((t) => [t.max?.v, t.min?.v]).filter((v): v is number => v !== undefined)]);
+  }, [bounds, res.spec]);
   const num = (v: number) => boundPiece(res.spec, v, ids);
-  const tied = (k: number) => leaf.ties.some((t) => k > t.from && k <= t.to);
+  const tied = (k: number) => bounds.ties.some((t) => k > t.from && k <= t.to);
   const undef = lines.flatMap(undefinedSmalls);
   const pad = { paddingLeft: 6 + depth * 14 };
   return (
@@ -601,7 +512,7 @@ function LeafBody({ item, depth, selected, onSel }: { item: TreeItem; depth: num
           <td className={td} colSpan={6} style={pad}>
             <b>split belt 후보 {item.name}</b>
             <span className="text-gray-400"> · 걸친 머신 {cand.straddles}</span>
-            {leaf.ties.length > 0 && <span className="ml-1 text-[9.5px] px-1 rounded bg-pink-950 text-pink-300">묶임</span>}
+            {bounds.ties.length > 0 && <span className="ml-1 text-[9.5px] px-1 rounded bg-pink-950 text-pink-300">묶임</span>}
             {undef.length > 0 && <span className="ml-1 text-[9.5px] px-1 rounded bg-yellow-950 text-yellow-200">정의 없음</span>}
             <span className="text-gray-500"> — {selected ? "축에 그렸다" : "누르면 축"}</span>
             <button
@@ -630,17 +541,15 @@ function LeafBody({ item, depth, selected, onSel }: { item: TreeItem; depth: num
                   </span>
                 )}
               </td>
-              <td className={`${td} whitespace-nowrap bg-green-950/20`}>
-                {k <= leaf.cumulative.length ? <Pieces p={boundPieces(leaf.cumulative[k - 1], "Cumulative", num)} /> : <span className="text-gray-500">—</span>}
-              </td>
+              <td className={`${td} whitespace-nowrap bg-green-950/20`}><Pieces p={boundPieces(bounds.cumulative[k - 1], "Cumulative", num)} /></td>
               <td className={`${td} whitespace-nowrap`}>
-                <Pieces p={boundPieces(leaf.lines[k - 1], "양", num)} />
+                <Pieces p={boundPieces(bounds.lines[k - 1], "양", num)} />
                 {tied(k) && <span className="ml-1 text-[9.5px] px-1 rounded bg-pink-950 text-pink-300">묶임</span>}
               </td>
             </tr>
           );
         })}
-        {leaf.ties.map((t) => {
+        {bounds.ties.map((t) => {
           const span = t.to - t.from === 1 ? `줄 ${t.to} 의 양` : `줄 ${t.from + 1} ~ ${t.to} 의 양의 합`;
           const cond: Piece[] = [
             ...(t.min ? [num(t.min.v), t.min.in ? " ≤ " : " < "] : []), `${span}(줄 ${t.to} 까지 − 줄 ${t.from} 까지)`,
@@ -661,19 +570,19 @@ function LeafBody({ item, depth, selected, onSel }: { item: TreeItem; depth: num
   );
 }
 
-/** 축 — 나무에서 누른 split belt 후보 하나를 품목 누적 양의 축에. 줄이 나뉘는 곳은 범위의 가운데 */
-function AxisBlock({ item, onClose }: { item: TreeItem; onClose: () => void }) {
+/** 축 — 줄 표에서 누른 split belt 후보 하나를 품목 누적 양의 축에. 줄이 나뉘는 곳은 범위의 가운데 */
+function AxisBlock({ item, onClose }: { item: CandidateItem; onClose: () => void }) {
   const ids = useContext(SeedIdsContext);
   const { res, cand, lines, L } = item;
   const amounts = useMemo(() => amountsOf(res.spec, L, cand.cuts), [res.spec, L, cand.cuts]);
   const infos = useMemo<NumberInfo[]>(() => {
     const pre = `c${cand.id}:`, out: NumberInfo[] = [];
-    amounts.cumulative.forEach((r, k) => out.push({
+    amounts.cumulative.slice(0, -1).forEach((r, k) => out.push({
       id: `${pre}x:${k + 1}`, name: `줄 ${k + 1} 까지 — ${fmt((r[0] + r[1]) / 2)}`,
-      how: `범위 ${fmt(r[0])} ~ ${fmt(r[1])} 의 가운데에 그렸다 — 끝을 넣나 빼나는 나무의 Cumulative 칸`, use: "축 — 줄이 나뉘는 곳",
+      how: `범위 ${fmt(r[0])} ~ ${fmt(r[1])} 의 가운데에 그렸다 — 끝을 넣나 빼나는 줄 표의 Cumulative 칸`, use: "축 — 줄이 나뉘는 곳",
     }));
     amounts.lines.forEach((r, k) => out.push({
-      id: `${pre}amt:${k + 1}`, name: `줄 ${k + 1} 의 양`, how: `범위 ${fmt(r[0])} ~ ${fmt(r[1])} — 나무의 양 칸`, use: "축 — 줄",
+      id: `${pre}amt:${k + 1}`, name: `줄 ${k + 1} 의 양`, how: `범위 ${fmt(r[0])} ~ ${fmt(r[1])} — 줄 표의 양 칸`, use: "축 — 줄",
     }));
     for (const [key, r] of amounts.machines) {
       const [line, end, machine] = key.split(":");
@@ -690,7 +599,7 @@ function AxisBlock({ item, onClose }: { item: TreeItem; onClose: () => void }) {
       <section className="space-y-0.5">
         <div className="text-[11px] text-gray-300">
           <span className="font-semibold text-gray-100">축</span>
-          <span className="text-gray-400"> — split belt 후보 {item.name} 을 품목 누적 양의 축에. 나무에서 다른 잎을 누르면 그것을 그린다. </span>
+          <span className="text-gray-400"> — split belt 후보 {item.name} 을 품목 누적 양의 축에. 줄 표에서 다른 split belt 후보를 누르면 그것을 그린다. </span>
           <button onClick={onClose} className="text-[10px] text-gray-500 hover:text-gray-200">닫기</button>
         </div>
         <CandidateAxis spec={res.spec} cand={cand} lines={lines} amounts={amounts} ids={{ parentTotal: ids.parentTotal }} />
@@ -700,33 +609,22 @@ function AxisBlock({ item, onClose }: { item: TreeItem; onClose: () => void }) {
 }
 
 /**
- * SQL — 나무를 낸 쿼리([sqlOf]). 줄은 SQL 의 절 차례이고, 줄마다 어느 것에서 왔나를 글자 배경색으로 가른다(사용자 2026-11-08 —
- * 날 표 정의의 이름과 같은 색). 쿼리의 뼈대(날 표 · 칸 정의 · 담는 모양)는 배경이 없다. 수는 값 표의 색 그대로다.
+ * SQL — 줄 표를 낸 쿼리([sqlOf]). 줄 표 기본값이 FROM 이고(사용자 2026-11-11), 요구를 넣으면 그 위에 WHERE(지킬 것) · ORDER BY(목표) 줄이 붙는다.
  */
-function SqlBlock({ spec, groups }: { spec: LinkSpec; groups: GroupKey[] }) {
-  const ids = useContext(SeedIdsContext);
-  const parts = useMemo(() => sqlOf(spec, ids, groups), [spec, ids, groups]);
+function SqlBlock({ groups }: { groups: GroupKey[] }) {
+  const parts = useMemo(() => sqlOf(groups), [groups]);
   return (
     <div className="space-y-1">
       <div className="text-[10.5px] text-gray-400">
-        나무를 낸 쿼리를 SQL 의 차례로 적었다. 글자 배경색이 그 줄을 낸 것이다 — 하나가 여러 줄을 내기도 한다(머신 칸을 정하는 JOIN 과 거르는 WHERE).
-        돌리는 쿼리가 아니라 줄 표의 셈을 SQL 의 꼴로 적은 것이다. 보류한 요구는 쿼리에 없고, 차례를 매기는 ORDER BY 도 없다.
+        줄 표 기본값이 FROM 이다 — 레시피 · 머신 · 벨트를 고른 데서 서고, 머신 칸 · 받는 합 · 줄 상한을 지키는 split belt 후보를 다 담는다.
+        요구를 넣으면 이 아래에 WHERE(지킬 것 — split belt 후보를 지우거나 양의 부등식을 좁힌다) · ORDER BY(목표 — 차례를 매긴다) 줄이 붙는다. 지금 넣은 요구는 없다.
+        돌리는 쿼리가 아니라 줄 표의 셈을 SQL 의 꼴로 적은 것이다.
       </div>
       <div className="rounded border border-gray-700 bg-gray-950/60 px-1.5 py-1 text-[10.5px] leading-relaxed space-y-0.5">
         {parts.map((p, i) => (
           <div key={i} className="flex items-baseline gap-1.5">
-            <span className="w-[6.6em] shrink-0 text-right font-mono text-sky-400 whitespace-nowrap">{p.keyword}</span>
-            <span className="min-w-0 flex-1">
-              <span
-                className={`rounded-[3px] px-1 box-decoration-clone ${p.fact ? "text-gray-100" : "text-gray-300"}`}
-                style={p.fact ? { background: factBg(p.fact), boxShadow: `inset 2px 0 0 ${factEdge(p.fact)}` } : undefined}
-              >
-                <Pieces p={p.text} />
-              </span>
-              <span className={`ml-1.5 text-[10px] whitespace-nowrap ${p.fact ? "" : "text-gray-500"}`} style={p.fact ? { color: factFg(p.fact) } : undefined}>
-                -- {p.fact ? factLabel(p.fact) : p.base}
-              </span>
-            </span>
+            <span className={`w-[6.6em] shrink-0 text-right font-mono whitespace-nowrap ${p.clause === "보이기" ? "text-gray-500" : "text-sky-400"}`}>{p.keyword}</span>
+            <span className={`min-w-0 flex-1 ${p.clause === "보이기" ? "text-gray-500" : "text-gray-200"}`}><Pieces p={p.text} /></span>
           </div>
         ))}
       </div>

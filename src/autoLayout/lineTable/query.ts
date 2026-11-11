@@ -1,22 +1,22 @@
 /**
- * 줄 표의 셈 — 품목 하나, 줄 수 하나의 **날 표**: split belt 후보를 늘어놓고(FROM) 칸을 셈한다(SELECT).
+ * 줄 표의 셈 — 품목 하나, 줄 수 하나의 **줄 표 기본값**: split belt 후보를 늘어놓고 칸을 셈한다.
  *
- * 날 표는 레시피 · 머신 · 벨트가 다 정해진 데서 선다(사용자 2026-11-11). 그 셋과 앱의 목적이 후보가 무엇인가를 정한다 —
- *   부모는 모두 다 받는다(앱의 목적) · 자식 한 대는 낼 수 있는 양까지(게임 사실 — 머신) · 줄 하나는 줄 상한까지(게임 사실 — 벨트).
- * 셋 다 늘 걸려 있다 — 끄는 것이 아니다. 그 밖의 요구(줄마다 작은 몫 · 머신마다 줄 둘 · 줄 수가 적은 것 · 한 대의 양 ≤ 줄 상한)는
+ * 기본값은 레시피 · 머신 · 벨트가 다 정해진 데서 선다(사용자 2026-11-11). 부모는 받는 합을 다 받고 · 자식은 한 대가 낼 수 있는 양까지 ·
+ * 줄은 줄 상한까지 — 이것이 후보의 부등식이고, 요구가 아니라 표가 무엇인가다(너무 당연해 화면에 따로 적지 않는다 — 사용자 2026-11-11).
+ * 요구는 이 표 위에 더한다. 보류한 요구(줄마다 작은 몫 · 머신마다 줄 둘 · 줄 수가 적은 것 · 한 대의 양 ≤ 줄 상한)는
  * 다시 필수인지 따지기로 해 걷었다(사용자 2026-11-10 · 11-11 — 문서에만 남긴다. `tempPlanDocs/줄-표/줄-표.md` §2.3).
  *
  *   FROM    줄 L 개로 끊는 길을 다 늘어놓는다. 이웃한 두 줄이 나뉘는 곳마다 부모 쪽 · 자식 쪽에서 어디인가(머신 사이 · 어느 머신 안의
- *           어느 쪽 작은 몫)의 조합 하나가 split belt 후보 하나다. 위의 셋은 그 후보의 부등식 영역이다 — 영역이 빈 조합은 후보가 아니다([lpMax]).
+ *           어느 쪽 작은 몫)의 조합 하나가 split belt 후보 하나다. 위의 부등식이 그 후보의 영역이다 — 영역이 빈 조합은 후보가 아니다([lpMax]).
  *           나뉘는 곳 둘 이상이 한 머신 안에 떨어지면 그 머신은 줄 셋 이상과 주고받아 작은 몫이 정의되지 않는다 — 그 곳들은 `none` 하나로 센다.
  *   SELECT  줄마다 두 끝의 머신(벨트가 지나는 차례) · 머신마다 주고받는 줄 · 작은 몫 · 흐름(C3) · 걸친 머신 수.
- *   잎      split belt 후보 하나의 부등식 — 누적 칸 · 양 칸의 끝을 넣나 빼나까지, 칸마다의 범위로 모자란 묶인 조건까지([leafOf]).
+ *   부등식  split belt 후보 하나의 Cumulative 칸 · 양 칸 — 끝을 넣나 빼나까지, 칸마다의 범위로 모자란 묶인 조건까지([boundsOf]).
  *
  * 정확히 반으로 걸친 머신은 두 읽기가 따로 후보가 된다(U9).
  */
 import { lpMax } from "./lp";
 import type {
-  Bound, CandidateAmounts, CandidateRow, Cut, CutSide, EndFlow, Leaf, LineRow, LineTableResult, LinkSpec, MachineCell, Range, Tie,
+  Bound, CandidateAmounts, CandidateBounds, CandidateRow, Cut, CutSide, EndFlow, LineRow, LineTableResult, LinkSpec, MachineCell, Range, Tie,
 } from "./types";
 
 /** 담는 split belt 후보 수의 한도 — 넘으면 멈추고 `keptTruncated` 로 알린다 */
@@ -77,8 +77,8 @@ const sideEnds = (prev: CutSide | undefined, last: CutSide) =>
   !(last.kind === "inside" && last.small === "none" && !sameMachine(prev, last));
 
 /**
- * 줄 L 개의 split belt 후보를 늘어놓고 칸을 셈한다 — 날 표의 셋(부모는 모두 다 받는다 · 자식 한 대는 낼 수 있는 양까지 · 줄 하나는
- * 줄 상한까지)이 늘 걸려 있다. 차례는 나뉘는 곳을 위에서부터(부모 쪽 자리 먼저, 그 안에서 자식 쪽) — 이름 *줄 수 L - n* 의 n 이 이 차례다.
+ * 줄 L 개의 split belt 후보를 늘어놓고 칸을 셈한다 — 부모는 받는 합을 다 받고 · 자식은 한 대가 낼 수 있는 양까지 · 줄은 줄 상한까지가
+ * 늘 걸려 있다(기본값이 무엇인가). 차례는 나뉘는 곳을 위에서부터(부모 쪽 자리 먼저, 그 안에서 자식 쪽) — 이름 *줄 수 L - n* 의 n 이 이 차례다.
  */
 export function queryLineTable(spec: LinkSpec, L: number, opts: { kept?: number } = {}): LineTableResult {
   const maxKept = opts.kept ?? MAX_KEPT_ROWS;
@@ -243,7 +243,7 @@ class Model {
   }
 }
 
-/** 나뉘는 곳 `cuts`(위에서부터 · 앞의 몇 개만이어도 된다)의 부등식 — 날 표의 셋이 다 든다 */
+/** 나뉘는 곳 `cuts`(위에서부터 · 앞의 몇 개만이어도 된다)의 부등식 — 기본값의 부등식이 다 든다 */
 function modelOf(spec: LinkSpec, L: number, cuts: readonly Cut[]): Model {
   const { parentRate: d, childCount: M, childRate: p, lineCap: cap } = spec;
   const T = spec.parentCount * d, s = M * p - T, K = cuts.length;
@@ -292,7 +292,7 @@ const minus = (a: Expr, b: Expr): Expr => ({ terms: [...a.terms, ...neg(b.terms)
 // ── 양의 범위 — 닫힌 범위(축 · 할당 표) ────────────────────────────────────────
 
 /**
- * split belt 후보 하나의 줄마다 · 줄의 머신마다 양의 닫힌 범위. 범위의 끝은 엄격한 부등식의 닫힘이다 — 끝을 넣나 빼나는 [leafOf] 가 가린다.
+ * split belt 후보 하나의 줄마다 · 줄의 머신마다 양의 닫힌 범위. 범위의 끝은 엄격한 부등식의 닫힘이다 — 끝을 넣나 빼나는 [boundsOf] 가 가린다.
  */
 export function amountsOf(spec: LinkSpec, L: number, cuts: readonly Cut[]): CandidateAmounts {
   const { parentRate: d, childRate: p } = spec;
@@ -307,7 +307,8 @@ export function amountsOf(spec: LinkSpec, L: number, cuts: readonly Cut[]): Cand
   const lines: Range[] = [];
   const cumulative: Range[] = [];
   const machines = new Map<string, Range>();
-  for (let k = 0; k < K; k++) cumulative.push(range(minus(cutAt(k), cutAt(-1))));
+  // 마지막 줄까지 — 마지막은 받는 합 하나로 정해진다(값은 품목마다 다르다 — 사용자 2026-11-11 *Cumulative 가 늘 20 인 것이 아니다*)
+  for (let k = 0; k < L; k++) cumulative.push(range(minus(cutAt(k), cutAt(-1))));
   for (let k = 0; k < L; k++) {
     lines.push(range(minus(cutAt(k), cutAt(k - 1))));
     const top = cuts[k - 1], bot = cuts[k];
@@ -327,14 +328,14 @@ export function amountsOf(spec: LinkSpec, L: number, cuts: readonly Cut[]): Cand
   return { lines, cumulative, machines };
 }
 
-// ── 잎 — 부등식으로 담은 끝없는 후보 ───────────────────────────────────────────
+// ── split belt 후보의 부등식 — 끝없는 할당 표를 칸으로 ─────────────────────────────
 
 /**
- * split belt 후보 하나의 잎 — 누적 칸(줄 k 까지의 누적 양)과 양 칸의 부등식, 끝을 넣나 빼나까지. 그리고 칸마다의 범위만으로는 모자란 곳:
+ * split belt 후보 하나의 부등식 — Cumulative 칸(줄 k 까지의 누적 양 · 마지막 줄까지)과 양 칸, 끝을 넣나 빼나까지. 그리고 칸마다의 범위만으로는 모자란 곳:
  * 누적 칸 둘이 함께 움직여 둘의 차(그 사이 줄들의 양)가 줄 상한 · 0 보다 크다 · 머신 칸으로 따로 묶이는 곳(사용자 2026-11-10 초안 3 — *묶임*).
  * 끝은 닫힘에서 재고, 그 끝에 닿을 수 있나는 끝을 조건으로 더해 엄격한 부등식이 여전히 풀리나로 가린다.
  */
-export function leafOf(spec: LinkSpec, L: number, cuts: readonly Cut[]): Leaf {
+export function boundsOf(spec: LinkSpec, L: number, cuts: readonly Cut[]): CandidateBounds {
   const T = spec.parentCount * spec.parentRate, K = cuts.length;
   const m = modelOf(spec, L, cuts);
   const reaches = (e: Expr, v: number, side: "lo" | "hi") => {
@@ -349,7 +350,8 @@ export function leafOf(spec: LinkSpec, L: number, cuts: readonly Cut[]): Leaf {
     return { lo, hi, loIn: reaches(e, lo, "lo"), hiIn: reaches(e, hi, "hi") };
   };
   const cutAt = cutExpr(K, T);
-  const cumulative = Array.from({ length: K }, (_, k) => bound(cutAt(k)));
+  // 마지막 줄의 Cumulative 는 받는 합 하나(bound 가 상수로 낸다)
+  const cumulative = Array.from({ length: L }, (_, k) => bound(cutAt(k)));
   const lines = Array.from({ length: L }, (_, k) => bound(minus(cutAt(k), cutAt(k - 1))));
   const ties: Tie[] = [];
   const moves = (b: Bound) => b.hi - b.lo > 1e-6;

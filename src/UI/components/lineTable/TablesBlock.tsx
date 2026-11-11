@@ -1,15 +1,14 @@
 /**
- * 표들 — 날 표의 쿼리(SQL)가 부르는 표 전부를 SQL 의 차례로(사용자 2026-11-09 — *모든 표를 화면에*). 표마다 SQL 의 어디 · 행 하나가 무엇인가 ·
+ * 줄 표를 만든 표 — 줄 표 기본값이 어떻게 만들어지나를 표마다(사용자 2026-11-09 — *모든 표를 화면에*). 표마다 어디서 쓰나 · 행 하나가 무엇인가 ·
  * 칸(담는 값 · 셈) · 행. 끝없이 많은 표는 행 대신 칸마다의 범위와 묶는 식으로, 할당 표는 split belt 후보마다 묶어 범위로 보인다.
  * 표의 내용은 [tablesOf] · [allocationRows] 가 낸다 — 여기는 그릴 뿐이다. 수는 값 표와 한 장부(같은 수는 같은 색).
- * 할당 표의 묶음은 나무에서 셈한 줄 수의 split belt 후보 전부 — 이름(줄 수 L - n)이 나무와 같다.
+ * 할당 표의 묶음은 셈한 줄 수의 split belt 후보 전부 — 이름(줄 수 L - n)이 줄 표와 같다.
  */
 import { useMemo, useState } from "react";
 import { amountsOf } from "../../../autoLayout/lineTable/query";
 import { allocationRows, type Cell, type TableCard } from "../../../autoLayout/lineTable/tables";
-import type { TreeItem } from "../../../autoLayout/lineTable/tree";
+import type { CandidateItem } from "../../../autoLayout/lineTable/group";
 import { Pieces } from "./pieces";
-import { factBg, factEdge, factFg, factLabel } from "./text";
 
 const th = "border border-gray-700 bg-gray-800 text-gray-300 font-normal px-1 py-0.5 whitespace-nowrap text-left";
 const td = "border border-gray-800 px-1 py-0.5 align-top";
@@ -17,13 +16,13 @@ const td = "border border-gray-800 px-1 py-0.5 align-top";
 const SHOW_ROWS = 12;
 const SHOW_GROUPS = 8;
 
-export default function TablesBlock({ cards, items }: { cards: TableCard[]; items: TreeItem[] }) {
+export default function TablesBlock({ cards, items }: { cards: TableCard[]; items: CandidateItem[] }) {
   return (
     <section className="space-y-1">
       <div className="text-[11px] text-gray-300">
-        <span className="font-semibold text-gray-100">표들</span>
+        <span className="font-semibold text-gray-100">줄 표를 만든 표</span>
         <span className="text-gray-400">
-          {" "}— SQL 이 부르는 표 전부를 SQL 의 차례로. 표는 저장하는 곳이 아니라 한 걸음이 끝났을 때 결과의 모양이다 — 저장된 것은 위저드의 선택과
+          {" "}— 줄 표 기본값을 만든 표를 만드는 차례로. 표는 저장하는 곳이 아니라 한 걸음이 끝났을 때 결과의 모양이다 — 저장된 것은 위저드의 선택과
           게임 데이터뿐이다. 칸마다 <b className="text-gray-200">담는 값</b>(그 행을 정한다)과 <b className="text-gray-200">셈</b>(다른 칸 · 다른 표에서 나온다)을 가른다.
           표 이름을 누르면 접고 편다.
         </span>
@@ -35,16 +34,15 @@ export default function TablesBlock({ cards, items }: { cards: TableCard[]; item
   );
 }
 
-function countText(card: TableCard, items: TreeItem[]): string {
+function countText(card: TableCard, items: CandidateItem[]): string {
   switch (card.rows.kind) {
     case "rows": return `행 ${card.rows.rows.length}`;
     case "rule": return "끝없이 많다 — 칸마다의 범위와 묶는 식으로";
     case "grouped": return `끝없이 많다 — 셈한 줄 수의 split belt 후보 ${items.length} 묶음`;
-    case "elsewhere": return "행은 화면의 다른 자리에";
   }
 }
 
-function Card({ card, items }: { card: TableCard; items: TreeItem[] }) {
+function Card({ card, items }: { card: TableCard; items: CandidateItem[] }) {
   const [open, setOpen] = useState(true);
   return (
     <div className="rounded border border-gray-700 bg-gray-900/40">
@@ -52,13 +50,7 @@ function Card({ card, items }: { card: TableCard; items: TreeItem[] }) {
         <span className="text-gray-500 w-2.5">{open ? "▾" : "▸"}</span>
         <span className="font-semibold text-gray-100">{card.name}</span>
         {card.tentative && <span className="text-[9.5px] px-1 rounded border border-gray-600 text-gray-400">이름은 임시</span>}
-        <span
-          className="text-[10.5px] rounded-[3px] px-1 text-gray-200"
-          style={card.fact ? { background: factBg(card.fact), boxShadow: `inset 2px 0 0 ${factEdge(card.fact)}` } : undefined}
-        >
-          {card.sql}
-        </span>
-        {card.fact && <span className="text-[10px]" style={{ color: factFg(card.fact) }}>-- {factLabel(card.fact)}</span>}
+        <span className="text-[10.5px] text-gray-300">{card.sql}</span>
         <span className="text-[10.5px] text-gray-500">· {countText(card, items)}</span>
       </button>
       {open && (
@@ -118,8 +110,8 @@ function RowsTable({ columns, rows, rule }: { columns: string[]; rows: Cell[][];
   );
 }
 
-/** 할당 표 — split belt 후보마다 묶은 행. 이름은 나무와 같다 */
-function AllocationGroups({ items, columns }: { items: TreeItem[]; columns: string[] }) {
+/** 할당 표 — split belt 후보마다 묶은 행. 이름은 줄 표와 같다 */
+function AllocationGroups({ items, columns }: { items: CandidateItem[]; columns: string[] }) {
   const [all, setAll] = useState(false);
   const shown = all ? items : items.slice(0, SHOW_GROUPS);
   return (
@@ -137,7 +129,7 @@ function AllocationGroups({ items, columns }: { items: TreeItem[]; columns: stri
   );
 }
 
-function AllocationGroup({ item, cols }: { item: TreeItem; cols: number }) {
+function AllocationGroup({ item, cols }: { item: CandidateItem; cols: number }) {
   const { res, cand, L } = item;
   const rows = useMemo(() => allocationRows(res, cand, amountsOf(res.spec, L, cand.cuts)), [res, cand, L]);
   return (
