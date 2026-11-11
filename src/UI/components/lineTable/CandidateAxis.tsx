@@ -53,7 +53,6 @@ export default function CandidateAxis({ spec, cand, lines, amounts, ids }: {
         {cells(spec.parentCount, spec.parentRate).map(([a, b], i) => (
           <g key={`p${i}`}>
             <rect x={sx(a)} y={yP} width={sx(b) - sx(a)} height={ROW} fill="rgb(31 41 55)" stroke="rgb(75 85 99)" />
-            {wide(a, b, 70) && <text x={(sx(a) + sx(b)) / 2} y={yP + 17} fontSize={11} textAnchor="middle" fill="rgb(229 231 235)" pointerEvents="none">부모 {i + 1}</text>}
           </g>
         ))}
         {lines.map((ln) => {
@@ -71,6 +70,10 @@ export default function CandidateAxis({ spec, cand, lines, amounts, ids }: {
           </g>
         ))}
         {shares.map((s) => <NumRect key={s.id} id={s.id} x={sx(s.a)} y={s.y} width={sx(s.b) - sx(s.a)} height={ROW} />)}
+        {/* 칸 이름은 몫 조각 위에 — 조각이 이름을 가리지 않게 */}
+        {cells(spec.parentCount, spec.parentRate).map(([a, b], i) => (
+          wide(a, b, 70) && <text key={`pt${i}`} x={(sx(a) + sx(b)) / 2} y={yP + 17} fontSize={11} textAnchor="middle" fill="rgb(229 231 235)" pointerEvents="none">부모 {i + 1}</text>
+        ))}
         {cells(spec.childCount, spec.childRate).map(([a, b], i) => (
           wide(a, b, 56) && <text key={`ct${i}`} x={(sx(a) + sx(b)) / 2} y={yC + 17} fontSize={11} textAnchor="middle" fill="rgb(229 231 235)" pointerEvents="none">자식 {i + 1}</text>
         ))}

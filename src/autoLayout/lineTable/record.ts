@@ -24,14 +24,29 @@ export function machinesText(end: "child" | "parent", cells: readonly MachineCel
   return n.map((i) => `${who} ${i}`).join(", ");
 }
 
-/** 줄이 받는 작은 몫 — 없으면 `없음`, 둘 이상이면 목록(줄마다 작은 몫 하나에 걸린다) */
-export function smallsText(ln: LineRow): string {
+/** 줄이 받는 작은 몫만 — 없으면 `없음`, 둘 이상이면 목록 */
+export function smallsOnly(ln: LineRow): string {
   const s = ln.smalls.map((x) => `${x.end === "child" ? "자식" : "부모"} ${x.machine}`);
   return s.length === 0 ? "없음" : s.length === 1 ? s[0] : `[${s.join(", ")}]`;
 }
 
+/** 줄이 받는 작은 몫 — 줄 셋 이상과 주고받는 머신은 작은 몫이 정의되지 않아 따로 적는다 */
+export function smallsText(ln: LineRow): string {
+  const base = smallsOnly(ln);
+  const u = undefinedSmalls(ln);
+  return u.length > 0 ? `${base} · 정의 없음: ${u.join(", ")}` : base;
+}
+
+/** 이 줄과 주고받는 머신 가운데 줄 셋 이상과 주고받아 작은 몫이 정의되지 않는 머신(3판 §0.2 — 작은 몫은 두 줄 가운데 적은 쪽) */
+export function undefinedSmalls(ln: LineRow): string[] {
+  return [
+    ...ln.parent.filter((c) => c.lines.length > 2).map((c) => `부모 ${c.machine}`),
+    ...ln.child.filter((c) => c.lines.length > 2).map((c) => `자식 ${c.machine}`),
+  ];
+}
+
 /**
- * `amounts` 가 없으면(부모는 다 받는다 · 자식 한 대는 낼 수 있는 양까지가 아직 안 걸렸다) 줄의 양을 `lineAmount` 로 적는다.
+ * 줄 기록 — 양은 [amountsOf](./query.ts) 의 닫힌 범위(끝을 넣나 빼나는 잎의 칸이 말한다). `amounts` 가 없으면 줄의 양을 `lineAmount` 로 적는다.
  */
 export function lineRecord(lines: readonly LineRow[], amounts: CandidateAmounts | null, lineAmount = "—"): string {
   return lines.map((ln) => {

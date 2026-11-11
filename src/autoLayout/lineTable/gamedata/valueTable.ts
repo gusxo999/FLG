@@ -69,13 +69,13 @@ export function valueRowsOf(
   /** 다른 행의 수 */
   const ref = (id: string, text: string): Piece => ({ ref: id, text });
 
-  type Draft = Omit<ValueRow, "stage" | "clauses" | "unknown" | "waiting" | "use" | "parts" | "derived">
+  type Draft = Omit<ValueRow, "stage" | "facts" | "unknown" | "waiting" | "use" | "parts" | "derived">
     & { waiting?: string | null; unknown?: boolean; parts?: NumberInfo[] };
   const add = (r: Draft): ValueRow => {
     const stage: ValueStage = r.source.kind === "wizard" ? r.source.stage
       : r.source.kind === "data" ? 1
         : (Math.max(1, ...r.reads.map((id) => rows.get(id)?.stage ?? 1)) as ValueStage);
-    const row: ValueRow = { waiting: null, unknown: false, parts: [], ...r, stage, clauses: [], use: null, derived: false };
+    const row: ValueRow = { waiting: null, unknown: false, parts: [], ...r, stage, facts: [], use: null, derived: false };
     rows.set(row.id, row);
     return row;
   };
