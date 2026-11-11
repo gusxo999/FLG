@@ -13,8 +13,8 @@
  *   축            split belt 후보의 머리를 누르면
  *   줄 표         행 하나가 split belt 후보 하나의 줄 하나 — 칸 줄 · From · To · 작은 몫 · Cumulative · 양(부등식) · 묶임 · 정의 없음.
  *                 줄 수는 가장 적은 줄 수만 셈하고, 다음 줄 수는 누를 때 셈한다(담는 한도를 넘으면 알린다)
- *   SQL · 줄 표를 만든 표   접어 둔다
- * 옛 요구사항들 · 날 표 정의 · 줄 수의 내력 · 요구 끄기 · 빠진 후보 접힘은 걷었다 — 날 표를 정하던 넷은 너무 당연하고(사용자 2026-11-11),
+ *   SQL          접어 둔다
+ * 옛 요구사항들 · 날 표 정의 · 줄 수의 내력 · 요구 끄기 · 빠진 후보 접힘 · 표들(줄 표를 만든 표)은 걷었다 — 날 표를 정하던 넷은 너무 당연하고(사용자 2026-11-11),
  * 걸던 나머지 요구는 보류해 문서에만 있다.
  * 화면의 글에는 정의 문서의 번호(C4 등)를 쓰지 않는다 — 처음 보는 사람이 읽는 문장으로 쓴다(사용자 2026-11-01).
  */
@@ -35,12 +35,10 @@ import type { Bound, LineTableResult, LinkSpec, NumberInfo, Piece, ValueRow } fr
 import { boundInfos, boundNumbers, boundPiece, DERIVED, type SeedIds } from "../../../autoLayout/lineTable/values";
 import { sqlOf } from "../../../autoLayout/lineTable/sql";
 import { seedIds } from "../../../autoLayout/lineTable/gamedata/valueTable";
-import { tablesOf } from "../../../autoLayout/lineTable/tables";
 import { STAGE_NO } from "./text";
 import ValueTable from "./ValueTable";
 import { rowName, valueInfos } from "./valueInfo";
 import CandidateAxis from "./CandidateAxis";
-import TablesBlock from "./TablesBlock";
 import { NumberBook, NumberBookMore, Pieces } from "./pieces";
 
 /**
@@ -82,7 +80,7 @@ export default function LineTablePanel() {
     name: lineBelt ? entityMap.get(lineBelt)?.localised_name || lineBelt : null,
     count: beltCount,
   };
-  // 위저드가 정한 머신 · 벨트가 어디서 왔나 — 사람이 골랐나, 후보가 하나라 정해졌나(위저드.md §3.1)
+  // 위저드가 정한 머신 · 벨트가 어디서 왔나 — 사람이 골랐나, 후보가 하나라 정해졌나(정한 값은 `wizardDecided` 한 곳에서)
   const label = (names: string[]) => names.map((n) => entityMap.get(n)?.localised_name || n).join(", ");
   const how: DecidedHow = {
     machine: { auto: machineHow.auto, names: label(machineHow.names) },
@@ -174,7 +172,7 @@ function ModuleTables({ links, belt, how, childOf, nameOf, moduleName }: {
 }
 
 /**
- * 품목 하나 — 준비 상자 · 값 표 · (줄 표가 서면) 묶는 값 · 줄 표 · SQL · 줄 표를 만든 표. `relation` — 어느 모듈 · 품목의 줄인지 정해졌나.
+ * 품목 하나 — 준비 상자 · 값 표 · (줄 표가 서면) 묶는 값 · 줄 표 · SQL. `relation` — 어느 모듈 · 품목의 줄인지 정해졌나.
  * `rows` — 이 품목 줄의 값 표(모듈을 안 골랐으면 모듈 밖의 행만), `roles` — 어느 모듈이 부모 · 자식인가
  */
 function LinkView({ values, rows, belt, how, relation = true, roles = null, moduleName, ids = null, item = null, parentName = null }: {
@@ -307,11 +305,10 @@ function StopNote({ spec }: { spec: LinkSpec }) {
 }
 
 /**
- * 줄 표가 선 뒤 — 묶는 값 · 축 · 줄 표 · SQL · 줄 표를 만든 표. 줄 수는 가장 적은 줄 수만 셈하고, 다음 줄 수는 누를 때 셈한다(사용자 2026-11-11).
+ * 줄 표가 선 뒤 — 묶는 값 · 축 · 줄 표 · SQL. 줄 수는 가장 적은 줄 수만 셈하고, 다음 줄 수는 누를 때 셈한다(사용자 2026-11-11).
  * 셈한 줄 수는 이 창이 살아 있는 동안 기억한다(값이 바뀌면 `key` 로 새로).
  */
 function ReadyBody({ spec, minLines }: { spec: LinkSpec; minLines: number }) {
-  const ids = useContext(SeedIdsContext);
   const groups = useSettingsStore((s) => s.lineTableGroups);
   const setGroups = useSettingsStore((s) => s.setLineTableGroups);
   const [upTo, setUpTo] = useState(minLines);
@@ -324,8 +321,6 @@ function ReadyBody({ spec, minLines }: { spec: LinkSpec; minLines: number }) {
   const [sel, setSel] = useState<string | null>(null);
   const selItem = items.find((it) => it.name === sel) ?? null;
   const [sqlOpen, setSqlOpen] = useState(false);
-  const [tablesOpen, setTablesOpen] = useState(false);
-  const cards = useMemo(() => tablesOf(spec, ids), [spec, ids]);
   const next = () => setUpTo((u) => u + 1);
   return (
     <div className="space-y-3">
@@ -337,9 +332,6 @@ function ReadyBody({ spec, minLines }: { spec: LinkSpec; minLines: number }) {
       />
       <Fold open={sqlOpen} onToggle={() => setSqlOpen(!sqlOpen)} title="SQL" note="이 줄 표를 낸 쿼리">
         <SqlBlock groups={groups} />
-      </Fold>
-      <Fold open={tablesOpen} onToggle={() => setTablesOpen(!tablesOpen)} title="줄 표를 만든 표" note="부모 머신 · 자식 머신 · 자식마다 덜 낸 몫 · 줄 목록 · 할당 표">
-        <TablesBlock cards={cards} items={items} />
       </Fold>
     </div>
   );

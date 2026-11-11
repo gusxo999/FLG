@@ -184,7 +184,7 @@ autoLayout/
 │   ├ base.ts                    줄 표가 서나 — 레시피 · 머신 · 벨트가 다 정해졌나 · 자식이 모자라나 · 가장 적은 줄 수
 │   ├ query.ts · lp.ts           셈 — 줄 수 하나의 split belt 후보를 늘어놓고(FROM) 칸을 셈한다 · split belt 후보의 부등식
 │   ├ group.ts                   묶음 — 보는 사람이 고른 값(줄 수 · From-To · 걸친 머신 수)으로 담는다 · 이름 줄 수 L - n · From-To 후보 n
-│   ├ sql.ts · tables.ts         줄 표를 낸 쿼리(FROM 줄 표 — 요구는 그 위에) · 줄 표를 만든 표
+│   ├ sql.ts                     줄 표를 낸 쿼리(FROM 줄 표 — 요구는 그 위에)
 │   ├ values.ts · record.ts      값 표에서 줄 표가 맡는 것(줄 표가 셈한 행 · 부등식의 끝 수의 출처) · 줄 기록
 │   └ gamedata/{modules,valueTable}.ts  어댑터 — 위저드 입력 + 게임데이터 → 부모 모듈마다 품목 줄 · 값 표의 행
 │                                    (머신 픽커 `run/gamedata/picker` 를 부른다 — 아래 *자리를 정한 근거*)

@@ -127,11 +127,11 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
         : [{ strong: "자식마다 덜 내는 몫의 위 끝" }, " — 어느 자식이든 합쳐 이만큼 덜 실어도 된다"],
     };
   }, [{ strong: "자식마다 덜 내는 몫의 위 끝" }]);
-  // 행이 여럿인 값(머신 칸 · 자식마다 덜 낸 몫)은 이 행에 식만 두고, 행은 *표들* 의 그 표가 든다(사용자 2026-11-09). 이름 *자식마다 덜 낸 몫* 은 임시다
+  // 행이 여럿인 값(머신 칸 · 자식마다 덜 낸 몫)은 식과 칸의 수 · 범위만 적는다(그 행을 늘어놓던 표는 2026-11-11 걷었다). 이름 *자식마다 덜 낸 몫* 은 임시다
   derive({ id: DERIVED.shift, name: "자식마다 덜 낸 몫", reads: [DERIVED.slack], rule: "이름은 임시다" }, () => {
     const s = Math.max(0, num(DERIVED.slack)!);
     return {
-      num: null, text: s > 1e-9 ? `표 — 끝없이 많다(자식마다 0 ~ ${fmt(s)} · 합 ${fmt(s)})` : "표 — 덜 내는 길 하나(모두 0)",
+      num: null, text: s > 1e-9 ? `자식마다 0 ~ ${fmt(s)} · 합 ${fmt(s)}` : "모두 0",
       formula: [{ ref: "c-zero", text: "0" }, " ≤ 앞 자식들이 덜 낸 몫의 합 ≤ ", n(DERIVED.slack)],
       use: s > 1e-9
         ? [{ strong: "자식 머신 칸을 당긴다" }, " — 덜 낸 만큼 칸이 당겨져 줄의 양이 범위가 된다"]
@@ -139,7 +139,7 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
     };
   }, [{ strong: "자식 머신 칸을 당긴다" }]);
   derive({ id: DERIVED.parentCells, name: "부모 머신 칸", reads: [N, d] }, () => ({
-    num: null, text: `표 — 부모 머신 ${fmt(num(N)!)} 행`,
+    num: null, text: `부모 ${fmt(num(N)!)} 칸 · 한 칸 ${fmt(num(d)!)}`,
     formula: ["부모 i = [(i − 1) × ", n(d), ", i × ", n(d), "], i = 1 ~ ", n(N)],
     use: [{ strong: "To 칸 · 부모 쪽 작은 몫" }, " — 줄이 나뉘는 누적 양이 어느 칸에 떨어지나"],
   }), [{ strong: "To 칸 · 부모 쪽 작은 몫" }]);
@@ -148,7 +148,7 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
     use: [{ strong: "작은 몫" }, " — 걸친 부모가 한 줄과 이보다 적게 주고받으면 그 줄의 작은 몫"],
   }), [{ strong: "작은 몫" }]);
   derive({ id: DERIVED.childCells, name: "자식 머신 칸", reads: [M, p, DERIVED.shift] }, () => ({
-    num: null, text: `표 — 자식 머신 ${fmt(num(M)!)} 행`,
+    num: null, text: `자식 ${fmt(num(M)!)} 칸 · 한 칸 ${fmt(num(p)!)}`,
     formula: ["자식 c = [(c − 1) × ", n(p), " − 앞 자식들이 덜 낸 몫의 합, c × ", n(p), " − 자식 c 까지 덜 낸 몫의 합], c = 1 ~ ", n(M),
       " · 덜 낸 몫은 ", { ref: DERIVED.shift, text: "자식마다 덜 낸 몫" }],
     use: [{ strong: "From 칸 · 자식 쪽 작은 몫" }, " — 표의 칸은 덜 낸 몫이 0 일 때다"],

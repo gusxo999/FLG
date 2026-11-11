@@ -117,10 +117,10 @@ describe("U11 — 줄 표가 읽는 값은 값 표의 행에서 온다", () => {
 
   it("줄 표가 셈한 것 — 판정이 쓰는 그 식(가장 적은 줄 수는 minLineCount · 위 끝은 없다)", () => {
     const v = (id: string) => text(row(id).text);
-    expect([v(DERIVED.childTotal), v(DERIVED.slack), v(DERIVED.shift), v(DERIVED.parentHalf), v(DERIVED.childHalf)]).toEqual(["45/s", "0/s", "표 — 덜 내는 길 하나(모두 0)", "7.5/s", "4.5/s"]);
-    // 행이 여럿인 값은 표가 든다 — 값 표의 수 칸은 그 표를 가리킨다(2026-11-09)
-    expect(v(DERIVED.parentCells)).toBe("표 — 부모 머신 3 행");
-    expect(v(DERIVED.childCells)).toBe("표 — 자식 머신 5 행");
+    expect([v(DERIVED.childTotal), v(DERIVED.slack), v(DERIVED.shift), v(DERIVED.parentHalf), v(DERIVED.childHalf)]).toEqual(["45/s", "0/s", "모두 0", "7.5/s", "4.5/s"]);
+    // 행이 여럿인 값은 칸의 수 · 폭만 적는다(그 행을 늘어놓던 표는 2026-11-11 걷었다)
+    expect(v(DERIVED.parentCells)).toBe("부모 3 칸 · 한 칸 15");
+    expect(v(DERIVED.childCells)).toBe("자식 5 칸 · 한 칸 9");
     expect(row(DERIVED.minLines).num).toBe(minLineCount({ parentCount: 3, parentRate: 15, childCount: 5, childRate: 9, lineCap: 15 }));
     expect(row(DERIVED.minLines).num).toBe(3);
     expect(row(DERIVED.minLines).stage).toBe(4);
