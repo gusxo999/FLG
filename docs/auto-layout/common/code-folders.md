@@ -180,12 +180,13 @@ autoLayout/
 │   ├ policy.ts                  정책 — 선호 순서 · 자유도 적은 상자 먼저 · 강등 · 강행
 │   └ late.ts                    늦은 결정 — 살아남은 상자를 전역 외곽으로 이사
 ├ lineTable/                   줄 표 — 흐름 2(배치 실행 밖 · 화면만 부른다)
-│   ├ types.ts                   타입 — 줄 표의 행 · split belt 후보의 부등식 · 묶임 · 값 표의 행 · 글의 조각
+│   ├ types.ts                   타입 — split belt 후보 목록의 행 · 추가정보표 1(부등식 · 묶임) · 값 표의 행 · 글의 조각
 │   ├ base.ts                    줄 표가 서나 — 레시피 · 머신 · 벨트가 다 정해졌나 · 자식이 모자라나 · 가장 적은 줄 수
-│   ├ query.ts · lp.ts           셈 — 줄 수 하나의 split belt 후보를 늘어놓고(FROM) 칸을 셈한다 · split belt 후보의 부등식
+│   ├ query.ts · lp.ts           셈 — 줄 수 하나의 split belt 후보 목록을 늘어놓는다(FROM) · 추가정보표 1(부등식) · 셈한 칸
 │   ├ group.ts                   묶음 — 보는 사람이 고른 값(줄 수 · From-To · 걸친 머신 수)으로 담는다 · 이름 줄 수 L - n · From-To 후보 n
-│   ├ sql.ts                     줄 표를 낸 쿼리(FROM 줄 표 — 요구는 그 위에)
+│   ├ sql.ts                     줄 표를 낸 쿼리(FROM split belt 후보 목록 JOIN 추가정보표 1 — 요구는 그 위에)
 │   ├ values.ts · record.ts      값 표에서 줄 표가 맡는 것(줄 표가 셈한 행 · 부등식의 끝 수의 출처) · 줄 기록
+│   ├ arrange/                   도달 가능 영역 배열 Step 1 — split belt 후보 하나를 두 면에 짓는다(types · shape 도형 · emit 놓기 파일 · readBack 다시 읽기 · build 조율)
 │   └ gamedata/{modules,valueTable}.ts  어댑터 — 위저드 입력 + 게임데이터 → 부모 모듈마다 품목 줄 · 값 표의 행
 │                                    (머신 픽커 `run/gamedata/picker` 를 부른다 — 아래 *자리를 정한 근거*)
 └ shared/                      관심사가 없는 것 — 위를 모른다
