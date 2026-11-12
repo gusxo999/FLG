@@ -5,13 +5,17 @@
  * 지금 셈은 품목마다 따로다 — 위의 품목 단추로 하나를 골라 보인다. 같은 면을 나눠 쓰는 품목들을 함께 보는 셈(조합)은 아직 없다.
  *
  * **줄 표는 레시피 · 머신 · 벨트가 다 정해져야 선다**(사용자 2026-11-11 — *셋 중 하나라도 정해지지 않은 시점의 표는 볼 만한 결과가 없다*).
- * 서면 그것이 줄 표의 기본값이고, 요구는 그 위에 SQL 의 줄로 더한다(사용자 2026-11-11). 위에서 아래로:
+ * 서면 데이터 표 둘이 선다 — split belt 후보 목록(줄을 짓는 데 꼭 필요한 정보 · 흐름 2 의 SQL 이 FROM 으로 부르는 표 · 배열이 그대로 받는다)과
+ * 추가정보표 1(받는 머신을 다 돌리는지 따지는 데 꼭 필요한 정보 — 양의 범위). 행은 split belt 후보 하나씩이고 이름으로 짝짓는다(사용자 2026-11-12).
+ * 요구는 그 위에 SQL 의 줄로 더한다. 줄 표는 두 표를 짝지어 사람이 보는 화면이다 — split belt 후보마다 줄을 한 행씩 펼치고, 묶고, 셈한 칸을 함께 보인다.
+ * 화면은 데이터를 읽기만 한다. 위에서 아래로:
  *   준비 상자     셋 가운데 무엇이 아직인가 · 어디서 고르나. 다 정해지면 *줄 표가 섰다* 와 가장 적은 줄 수
  *   값 표         수가 어떻게 만들어졌나 — 줄 표가 서면 기본으로 접는다
  *   멈춘 까닭     셋이 정해졌는데 자식이 모자랄 때만
  *   묶는 값       줄 수 · From-To · 걸친 머신 수 — 누른 차례가 묶는 차례([groupItems]). 저장해 둔다
  *   축            split belt 후보의 머리를 누르면
- *   줄 표         행 하나가 split belt 후보 하나의 줄 하나 — 칸 줄 · From · To · 작은 몫 · Cumulative · 양(부등식) · 묶임 · 정의 없음.
+ *   줄 표         행 하나가 split belt 후보 하나의 줄 하나 — 머리 줄이 칸이 어느 표에서 오나를 적는다: split belt 후보 목록(줄 · From · To — 벨트가 지나는
+ *                 차례 `2 to 1`) · 추가정보표 1(Cumulative · 양의 부등식 · 묶임) · 셈한 칸(작은 몫 · 머리의 걸친 머신 수 · 정의 없음).
  *                 줄 수는 가장 적은 줄 수만 셈하고, 다음 줄 수는 누를 때 셈한다(담는 한도를 넘으면 알린다)
  *   SQL          접어 둔다
  * 옛 요구사항들 · 날 표 정의 · 줄 수의 내력 · 요구 끄기 · 빠진 후보 접힘 · 표들(줄 표를 만든 표)은 걷었다 — 날 표를 정하던 넷은 너무 당연하고(사용자 2026-11-11),
@@ -25,13 +29,13 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useSettingsStore } from "../../store/settingsStore";
 import { useLineTableModules } from "./useLineTableModules";
 import type { LineLink, LineModule } from "../../../autoLayout/lineTable/gamedata/modules";
-import { amountsOf, boundsOf, fmt, MAX_KEPT_ROWS, queryLineTable } from "../../../autoLayout/lineTable/query";
-import { lineRecord, machinesText, smallsOnly, undefinedSmalls } from "../../../autoLayout/lineTable/record";
+import { amountsOf, extraInfo1Of, fmt, listCandidates, MAX_KEPT_ROWS, smallsOf } from "../../../autoLayout/lineTable/query";
+import { lineRecord, orderText, smallsText, undefinedSmalls } from "../../../autoLayout/lineTable/record";
 import { baseOf, type BaseState, type LinkValues, type Missing } from "../../../autoLayout/lineTable/base";
 import {
   DEFAULT_GROUPS, effectiveKeys, GROUP_KEYS, GROUP_NAME, groupItems, itemsOf, type CandidateItem, type GroupKey, type GroupNode,
 } from "../../../autoLayout/lineTable/group";
-import type { Bound, LineTableResult, LinkSpec, NumberInfo, Piece, ValueRow } from "../../../autoLayout/lineTable/types";
+import type { Bound, CandidateList, LinkSpec, NumberInfo, Piece, ValueRow } from "../../../autoLayout/lineTable/types";
 import { boundInfos, boundNumbers, boundPiece, DERIVED, type SeedIds } from "../../../autoLayout/lineTable/values";
 import { sqlOf } from "../../../autoLayout/lineTable/sql";
 import { seedIds } from "../../../autoLayout/lineTable/gamedata/valueTable";
@@ -283,7 +287,8 @@ function ReadyBox({ base, values, belt, how, relation, item, parentName }: {
           줄 수 ≥ <Pieces p={[{ ref: DERIVED.minLines, text: String(base.minLines), key: true }]} /> — 받는 합{" "}
           <Pieces p={[{ ref: ids.parentTotal, text: fmt(base.spec.parentCount * base.spec.parentRate) }]} /> ÷ 줄 상한{" "}
           <Pieces p={[{ ref: ids.lineCap, text: fmt(base.spec.lineCap) }]} /> 올림
-          {base.minLines > 1 ? " — 이보다 적은 줄로는 줄 상한을 넘는다" : " — 줄 하나로 다 나른다"}. 줄 수는 여기부터 끝없이 있다.
+          {base.minLines > 1 ? " — 이보다 적은 줄로는 줄 상한을 넘는다" : " — 줄 하나로 다 나른다"}. 줄 수는 여기부터 끝없이 있고, 줄 수마다 펼쳐 셈한다 —
+          펼친 줄 수에 split belt 후보가 없을 수도 있다(걸친 머신을 작은 몫을 주고받는 줄의 하류 끝에 두는 차례가 없을 때).
         </div>
       )}
       {base.kind === "waiting" && (
@@ -313,8 +318,8 @@ function ReadyBody({ spec, minLines }: { spec: LinkSpec; minLines: number }) {
   const setGroups = useSettingsStore((s) => s.setLineTableGroups);
   const [upTo, setUpTo] = useState(minLines);
   const results = useMemo(() => {
-    const out: LineTableResult[] = [];
-    for (let L = minLines; L <= upTo; L++) out.push(queryLineTable(spec, L));
+    const out: CandidateList[] = [];
+    for (let L = minLines; L <= upTo; L++) out.push(listCandidates(spec, L));
     return out;
   }, [spec, minLines, upTo]);
   const items = useMemo(() => results.flatMap(itemsOf), [results]);
@@ -378,7 +383,7 @@ function GroupPicker({ groups, onChange }: { groups: GroupKey[]; onChange: (g: G
 
 /** 줄 표 — 고른 값의 묶음 · split belt 후보. 셈하지 않은 줄 수는 끝에 *셈하기* 로 */
 function LineTable({ items, results, groups, minLines, upTo, onNext, sel, onSel }: {
-  items: CandidateItem[]; results: LineTableResult[]; groups: GroupKey[]; minLines: number; upTo: number; onNext: () => void;
+  items: CandidateItem[]; results: CandidateList[]; groups: GroupKey[]; minLines: number; upTo: number; onNext: () => void;
   sel: string | null; onSel: (name: string) => void;
 }) {
   const keys = effectiveKeys(groups);
@@ -387,6 +392,8 @@ function LineTable({ items, results, groups, minLines, upTo, onNext, sel, onSel 
   const [all, setAll] = useState<Set<string>>(() => new Set());
   const flip = (set: Set<string>, p: string) => { const n = new Set(set); if (n.has(p)) n.delete(p); else n.add(p); return n; };
   const truncated = results.filter((r) => r.keptTruncated).map((r) => r.lineCount);
+  /** split belt 후보가 없는 줄 수 — 묶음에 안 나타나 따로 알린다 */
+  const empty = results.filter((r) => r.keptCount === 0).map((r) => r.lineCount);
   const pad = (d: number) => ({ paddingLeft: 6 + d * 14 });
 
   /** 묶음 안 첫 split belt 후보의 줄 수 — 줄 수 묶음이 담는 한도에서 멈췄나를 본다 */
@@ -438,9 +445,13 @@ function LineTable({ items, results, groups, minLines, upTo, onNext, sel, onSel 
       <div className="text-[11px] text-gray-300">
         <span className="font-semibold text-gray-100">줄 표</span>
         <span className="text-gray-400">
-          {" "}— 행 하나가 split belt 후보 하나(맡는 머신 · 작은 몫이 같은 할당 표들)의 줄 하나다. 칸은 부등식으로 — 끝을 넣나(≤) 빼나(&lt;)까지.
-          From 은 싣는 쪽(자식) · To 는 받는 쪽(부모)의 머신이고, 위에서부터 센 번호의 범위다 — 두 줄에 나오는 머신이 걸친 머신이다.
-          split belt 후보의 머리를 누르면 축에 그린다. From-To 묶음의 머리에 마우스를 올리면 줄마다 맡는 머신이 보인다.
+          {" "}— split belt 후보마다 줄을 한 행씩 펼쳤다. 칸은 두 표에서 온다 — From · To 는 <b className="text-gray-200">split belt 후보 목록</b>(줄을 짓는 데
+          꼭 필요한 정보 · 배열이 그대로 받는다), Cumulative · 양 · 묶임은 <b className="text-gray-200">추가정보표 1</b>(받는 머신을 다 돌리는지 따지는 데 꼭 필요한 정보)이고,
+          두 표의 행은 split belt 후보 이름으로 짝짓는다. 양은 계획한 양의 범위다 — 범위가 있어도 게임에서 인서터가 그 안에 나눈다는 보장은 없다.
+          From 은 싣는 쪽(자식) · To 는 받는 쪽(부모)의 머신을 위에서부터 센 번호로, 벨트가 지나는 차례대로 적는다 — <b className="text-gray-200">2 to 1</b> 은
+          벨트가 머신 2 앞을 먼저, 1 앞을 나중에 지난다는 뜻이고 마지막 머신이 그쪽의 하류 끝이다. 두 줄에 나오는 머신이 걸친 머신이다.
+          Cumulative · 양은 부등식으로 — 끝을 넣나(≤) 빼나(&lt;)까지. 작은 몫은 차례와 양에서 셈한 칸이다 — 걸친 머신이 이 줄에 반보다 적게 주고받는다.
+          split belt 후보의 머리를 누르면 축에 그린다. From-To 묶음(맡는 머신이 같고 차례만 다를 수 있다)의 머리에 마우스를 올리면 줄마다 맡는 머신이 보인다.
         </span>
       </div>
       <div className="overflow-x-auto">
@@ -448,12 +459,30 @@ function LineTable({ items, results, groups, minLines, upTo, onNext, sel, onSel 
           <thead>
             <tr>
               <th className={th} />
-              {["줄", "From", "To", "작은 몫"].map((h) => <th key={h} className={th}>{h}</th>)}
+              <th className={`${th} text-center`} colSpan={3}>split belt 후보 목록</th>
+              <th className={`${th} text-center`} colSpan={2}>추가정보표 1</th>
+              <th className={`${th} text-center text-gray-400`}>셈한 칸</th>
+            </tr>
+            <tr>
+              <th className={th} />
+              {["줄", "From", "To"].map((h) => <th key={h} className={th}>{h}</th>)}
               <th className={`${th} text-green-300`} title="줄 1 부터 이 줄까지의 양">Cumulative</th>
               <th className={th}>양</th>
+              <th className={`${th} text-gray-400`} title="From · To 의 차례(split belt 후보 목록)와 양의 범위(추가정보표 1)를 함께 읽어 셈한다 — 두 표의 칸이 아니다">작은 몫</th>
             </tr>
           </thead>
           {render(nodes, 0, "r")}
+          {empty.length > 0 && (
+            <tbody>
+              <tr className="text-amber-300">
+                <td className={td} />
+                <td className={td} colSpan={6} style={pad(0)}>
+                  줄 수 {empty.join(", ")} 에는 split belt 후보가 없다 — 줄 상한 · 받는 합 · 머신 칸만이면 서지만, 걸친 머신을 작은 몫을 주고받는 줄의 하류 끝에
+                  두는 차례가 없다.
+                </td>
+              </tr>
+            </tbody>
+          )}
           <tbody>
             <tr className="text-gray-400">
               <td className={td} />
@@ -480,13 +509,14 @@ function boundPieces(b: Bound, name: string, num: (v: number) => Piece): Piece[]
   return [num(b.lo), ` ${b.loIn ? "≤" : "<"} ${name} ${b.hiIn ? "≤" : "<"} `, num(b.hi)];
 }
 
-/** split belt 후보 하나 — 머리 줄 · 줄마다 행 · 묶임. 부등식은 펼칠 때 푼다([boundsOf]) */
+/** split belt 후보 하나 — 머리 줄 · 줄마다 행 · 묶임. split belt 후보 목록의 행과 짝인 추가정보표 1 의 행은 펼칠 때 셈한다([extraInfo1Of]) */
 function CandidateBody({ item, depth, selected, onSel }: { item: CandidateItem; depth: number; selected: boolean; onSel: () => void }) {
   const ids = useContext(SeedIdsContext);
-  const { res, cand, lines, L } = item;
-  const bounds = useMemo(() => boundsOf(res.spec, L, cand.cuts), [res.spec, L, cand.cuts]);
-  const amounts = useMemo(() => amountsOf(res.spec, L, cand.cuts), [res.spec, L, cand.cuts]);
+  const { res, cand, lines } = item;
+  const bounds = useMemo(() => extraInfo1Of(res.spec, cand), [res.spec, cand]);
+  const amounts = useMemo(() => amountsOf(res.spec, cand), [res.spec, cand]);
   const record = useMemo(() => lineRecord(lines, amounts), [lines, amounts]);
+  const shares = useMemo(() => smallsOf(res.spec, cand), [res.spec, cand]);
   // 미리 올리지 못한 끝 수 — 이 후보가 더한다
   const extra = useMemo(() => {
     const vs = [...bounds.cumulative, ...bounds.lines].flatMap((b) => [b.lo, b.hi]);
@@ -494,7 +524,7 @@ function CandidateBody({ item, depth, selected, onSel }: { item: CandidateItem; 
   }, [bounds, res.spec]);
   const num = (v: number) => boundPiece(res.spec, v, ids);
   const tied = (k: number) => bounds.ties.some((t) => k > t.from && k <= t.to);
-  const undef = lines.flatMap(undefinedSmalls);
+  const undef = lines.flatMap((ln) => undefinedSmalls(cand, ln.line));
   const pad = { paddingLeft: 6 + depth * 14 };
   return (
     <NumberBookMore infos={extra}>
@@ -503,7 +533,7 @@ function CandidateBody({ item, depth, selected, onSel }: { item: CandidateItem; 
           <td className={td} />
           <td className={td} colSpan={6} style={pad}>
             <b>split belt 후보 {item.name}</b>
-            <span className="text-gray-400"> · 걸친 머신 {cand.straddles}</span>
+            <span className="text-gray-400"> · 걸친 머신 {item.straddles}</span>
             {bounds.ties.length > 0 && <span className="ml-1 text-[9.5px] px-1 rounded bg-pink-950 text-pink-300">묶임</span>}
             {undef.length > 0 && <span className="ml-1 text-[9.5px] px-1 rounded bg-yellow-950 text-yellow-200">정의 없음</span>}
             <span className="text-gray-500"> — {selected ? "축에 그렸다" : "누르면 축"}</span>
@@ -517,26 +547,26 @@ function CandidateBody({ item, depth, selected, onSel }: { item: CandidateItem; 
           </td>
         </tr>
         {lines.map((ln) => {
-          const u = undefinedSmalls(ln);
           const k = ln.line;
+          const u = undefinedSmalls(cand, k);
           return (
             <tr key={k} className="text-gray-200">
               <td className={td} />
               <td className={td} style={pad}>{k}</td>
-              <td className={`${td} whitespace-nowrap`}>{machinesText("child", ln.child)}</td>
-              <td className={`${td} whitespace-nowrap`}>{machinesText("parent", ln.parent)}</td>
+              <td className={`${td} whitespace-nowrap`}>{orderText(ln.from)}</td>
+              <td className={`${td} whitespace-nowrap`}>{orderText(ln.to)}</td>
+              <td className={`${td} whitespace-nowrap bg-green-950/20`}><Pieces p={boundPieces(bounds.cumulative[k - 1], "Cumulative", num)} /></td>
               <td className={`${td} whitespace-nowrap`}>
-                {smallsOnly(ln)}
+                <Pieces p={boundPieces(bounds.lines[k - 1], "양", num)} />
+                {tied(k) && <span className="ml-1 text-[9.5px] px-1 rounded bg-pink-950 text-pink-300">묶임</span>}
+              </td>
+              <td className={`${td} whitespace-nowrap text-gray-400`}>
+                {smallsText(shares, k)}
                 {u.length > 0 && (
                   <span className="ml-1 text-[9.5px] px-1 rounded bg-yellow-950 text-yellow-200" title={`${u.join(" · ")} — 줄 셋 이상과 주고받아 작은 몫이 정의되지 않는다`}>
                     {u.join(" · ")} 정의 없음
                   </span>
                 )}
-              </td>
-              <td className={`${td} whitespace-nowrap bg-green-950/20`}><Pieces p={boundPieces(bounds.cumulative[k - 1], "Cumulative", num)} /></td>
-              <td className={`${td} whitespace-nowrap`}>
-                <Pieces p={boundPieces(bounds.lines[k - 1], "양", num)} />
-                {tied(k) && <span className="ml-1 text-[9.5px] px-1 rounded bg-pink-950 text-pink-300">묶임</span>}
               </td>
             </tr>
           );
@@ -565,8 +595,8 @@ function CandidateBody({ item, depth, selected, onSel }: { item: CandidateItem; 
 /** 축 — 줄 표에서 누른 split belt 후보 하나를 품목 누적 양의 축에. 줄이 나뉘는 곳은 범위의 가운데 */
 function AxisBlock({ item, onClose }: { item: CandidateItem; onClose: () => void }) {
   const ids = useContext(SeedIdsContext);
-  const { res, cand, lines, L } = item;
-  const amounts = useMemo(() => amountsOf(res.spec, L, cand.cuts), [res.spec, L, cand.cuts]);
+  const { res, cand, lines } = item;
+  const amounts = useMemo(() => amountsOf(res.spec, cand), [res.spec, cand]);
   const infos = useMemo<NumberInfo[]>(() => {
     const pre = `c${cand.id}:`, out: NumberInfo[] = [];
     amounts.cumulative.slice(0, -1).forEach((r, k) => out.push({
@@ -601,16 +631,18 @@ function AxisBlock({ item, onClose }: { item: CandidateItem; onClose: () => void
 }
 
 /**
- * SQL — 줄 표를 낸 쿼리([sqlOf]). 줄 표 기본값이 FROM 이고(사용자 2026-11-11), 요구를 넣으면 그 위에 WHERE(지킬 것) · ORDER BY(목표) 줄이 붙는다.
+ * SQL — 줄 표를 낸 쿼리([sqlOf]). FROM split belt 후보 목록 JOIN 추가정보표 1 이고(사용자 2026-11-12 — 표 둘 · 이름), 요구를 넣으면 그 위에 WHERE(지킬 것) · ORDER BY(목표) 줄이 붙는다.
  */
 function SqlBlock({ groups }: { groups: GroupKey[] }) {
   const parts = useMemo(() => sqlOf(groups), [groups]);
   return (
     <div className="space-y-1">
       <div className="text-[10.5px] text-gray-400">
-        줄 표 기본값이 FROM 이다 — 레시피 · 머신 · 벨트를 고른 데서 서고, 머신 칸 · 받는 합 · 줄 상한을 지키는 split belt 후보를 다 담는다.
-        요구를 넣으면 이 아래에 WHERE(지킬 것 — split belt 후보를 지우거나 양의 부등식을 좁힌다) · ORDER BY(목표 — 차례를 매긴다) 줄이 붙는다. 지금 넣은 요구는 없다.
-        돌리는 쿼리가 아니라 줄 표의 셈을 SQL 의 꼴로 적은 것이다.
+        FROM 은 split belt 후보 목록이다 — 행 하나가 split belt 후보 하나이고, 칸은 줄을 짓는 데 꼭 필요한 정보(줄 수 · 줄마다 From · To 의 머신과 벨트가 지나는 차례)뿐이다.
+        양의 범위는 추가정보표 1 에 있어 같은 split belt 후보끼리 짝지어(JOIN) 붙인다.
+        레시피 · 머신 · 벨트를 고른 데서 서고, 머신 칸 · 받는 합 · 줄 상한을 지키고 걸친 머신을 작은 몫을 주고받는 줄의 하류 끝에 두는 split belt 후보를 다 담는다.
+        요구를 넣으면 이 아래에 WHERE(지킬 것 — split belt 후보를 통째로 지우거나 양의 부등식을 좁힌다) · ORDER BY(목표 — 차례를 매긴다) 줄이 붙는다. 지금 넣은 요구는 없다.
+        줄 표는 그 결과의 split belt 후보마다 줄을 한 행씩 펼친 화면이다. 돌리는 쿼리가 아니라 셈을 SQL 의 꼴로 적은 것이다.
       </div>
       <div className="rounded border border-gray-700 bg-gray-950/60 px-1.5 py-1 text-[10.5px] leading-relaxed space-y-0.5">
         {parts.map((p, i) => (

@@ -1,7 +1,7 @@
 /**
  * 줄 표의 입구 — 줄 표가 읽는 값을 값 표의 행에서 꺼내고(사용자 2026-11-07 — 값 표), 그 수가 위저드 미리보기의 머신 대수와 같다.
  * 값 표를 위저드 단계로 묶어 놓으면 어느 행이든 그 행이 읽는 행이 위에 있다(2026-11-08 — 선택 표를 합쳤다).
- * 줄 표가 셈한 행은 판정이 쓰는 그 식이고(minLineCount), 화면의 수는 모두 출처(값 표 행 · 레시피 안의 수 · 상수 · 잎의 끝)가 있다(2026-11-08).
+ * 줄 표가 셈한 행은 판정이 쓰는 그 식이고(minLineCount), 화면의 수는 모두 출처(값 표 행 · 레시피 안의 수 · 상수 · split belt 후보의 부등식의 끝)가 있다(2026-11-08).
  * 판은 U11 의 시험 레시피(부모 15/s · 자식 9/s)와 시험 키트, 그리고 세 층 트리(올림이 실제로 올리는 판).
  */
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { makeMachineParamsLookup } from "../../run/gamedata/picker";
 import { lineTableModulesOf } from "./modules";
 import { boundInfos, boundPiece, byStage, CONSTANTS, DERIVED, boundNumbers, piecesText, type SeedIds } from "../values";
-import { boundsOf, minLineCount, queryLineTable } from "../query";
+import { extraInfo1Of, listCandidates, minLineCount } from "../query";
 import type { NumberInfo, Piece, ValueRow } from "../types";
 import kitRaw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw";
 import u11Raw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/U11-줄셋.json?raw";
@@ -128,20 +128,20 @@ describe("U11 — 줄 표가 읽는 값은 값 표의 행에서 온다", () => {
     expect(row("0:out").use).toBeNull();
   });
 
-  it("부등식의 끝 수 — 받는 합 · 줄 상한 · 0 은 값 표의 행, 나머지는 그 수의 설명이 있다(줄 셋)", () => {
+  it("부등식의 끝 수 — 받는 합 · 줄 상한 · 0 은 값 표의 행, 나머지는 그 수의 설명이 있다(줄 넷 — 줄 셋에는 split belt 후보가 없다)", () => {
     const spec = { parentCount: 3, parentRate: 15, childCount: 5, childRate: 9, lineCap: 15 };
     const ids: SeedIds = {
       parentCount: "0:count", parentRate: "0:take:u11-품목", parentTotal: "0:total:u11-품목",
       childCount: "0.0:count", childRate: "0.0:out", lineCap: "lineCap",
     };
-    const res = queryLineTable(spec, 3);
+    const res = listCandidates(spec, 4);
     const pieces: Piece[][] = [];
     const vs: number[] = [];
     for (const cand of res.candidates) {
-      const bounds = boundsOf(spec, 3, cand.cuts);
+      const bounds = extraInfo1Of(spec, cand);
       for (const b of [...bounds.cumulative, ...bounds.lines]) { vs.push(b.lo, b.hi); pieces.push([boundPiece(spec, b.lo, ids), boundPiece(spec, b.hi, ids)]); }
     }
-    // 줄 셋이 다 줄 상한까지 — 줄 1 까지 15 는 줄 상한의 행, 줄 2 까지 30 은 그 수의 설명
+    // 줄 1 까지 15 는 줄 상한의 행, 30 은 그 수의 설명(줄 2 개가 줄 상한까지)
     expect(pieces.flat()).toContainEqual({ ref: "lineCap", text: "15" });
     expect(pieces.flat()).toContainEqual({ ref: "lt:b:30", text: "30" });
     expect(boundInfos(spec, [30])[0].how).toContain("줄 2 개가 줄 상한까지(2 × 15)");

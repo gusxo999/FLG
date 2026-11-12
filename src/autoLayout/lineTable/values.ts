@@ -3,11 +3,11 @@
  * split belt 후보의 부등식의 끝 수가 어디서 왔나(사용자 2026-11-08 — *합친 표에 나와 있는 수들이 줄 표에 어떻게 적용되는지 전부 보고 싶다*).
  *
  * 값 표의 행은 `gamedata/valueTable.ts` 가 위저드 입력에서 낸다. 여기서는 그 행을 받아 줄 표의 뜻을 더할 뿐 셈을 새로 짓지 않는다 —
- * 가장 적은 줄 수는 [minLineCount], 머신 칸은 [boundsOf](./query.ts) 가 쓰는 칸(부모 i 는 [(i − 1)·d, i·d], 자식 c 는 덜 낸 몫만큼 당겨진
+ * 가장 적은 줄 수는 [minLineCount], 머신 칸은 추가정보표 1([extraInfo1Of](./query.ts))이 쓰는 칸(부모 i 는 [(i − 1)·d, i·d], 자식 c 는 덜 낸 몫만큼 당겨진
  * [(c − 1)·p, c·p]), 자식이 모자라나는 [baseOf](./base.ts) 의 판정과 같은 식이다. 판정이 쓰는 수와 화면의 수가 하나여야 사람이 화면으로 같은
  * 판정을 다시 낸다(계획서 목표 1).
  *
- * 줄 상한 · 받는 합 · 자식 한 대의 양은 줄 표의 기본값이 무엇인가를 정하는 수다 — 요구가 아니라 너무 당연해 이름을 따로 달지 않는다(사용자 2026-11-11).
+ * 줄 상한 · 받는 합 · 자식 한 대의 양은 split belt 후보 목록이 무엇인가를 정하는 수다 — 요구가 아니라 너무 당연해 이름을 따로 달지 않는다(사용자 2026-11-11).
  * 글은 조각([Piece])으로 낸다 — 수마다 어느 값의 수인가를 들어 화면이 그 값의 색으로 칠하고 설명을 띄운다.
  */
 import { fmt, minLineCount } from "./query";
@@ -162,7 +162,7 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
     const min = minLineCount(spec);
     return {
       num: min, text: String(min), formula: ["올림(", n(T), " ÷ ", n(capId), ")"],
-      use: [{ strong: "줄 수의 시작" }, ...(min > 1 ? [" — 이보다 적은 줄로는 줄 상한을 넘는다 · 줄 수는 여기부터 끝없이"] : [" — 줄 하나로 다 나른다 · 줄 수는 여기부터 끝없이"])],
+      use: [{ strong: "줄 수의 시작" }, ...(min > 1 ? [" — 이보다 적은 줄로는 줄 상한을 넘는다 · 여기부터 줄 수마다 펼쳐 셈한다(펼친 줄 수에 split belt 후보가 없을 수도 있다)"] : [" — 줄 하나로 다 나른다 · 여기부터 줄 수마다 펼쳐 셈한다"])],
     };
   }, [{ strong: "줄 수의 시작" }]);
   return out;
@@ -227,7 +227,7 @@ export function boundInfos(spec: LinkSpec, values: readonly number[]): NumberInf
     const how = here.length > 0 ? here.join(" · ")
       : rest.length > 0 ? `받는 합 ${fmt(T)} − ${fmt(T - v)} — ${fmt(T - v)} 은 ${rest.join(" · ")}`
         : "셈 — 다른 칸의 끝에서";
-    out.push({ id, name: `${text} — 부등식의 끝`, how, use: "Cumulative · 양 칸의 부등식 — 이 수에서 From · To 나 작은 몫이 바뀐다" });
+    out.push({ id, name: `${text} — 부등식의 끝`, how, use: "Cumulative · 양 칸의 부등식 — 이 수에서 From · To 나 차례(작은 몫이 넘어가는 자리)가 바뀐다" });
   }
   return out;
 }

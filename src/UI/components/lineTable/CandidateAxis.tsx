@@ -6,7 +6,7 @@
  * 줄이 나뉘는 곳은 범위라, 범위의 가운데에 선을 긋고 범위가 있으면 그 폭을 옅게 칠한다. 자식 칸은 남는 몫이 있으면 덜 낸 만큼 당겨질 수 있다(그림은 0 일 때).
  */
 import type { CandidateAmounts, CandidateRow, LineRow, LinkSpec } from "../../../autoLayout/lineTable/types";
-import { fmt } from "../../../autoLayout/lineTable/query";
+import { fmt, linesTouching } from "../../../autoLayout/lineTable/query";
 import { NumRect } from "./pieces";
 
 const W = 760, LEFT = 44, ROW = 26;
@@ -30,13 +30,15 @@ export default function CandidateAxis({ spec, cand, lines, amounts, ids }: {
   for (const ln of lines) {
     for (const end of ["parent", "child"] as const) {
       const width = end === "parent" ? spec.parentRate : spec.childRate;
-      for (const c of end === "parent" ? ln.parent : ln.child) {
-        if (c.lines.length < 2) continue;
+      const side = end === "parent" ? "to" : "from";
+      for (const m of ln[side]) {
+        const touch = linesTouching(cand, side, m);
+        if (touch.length < 2) continue;
         const k = ln.line;
-        const lo = (c.machine - 1) * width, hi = c.machine * width;
-        const a = k === c.lines[0] ? lo : cuts[k - 2]?.x ?? lo;
-        const b = k === c.lines[0] ? cuts[k - 1]?.x ?? hi : hi;
-        shares.push({ id: `${pre}share:${k}:${end}:${c.machine}`, a, b, y: end === "parent" ? yP : yC });
+        const lo = (m - 1) * width, hi = m * width;
+        const a = k === touch[0] ? lo : cuts[k - 2]?.x ?? lo;
+        const b = k === touch[0] ? cuts[k - 1]?.x ?? hi : hi;
+        shares.push({ id: `${pre}share:${k}:${end}:${m}`, a, b, y: end === "parent" ? yP : yC });
       }
     }
   }
