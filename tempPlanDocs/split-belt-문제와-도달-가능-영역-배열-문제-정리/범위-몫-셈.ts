@@ -1,4 +1,8 @@
 // 배치 2 문제(2026-11-06) — U11 의 두 판에서 C4 를 바꾸면 남는 split belt 후보가 몇인가. 탐색이라 견적서를 붙이지 않았다.
+// **기록이다 — 지금 코드로는 돌지 않는다**(2026-11-12 적음). 2026-11-06 의 줄 표 코드(커밋 fb007fe 의 `src/autoLayout/link/lineTable/`)에서 돌았다.
+// 그 뒤 코드가 `src/autoLayout/lineTable/` 로 옮았고(2026-11-10), 이 셈이 끄고 켜던 요구(C4 · R18)와 `lineCountBounds` · `ClauseId` 는 걷었으며(2026-11-11 · 커밋 e06e3c1),
+// split belt 후보는 줄마다 From · To 의 머신과 차례로 가르게 됐다(2026-11-12 — 충돌은 split belt 후보가 아니다). 수는 배치-2-문제.md §2.4 에 남아 있고,
+// 다시 돌리려면 `git worktree add <폴더> fb007fe` 에서 아래 명령을 친다.
 //   npx vite-node tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/범위-몫-셈.ts
 // 줄 표 코드(lineTable/query.ts)로 C4 를 끄고 늘어놓은 뒤, 줄마다 작은 몫을 세는 법 셋으로 다시 센다.
 //   지금 C4                 — 두 편 합쳐 하나까지(정의 3판)
