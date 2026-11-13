@@ -7,6 +7,18 @@ import { listCandidates } from "../query";
 import type { LinkSpec } from "../types";
 import { arrange } from "./build";
 import { craftOf } from "./emit";
+import { KIT_ENTITIES, kitFor } from "./kit";
+import kitRaw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw";
+
+describe("시험 키트 — 앱이 쓰는 넷은 놓기/kit.json 과 같다", () => {
+  it("plant · inserter · belt · infinity-chest", () => {
+    const kit = (JSON.parse(kitRaw) as { entities: { name: string }[] }).entities;
+    for (const e of KIT_ENTITIES) expect(e).toEqual(kit.find((k) => k.name === e.name));
+  });
+  it("벨트는 레인 하나가 줄 상한 — 줄 상한 7.5 면 belt_speed 0.03125", () => {
+    expect(kitFor(spec(4, 5, 10, 7.5)).find((e) => e.name === "belt")!.belt_speed).toBeCloseTo(0.03125);
+  });
+});
 
 const spec = (N: number, d: number, p: number, cap = 15, M = Math.ceil((N * d) / p - 1e-9)): LinkSpec => ({
   parentCount: N, parentRate: d, childCount: M, childRate: p, lineCap: cap,

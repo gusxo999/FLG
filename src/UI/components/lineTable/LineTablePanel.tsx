@@ -14,6 +14,7 @@
  *   멈춘 까닭     셋이 정해졌는데 자식이 모자랄 때만
  *   묶는 값       줄 수 · From-To · 걸친 머신 수 — 누른 차례가 묶는 차례([groupItems]). 저장해 둔다
  *   축            split belt 후보의 머리를 누르면
+ *   배열 보기     split belt 후보 머리의 *배열 보기* — 그 split belt 후보를 실제 칸에 지은 모양(도달 가능 영역 배열 Step 1 · 임시 · [ArrangeBlock])
  *   줄 표         행 하나가 split belt 후보 하나의 줄 하나 — 머리 줄이 칸이 어느 표에서 오나를 적는다: split belt 후보 목록(줄 · From · To — 벨트가 지나는
  *                 차례 `2 to 1`) · 추가정보표 1(Cumulative · 양의 부등식 · 묶임) · 셈한 칸(작은 몫 · 머리의 걸친 머신 수 · 정의 없음).
  *                 줄 수는 가장 적은 줄 수만 셈하고, 다음 줄 수는 누를 때 셈한다(담는 한도를 넘으면 알린다)
@@ -43,6 +44,7 @@ import { STAGE_NO } from "./text";
 import ValueTable from "./ValueTable";
 import { rowName, valueInfos } from "./valueInfo";
 import CandidateAxis from "./CandidateAxis";
+import ArrangeBlock from "./ArrangeBlock";
 import { NumberBook, NumberBookMore, Pieces } from "./pieces";
 
 /**
@@ -325,15 +327,18 @@ function ReadyBody({ spec, minLines }: { spec: LinkSpec; minLines: number }) {
   const items = useMemo(() => results.flatMap(itemsOf), [results]);
   const [sel, setSel] = useState<string | null>(null);
   const selItem = items.find((it) => it.name === sel) ?? null;
+  const [arr, setArr] = useState<string | null>(null);
+  const arrItem = items.find((it) => it.name === arr) ?? null;
   const [sqlOpen, setSqlOpen] = useState(false);
   const next = () => setUpTo((u) => u + 1);
   return (
     <div className="space-y-3">
       <GroupPicker groups={groups} onChange={setGroups} />
+      {arrItem && <ArrangeBlock item={arrItem} onClose={() => setArr(null)} />}
       {selItem && <AxisBlock item={selItem} onClose={() => setSel(null)} />}
       <LineTable
         items={items} results={results} groups={groups} minLines={minLines} upTo={upTo} onNext={next}
-        sel={sel} onSel={(name) => setSel(name === sel ? null : name)}
+        sel={sel} onSel={(name) => setSel(name === sel ? null : name)} arr={arr} onArrange={(name) => setArr(name === arr ? null : name)}
       />
       <Fold open={sqlOpen} onToggle={() => setSqlOpen(!sqlOpen)} title="SQL" note="이 줄 표를 낸 쿼리">
         <SqlBlock groups={groups} />
@@ -382,9 +387,9 @@ function GroupPicker({ groups, onChange }: { groups: GroupKey[]; onChange: (g: G
 }
 
 /** 줄 표 — 고른 값의 묶음 · split belt 후보. 셈하지 않은 줄 수는 끝에 *셈하기* 로 */
-function LineTable({ items, results, groups, minLines, upTo, onNext, sel, onSel }: {
+function LineTable({ items, results, groups, minLines, upTo, onNext, sel, onSel, arr, onArrange }: {
   items: CandidateItem[]; results: CandidateList[]; groups: GroupKey[]; minLines: number; upTo: number; onNext: () => void;
-  sel: string | null; onSel: (name: string) => void;
+  sel: string | null; onSel: (name: string) => void; arr: string | null; onArrange: (name: string) => void;
 }) {
   const keys = effectiveKeys(groups);
   const nodes = useMemo(() => groupItems(items, keys), [items, keys.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -404,7 +409,10 @@ function LineTable({ items, results, groups, minLines, upTo, onNext, sel, onSel 
     const out: ReactNode[] = [];
     for (const n of shown) {
       if (n.kind === "candidate") {
-        out.push(<CandidateBody key={n.path} item={n.item} depth={d} selected={sel === n.item.name} onSel={() => onSel(n.item.name)} />);
+        out.push(
+          <CandidateBody key={n.path} item={n.item} depth={d} selected={sel === n.item.name} onSel={() => onSel(n.item.name)}
+            arranged={arr === n.item.name} onArrange={() => onArrange(n.item.name)} />,
+        );
         continue;
       }
       const isClosed = closed.has(n.path);
@@ -510,7 +518,9 @@ function boundPieces(b: Bound, name: string, num: (v: number) => Piece): Piece[]
 }
 
 /** split belt 후보 하나 — 머리 줄 · 줄마다 행 · 묶임. split belt 후보 목록의 행과 짝인 추가정보표 1 의 행은 펼칠 때 셈한다([extraInfo1Of]) */
-function CandidateBody({ item, depth, selected, onSel }: { item: CandidateItem; depth: number; selected: boolean; onSel: () => void }) {
+function CandidateBody({ item, depth, selected, onSel, arranged, onArrange }: {
+  item: CandidateItem; depth: number; selected: boolean; onSel: () => void; arranged: boolean; onArrange: () => void;
+}) {
   const ids = useContext(SeedIdsContext);
   const { res, cand, lines } = item;
   const bounds = useMemo(() => extraInfo1Of(res.spec, cand), [res.spec, cand]);
@@ -537,6 +547,13 @@ function CandidateBody({ item, depth, selected, onSel }: { item: CandidateItem; 
             {bounds.ties.length > 0 && <span className="ml-1 text-[9.5px] px-1 rounded bg-pink-950 text-pink-300">묶임</span>}
             {undef.length > 0 && <span className="ml-1 text-[9.5px] px-1 rounded bg-yellow-950 text-yellow-200">정의 없음</span>}
             <span className="text-gray-500"> — {selected ? "축에 그렸다" : "누르면 축"}</span>
+            <button
+              onClick={(e) => { e.stopPropagation(); onArrange(); }}
+              className={`ml-2 text-[10px] px-1 rounded border ${arranged ? "border-sky-500 text-sky-200" : "border-gray-600 text-gray-400 hover:text-gray-100"}`}
+              title="이 split belt 후보를 실제 칸에 지은 모양을 줄 표 위에 보인다(도달 가능 영역 배열)"
+            >
+              배열 보기
+            </button>
             <button
               onClick={(e) => { e.stopPropagation(); void navigator.clipboard?.writeText(record); }}
               className="ml-2 text-[10px] text-gray-500 hover:text-gray-200"
