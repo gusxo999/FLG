@@ -25,7 +25,7 @@ import { useWizardDecided, type WizardPick } from "../../store/wizardDecided";
 import type { BaseState, LinkValues } from "../../../autoLayout/lineTable/base";
 import { fmt } from "../../../autoLayout/lineTable/query";
 import type { Piece, ValueRow } from "../../../autoLayout/lineTable/types";
-import { byStage, DERIVED } from "../../../autoLayout/lineTable/values";
+import { byStage, DERIVED, stagesOf } from "../../../autoLayout/lineTable/values";
 import { STAGE_NAME } from "./text";
 import { FocusBar, Pieces } from "./pieces";
 import { prefixOf, readersOf, rowName, sourceText, type Roles } from "./valueInfo";
@@ -39,6 +39,7 @@ export default function ValueTable({ rows, values, base, stage, relation, roles,
   rows: ValueRow[]; values: LinkValues; base: BaseState; stage: number; relation: boolean; roles: Roles; moduleName: (key: string) => string;
 }) {
   const ordered = useMemo(() => byStage(rows), [rows]);
+  const stageOf = useMemo(() => stagesOf(rows), [rows]);
   const byId = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
   // 처음엔 부모 대수 — *부모는 모두 다 받는다*(앱의 목적)가 읽는 값
   const [sel, setSel] = useState<string | null>(roles ? `${roles.parentKey}:count` : null);
@@ -102,7 +103,7 @@ export default function ValueTable({ rows, values, base, stage, relation, roles,
                     </div>
                   </td>
                 </tr>,
-                ...ordered.filter((r) => r.stage === s).map((r) => {
+                ...ordered.filter((r) => stageOf.get(r.id) === s).map((r) => {
                   const tone = r.id === sel ? "bg-sky-900/50" : chain.has(r.id) ? "bg-sky-950/60" : "hover:bg-gray-800";
                   const prefix = prefixOf(r, roles, moduleName);
                   const readers = r.use ? [] : readersOf(rows, r.id, nameOf);
@@ -112,13 +113,13 @@ export default function ValueTable({ rows, values, base, stage, relation, roles,
                         {prefix && <span className="text-gray-500">{prefix} </span>}{r.name}
                         {r.derived && <span className="ml-1 text-[9.5px] px-1 rounded border border-green-600 text-green-300 whitespace-nowrap">줄 표가 셈한 것</span>}
                       </td>
-                      <td className={`${td} ${r.decided ? "text-gray-100" : r.unknown ? "text-red-300" : "text-gray-500"}`}>
-                        {r.decided ? <Pieces p={r.text} /> : r.unknown ? "모름" : "아직"}
+                      <td className={`${td} ${r.waiting === null ? "text-gray-100" : r.unknown ? "text-red-300" : "text-gray-500"}`}>
+                        {r.waiting === null ? <Pieces p={r.text} /> : r.unknown ? "모름" : "아직"}
                       </td>
                       <td className={td}>
                         {r.formula && <div className="text-gray-200"><Pieces p={r.formula} /></div>}
                         {r.rule && <div className="text-[10px] text-gray-400">{r.rule}</div>}
-                        {!r.decided && r.waiting && <div className="text-[10px] text-gray-500">아직 — {r.waiting}</div>}
+                        {r.waiting !== null && <div className="text-[10px] text-gray-500">아직 — {r.waiting}</div>}
                       </td>
                       <td className={`${td} text-gray-400`}>{sourceText(r)}</td>
                       <td className={`${td} bg-green-950/20 ${r.use ? "text-gray-200" : "text-gray-500"}`}>

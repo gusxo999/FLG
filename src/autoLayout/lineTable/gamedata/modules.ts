@@ -75,7 +75,7 @@ export interface LineTableModules {
   issue: string | null;
 }
 
-/** `auto` — 후보가 하나라 정해진 머신 · 벨트인가(값 표의 *정한 곳* 칸이 밝힌다). 모르면 사람이 고른 것으로 적는다 */
+/** `auto` — 후보가 하나라 정해진 머신 · 벨트인가(값 표의 *정한 곳* attribute 가 밝힌다). 모르면 사람이 고른 것으로 적는다 */
 export function lineTableModulesOf(
   input: ContainerWizardInput, gameData: GameDataLookup, auto: PickedAuto = { machine: false, belt: false },
 ): LineTableModules {
@@ -95,7 +95,7 @@ export function lineTableModulesOf(
   const pick = makeMachinePicker(input, gameData);
   const num = (id: string) => {
     const r = all.get(id);
-    return r?.decided && r.num !== null ? r.num : null;
+    return r && r.waiting === null && r.num !== null ? r.num : null;
   };
 
   const modules: LineModule[] = [], links: LineLink[] = [];

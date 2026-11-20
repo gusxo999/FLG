@@ -8,7 +8,6 @@
  * 모듈 키는 레시피 트리 안의 자리(`lineTable/gamedata/modules.ts` 의 `LineModule.key`)라 배치와 상관없다 — 캔버스의 모듈 선택(`moduleInspectStore`)과 따로다.
  *
  * 옛 *요구 끄기*(`off`)는 걷었다 — split belt 후보 목록을 만드는 것은 끄는 것이 아니고, 끄던 요구(줄마다 작은 몫 · 머신마다 줄 둘)는 보류해 코드에 없다(사용자 2026-11-11).
- * 묶는 값은 보는 사람의 고름이라 `settingsStore` 에 저장한다.
  */
 import { create } from "zustand";
 

@@ -3,8 +3,8 @@
  * split belt 후보의 부등식의 끝 수가 어디서 왔나(사용자 2026-11-08 — *합친 표에 나와 있는 수들이 줄 표에 어떻게 적용되는지 전부 보고 싶다*).
  *
  * 값 표의 행은 `gamedata/valueTable.ts` 가 위저드 입력에서 낸다. 여기서는 그 행을 받아 줄 표의 뜻을 더할 뿐 셈을 새로 짓지 않는다 —
- * 가장 적은 줄 수는 [minLineCount], 머신 칸은 추가정보표 1([extraInfo1Of](./query.ts))이 쓰는 칸(부모 i 는 [(i − 1)·d, i·d], 자식 c 는 덜 낸 몫만큼 당겨진
- * [(c − 1)·p, c·p]), 자식이 모자라나는 [baseOf](./base.ts) 의 판정과 같은 식이다. 판정이 쓰는 수와 화면의 수가 하나여야 사람이 화면으로 같은
+ * 가장 적은 줄 수는 [minLineCount], 머신 칸은 수직선 위의 칸(부모 i 는 [(i − 1)·d, i·d], 자식 c 는 덜 낸 몫만큼 당겨진
+ * [(c − 1)·p, c·p]) — 옛 수직선 꼴의 셈이 쓰던 칸이고, 지금 두 범위 표의 셈([rangesOf](./make/amount.ts))은 칸을 쓰지 않아 끝 수의 설명에만 남았다(2026-11-20), 자식이 모자라나는 [baseOf](./base.ts) 의 판정과 같은 식이다. 판정이 쓰는 수와 화면의 수가 하나여야 사람이 화면으로 같은
  * 판정을 다시 낸다(계획서 목표 1).
  *
  * 줄 상한 · 받는 합 · 자식 한 대의 양은 split belt 후보 목록이 무엇인가를 정하는 수다 — 요구가 아니라 너무 당연해 이름을 따로 달지 않는다(사용자 2026-11-11).
@@ -39,10 +39,31 @@ export function piecesText(pieces: readonly Piece[] | null): string {
 
 /**
  * 값 표의 차례 — 위저드 단계로, 같은 단계 안에서는 만든 차례(트리를 걸은 차례). **어느 행이든 그 행이 읽는 행이 늘 그 행보다 앞에 온다** —
- * 단계는 읽는 행 가운데 가장 늦은 단계이고(`valueRowsOf` 의 `add` · 아래 `derive`), 같은 단계 안에서는 읽히는 행이 먼저 만들어지기 때문이다.
+ * 단계는 읽는 행 가운데 가장 늦은 단계이고([stagesOf]), 같은 단계 안에서는 읽히는 행이 먼저 만들어지기 때문이다.
  */
 export function byStage(rows: readonly ValueRow[]): ValueRow[] {
-  return rows.map((r, i) => [r, i] as const).sort((a, b) => a[0].stage - b[0].stage || a[1] - b[1]).map(([r]) => r);
+  const stage = stagesOf(rows);
+  return rows.map((r, i) => [r, i] as const).sort((a, b) => stage.get(a[0].id)! - stage.get(b[0].id)! || a[1] - b[1]).map(([r]) => r);
+}
+
+/**
+ * 값마다 정해지는 위저드 단계 — 위저드에서 정한 값은 그 단계, 게임 데이터는 1, 셈한 값은 읽는 행 가운데 가장 늦은 단계(아직이어도 정해질 단계).
+ * 값 표의 Field 가 아니다 — 출처와 읽는 행에서 쿼리로 나와 두지 않는다(2026-11-17). `rows` 에 없는 행을 읽으면 1 로 센다.
+ */
+export function stagesOf(rows: readonly ValueRow[]): Map<string, ValueStage> {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const out = new Map<string, ValueStage>();
+  const of = (r: ValueRow): ValueStage => {
+    const known = out.get(r.id);
+    if (known) return known;
+    const stage: ValueStage = r.source.kind === "wizard" ? r.source.stage
+      : r.source.kind === "data" ? 1
+        : (Math.max(1, ...r.reads.map((id) => { const x = byId.get(id); return x ? of(x) : 1; })) as ValueStage);
+    out.set(r.id, stage);
+    return stage;
+  };
+  for (const r of rows) of(r);
+  return out;
 }
 
 /** 품목 줄 하나에서 줄 표가 바로 읽는 행 — id 의 꼴은 행을 낸 쪽(`gamedata/valueTable.ts`)이 안다 */
@@ -66,7 +87,7 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
   const byId = new Map(rows.map((r) => [r.id, { ...r }]));
   const out = [...byId.values()];
   const get = (id: string) => byId.get(id);
-  const num = (id: string) => { const r = get(id); return r?.decided ? r.num : null; };
+  const num = (id: string) => { const r = get(id); return r && r.waiting === null ? r.num : null; };
   /** 다른 행의 수 — 아직이면 `?` */
   const n = (id: string, unit = ""): Piece => {
     const v = num(id);
@@ -81,30 +102,29 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
   if (!ids) return out;
 
   const { parentCount: N, parentRate: d, parentTotal: T, childCount: M, childRate: p } = ids;
-  setUse(N, [{ strong: "부모 머신 칸의 수" }, " — To 칸의 번호가 부모 1 ~ ", n(N), " · 부모 받는 합"]);
+  setUse(N, [{ strong: "부모 머신 칸의 수" }, " — parent attribute 의 번호가 부모 1 ~ ", n(N), " · 부모 받는 합"]);
   setUse(d, [{ strong: "부모 머신 칸의 폭" }, " · 부모 받는 합 · 작은 몫의 기준"]);
   setUse(T, [{ strong: "받는 합" }, " — 줄 양의 합 · 마지막 줄의 Cumulative · 남는 몫 · 가장 적은 줄 수"]);
-  setUse(M, [{ strong: "자식 머신 칸의 수" }, " — From 칸의 번호가 자식 1 ~ ", n(M), " · 자식이 낼 수 있는 합"]);
+  setUse(M, [{ strong: "자식 머신 칸의 수" }, " — child attribute 의 번호가 자식 1 ~ ", n(M), " · 자식이 낼 수 있는 합"]);
   setUse(p, [{ strong: "자식 머신 칸의 폭" }, " — 자식 한 대가 이보다 많이 싣지 않는다 · 작은 몫의 기준"]);
 
-  /** 줄 표가 셈한 행 하나 — 읽는 행이 다 정해졌을 때만 `calc` 를 부른다. 단계는 읽는 행 가운데 가장 늦은 것 */
+  /** 줄 표가 셈한 행 하나 — 읽는 행이 다 정해졌을 때만 `calc` 를 부른다 */
   const derive = (
     base: { id: string; name: string; reads: string[]; rule?: string },
     calc: () => { num: number | null; text: string; formula: Piece[]; use: Piece[] },
     useWaiting: Piece[],
   ) => {
     const reads = base.reads.map((id) => get(id));
-    const pending = reads.find((r) => !r || !r.decided);
-    const stage = Math.max(1, ...reads.map((r) => r?.stage ?? 1)) as ValueStage;
+    const pending = reads.find((r) => !r || r.waiting !== null);
     const common = {
       id: base.id, moduleKey: null, name: base.name, rule: base.rule ?? null, source: { kind: "calc" } as const, reads: base.reads,
-      stage, unknown: !!pending?.unknown, parts: [], derived: true,
+      unknown: !!pending?.unknown, parts: [], derived: true,
     };
     const row: ValueRow = pending
-      ? { ...common, decided: false, num: null, text: null, formula: null, waiting: pending.waiting ?? "앞 값이 정해지면", use: useWaiting }
+      ? { ...common, num: null, text: null, formula: null, waiting: pending.waiting ?? "앞 값이 정해지면", use: useWaiting }
       : (() => {
         const v = calc();
-        return { ...common, decided: true, num: v.num, text: [{ ref: base.id, text: v.text, key: true }], formula: v.formula, waiting: null, use: v.use };
+        return { ...common, num: v.num, text: [{ ref: base.id, text: v.text, key: true }], formula: v.formula, waiting: null, use: v.use };
       })();
     byId.set(row.id, row);
     out.push(row);
@@ -141,8 +161,8 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
   derive({ id: DERIVED.parentCells, name: "부모 머신 칸", reads: [N, d] }, () => ({
     num: null, text: `부모 ${fmt(num(N)!)} 칸 · 한 칸 ${fmt(num(d)!)}`,
     formula: ["부모 i = [(i − 1) × ", n(d), ", i × ", n(d), "], i = 1 ~ ", n(N)],
-    use: [{ strong: "To 칸 · 부모 쪽 작은 몫" }, " — 줄이 나뉘는 누적 양이 어느 칸에 떨어지나"],
-  }), [{ strong: "To 칸 · 부모 쪽 작은 몫" }]);
+    use: [{ strong: "parent attribute · 부모 쪽 작은 몫" }, " — 줄이 나뉘는 누적 양이 어느 칸에 떨어지나"],
+  }), [{ strong: "parent attribute · 부모 쪽 작은 몫" }]);
   derive({ id: DERIVED.parentHalf, name: "부모 작은 몫의 기준", reads: [d] }, () => ({
     num: num(d)! / 2, text: `${fmt(num(d)! / 2)}/s`, formula: [n(d), " ÷ ", { ref: "c-half", text: "2" }],
     use: [{ strong: "작은 몫" }, " — 걸친 부모가 한 줄과 이보다 적게 주고받으면 그 줄의 작은 몫"],
@@ -151,8 +171,8 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
     num: null, text: `자식 ${fmt(num(M)!)} 칸 · 한 칸 ${fmt(num(p)!)}`,
     formula: ["자식 c = [(c − 1) × ", n(p), " − 앞 자식들이 덜 낸 몫의 합, c × ", n(p), " − 자식 c 까지 덜 낸 몫의 합], c = 1 ~ ", n(M),
       " · 덜 낸 몫은 ", { ref: DERIVED.shift, text: "자식마다 덜 낸 몫" }],
-    use: [{ strong: "From 칸 · 자식 쪽 작은 몫" }, " — 표의 칸은 덜 낸 몫이 0 일 때다"],
-  }), [{ strong: "From 칸 · 자식 쪽 작은 몫" }]);
+    use: [{ strong: "child attribute · 자식 쪽 작은 몫" }, " — 표에 적는 자식 머신 칸은 덜 낸 몫이 0 일 때다"],
+  }), [{ strong: "child attribute · 자식 쪽 작은 몫" }]);
   derive({ id: DERIVED.childHalf, name: "자식 작은 몫의 기준", reads: [p] }, () => ({
     num: num(p)! / 2, text: `${fmt(num(p)! / 2)}/s`, formula: [n(p), " ÷ ", { ref: "c-half", text: "2" }],
     use: [{ strong: "작은 몫" }, " — 걸친 자식이 한 줄과 이보다 적게 주고받으면 그 줄의 작은 몫"],
@@ -226,8 +246,8 @@ export function boundInfos(spec: LinkSpec, values: readonly number[]): NumberInf
     const here = placeOf(spec, v), rest = placeOf(spec, T - v);
     const how = here.length > 0 ? here.join(" · ")
       : rest.length > 0 ? `받는 합 ${fmt(T)} − ${fmt(T - v)} — ${fmt(T - v)} 은 ${rest.join(" · ")}`
-        : "셈 — 다른 칸의 끝에서";
-    out.push({ id, name: `${text} — 부등식의 끝`, how, use: "Cumulative · 양 칸의 부등식 — 이 수에서 From · To 나 차례(작은 몫이 넘어가는 자리)가 바뀐다" });
+        : "셈 — 다른 attribute 의 끝에서";
+    out.push({ id, name: `${text} — 부등식의 끝`, how, use: "Cumulative · 양 attribute 의 부등식 — 이 수에서 child · parent 나 차례(작은 몫이 넘어가는 자리)가 바뀐다" });
   }
   return out;
 }

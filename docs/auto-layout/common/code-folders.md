@@ -165,7 +165,6 @@ autoLayout/
 │   ├ policy/{edge,delivery}.ts  정책 — 간선의 링크 / 납품 사다리(계획 → 탐색 → 예약 무시)
 │   ├ policy/seat.ts             정책 — 링크를 양끝 모듈의 좌석 창구에 함께 앉힌다(합류 · 쪼갬 · 원자성 · 수단 순서
 │   │                                    · 단위 사이의 순서 규칙)
-│   ├ testSeat.ts                시험 전용 — 모듈 하나짜리 시험에 좌석을 제품 경로로 앉혀 준다
 │   ├ emit.ts                    찍기 — 체인 → 벨트 · 파이프 셀
 │   └ build.ts                   조율 — 한 납품씩 부르고 신원을 찍는 18줄 뼈대
 ├ channel/                     통로 — 여러 연결이 나눠 쓰는 자원
@@ -180,11 +179,12 @@ autoLayout/
 │   ├ policy.ts                  정책 — 선호 순서 · 자유도 적은 상자 먼저 · 강등 · 강행
 │   └ late.ts                    늦은 결정 — 살아남은 상자를 전역 외곽으로 이사
 ├ lineTable/                   줄 표 — 흐름 2(배치 실행 밖 · 화면만 부른다)
-│   ├ types.ts                   타입 — split belt 후보 목록의 행 · 추가정보표 1(부등식 · 묶임) · 값 표의 행 · 글의 조각
+│   ├ types.ts                   타입 — 입력 · 고른 하나의 옛 꼴(The Arrangement 가 받는다) · 두 범위 표의 행 · 값 표의 행 · 글의 조각
 │   ├ base.ts                    줄 표가 서나 — 레시피 · 머신 · 벨트가 다 정해졌나 · 자식이 모자라나 · 가장 적은 줄 수
-│   ├ query.ts · lp.ts           셈 — 줄 수 하나의 split belt 후보 목록을 늘어놓는다(FROM) · 추가정보표 1(부등식) · 셈한 칸
-│   ├ group.ts                   묶음 — 보는 사람이 고른 값(줄 수 · From-To · 걸친 머신 수)으로 담는다 · 이름 줄 수 L - n · From-To 후보 n
-│   ├ sql.ts                     줄 표를 낸 쿼리(FROM split belt 후보 목록 JOIN 추가정보표 1 — 요구는 그 위에)
+│   ├ make/                      The Split Belt Candidate 만들기(2026-11-20 · 용어 사전 §4.2) — types(The Table 들의 행) · rules(The Rule Table ·
+│   │                                  The Count Setting Table 의 기본 행) · visit(The Visit Sequence Table) · state(The State 위의 셈 — 앞에서 · 뒤에서)
+│   │                                  · amount(The Amount 의 부등식 — The Small Share Rule 3 확인 · 두 범위 표) · build(조율 — Result Table 들)
+│   ├ query.ts · lp.ts           작은 셈(가장 적은 줄 수 · 두 범위 표에서 합 읽기 · 묶임) · 선형 계획 한 번. 옛 listCandidates(하나씩 늘어놓던 옛 방식)는 걷었다
 │   ├ values.ts · record.ts      값 표에서 줄 표가 맡는 것(줄 표가 셈한 행 · 부등식의 끝 수의 출처) · 줄 기록
 │   ├ arrange/                   도달 가능 영역 배열 Step 1 — split belt 후보 하나를 두 면에 짓는다(types · shape 도형 · emit 놓기 파일 · readBack 다시 읽기 · build 조율)
 │   └ gamedata/{modules,valueTable}.ts  어댑터 — 위저드 입력 + 게임데이터 → 부모 모듈마다 품목 줄 · 값 표의 행
@@ -290,7 +290,7 @@ npx tsc -p tsconfig.app.json --noEmit   # 반드시 -p. 인자 없는 tsc 는 0�
 npx vitest run
 ```
 
-기준선: **타입 에러 0 · 65파일 818테스트**(기존 실패 2건 — trunkPipe 유체 면 · 2026-09-23).
+기준선은 루트 `CLAUDE.md` 에 있다.
 
 > **테스트 통과가 "그 코드가 실행됐다"는 뜻은 아니다.** 배치를 바꾸는 변경은 좌표 덤프로
 > 전후를 비교하고, **바꾼 분기가 실제로 불렸는지**를 먼저 확인한다(2026-08-02: 448개가
@@ -308,9 +308,7 @@ npx vitest run
 - 적용은 호출자 [moduleWizard](../../../src/autoLayout/run/build/module.ts)
   가 Area 를 지을 때 한다.
 
-동작 변경 0(골든 스냅샷 불변). 회귀:
-[perimeter/late.test.ts](../../../src/autoLayout/perimeter/late.test.ts)
-의 "순수 — pack 미변형" 이 pack 이 한 셀도 안 바뀜을 단언한다.
+동작 변경 0(골든 스냅샷 불변).
 
 > 남은 확인: `tryRunModulePipeline`(moduleWizard 진입점)은 gameDataStore 의존이라 단위
 > 테스트가 없다 — 어댑터 적용은 등가성 추적 + 브라우저 실측으로만 확인된다.

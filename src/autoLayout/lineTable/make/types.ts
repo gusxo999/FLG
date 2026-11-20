@@ -1,0 +1,119 @@
+/**
+ * The Split Belt Candidate 만들기 — 품목 줄 하나의 The Table 들의 행(용어 사전 §4.2 · 2026-11-20 확정한 꼴).
+ *
+ *   Parameter Table : The Rule Table          [RuleRow]          — 어느 The Rule 을 켰고 몇째로 거나 · 어떻게 세나
+ *   Parameter Table : The Count Setting Table  [CountSettingRow]  — 하나씩 확인하는 셈의 한도 둘
+ *   Option Table    : The Visit Sequence Table [VisitSequenceRow] — 모듈 하나에서 될 수 있는 Visit Sequence 하나가 들르는 머신 하나
+ *   Result Table    : The Remaining Count Table       [RemainingCountRow]
+ *   Result Table    : The Remaining State Count Table [RemainingStateCountRow]
+ *   Result Table    : The Chosen Split Belt Candidate Table [ChosenRow]
+ *   Result Table    : The range of Amount Table · The Cumulative Table — 행 타입은 `../types` 의 `AmountRangeRow` · `CumulativeRow`
+ *                     (`Item Link` 는 아직 없다 — 품목 줄 하나를 셈한 결과 [MakeResult] 가 든다)
+ *
+ * 경우를 하나씩 만들지 않는다 — The Belt Line 을 하나씩 더하며 The State 마다 든 경우의 수만 든다([state.ts](./state.ts)).
+ * The Small Share Rule 3 만 The State 로 세지 못해 고를 때 하나씩 확인한다(2026-11-20 — [amount.ts](./amount.ts)).
+ * Field 이름은 영어다(2026-11-20) — 코드의 field 는 그 이름을 camelCase 로 쓴다(`Confirmed Count` → `confirmedCount`).
+ */
+import type { AmountRangeRow, CandidateAmounts, CandidateRow, CumulativeRow, LinkSpec } from "../types";
+
+/** The Rule 의 코드 이름 — 화면 · 문서의 이름은 [RuleRow.rule] 의 문장이다 */
+export type RuleId =
+  | "linesCap" | "childSum" | "contiguous"
+  | "lastChild" | "lastParent" | "sameOrder" | "adjacent"
+  | "parentAll" | "childCap" | "lineCap" | "shares";
+
+/** 판정하려고 읽는 값이 처음 다 갖춰지는 자리 */
+export type Reads = "Parameter Table 만" | "Visit Sequence 하나" | "The Belt Line 사이" | "The Amount";
+
+/** 이 The Rule 까지 남은 경우를 어떻게 세나 — 그 The Rule 이 무엇을 읽는가와, 우리가 그것을 The State 로 읽을 줄 아는가로 정해진다 */
+export type CountingMethod = "식으로 셈" | "The State 로 셈" | "하나씩 확인";
+
+/** Parameter Table : The Rule Table 의 행 하나 */
+export interface RuleRow {
+  id: RuleId;
+  /** `Rule` — The Rule 의 이름(내용을 풀어 쓴 문장) */
+  rule: string;
+  reads: Reads;
+  interim: boolean;
+  enabled: boolean;
+  applyOrder: number;
+  countingMethod: CountingMethod;
+}
+
+/** Parameter Table : The Count Setting Table 의 행(늘 하나) */
+export interface CountSettingRow {
+  /** 하나씩 확인하는 The Rule 을 다 세는 한도 — 앞 행의 수가 이 수 이하일 때만 다 센다 */
+  fullCountLimit: number;
+  /** 다 세지 않을 때, 되는 것 하나를 찾으려고 지어 보는 수의 끝 */
+  buildTryLimit: number;
+}
+
+/** Option Table : The Visit Sequence Table 의 행 하나 */
+export interface VisitSequenceRow {
+  module: string;
+  /** 그 모듈의 몇째 Visit Sequence 인가(1 부터 — Visit Sequence 하나만 읽는 The Rule 이 지운 번호는 비어 있다) */
+  visitSequence: number;
+  /** 벨트가 그 Visit Sequence 에서 몇째로 들르나(1 부터) */
+  visitOrder: number;
+  /** 들르는 머신이 The Machine Column 의 위에서 몇째인가(1 부터) */
+  machineNumber: number;
+}
+
+/** Result Table : The Remaining Count Table 의 행 하나 — 다 셌나 · 위 끝은 쿼리다([remainingRange]) */
+export interface RemainingCountRow {
+  itemLink: string;
+  beltLineCount: number;
+  rule: RuleId;
+  /** `Apply Order` 로 그 The Rule 까지 다 지킨다고 확인한 경우의 수 */
+  confirmedCount: number;
+}
+
+/** Result Table : The Remaining State Count Table 의 행 하나 — `Counting Method` 가 The State 로 셈인 켠 The Rule 만 */
+export interface RemainingStateCountRow {
+  itemLink: string;
+  beltLineCount: number;
+  rule: RuleId;
+  /** 그 The Rule 까지 지키는 The State 의 가짓수 */
+  stateCount: number;
+}
+
+/** Result Table : The Chosen Split Belt Candidate Table 의 행 하나 — 고른 The Belt Line 하나의 한 끝 */
+export interface ChosenRow {
+  itemLink: string;
+  beltLine: number;
+  /** 그 품목 줄의 자식 모듈이면 child 끝, 부모 모듈이면 parent 끝 */
+  module: string;
+  visitSequence: number;
+}
+
+/** 품목 줄 하나 — Item Link View 의 행에서 셈이 읽는 것 */
+export interface ItemLinkInput {
+  /** `Item Link` — 자식 모듈로 가린다 */
+  itemLink: string;
+  childModule: string;
+  parentModule: string;
+  spec: LinkSpec;
+}
+
+/** 품목 줄 하나를 셈한 것 — Result Table 들의 행과, 멈췄으면 까닭 */
+export interface MakeResult {
+  input: ItemLinkInput;
+  rules: RuleRow[];
+  setting: CountSettingRow;
+  /** 그 품목 줄의 두 모듈 행 */
+  visit: VisitSequenceRow[];
+  remaining: RemainingCountRow[];
+  states: RemainingStateCountRow[];
+  /** 고른 하나 — 없으면 빈 목록 */
+  chosen: ChosenRow[];
+  /** 고른 하나의 The Belt Line 수 — 고른 것이 없으면 null */
+  beltLineCount: number | null;
+  amount: AmountRangeRow[];
+  cumulative: CumulativeRow[];
+  /** 고른 하나를 옛 꼴(The Belt Line 마다 머신 번호의 목록)로 — The Arrangement 가 받는다. 없으면 null */
+  candidate: CandidateRow | null;
+  /** 고른 하나의 닫힌 범위 — 화면(축 · 줄 기록)이 쓴다. 없으면 null */
+  amounts: CandidateAmounts | null;
+  /** 고른 것이 없을 때 — 왜인가(사람이 읽는 글). 고른 것이 있으면 null */
+  stopped: string | null;
+}

@@ -26,7 +26,7 @@ import { makeMachineParamsLookup, makeMachinePicker } from "../../run/gamedata/p
 import { beltThroughput, laneThroughput } from "../../shared/arith/belt";
 import { fmt } from "../query";
 import { type SeedIds } from "../values";
-import type { NumberInfo, Piece, ValueRow, ValueStage } from "../types";
+import type { NumberInfo, Piece, ValueRow } from "../types";
 
 /** 후보가 하나라 정해졌나 — 위저드가 건너뛴 단계(화면 쪽 스토어의 `wizardDecided.ts`) */
 export interface PickedAuto { machine: boolean; belt: boolean }
@@ -64,18 +64,15 @@ export function valueRowsOf(
   const params = makeMachineParamsLookup(input.selectedMachines, undefined, gameData);
   const pick = makeMachinePicker(input, gameData);
   const throughput = input.countMode !== "min";
-  /** 이 행 자신의 수 — 수 칸의 굵은 글 */
+  /** 이 행 자신의 수 — 수 attribute 의 굵은 글 */
   const own = (id: string, text: string): Piece => ({ ref: id, text, key: true });
   /** 다른 행의 수 */
   const ref = (id: string, text: string): Piece => ({ ref: id, text });
 
-  type Draft = Omit<ValueRow, "stage" | "unknown" | "waiting" | "use" | "parts" | "derived">
+  type Draft = Omit<ValueRow, "unknown" | "waiting" | "use" | "parts" | "derived">
     & { waiting?: string | null; unknown?: boolean; parts?: NumberInfo[] };
   const add = (r: Draft): ValueRow => {
-    const stage: ValueStage = r.source.kind === "wizard" ? r.source.stage
-      : r.source.kind === "data" ? 1
-        : (Math.max(1, ...r.reads.map((id) => rows.get(id)?.stage ?? 1)) as ValueStage);
-    const row: ValueRow = { waiting: null, unknown: false, parts: [], ...r, stage, use: null, derived: false };
+    const row: ValueRow = { waiting: null, unknown: false, parts: [], ...r, use: null, derived: false };
     rows.set(row.id, row);
     return row;
   };
@@ -84,19 +81,19 @@ export function valueRowsOf(
     base: Pick<ValueRow, "id" | "moduleKey" | "name" | "reads"> & { rule?: string | null },
     f: () => { num: number; text: string; formula: Piece[] } | { waiting: string; unknown?: boolean },
   ): ValueRow => {
-    const pending = base.reads.map((id) => rows.get(id)).find((r) => !r || !r.decided);
+    const pending = base.reads.map((id) => rows.get(id)).find((r) => !r || r.waiting !== null);
     const common = { ...base, rule: base.rule ?? null, source: { kind: "calc" } as const };
     if (pending) {
-      return add({ ...common, decided: false, num: null, text: null, formula: null, waiting: pending.waiting ?? "앞 값이 정해지면", unknown: pending.unknown });
+      return add({ ...common, num: null, text: null, formula: null, waiting: pending.waiting ?? "앞 값이 정해지면", unknown: pending.unknown });
     }
     const v = f();
     return "waiting" in v
-      ? add({ ...common, decided: false, num: null, text: null, formula: null, waiting: v.waiting, unknown: v.unknown ?? false })
-      : add({ ...common, decided: true, num: v.num, text: [own(base.id, v.text)], formula: v.formula });
+      ? add({ ...common, num: null, text: null, formula: null, waiting: v.waiting, unknown: v.unknown ?? false })
+      : add({ ...common, num: v.num, text: [own(base.id, v.text)], formula: v.formula });
   };
 
   add({
-    id: "mode", moduleKey: null, name: "머신 수 정하는 법", decided: true, num: null,
+    id: "mode", moduleKey: null, name: "머신 수 정하는 법", num: null,
     text: [throughput ? "처리량 기준" : "최소값"], formula: null,
     rule: throughput ? "완성품이 목표 처리량만큼 나오게, 위 모듈부터 아래로 대수를 정한다" : "모든 모듈을 한 대로 놓는다",
     source: { kind: "wizard", stage: 1, auto: false }, reads: [],
@@ -104,7 +101,7 @@ export function valueRowsOf(
   if (input.countMode !== "min") {
     const perTarget = input.countMode.perTarget;
     add({
-      id: "target", moduleKey: null, name: "목표 처리량", decided: true, num: perTarget,
+      id: "target", moduleKey: null, name: "목표 처리량", num: perTarget,
       text: [own("target", `${fmt(perTarget)}/s`), ...(tree ? [` — ${tree.itemName}`] : [])], formula: null,
       rule: "만들 레시피의 완성품이 1 초에 이만큼 나와야 한다",
       source: { kind: "wizard", stage: 1, auto: false }, reads: [],
@@ -114,20 +111,20 @@ export function valueRowsOf(
   if (capSrc.cap > 0) {
     const throughputOf = beltThroughput(entityMap.get(capSrc.belt!));
     add({
-      id: "belt", moduleKey: null, name: "벨트", decided: true, num: throughputOf,
+      id: "belt", moduleKey: null, name: "벨트", num: throughputOf,
       text: [`${entityLabel(capSrc.belt!)} · 운반량 `, own("belt", `${fmt(throughputOf)}/s`)], formula: null,
       rule: capSrc.beltCount > 1 ? "고른 벨트 가운데 가장 빠른 것" : null,
       source: { kind: "wizard", stage: 4, auto: auto.belt }, reads: [],
     });
     add({
-      id: "lineCap", moduleKey: null, name: "줄 상한(줄 하나가 나르는 양)", decided: true, num: capSrc.cap,
+      id: "lineCap", moduleKey: null, name: "줄 상한(줄 하나가 나르는 양)", num: capSrc.cap,
       text: [own("lineCap", `${fmt(capSrc.cap)}/s`)], formula: [ref("belt", `${fmt(throughputOf)}/s`), " ÷ ", ref("c-lanes", "2")],
       rule: "줄 하나는 레인 하나만 쓴다(레인 하나는 벨트 운반량의 절반)",
       source: { kind: "calc" }, reads: ["belt"],
     });
   } else {
     add({
-      id: "lineCap", moduleKey: null, name: "줄 상한(줄 하나가 나르는 양)", decided: false, num: null, text: null, formula: null,
+      id: "lineCap", moduleKey: null, name: "줄 상한(줄 하나가 나르는 양)", num: null, text: null, formula: null,
       rule: null, source: { kind: "wizard", stage: 4, auto: false }, reads: [], waiting: "4. 벨트에서 벨트를 고르면",
     });
   }
@@ -142,13 +139,13 @@ export function valueRowsOf(
     const recipeLabel = recipe?.localised_name || node.recipeName;
     add(mp && machine
       ? {
-        id: machineId, moduleKey: key, name: "머신", decided: true, num: mp.craftingSpeed,
+        id: machineId, moduleKey: key, name: "머신", num: mp.craftingSpeed,
         text: [`${entityLabel(machine.name)} · 제작 속도 `, own(machineId, fmt(mp.craftingSpeed))], formula: null,
         rule: "고른 머신 가운데 이 레시피를 만들 수 있는 것 중 가장 빠른 것 · 모듈은 아직 넣지 않는다 — 제작 속도는 머신의 기본값",
         source: { kind: "wizard", stage: 2, auto: auto.machine }, reads: [],
       }
       : {
-        id: machineId, moduleKey: key, name: "머신", decided: false, num: null, text: null, formula: null, rule: null,
+        id: machineId, moduleKey: key, name: "머신", num: null, text: null, formula: null, rule: null,
         source: { kind: "wizard", stage: 2, auto: false }, reads: [],
         waiting: `2. 조립기계에서 이 레시피(분류 ${recipe?.category ?? "?"})를 만들 수 있는 머신을 고르면`,
       });
@@ -157,7 +154,7 @@ export function valueRowsOf(
     const seconds = recipe ? craftSeconds(recipe) : 1;
     add(recipe
       ? {
-        id: recipeId, moduleKey: key, name: "레시피", decided: true, num: null,
+        id: recipeId, moduleKey: key, name: "레시피", num: null,
         text: [
           own(recipeTimeId(key), `${fmt(seconds)}초`), "에 ",
           ...(recipe.ingredients.length === 0 ? ["재료 없음"] : recipe.ingredients.flatMap((i, n): Piece[] => [
@@ -179,7 +176,7 @@ export function valueRowsOf(
         ],
       }
       : {
-        id: recipeId, moduleKey: key, name: "레시피", decided: false, num: null, text: null, formula: null, rule: null,
+        id: recipeId, moduleKey: key, name: "레시피", num: null, text: null, formula: null, rule: null,
         source: { kind: "data", what: `레시피 ${node.recipeName}` }, reads: [], waiting: "게임 데이터에 이 레시피가 없다", unknown: true,
       });
     calc({ id: outId, moduleKey: key, name: `한 대가 내는 양 — ${node.itemName}`, reads: [recipeId, machineId] }, () => {
@@ -193,7 +190,7 @@ export function valueRowsOf(
     });
     if (input.countMode === "min") {
       add({
-        id: countId, moduleKey: key, name: "대수", decided: true, num: 1, text: [own(countId, "1 대")], formula: null,
+        id: countId, moduleKey: key, name: "대수", num: 1, text: [own(countId, "1 대")], formula: null,
         rule: "머신 수 정하는 법이 최소값이라 모든 모듈이 한 대", source: { kind: "calc" }, reads: ["mode"],
       });
     } else {

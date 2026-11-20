@@ -1,8 +1,8 @@
 /**
  * 축 — split belt 후보 하나를 품목 누적 양의 축 위에 그린다: 부모 칸 · 줄 · 자식 칸, 줄이 나뉘는 곳, 걸친 머신이 두 줄과 주고받는 양
- * (사용자 2026-11-08 — 초안 ②). 표의 *칸마다 어느 수에서 나왔나* 를 읽게 돕는 그림이고, 칸과 수는 표와 같은 장부의 색이다.
+ * (사용자 2026-11-08 — 초안 ②). 표의 *attribute 마다 어느 수에서 나왔나* 를 읽게 돕는 그림이고, 축의 칸과 수는 표와 같은 장부의 색이다.
  *
- * 칸은 [amountsOf](../../../autoLayout/lineTable/query.ts) 가 쓰는 칸 — 부모 i 는 [(i − 1)·d, i·d], 자식 c 는 [(c − 1)·p, c·p](덜 낸 몫이 0 일 때).
+ * 칸은 [rangesOf](../../../autoLayout/lineTable/make/amount.ts) 의 닫힌 범위가 쓰는 칸 — 부모 i 는 [(i − 1)·d, i·d], 자식 c 는 [(c − 1)·p, c·p](덜 낸 몫이 0 일 때).
  * 줄이 나뉘는 곳은 범위라, 범위의 가운데에 선을 긋고 범위가 있으면 그 폭을 옅게 칠한다. 자식 칸은 남는 몫이 있으면 덜 낸 만큼 당겨질 수 있다(그림은 0 일 때).
  */
 import type { CandidateAmounts, CandidateRow, LineRow, LinkSpec } from "../../../autoLayout/lineTable/types";
@@ -30,9 +30,8 @@ export default function CandidateAxis({ spec, cand, lines, amounts, ids }: {
   for (const ln of lines) {
     for (const end of ["parent", "child"] as const) {
       const width = end === "parent" ? spec.parentRate : spec.childRate;
-      const side = end === "parent" ? "to" : "from";
-      for (const m of ln[side]) {
-        const touch = linesTouching(cand, side, m);
+      for (const m of ln[end]) {
+        const touch = linesTouching(cand, end, m);
         if (touch.length < 2) continue;
         const k = ln.line;
         const lo = (m - 1) * width, hi = m * width;

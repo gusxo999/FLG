@@ -1,0 +1,40 @@
+/**
+ * 받은 값 — Parameter Table : The Rule Table 과 Parameter Table : The Count Setting Table 의 기본 행.
+ *
+ * `Apply Order` 는 `Reads` 의 자리 차례를 따르고, 한 자리 안에서는 The Interim Rule 을 뒤에 둔다(2026-11-18).
+ * `Counting Method` 는 `Reads` 에서 나오지 않는다 — The Small Share Rule 3 은 The Amount 를 읽는데도 하나씩 확인이다(2026-11-20).
+ * **The Interim Rule 이 아닌 The Rule 은 늘 켠다** — 끄는 길은 짓지 않았다(게임 사실 · 앱의 목적이라 끌 까닭이 없다). `Enabled` 를 바꿀 수 있는 것은 The Interim Rule 셋이다.
+ * 한도 둘은 AI 가 정한 수다(2026-11-20 표에 올렸다).
+ */
+import type { CountSettingRow, RuleId, RuleRow } from "./types";
+
+const ROWS: readonly Omit<RuleRow, "enabled" | "applyOrder">[] = [
+  { id: "linesCap", rule: "The Belt Line 수 × The Belt Line Cap 이 The parent 가 받는 The Amount 의 합 이상이다", reads: "Parameter Table 만", interim: false, countingMethod: "식으로 셈" },
+  { id: "childSum", rule: "The child 가 낼 수 있는 The Amount 의 합이 The parent 가 받는 The Amount 의 합 이상이다", reads: "Parameter Table 만", interim: false, countingMethod: "식으로 셈" },
+  { id: "contiguous", rule: "이어진 번호 — 한 Visit Sequence 가 들르는 머신은 번호가 이어진다", reads: "Visit Sequence 하나", interim: true, countingMethod: "식으로 셈" },
+  { id: "lastChild", rule: "The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다", reads: "The Belt Line 사이", interim: false, countingMethod: "The State 로 셈" },
+  { id: "lastParent", rule: "The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다", reads: "The Belt Line 사이", interim: false, countingMethod: "The State 로 셈" },
+  { id: "sameOrder", rule: "두 끝에서 같은 차례 — The Belt Line k 는 두 끝에서 다 위에서 k 째다", reads: "The Belt Line 사이", interim: true, countingMethod: "The State 로 셈" },
+  { id: "adjacent", rule: "한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다", reads: "The Belt Line 사이", interim: true, countingMethod: "The State 로 셈" },
+  { id: "parentAll", rule: "The parent 는 모두 다 받는다", reads: "The Amount", interim: false, countingMethod: "The State 로 셈" },
+  { id: "childCap", rule: "The child 한 대는 낼 수 있는 The Amount 까지", reads: "The Amount", interim: false, countingMethod: "The State 로 셈" },
+  { id: "lineCap", rule: "The Belt Line 하나는 The Belt Line Cap 까지", reads: "The Amount", interim: false, countingMethod: "The State 로 셈" },
+  { id: "shares", rule: "The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다", reads: "The Amount", interim: false, countingMethod: "하나씩 확인" },
+];
+
+/** The Interim Rule 의 켜고 끄기 — 빠진 것은 켠다 */
+export type InterimSwitches = Partial<Record<"contiguous" | "sameOrder" | "adjacent", boolean>>;
+
+/** Parameter Table : The Rule Table — `Apply Order` 차례로 */
+export function ruleTable(interim: InterimSwitches = {}): RuleRow[] {
+  return ROWS.map((r, i) => ({
+    ...r,
+    enabled: r.interim ? interim[r.id as keyof InterimSwitches] ?? true : true,
+    applyOrder: i + 1,
+  }));
+}
+
+export const DEFAULT_COUNT_SETTING: CountSettingRow = { fullCountLimit: 4000, buildTryLimit: 3000 };
+
+/** 켰나 — 표에 없으면 켠 것으로 */
+export const enabledIn = (rules: readonly RuleRow[], id: RuleId) => rules.find((r) => r.id === id)?.enabled ?? true;

@@ -1,30 +1,12 @@
 /**
- * split belt 후보 목록 · 추가정보표 1 · 줄 표의 타입 — 흐름 2(정의 3판의 *SQL 쿼리처럼*)의 첫 조각.
+ * 줄 표의 타입 — 품목 하나를 자식 모듈 한 무리에서 부모 모듈 한 무리로 나르는 The Belt Line 들. 말은 `docs/auto-layout/lineTable/lineTable-용어사전.md`.
  *
- * 품목 하나를 자식 모듈 한 무리에서 부모 모듈 한 무리로 나르는 줄들을 다룬다.
+ * The Table 들의 정의는 용어 사전 §4.2(2026-11-20 확정). The Split Belt Candidate 만들기의 행 타입은 [make/types.ts](./make/types.ts) 이고,
+ * 여기는 그 밖의 것이다 — 입력([LinkSpec]) · 고른 하나를 The Arrangement 가 받는 옛 꼴([CandidateRow] · [LineRow]) · 두 범위 표의 행([AmountRangeRow] · [CumulativeRow]) ·
+ * 화면이 쓰는 닫힌 범위([CandidateAmounts]) · 묶임([Tie]) · Parameter Table : The Value Table 의 지금 꼴([ValueRow] — 정규화 전).
  *
- *   후보 하나(할당 표)              — 머신마다 줄마다 주고받는 양이 다 정해진 것. 양이 이어진 값이라 끝없이 많다
- *   split belt 후보                 — 줄을 짓는 데 필요한 정보(줄 수 · 줄마다 From · To 의 머신과 벨트가 그 머신들을 지나는 차례)가 같고,
- *                                     C3(작은 몫을 주고받는 머신은 그 줄의 하류 끝에 선다)이 허락하는 할당 표 전부
- *
- * **데이터는 표 둘이다**(사용자 2026-11-12). 두 표의 행은 split belt 후보 하나씩이고, 이름 「줄 수 L - n」으로 짝짓는다.
- *   split belt 후보 목록 [CandidateList · 행 CandidateRow] — (가) 줄을 짓는 데 꼭 필요한 정보만: 줄 수 · 줄마다 From · To(벨트가 지나는 차례).
- *                                     흐름 2 의 SQL 이 FROM 으로 부르는 표이고, 배열이 이 꼴 그대로 받는다
- *   추가정보표 1 [ExtraInfo1Row]     — (나) 지은 줄이 받는 머신을 다 돌리는지 따지는 데 꼭 필요한 정보: 줄의 양의 범위(Cumulative · 양의 부등식 · 묶임).
- *                                     split belt 후보 목록의 행에서 셈으로 나와 읽을 때 셈한다([extraInfo1Of](./query.ts)). 이름은 임시(사용자)
- * 작은 몫 · 걸친 머신 수처럼 두 표에서 셈으로 나오는 값은 요구 · 묶는 값이 읽을 때나 화면이 설명할 때 셈한다([smallsOf](./query.ts) · [straddlesOf](./query.ts)).
- * 어느 행이 split belt 후보 목록에 드나는 추가정보표 1 의 범위가 비지 않았나로 정해진다 — 둘은 한 번에 셈하고 내놓는 꼴만 둘이다.
- *
- * **지금 split belt 후보 목록에 드는 행은 *계획한 양으로는* 받는 머신을 다 돌릴 수 있는 짓는 법이다**(사용자 2026-11-13) — 게임에서 다 돈다는 뜻이 아니다.
- * 게임에서 양을 나누는 것은 인서터라, 계획한 범위 안에 나눈다는 보장이 없다(배치-2-문제 §1.1 의 제안 배치 = 줄 수 4 - 74 는 이 목록에 있는데 게임에서
- * 부모 1 83% · 자식 5 72%). 받는 머신을 다 돌리는 행만 담는 것은 마지막 단계의 목표다 — 차례는 `tempPlanDocs/줄-표/줄-표.md` §1.3.
- *
- * 양은 짓는 데 시키는 값이 아니다(인서터에게 몇 개를 옮기라고 시킬 수 없다) — 그래서 배열이 받는 표(split belt 후보 목록)에 없다.
- * 두 표는 레시피 · 머신 · 벨트가 다 정해진 데서 선다(사용자 2026-11-11). 요구는 그 위에 SQL 의 줄로 더한다. 보류한 요구(줄마다 작은 몫 · 머신마다 줄 둘 ·
- * 줄 수가 적은 것 · 한 대의 양 ≤ 줄 상한 …)는 다시 필수인지 따지기로 해 코드에 없다 — 문서에만 남는다(`tempPlanDocs/줄-표/줄-표.md` §2.3).
- *
- * 화면(**줄 표** — `src/UI/components/lineTable/`)은 두 표를 짝지어 split belt 후보마다 줄을 한 행씩 펼치고, 보는 사람이 고른 값(줄 수 · From-To · 걸친 머신 수)으로
- * 묶어 보인다([groupItems](./group.ts)). 화면은 데이터를 읽기만 한다.
+ * **고른 하나는 *계획한 양으로는* 받는 머신을 다 돌릴 수 있는 짓는 법이다**(사용자 2026-11-13) — 게임에서 다 돈다는 뜻이 아니다.
+ * 게임에서 양을 나누는 것은 인서터라, 계획한 범위 안에 나눈다는 보장이 없다. 받는 머신을 다 돌리는 것만 담는 것은 마지막 단계의 목표다 — `tempPlanDocs/줄-표/줄-표.md` §1.3.
  * 지금 돌아가는 배치 코드(`module/arith/cut.ts` 등)와는 따로다 — 그 코드를 읽지도 부르지도 않는다.
  */
 
@@ -43,77 +25,32 @@ export interface LinkSpec {
 }
 
 /**
- * 줄 k 와 k + 1 이 한쪽 기둥에서 어디서 나뉘나 — split belt 후보 목록의 칸이 아니다. 줄마다의 From · To 와 차례에서 되읽어([cutsOf](./query.ts))
- * 늘어놓기와 양의 부등식이 쓴다. 정의에는 따로 이름이 없다 — 줄 기록에서 읽는다(정의 3판 §0.2).
- * `boundary` — 머신 `i − 1` 과 `i` 사이(0 부터 센다). `inside` — 머신 `i` 안(두 줄에 걸친다). `small` 은 C3 이 그 머신의 작은 몫을 허락하는 줄이다 —
- * 그 머신을 하류 끝에 둔 줄만 작은 몫을 받을 수 있다(3판 C3 — 상류의 인서터가 먼저 집는다).
- *   `up`   — 위 줄만 그 머신을 하류 끝에 둔다(위 줄은 아래로 흐르거나 한 대 · 아래 줄은 아래로 흐른다) → 작은 몫은 위 줄
- *   `down` — 아래 줄만(위 줄은 위로 흐른다 · 아래 줄은 위로 흐르거나 한 대) → 작은 몫은 아래 줄
- *   `both` — 두 줄 다 그 머신을 하류 끝에 둔다 → 작은 몫이 어느 줄이어도 된다. 두 영역(위 줄이 작은 몫 · 아래 줄이 작은 몫)은 가운데에서 맞닿아
- *            합친 것이 부등식 하나다 — 작은 몫의 조건이 없는 것과 같다
- *   `none` — 그 머신이 줄 셋 이상과 주고받는다(나뉘는 곳 둘 이상이 한 머신 안) — 작은 몫이 정의되지 않는다(3판 §0.2 — 두 줄 가운데 적은 쪽 · 계획서 어긋난 곳 21)
- * 두 줄 다 그 머신을 상류 끝에 두는 차례(위 줄은 위로 · 아래 줄은 아래로)는 C3 이 허락하는 할당 표가 없어 split belt 후보가 아니다 — 옛 *충돌* 이 생기지 않는다.
- * 정확히 반은 두 줄 가운데 어느 쪽을 작은 몫으로 읽어도 된다(U9) — 그래서 `up` 의 영역도 `down` 의 영역도 반을 넣는다.
+ * 고른 하나를 The Arrangement 가 받는 옛 꼴 — The Belt Line 마다 두 끝의 머신 번호를 벨트가 들르는 차례대로. Result Table : The Chosen Split Belt Candidate Table 을
+ * Option Table : The Visit Sequence Table 과 이은 것이다([makeItemLink](./make/build.ts) 가 함께 낸다).
  */
-export type CutSide =
-  | { kind: "boundary"; i: number }
-  | { kind: "inside"; i: number; small: "up" | "down" | "both" | "none" };
-
-/** 줄 k 와 k + 1 이 나뉘는 곳 하나 — 부모 쪽과 자식 쪽에서 어디인가 */
-export interface Cut {
-  parent: CutSide;
-  child: CutSide;
-}
-
-/** 줄 한 끝에서 벨트가 머신들을 지나는 쪽 — 아래로(위의 머신부터) · 위로(아래의 머신부터) · 머신이 한 대뿐이면 —. From · To 의 차례에서 셈으로 나온다([flowOf](./query.ts)) */
-export type EndFlow = "아래로" | "위로" | "—";
-
-/** split belt 후보 하나 — split belt 후보 목록의 행. 칸은 (가) 줄을 짓는 데 꼭 필요한 정보뿐이고, 배열이 이 꼴 그대로 받는다 */
 export interface CandidateRow {
-  /** 줄 수 안에서 늘어놓은 차례(0 부터) — 이름 *줄 수 L - n* 의 n − 1. 늘어놓을 때 한 번 매기고 묶음이 바꾸지 않는다. 추가정보표 1 의 행과 짝짓는 열쇠 */
+  /** 번호(0 부터) — 표의 Field 가 아니다. 고른 하나는 0 */
   id: number;
   /** 줄 수 */
   lineCount: number;
-  /** 줄마다 From · To — 줄 1 부터(위에서부터) */
+  /** 줄마다 child · parent — 줄 1 부터(위에서부터) */
   lines: LineRow[];
 }
 
-/** 줄 하나의 짓는 정보 — 줄 기록 `{ From, To }` */
+/** 줄 하나의 짓는 정보 — 줄 기록 `{ child, parent }` */
 export interface LineRow {
   /** 1 부터 — 위에서부터 */
   line: number;
-  /** From(싣는 쪽 · 자식)의 머신 번호(1 부터 · 기둥의 위에서부터) — 벨트가 지나는 차례대로. 마지막이 그쪽의 하류 끝이다 */
-  from: number[];
-  /** To(받는 쪽 · 부모)의 머신 번호 — 벨트가 지나는 차례대로 */
-  to: number[];
-}
-
-/** split belt 후보 목록 — 품목 하나 · 줄 수 하나의 split belt 후보를 다 담는다(담는 한도에서 멈추면 알린다) */
-export interface CandidateList {
-  spec: LinkSpec;
-  lineCount: number;
-  /** split belt 후보 수 */
-  keptCount: number;
-  /** 담는 한도에서 멈췄나 — 멈췄으면 그 뒤의 것은 담지 않았다(조용히 자르지 않고 알린다) */
-  keptTruncated: boolean;
-  candidates: CandidateRow[];
-}
-
-/** 걸친 머신이 두 줄 가운데 어느 줄에 작은 몫을 주고받나 — 셈한 칸([smallsOf](./query.ts)). 줄 셋 이상과 주고받는 머신은 들지 않는다 */
-export interface SmallShare {
-  end: "child" | "parent";
-  machine: number;
-  /** 위 줄(작은 번호) */
-  upper: number;
-  /** 위 줄이 작은 몫일 수 있나 · 아래 줄이 작은 몫일 수 있나 — 둘 다면 양에 따라 갈린다 */
-  onUpper: boolean;
-  onLower: boolean;
+  /** child(싣는 쪽 · 자식)의 머신 번호(1 부터 · 기둥의 위에서부터) — 벨트가 지나는 차례대로. 마지막이 그쪽의 하류 끝이다 */
+  child: number[];
+  /** parent(받는 쪽 · 부모)의 머신 번호 — 벨트가 지나는 차례대로 */
+  parent: number[];
 }
 
 /** 양의 범위 — 닫힌 범위 [lo, hi] */
 export type Range = readonly [number, number];
 
-/** split belt 후보 하나의 양 — 줄마다 · 줄의 머신마다 닫힌 범위. 화면(축 · 줄 기록)이 쓰는 것이라 추가정보표 1 의 칸이 아니다 — 끝을 넣나 빼나 · 묶임은 추가정보표 1 이 말한다 */
+/** 고른 하나의 닫힌 범위 — The Belt Line 마다 · 머신마다. 화면(축 · 줄 기록)이 쓰는 것이라 표의 Field 가 아니다 — 끝을 넣나 빼나는 두 범위 표가 말한다([rangesOf](./make/amount.ts)) */
 export interface CandidateAmounts {
   /** 줄 번호(1 부터) → 줄의 양 */
   lines: Range[];
@@ -123,35 +60,50 @@ export interface CandidateAmounts {
   machines: Map<string, Range>;
 }
 
-/** 부등식 하나의 끝 — `lo (≤|<) 값 (≤|<) hi`. 끝을 넣나(`loIn` · `hiIn`) 빼나까지 바르다 */
+/** 범위 하나 — `lo (≤|<) 값 (≤|<) hi`. 끝을 넣나(`loIn` · `hiIn`) 빼나까지 바르다. 표의 행에서는 Field 넷이다(`Lower Bound` · `Upper Bound` · `Lower Included` · `Upper Included`) */
 export interface Bound { lo: number; hi: number; loIn: boolean; hiIn: boolean }
 
-/** 칸마다의 범위만으로는 모자란 곳 — 누적 칸 둘이 함께 움직여, 둘의 차(그 사이 줄들의 양)가 따로 묶인다 */
+/**
+ * The range of Amount Table 의 행 — 고른 The Split Belt Candidate 하나의 The Belt Line 하나. 그 The Belt Line 의 The Amount 가 될 수 있는 범위(배치 전 셈).
+ * 행을 가르는 것은 `line` — `id` 는 두지 않는다(2026-11-17 · 고른 하나에만 셈한다). 범위가 있어도 게임이 그 안에 나눈다는 보장은 없다(위 머리).
+ */
+export interface AmountRangeRow extends Bound {
+  /** The Belt Line 번호(1 부터) */
+  line: number;
+}
+
+/**
+ * The Cumulative Table 의 행 — The Split Belt Candidate 하나에서 이어진 The Belt Line 둘 이상(`first` 부터 `last` 까지 · first < last).
+ * 그 The Belt Line 들의 The Amount 를 더한 값이 될 수 있는 범위. 행을 가르는 것은 `first` · `last`.
+ * **행들 사이에 늘 성립하는 식** — 첫 The Belt Line 부터 마지막까지 더한 값은 늘 받는 합이고, 앞쪽(1 ~ k)과 뒤쪽(k + 1 ~ 마지막)을 더하면 늘 받는 합이다.
+ * 그래서 한쪽에서 다른 쪽이 나오지만 행은 다 둔다(2026-11-17 — 쿼리로 나오는 Field 만 두지 않고, 행 사이의 식은 정의에 적는다).
+ * `first` 가 1 인 행이 옛 Cumulative attribute(The Belt Line 1 부터 차례로 더한 The Amount)다 — The Belt Line 1 하나만이면 The range of Amount Table 의 행이
+ * 그것이라 여기 두지 않는다. 마지막 The Belt Line 까지 더한 것은 늘 받는 합 하나다.
+ * `first` 가 1 이 아닌 행은 옛 묶임이 담던 것이다 — 1 부터 더한 두 값의 범위만으로 셈한 차보다 좁을 수 있다([tiesOf](./query.ts)).
+ * The Belt Line 을 둘 이상 고르는 길마다 행이 하나씩 있다(The Belt Line 이 L 개면 L × (L − 1) ÷ 2).
+ */
+export interface CumulativeRow extends Bound {
+  /** 더하는 첫 The Belt Line(1 부터) */
+  first: number;
+  /** 더하는 마지막 The Belt Line(first < last) */
+  last: number;
+}
+
+/**
+ * 묶임 — 표의 attribute 가 아니라 두 표에서 셈으로 나와 화면이 쓴다([tiesOf](./query.ts)). The Belt Line 1 부터 더한 값 둘(줄 `from` 까지 · 줄 `to` 까지)이
+ * 함께 움직여, 둘의 차(줄 from + 1 ~ to 의 양의 합)가 두 값의 범위만으로 셈한 것보다 좁다. 차의 범위 자체는 표의 행이다 — 줄 하나면
+ * The range of Amount Table, 둘 이상이면 The Cumulative Table.
+ */
 export interface Tie {
   /** 줄 `from` 까지 · 줄 `to` 까지(1 부터 · from < to) — 차는 줄 from + 1 ~ to 의 양의 합 */
   from: number;
   to: number;
-  /** 차의 위 끝이 칸마다의 범위가 허락하는 것보다 좁다 */
+  /** 차의 위 끝이 두 값의 범위가 허락하는 것보다 좁다 */
   max: { v: number; in: boolean } | null;
-  /** 차의 아래 끝이 칸마다의 범위가 허락하는 것보다 좁다 */
+  /** 차의 아래 끝이 두 값의 범위가 허락하는 것보다 좁다 */
   min: { v: number; in: boolean } | null;
-  /** 칸마다는 맞지만 묶인 조건을 어기는 보기 — 줄 from 까지 a · 줄 to 까지 b */
+  /** 값마다는 맞지만 묶인 조건을 어기는 보기 — 줄 from 까지 a · 줄 to 까지 b */
   example: { a: number; b: number };
-}
-
-/**
- * 추가정보표 1 의 행 — split belt 후보 하나가 허락하는 줄의 양 전체를 칸마다의 부등식과 묶임으로 담는다(칸 (나)).
- * 끝없는 할당 표를 칸으로 적은 것이다. 범위가 비면 그 짓는 법은 계획한 양으로도 받는 머신을 다 못 돌려 split belt 후보가 아니다.
- * 범위가 있어도 게임이 그 안에 나눈다는 보장은 없다(위 머리).
- */
-export interface ExtraInfo1Row {
-  /** 짝인 split belt 후보 목록의 행 — `CandidateRow.id` */
-  id: number;
-  /** 줄 k 까지의 누적 양(k = 1 ~ 줄 수) — Cumulative 칸. 마지막 줄은 늘 받는 합 하나로 정해진다 */
-  cumulative: Bound[];
-  /** 줄 k 의 양(k = 1 ~ 줄 수) — 양 칸 */
-  lines: Bound[];
-  ties: Tie[];
 }
 
 // ── 값 표 ────────────────────────────────────────────────────────────────────
@@ -187,11 +139,9 @@ export interface ValueRow {
   moduleKey: string | null;
   /** 사람이 읽는 이름 — 모듈 안의 값이면 모듈을 빼고(`대수` · `한 대가 받는 양 — 철판`) */
   name: string;
-  /** 정해졌나 */
-  decided: boolean;
   /** 수로 쓰는 값 — 줄 표가 읽는 수가 이것이다. 수가 아닌 값(머신 수 정하는 법 · 레시피 · 머신 칸)이면 null */
   num: number | null;
-  /** 화면의 값(수 칸) — 아직이면 null. 이 행의 수는 `{ ref: id, key }`, 레시피처럼 수가 여럿이면 저마다의 ref(설명은 `parts`) */
+  /** 화면의 값(수 attribute) — 아직이면 null. 이 행의 수는 `{ ref: id, key }`, 레시피처럼 수가 여럿이면 저마다의 ref(설명은 `parts`) */
   text: Piece[] | null;
   /** 식 — 읽는 값의 수를 넣어. 위저드 · 게임 데이터에서 바로 온 값이면 null */
   formula: Piece[] | null;
@@ -200,15 +150,16 @@ export interface ValueRow {
   source: ValueSource;
   /** 이 값을 셈하려고 읽는 행 */
   reads: string[];
-  /** 이 값이 정해지는 위저드 단계 — 제 출처와 읽는 행 가운데 가장 늦은 것(아직이어도 정해질 단계) */
-  stage: ValueStage;
-  /** 아직일 때 — 무엇을 정하면 정해지나 */
+  /**
+   * 아직일 때 — 무엇을 정하면 정해지나. 정해졌으면 null — *정해졌나* 를 따로 두지 않는다(같은 사실이다 · 2026-11-17).
+   * 정해지는 위저드 단계도 두지 않는다 — 출처와 읽는 행에서 셈으로 나온다([stagesOf](./values.ts))
+   */
   waiting: string | null;
   /** 게임 데이터에 수량이 없어 셈할 수 없다 — 줄 표는 이 줄을 셈하지 않는다 */
   unknown: boolean;
   /** 줄 표에서 — 줄 표가 이 값을 어디에 쓰나. null 이면 줄 표가 바로 쓰지 않는다(화면이 이 값을 읽는 행을 적는다) */
   use: Piece[] | null;
-  /** 수 칸의 수 가운데 이 행 자신이 아닌 것의 설명 — 레시피의 제작 시간 · 재료 수량 · 산출 */
+  /** 수 attribute 의 수 가운데 이 행 자신이 아닌 것의 설명 — 레시피의 제작 시간 · 재료 수량 · 산출 */
   parts: NumberInfo[];
   /** 줄 표가 값 표의 수로 셈한 행이다([lineTableRows](./values.ts)) — 판정 안에서 쓰는 그 식이다 */
   derived: boolean;

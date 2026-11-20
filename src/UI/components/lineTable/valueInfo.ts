@@ -48,8 +48,8 @@ export function valueInfos(rows: readonly ValueRow[], name: (r: ValueRow) => str
     const readers = readersOf(rows, r.id, name);
     out.push({
       id: r.id,
-      name: `${name(r)} ${r.decided ? piecesText(r.text) : "— 아직"}`,
-      how: !r.decided
+      name: `${name(r)} ${r.waiting === null ? piecesText(r.text) : "— 아직"}`,
+      how: r.waiting !== null
         ? `아직 — ${r.waiting ?? "앞 값이 정해지면"}`
         : `${r.formula ? piecesText(r.formula) : sourceText(r)}${r.rule ? ` — ${r.rule}` : ""}`,
       use: r.use ? piecesText(r.use) : readers.length > 0 ? `줄 표가 바로 쓰지 않는다 — 이 값을 읽는 것: ${readers.join(" · ")}` : "줄 표가 쓰지 않는다",

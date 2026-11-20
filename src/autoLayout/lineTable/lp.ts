@@ -6,6 +6,7 @@
  * (정의 3판 §3.2 · `tempPlanDocs/split-belt-…-정리/끊는-길.cjs` 의 `lpMax` 를 옮겼다).
  *
  * 두 단계 단체법 · Bland 규칙 — 같은 꼭짓점을 맴돌지 않는다. 변수와 식이 수십 개라 이것으로 넉넉하다.
+ * 무엇을 모르는 수로 놓고 결과를 어떻게 읽나(같음을 뺀 부등식의 ε · 끝을 넣나)는 `docs/auto-layout/lineTable/선형-계획.md`.
  */
 export function lpMax(A: readonly number[][], b: readonly number[], c: readonly number[]): number {
   const m = b.length, n = c.length, E = 1e-9;

@@ -11,8 +11,10 @@ import { assignThroughputCounts, clusterLineRate, expandRecipeTree, perMachineIt
 import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { makeMachineParamsLookup } from "../../run/gamedata/picker";
 import { lineTableModulesOf } from "./modules";
-import { boundInfos, boundPiece, byStage, CONSTANTS, DERIVED, boundNumbers, piecesText, type SeedIds } from "../values";
-import { extraInfo1Of, listCandidates, minLineCount } from "../query";
+import { boundInfos, boundPiece, byStage, CONSTANTS, DERIVED, boundNumbers, piecesText, stagesOf, type SeedIds } from "../values";
+import { minLineCount } from "../query";
+import { allCandidates } from "../make/build";
+import { rangesOf } from "../make/amount";
 import type { NumberInfo, Piece, ValueRow } from "../types";
 import kitRaw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw";
 import u11Raw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/U11-줄셋.json?raw";
@@ -106,9 +108,10 @@ describe("U11 — 줄 표가 읽는 값은 값 표의 행에서 온다", () => {
   });
 
   it("정해지는 단계 — 읽는 값 가운데 가장 늦은 것 · 줄 표가 바로 읽는 행에 *줄 표에서*", () => {
-    expect([row("mode").stage, row("target").stage, row("0:recipe").stage]).toEqual([1, 1, 1]);
-    expect([row("0:machine").stage, row("0:out").stage, row("0:count").stage, row("0.0:count").stage]).toEqual([2, 2, 2, 2]);
-    expect(row("lineCap").stage).toBe(4);
+    const stage = stagesOf(link.rows);
+    expect(["mode", "target", "0:recipe"].map((id) => stage.get(id))).toEqual([1, 1, 1]);
+    expect(["0:machine", "0:out", "0:count", "0.0:count"].map((id) => stage.get(id))).toEqual([2, 2, 2, 2]);
+    expect(stage.get("lineCap")).toBe(4);
     expect(text(row("lineCap").use)).toContain("줄 상한 — 줄마다 양 ≤ 15");
     expect(text(row("0:total:u11-품목").use)).toContain("받는 합 — 줄 양의 합 · 마지막 줄의 Cumulative");
     expect(row("0:out").use).toBeNull();
@@ -123,23 +126,24 @@ describe("U11 — 줄 표가 읽는 값은 값 표의 행에서 온다", () => {
     expect(v(DERIVED.childCells)).toBe("자식 5 칸 · 한 칸 9");
     expect(row(DERIVED.minLines).num).toBe(minLineCount({ parentCount: 3, parentRate: 15, childCount: 5, childRate: 9, lineCap: 15 }));
     expect(row(DERIVED.minLines).num).toBe(3);
-    expect(row(DERIVED.minLines).stage).toBe(4);
+    expect(stagesOf(link.rows).get(DERIVED.minLines)).toBe(4);
     expect(text(row("0:count").use)).toContain("부모 머신 칸의 수");
     expect(row("0:out").use).toBeNull();
   });
 
-  it("부등식의 끝 수 — 받는 합 · 줄 상한 · 0 은 값 표의 행, 나머지는 그 수의 설명이 있다(줄 넷 — 줄 셋에는 split belt 후보가 없다)", () => {
+  it("부등식의 끝 수 — 받는 합 · 줄 상한 · 0 은 값 표의 행, 나머지는 그 수의 설명이 있다(The Belt Line 넷의 남는 경우 74 개 — 셋에는 없다)", () => {
     const spec = { parentCount: 3, parentRate: 15, childCount: 5, childRate: 9, lineCap: 15 };
     const ids: SeedIds = {
       parentCount: "0:count", parentRate: "0:take:u11-품목", parentTotal: "0:total:u11-품목",
       childCount: "0.0:count", childRate: "0.0:out", lineCap: "lineCap",
     };
-    const res = listCandidates(spec, 4);
+    const cands = allCandidates({ itemLink: "0.0", childModule: "0.0", parentModule: "0", spec }, 4);
+    expect(cands.length).toBe(74);
     const pieces: Piece[][] = [];
     const vs: number[] = [];
-    for (const cand of res.candidates) {
-      const bounds = extraInfo1Of(spec, cand);
-      for (const b of [...bounds.cumulative, ...bounds.lines]) { vs.push(b.lo, b.hi); pieces.push([boundPiece(spec, b.lo, ids), boundPiece(spec, b.hi, ids)]); }
+    for (const cand of cands) {
+      const r = rangesOf(spec, cand.lines)!;
+      for (const b of [...r.cumulative.filter((x) => x.first === 1), ...r.amount]) { vs.push(b.lo, b.hi); pieces.push([boundPiece(spec, b.lo, ids), boundPiece(spec, b.hi, ids)]); }
     }
     // 줄 1 까지 15 는 줄 상한의 행, 30 은 그 수의 설명(줄 2 개가 줄 상한까지)
     expect(pieces.flat()).toContainEqual({ ref: "lineCap", text: "15" });
@@ -158,7 +162,7 @@ describe("최소값 — 모든 모듈이 한 대이고, 1. 레시피에서 정�
     const link = lineTableModulesOf(u11Input({ countMode: "min" }), u11).tables[0].links[0];
     expect(link.values).toEqual({ parent: { count: 1, rate: 15 }, child: { count: 1, rate: 9 }, lineCap: 15 });
     const count = link.rows.find((x) => x.id === "0:count")!;
-    expect([count.num, count.stage, count.reads]).toEqual([1, 1, ["mode"]]);
+    expect([count.num, stagesOf(link.rows).get(count.id), count.reads]).toEqual([1, 1, ["mode"]]);
   });
 });
 
@@ -169,7 +173,7 @@ describe("머신을 안 골랐으면 — 대수와 한 대의 양은 아직이�
     expect(link.values).toEqual({ parent: null, child: null, lineCap: 15 });
     expect(r.modules.map((m) => m.machineCount)).toEqual([null, null]);
     const count = link.rows.find((x) => x.id === "0:count")!;
-    expect(count.decided).toBe(false);
+    expect(count.waiting).not.toBeNull();
     expect(count.waiting).toContain("2. 조립기계");
   });
   it("최소값 — 대수는 한 대로 정해졌고 한 대의 양만 아직", () => {

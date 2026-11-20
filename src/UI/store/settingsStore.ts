@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { DEFAULT_GROUPS, type GroupKey } from '../../autoLayout/lineTable/group';
 
 export type Theme = 'dark' | 'light';
 export type GridOverlay = 'none' | 'lines' | 'dots';
@@ -28,8 +27,6 @@ interface Settings {
   autoLayoutSidebarFullscreen: boolean;
   /** 칸 설명 목록(캔버스 왼쪽 아래)의 단추 — 보는 사람의 고름이라 링크로 연 탭에서도 저장한다 */
   cellNoteShow: CellNoteShow;
-  /** 줄 표의 묶는 값 — 고른 차례가 묶는 차례(줄 수 · From-To · 걸친 머신 수). 보는 사람의 고름이라 저장한다 */
-  lineTableGroups: GroupKey[];
 }
 
 interface SettingsState extends Settings {
@@ -45,7 +42,6 @@ interface SettingsState extends Settings {
   setAutoLayoutSidebarCollapsed: (v: boolean) => void;
   setAutoLayoutSidebarFullscreen: (v: boolean) => void;
   setCellNoteShow: (v: CellNoteShow) => void;
-  setLineTableGroups: (v: GroupKey[]) => void;
   resetToDefaults: () => void;
 }
 
@@ -62,7 +58,6 @@ const DEFAULT_SETTINGS: Settings = {
   autoLayoutSidebarCollapsed: false,
   autoLayoutSidebarFullscreen: false,
   cellNoteShow: 'all',
-  lineTableGroups: [...DEFAULT_GROUPS],
 };
 
 const MIN_SIDEBAR_WIDTH = 180;
@@ -94,7 +89,6 @@ export const useSettingsStore = create<SettingsState>()(
       setAutoLayoutSidebarCollapsed: (autoLayoutSidebarCollapsed) => set({ autoLayoutSidebarCollapsed }),
       setAutoLayoutSidebarFullscreen: (autoLayoutSidebarFullscreen) => set({ autoLayoutSidebarFullscreen }),
       setCellNoteShow: (cellNoteShow) => set({ cellNoteShow }),
-      setLineTableGroups: (lineTableGroups) => set({ lineTableGroups }),
       resetToDefaults: () => set(DEFAULT_SETTINGS),
     }),
     {

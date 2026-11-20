@@ -1,15 +1,15 @@
 /**
- * 다시 읽기 — 놓기 파일만 보고 줄마다 From · To 를 되읽는다(관측 전용 · 지어 낸 코드를 쓰지 않는다 — 계획서 Step 1 의 불변).
+ * 다시 읽기 — 놓기 파일만 보고 줄마다 child · parent 를 되읽는다(관측 전용 · 지어 낸 코드를 쓰지 않는다 — 계획서 Step 1 의 불변).
  *
  * 벨트는 놓인 방향으로 다음 칸에 넘긴다. 아무 벨트도 넘겨주지 않는 벨트가 줄의 시작이고, 넘겨받을 벨트가 없는 곳이 끝이다.
- * 인서터는 서쪽에서 집어 동쪽에 놓는다(`dir: "W"`). 머신에서 집어 벨트에 놓으면 그 벨트 칸의 줄에 싣는 머신(From), 벨트에서 집어 머신에 넣으면 받는 머신(To)이다.
+ * 인서터는 서쪽에서 집어 동쪽에 놓는다(`dir: "W"`). 머신에서 집어 벨트에 놓으면 그 벨트 칸의 줄에 싣는 머신(child), 벨트에서 집어 머신에 넣으면 받는 머신(To)이다.
  * 머신 번호는 쪽마다 위에서부터 센다 — 무한 상자에서 재료를 받는 머신이 자식, 무한 상자에 내는 머신이 부모다(레시피 이름으로 가른다).
  * 그래서 읽는 것은 *벨트가 머신들을 어느 차례로 지나나* 뿐이고, 짓는 쪽이 정한 행 · 열은 다시 쓰지 않는다.
  */
 import type { PlaceEntry } from "./emit";
 import { RECIPE } from "./emit";
 
-export interface ReadLine { from: number[]; to: number[] }
+export interface ReadLine { child: number[]; parent: number[] }
 export interface ReadBack {
   lines: ReadLine[];
   /** 한 줄이 다른 줄로 흘러들거나 갈라지는 곳 · 줄에 닿지 않는 인서터 — 없어야 한다 */
@@ -63,16 +63,16 @@ export function readBack(place: readonly PlaceEntry[]): ReadBack {
   const visited = new Set<string>();
   for (const b of belts.values()) {
     if (feeds.has(key(b.x, b.y))) continue;
-    const ln: ReadLine = { from: [], to: [] };
+    const ln: ReadLine = { child: [], parent: [] };
     const lanes = new Map<string, number[]>();
     for (let cur: PlaceEntry | undefined = b; cur; cur = next(cur)) {
       const k = key(cur.x, cur.y);
       if (visited.has(k)) { problems.push(`(${k}) 칸을 두 줄이 지난다`); break; }
       visited.add(k);
       const f = loads.get(k), t = unloads.get(k);
-      if (f !== undefined && ln.from[ln.from.length - 1] !== f) ln.from.push(f);
+      if (f !== undefined && ln.child[ln.child.length - 1] !== f) ln.child.push(f);
       if (f !== undefined) { const l = laneAt.get(k)!; lanes.set(l, [...(lanes.get(l) ?? []), f]); }
-      if (t !== undefined && ln.to[ln.to.length - 1] !== t) ln.to.push(t);
+      if (t !== undefined && ln.parent[ln.parent.length - 1] !== t) ln.parent.push(t);
     }
     if (lanes.size > 1 || lanes.has("모름")) {
       problems.push(`싣는 팔이 한 레인에 놓지 않는다 — ${[...lanes].map(([l, ms]) => `${l}: 자식 ${ms.join(" · ")}`).join(" / ")}`);
@@ -80,6 +80,6 @@ export function readBack(place: readonly PlaceEntry[]): ReadBack {
     lines.push(ln);
   }
   if (visited.size !== belts.size) problems.push(`어느 줄에도 들지 않는 벨트 ${belts.size - visited.size} 칸 — 고리가 있다`);
-  lines.sort((p, q) => (p.from[0] ?? 0) - (q.from[0] ?? 0) || (p.to[0] ?? 0) - (q.to[0] ?? 0));
+  lines.sort((p, q) => (p.child[0] ?? 0) - (q.child[0] ?? 0) || (p.parent[0] ?? 0) - (q.parent[0] ?? 0));
   return { lines, problems };
 }

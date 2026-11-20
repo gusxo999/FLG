@@ -17,6 +17,9 @@ tags: [moc]
 > 🔧 **[변수명 사전 (Debug Flags)](변수명사전.md)** — **디버그 플래그와 진단 출력**의 정리.
 > "새 경로가 왜 안 켜졌지?" 를 화면이 아니라 **콘솔 로그로** 알아내는 법이 여기 있습니다.
 > 용어 사전과 나눈 이유: 저건 사람이 대화할 때 쓰는 말, 이건 켜고 끄거나 콘솔에서 읽는 것.
+>
+> 🧮 **[The Belt Line Table 의 용어 사전](auto-layout/lineTable/lineTable-용어사전.md)** — split belt · 줄 표 · 도달 가능 영역 배열(흐름 2)의 말. 용어 사전은 지금 주제 둘이다 — 이것과 위의 용어 사전(그 밖).
+> 정의한 말은 영어에 The 를 붙여 쓴다. 옛 말(줄 · 걸친 머신 · 작은 몫 …) → 지금 말 대응표가 그 안에 있다.
 
 ---
 
@@ -69,6 +72,14 @@ docs/
 | [known-limits](auto-layout/common/known-limits.md) | 알려진 약점·한계 12건 + 우선순위(P1~P3) |
 | [priority-ordering](auto-layout/common/priority-ordering.md) | 배치·라우팅 순서 결정점 등록부 |
 | [tech-tree-resolution](auto-layout/common/tech-tree-resolution.md) | 선택한 머신/레시피의 필요 기술 closure 산출 (배치 이전 단계) |
+
+#### `lineTable/` — 줄 표 (흐름 2 — 배치 실행 밖)
+
+| 문서 | 주제 |
+|------|------|
+| [lineTable-용어사전](auto-layout/lineTable/lineTable-용어사전.md) | **흐름 2 의 말** — The Belt Line · Visit Sequence · The State · The Table 의 종류 셋 · The Small Share Rule 1 · 2 · 3 |
+| [The-State](auto-layout/lineTable/The-State.md) | **The State 를 처음부터** — 아무것도 켜지 않은 The State(하나)에서 시작해 The Rule 을 하나씩 더한다 · The Rule 마다 다섯 물음(문장 · 기억하는 값 · 판정이 같은 근거 · 버린 차이 · 보기) · 조각을 나란히 놓는 합치기 · 세지 못하는 The Small Share Rule 3 |
+| [선형-계획](auto-layout/lineTable/선형-계획.md) | **The Amount 를 어떻게 셈하나** — 처음 보는 사람용 *먼저 쉽게* 를 앞에 둠 · 모르는 수(머신마다 The Belt Line 마다) · The Rule 이 1 차식이 된다 · 같음을 뺀 부등식(ε) · 끝을 넣나 · `lpMax` · 지금 코드의 수직선 꼴과 그 결함 · 경우마다 돌리지 않는 까닭 |
 
 #### `module/` — 모듈 안쪽 (형제를 모른다)
 
