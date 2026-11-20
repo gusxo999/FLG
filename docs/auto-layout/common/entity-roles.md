@@ -48,7 +48,7 @@ placer 입력으로도 받지 않는다.
 - **inserter** (1×1): direction 이 "픽업 → 드랍" 을 가리키며, 자기 양옆 1칸씩 두 셀에 닿아 운반.
 - 변형: `long-handed-inserter` (2칸 사거리), `fast-inserter`, `bulk-inserter` (한 번에 여러 개).
 - **[[용어사전#loader (로더)|loader]] / loader-1x1**: 머신/체스트의 한 면에 붙으면 인서터 없이 자동 적재/배출. 인서터 + 짧은 벨트의 융합.
-- throughput 은 `rotation_speed × stack_size` 로 결정. 인서터 처리량 모델은 [arith/inserter.ts](../../../src/autoLayout/shared/arith/inserter.ts) 참조 — 사용자 override 우선.
+- throughput 은 `묶음 × 60 ÷ (2 × ⌊0.5 ÷ rotation_speed⌋)` — 반 바퀴의 틱 수를 정수로 내린 것의 두 배가 한 번 오가는 틱이다. 게임에서 잰 값에 맞춘 식이고(2026-11-19 · 인서터 운반량 측정기 [inserterMeter.ts](../../../src/blueprint/inserterMeter.ts)), 잰 값과 까닭은 [arith/inserter.ts](../../../src/autoLayout/shared/arith/inserter.ts) 머리말 — 사용자 override 우선. *(옛 식 `60 × rotation_speed × stack_size` 은 넷 가운데 셋이 틀렸다.)*
 
 ---
 

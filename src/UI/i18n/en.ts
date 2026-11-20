@@ -42,6 +42,16 @@ export const en: Translations = {
     showHint: 'How much of the cell notes to draw on the canvas — text · numbers only · hidden. The cell of an open note is always drawn',
   },
 
+  inserterMeter: {
+    button: 'Meter',
+    tooltip: 'Copy a meter for this inserter as a blueprint string — paste it into an editor map and circuits count items per second',
+    unavailable: 'Inserters missing from the game (custom, or no rotation speed) cannot be measured',
+    copied: 'Meter copied — paste it into the game (editor) and after about {seconds}s read R ÷ 100 on the result combinator (rightmost of the four) as items per second',
+    copyFailed: 'Meter copy failed. Check browser permissions.',
+    label: 'Inserter throughput meter — {name}',
+    description: 'Paste in editor mode. Output R of the result combinator (rightmost of the four) ÷ 100 = items per second. I = items moved · T = ticks elapsed · M = I × 6000. To measure again, remove and paste again.',
+  },
+
   layoutLink: {
     copy: 'Copy Link',
     copyTooltip: 'Copy the current layout as a link — the layout and the prototypes it uses go into the address',

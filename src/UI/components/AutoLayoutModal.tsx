@@ -11,7 +11,10 @@ import AutoLayoutDebugTab from './AutoLayoutDebugTab';
 import {
   inserterThroughput,
   defaultInserterThroughput,
+  inserterCycleTicks,
 } from '../../autoLayout/shared/arith/inserter';
+import { inserterMeterString } from '../../blueprint/inserterMeter';
+import { useToastStore } from '../store/toastStore';
 import {
   useWizardStore,
   WIZARD_STEPS,
@@ -1095,6 +1098,10 @@ function CheckboxStep({
  *
  * 두 입력 모두 비워 두면 stack=1 의 기본 추정 처리량이 placeholder 로 표시되고
  * 알고리즘에서도 그 값을 사용한다.
+ *
+ * 처리량은 게임에서 잰 식(`autoLayout/shared/arith/inserter.ts`)이라 게임에서 사용자가 고를 수 있는
+ * 것은 묶음뿐이다(사용자 2026-11-19). 직접 입력은 남긴다 — 식이 안 맞는 판(모드 인서터 등)을
+ * 줄 끝의 *측정기*(`blueprint/inserterMeter.ts` — 게임에 붙여 넣는 블루프린트)로 재서 넣는 길이다.
  */
 interface InserterThroughputOverridesProps {
   inserters: Entity[];
@@ -1107,7 +1114,28 @@ function InserterThroughputOverrides({
   overrides,
   setOverrides,
 }: InserterThroughputOverridesProps) {
+  const t = useT();
   if (inserters.length === 0) return null;
+
+  // 측정기 — 이 인서터를 재는 블루프린트 문자열을 클립보드로. 앱에 적은 묶음은 손 크기 제한으로 실린다.
+  const copyMeter = async (ins: Entity, stackSize: number | undefined) => {
+    const toast = useToastStore.getState();
+    const name = ins.localised_name || ins.name;
+    const str = inserterMeterString({
+      inserter: ins,
+      stackSize,
+      label: t('inserterMeter.label', { name }),
+      description: t('inserterMeter.description'),
+    });
+    // 1% 안까지 기다릴 시간 = 한 번 오가는 틱 × 100 (inserterMeter.ts 머리말)
+    const seconds = Math.ceil((inserterCycleTicks(ins) * 100) / 60);
+    try {
+      await navigator.clipboard.writeText(str);
+      toast.show(t('inserterMeter.copied', { seconds }), 'success', 8000);
+    } catch {
+      toast.show(t('inserterMeter.copyFailed'), 'error');
+    }
+  };
 
   const update = (name: string, patch: InserterOverrideEntry) => {
     const cur = overrides[name] ?? {};
@@ -1127,55 +1155,69 @@ function InserterThroughputOverrides({
         투입기 처리량 보정 (선택)
       </h4>
       <p className="text-[10px] text-gray-500 mb-2 leading-relaxed">
-        묶음 갯수만 입력하면 처리량은 자동 계산됩니다. 처리량을 직접 입력하면 묶음 갯수는 무시됩니다.
-        둘 다 비우면 기본 추정값(괄호 안)이 사용됩니다.
+        묶음(한 번에 집는 개수 — 그 세이브의 연구가 정한다)만 입력하면 처리량은 게임에서 잰 식
+        (묶음 × 60 ÷ 한 번 오가는 틱)으로 계산됩니다. 처리량을 직접 입력하면 묶음은 무시됩니다.
+        둘 다 비우면 묶음 1 의 값(괄호 안)이 사용됩니다. 측정기는 그 인서터를 재는 블루프린트를
+        복사합니다 — 식이 안 맞는 인서터는 게임에서 재서 처리량 칸에 넣습니다.
       </p>
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         {inserters.map((ins) => {
           const ov = overrides[ins.name] ?? {};
           const hasThroughput = ov.throughput !== undefined && ov.throughput > 0;
           const def = defaultInserterThroughput(ins);
           const eff = inserterThroughput(ins, ov);
+          const measurable = !ins.custom && inserterCycleTicks(ins) > 0;
           return (
-            <div
-              key={ins.name}
-              className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 text-xs"
-            >
-              <span className="truncate text-gray-200">{ins.localised_name || ins.name}</span>
-              <label className="flex items-center gap-1 text-gray-400">
-                <span className="text-[10px]">묶음</span>
-                <input
-                  type="number"
-                  min={1}
-                  step={1}
-                  disabled={hasThroughput}
-                  value={ov.stackSize ?? ''}
-                  placeholder="1"
-                  onChange={(e) => {
-                    const v = e.target.value === '' ? undefined : Math.max(1, Number(e.target.value));
-                    update(ins.name, { stackSize: v });
-                  }}
-                  className="w-14 bg-gray-800 border border-gray-700 rounded px-1 py-0.5 text-right disabled:opacity-30"
-                />
-              </label>
-              <label className="flex items-center gap-1 text-gray-400">
-                <span className="text-[10px]">/s</span>
-                <input
-                  type="number"
-                  min={0}
-                  step={0.1}
-                  value={ov.throughput ?? ''}
-                  placeholder={def > 0 ? def.toFixed(2) : '—'}
-                  onChange={(e) => {
-                    const v = e.target.value === '' ? undefined : Math.max(0, Number(e.target.value));
-                    update(ins.name, { throughput: v });
-                  }}
-                  className="w-16 bg-gray-800 border border-gray-700 rounded px-1 py-0.5 text-right"
-                />
-              </label>
-              <span className="text-[10px] text-gray-500 w-20 text-right">
-                = {eff > 0 ? `${eff.toFixed(2)} /s` : '—'}
-              </span>
+            // 두 줄 — 위: 이름 · 측정기 단추, 아래: 묶음 · 처리량 · 쓰이는 값. 한 줄에 다섯을 두면 좁은 위저드에서 이름이 사라진다.
+            <div key={ins.name} className="text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-gray-200">{ins.localised_name || ins.name}</span>
+                <button
+                  type="button"
+                  disabled={!measurable}
+                  title={measurable ? t('inserterMeter.tooltip') : t('inserterMeter.unavailable')}
+                  onClick={() => void copyMeter(ins, ov.stackSize)}
+                  className="shrink-0 whitespace-nowrap text-[10px] px-1.5 py-0.5 rounded border border-gray-700 text-gray-300 hover:bg-gray-800 disabled:opacity-30 disabled:hover:bg-transparent"
+                >
+                  {t('inserterMeter.button')}
+                </button>
+              </div>
+              <div className="mt-0.5 flex items-center gap-2">
+                <label className="flex items-center gap-1 text-gray-400 whitespace-nowrap">
+                  <span className="text-[10px]">묶음</span>
+                  <input
+                    type="number"
+                    min={1}
+                    step={1}
+                    disabled={hasThroughput}
+                    value={ov.stackSize ?? ''}
+                    placeholder="1"
+                    onChange={(e) => {
+                      const v = e.target.value === '' ? undefined : Math.max(1, Number(e.target.value));
+                      update(ins.name, { stackSize: v });
+                    }}
+                    className="w-14 bg-gray-800 border border-gray-700 rounded px-1 py-0.5 text-right disabled:opacity-30"
+                  />
+                </label>
+                <label className="flex items-center gap-1 text-gray-400 whitespace-nowrap">
+                  <span className="text-[10px]">/s</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={0.1}
+                    value={ov.throughput ?? ''}
+                    placeholder={def > 0 ? def.toFixed(2) : '—'}
+                    onChange={(e) => {
+                      const v = e.target.value === '' ? undefined : Math.max(0, Number(e.target.value));
+                      update(ins.name, { throughput: v });
+                    }}
+                    className="w-16 bg-gray-800 border border-gray-700 rounded px-1 py-0.5 text-right"
+                  />
+                </label>
+                <span className="ml-auto text-[10px] text-gray-500 whitespace-nowrap">
+                  = {eff > 0 ? `${eff.toFixed(2)} /s` : '—'}
+                </span>
+              </div>
             </div>
           );
         })}

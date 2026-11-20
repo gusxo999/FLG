@@ -50,8 +50,14 @@ export interface InfinityPipeSettings {
 export interface ArithmeticCondition {
   first_signal?: SignalID;
   second_signal?: SignalID;
+  /** 1.x 꼴(가져오기 보존용). 2.0 은 `first_constant` · `second_constant` 다. */
   constant?: number;
+  /** 2.0 — `first_signal` 이 없을 때 첫 값. */
+  first_constant?: number;
   second_constant?: number;
+  /** 2.0 — 어느 망(빨강 · 초록)에서 읽나. 없으면 둘 다. */
+  first_signal_networks?: { red?: boolean; green?: boolean };
+  second_signal_networks?: { red?: boolean; green?: boolean };
   operation: '+' | '-' | '*' | '/' | '%' | '^' | '<<' | '>>' | 'AND' | 'OR' | 'XOR';
   output_signal?: SignalID;
 }
@@ -75,6 +81,8 @@ export interface ControlBehavior {
   input_signal?: SignalID;
   circuit_mode?: number;
   circuit_read_hand_contents?: boolean;
+  /** 2.0 인서터 — 손 내용을 읽는 방식. 없으면 펄스(집는 순간 한 틱). 숫자 값은 문서에 없어 적지 않는다. */
+  circuit_hand_read_mode?: number;
   circuit_open_gate?: boolean;
   circuit_enable_disable?: boolean;
   logistic_condition?: DeciderCondition;
@@ -190,11 +198,21 @@ export interface BlueprintIcon {
   signal: SignalID;
 }
 
+/**
+ * 2.0 회로 전선 하나 — (보내는 엔티티 번호, 보내는 쪽 연결점, 받는 엔티티 번호, 받는 쪽 연결점).
+ * 블루프린트 **맨 위**의 `wires` 에 있다(엔티티 안이 아니다 — 로컬 API 문서와 다르다).
+ * 연결점 번호는 게임에서 확인했다(2026-11-19 · 인서터 운반량 측정기): 조합기가 아닌 엔티티는
+ * 빨강 1 · 초록 2, 조합기는 입력 빨강 1 · 입력 초록 2 · 출력 빨강 3 · 출력 초록 4. 구리선은 5.
+ */
+export type BlueprintWire = [number, number, number, number];
+
 export interface Blueprint {
   item: 'blueprint';
   label?: string;
   label_color?: BlueprintColor;
   entities?: BlueprintEntity[];
+  /** 2.0 회로 · 구리 전선 — {@link BlueprintWire} */
+  wires?: BlueprintWire[];
   tiles?: BlueprintTile[];
   icons?: BlueprintIcon[];
   schedules?: unknown[];

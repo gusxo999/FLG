@@ -1,46 +1,59 @@
 import type { Entity } from '../../../types/gameData';
 
 /**
- * 투입기 처리량 모델 — items/sec.
+ * 투입기 처리량 모델 — items/sec. **게임에서 잰 값에 맞춘 식이다**(2026-11-19).
  *
- *   throughput = K × rotation_speed × stack_size,  **K = 60**
+ *   반 바퀴의 틱 수     = ⌊0.5 ÷ rotation_speed⌋          (아래 정수로 내린다 · 적어도 1틱)
+ *   한 번 오가는 틱 수  = 2 × 반 바퀴의 틱 수
+ *   throughput          = 묶음 × 60 ÷ 한 번 오가는 틱 수
  *
- * ## K 가 60인 이유 — 임의의 보정값이 아니라 틱 수다
+ * `inserter_rotation_speed` 는 **틱당 회전수**(turns/tick)다. 한 번 나르려면 집으러 갔다가
+ * 놓으러 오는 반 바퀴 둘이 들고, 게임은 초당 60틱이다. 반 바퀴의 틱 수를 정수로 내리는 것은
+ * 잰 값이 그렇게 나왔기 때문이다 — 게임 안에서 왜 그렇게 셈하는지는 모른다.
  *
- * `inserter_rotation_speed` 는 **틱당 회전수**(turns/tick)다. 인서터 한 번 스윙 = 180°
- * = **0.5턴** → `0.5 / rotation_speed` 틱. 한 번 나르려면 **왕복**(집으러 갔다 놓으러
- * 온다) = 2스윙 = `1 / rotation_speed` 틱. 게임은 **초당 60틱**이므로:
+ * ## 잰 값 — 인서터 운반량 측정기(`src/blueprint/inserterMeter.ts`)
  *
- *   초당 왕복 횟수 = 60 × rotation_speed  →  items/s = 60 × rotation_speed × stack
+ * 2.0.77 · 에디터 모드 · 무한 상자에서 무한 상자로 · 묶음은 그 세이브의 연구가 준 크기.
+ * 측정기의 결과는 100 분의 1 개/초다(사용자가 2026-11-19 에 읽었다).
  *
- * 바닐라 검산(왼쪽=이 식, 오른쪽=게임 실측값):
- *   inserter             0.014 → 0.84   (실제 ≈ 0.83)
- *   long-handed-inserter 0.02  → 1.2    (실제 ≈ 1.2)
- *   fast-inserter        0.04  → 2.4    (실제 ≈ 2.31)
- *   bulk-inserter        0.04  → 2.4 × stack 12 = 28.8  (실제 ≈ 27.7)
+ *   인서터       회전 속도   묶음   잰 결과    이 식                  옛 식(60 × 회전 속도 × 묶음)
+ *   inserter      0.014      3     ≈ 257     2.571/s (70틱)         2.52
+ *   long-handed   0.02       3     ≈ 361     3.600/s (50틱)         3.60
+ *   fast          0.04       3     ≈ 750     7.500/s (24틱)         7.20
+ *   bulk          0.04      12     ≈ 3000    30.00/s (24틱)         28.8
  *
- * 조금씩 높게 나오는 건 팔을 뻗고 접는 시간(`extension_speed`)을 안 세기 때문이다.
- * 그건 **의도적으로 안 센다** — 픽업/드랍 좌표에 따라 달라져 프로토타입만으론 못 정한다.
- * 정확값이 필요하면 사용자가 override 한다.
+ * 회전 속도는 게임 데이터 `data/base/prototypes/entity/entities.lua` 의 값이고, 게임 안 설명창은
+ * 이것을 도/초로 보인다(× 360 × 60 — 0.014 → 302°/s · 0.02 → 432°/s · 0.04 → 864°/s — 사용자가 설명창에서 확인). 결과는 들어온 집기를
+ * 지난 틱으로 나눈 것이라 읽는 순간에 따라 한 손 분량만큼 흔들린다(긴팔의 361 은 360 근처).
+ * 옛 식은 연속인 회전 속도를 그대로 써서 넷 가운데 셋이 틀렸다. 위키 *Inserters* 도 *"한 바퀴의
+ * 틱 수를 아래 짝수로 내린다"* 고 적는데 이 식과 같은 말이다 — 다만 위키 표의 긴팔 48틱은 그
+ * 규칙과도, 잰 값(50틱)과도 맞지 않는다.
  *
- * > **2026-07-16 정정.** 예전 K 는 `8/(0.04×12) ≈ 16.67` 이었다 — "bulk-inserter 가 12스택으로
- * > 초당 8개" 라는 앵커 하나에서 나온 값인데, **그 앵커가 틀렸다**(실제 ≈ 27.7). 그래서 모든
- * > 인서터가 3~3.5배 느리게 나왔고, 팔 수를 세는 식([armsFor](../gamedata/spec.ts))이
- * > 팔을 몇 배로 요구해 **어떤 머신으로도 kr-glass 를 못 짓는** 상태였다(실측: 가장 느린
- * > stone-furnace 조차 팔 3개 > 면 2행). 지금 K 는 앵커가 아니라 **틱 정의에서 유도**되므로,
- * > 모드 인서터가 어떤 rotation_speed 를 갖든 같은 식으로 답한다.
+ * ## 세지 않는 것
+ *
+ * - 팔을 뻗고 접는 시간(`extension_speed`) — 상자에서 상자로 잰 값에 이미 들어 있다. 집는 칸과
+ *   놓는 칸은 프로토타입이 정하므로 상자든 머신이든 같다.
+ * - 벨트에서 물건을 쫓아 집는 시간 — 앱의 운반량은 인서터가 낼 수 있는 상한 하나다.
+ * - 품질. 그리고 반 바퀴가 1틱보다 짧은 인서터는 없다고 둔다(잰 적 없다 — 모드 값이 0 이 되지 않게).
  *
  * 사용자 입력 우선순위 (높을수록 우선):
  *   1) overrideThroughput  — 사용자가 items/s 값을 직접 입력. stackSize 는 무시.
- *   2) overrideStackSize   — 사용자가 stack 갯수만 조정. 처리량은 위 식으로 자동 계산.
- *   3) entity.inserter_rotation_speed × stackSize=1 — 기본 추정.
+ *   2) overrideStackSize   — 사용자가 묶음(한 번에 집는 개수)만 조정. 처리량은 위 식으로 셈한다.
+ *   3) 묶음 1 — 기본 추정.
+ * 게임에서 사용자가 고를 수 있는 것은 묶음(연구 · 손 크기 제한)뿐이다(사용자 2026-11-19). 직접
+ * 입력은 남긴다 — 모드 인서터처럼 식이 안 맞는 판을 측정기로 잰 값으로 넣는 길이다.
  *
  * UI 측에서 두 입력 필드 중 하나만 활성화되도록 강제 (둘 다 채우면 throughput 우선).
  */
 
-/** 초당 틱 수. 왕복 1회 = `1/rotation_speed` 틱이므로 초당 왕복 = 60 × rotation_speed. */
-const K = 60;
+/** 초당 틱 수. */
+const TICKS_PER_SECOND = 60;
 const DEFAULT_STACK = 1;
+/**
+ * 반 바퀴가 정수 틱으로 딱 떨어지는 회전 속도(긴팔 0.02 → 25틱)가 소수 표현 때문에 하나 아래로
+ * 내려가지 않게 더하는 몫. 잰 긴팔 50틱이 이 경우다.
+ */
+const EPS = 1e-9;
 
 /**
  * 한 투입기에 대한 사용자 override.
@@ -56,6 +69,16 @@ export interface InserterOverride {
 }
 
 /**
+ * 한 번 집으러 갔다가 놓으러 오는 데 드는 틱 수 — `2 × ⌊0.5 ÷ rotation_speed⌋`(적어도 2).
+ * 회전 속도가 없거나 0 이하면 0 (= 처리 불가).
+ */
+export function inserterCycleTicks(entity: Entity | undefined): number {
+  const rot = entity?.inserter_rotation_speed;
+  if (!rot || rot <= 0) return 0;
+  return 2 * Math.max(1, Math.floor(0.5 / rot + EPS));
+}
+
+/**
  * 한 투입기의 effective items/sec.
  * entity 의 inserter_rotation_speed 가 없으면 0 반환 (= 처리 불가).
  */
@@ -66,9 +89,10 @@ export function inserterThroughput(
   if (override?.throughput !== undefined && override.throughput > 0) {
     return override.throughput;
   }
-  if (!entity || !entity.inserter_rotation_speed) return 0;
+  const ticks = inserterCycleTicks(entity);
+  if (ticks === 0) return 0;
   const stack = override?.stackSize ?? DEFAULT_STACK;
-  return K * entity.inserter_rotation_speed * Math.max(1, stack);
+  return (Math.max(1, stack) * TICKS_PER_SECOND) / ticks;
 }
 
 /**
@@ -76,8 +100,7 @@ export function inserterThroughput(
  * stackSize 1 가정.
  */
 export function defaultInserterThroughput(entity: Entity | undefined): number {
-  if (!entity || !entity.inserter_rotation_speed) return 0;
-  return K * entity.inserter_rotation_speed * DEFAULT_STACK;
+  return inserterThroughput(entity, { stackSize: DEFAULT_STACK });
 }
 
 /**
@@ -90,4 +113,3 @@ export function inserterReach(entity: Entity | undefined): number {
   if (!p) return 1;
   return Math.max(1, Math.round(Math.max(Math.abs(p.x), Math.abs(p.y))));
 }
-

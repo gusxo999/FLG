@@ -4,7 +4,7 @@ tags: [blueprint]
 
 # Blueprint 메타데이터 커버리지 — 현황 + 확장 계획
 
-**상태:** 추적 문서 (구현 진행 중). 현재 export는 최소 4필드(`entity_number`, `name`, `position`, `direction`)만 채우며, `recipe`만 추가로 바인딩 가능. 게임 내에서 발생할 수 있는 모든 entity 메타데이터를 점진적으로 커버하는 게 목표.
+**상태:** 추적 문서 (구현 진행 중). 현재 export는 최소 4필드(`entity_number`, `name`, `position`, `direction`)만 채우며, `recipe`만 추가로 바인딩 가능. 회로(전선 · 산술 조합기 · 인서터 손 내용 읽기)는 그리드가 아니라 인서터 운반량 측정기 하나가 내보낸다(2026-11-19 · 3 단계). 게임 내에서 발생할 수 있는 모든 entity 메타데이터를 점진적으로 커버하는 게 목표.
 
 **목표:** "게임에서 어떤 엔티티 상태를 만들어 blueprint로 잡든, 우리 앱에서 import → 시각/편집 → export 가 의미 손실 없이 동작" — **단, 각 단계는 실제 게임에서 round-trip 테스트 후 머지**한다 (스펙만 보고 추측한 코드는 깨지기 쉬움).
 
@@ -26,7 +26,7 @@ tags: [blueprint]
 | `tags` | Tags | | ❌ | 사용자 정의 메타데이터 (드물게 사용) |
 | `mirror` | boolean | | ❌ | 좌우 거울 (e.g. 일부 비대칭 엔티티) |
 | `burner_fuel_inventory` | BlueprintInventoryWithFilters | | ❌ | 화로/보일러 연료 슬롯 |
-| `wires` | BlueprintWire[] | | ❌ | **회로/구리 와이어 연결 (BIG)** |
+| `wires` | BlueprintWire[] | | 측정기만 | **회로/구리 와이어 연결 (BIG)**. 문자열에서는 엔티티 칸이 아니라 **블루프린트 맨 위**에 있다(아래 3 단계) |
 
 또한 `BlueprintEntity` 외부의 entity-별 control_behavior 필드들은 별도 concept으로 정의됨 — 이 부분이 가장 복잡함.
 
@@ -108,9 +108,22 @@ tags: [blueprint]
 `wires: BlueprintWire[]` — 회로 / 구리 와이어 연결.
 
 ```ts
-[entity_number_a, source_terminal, entity_number_b, target_terminal]
-// terminal 정의 매크로: defines.wire_connector_id.* (1=red, 2=green, 5=copper, ...)
+blueprint.wires = [[entity_number_a, connector_a, entity_number_b, connector_b], ...]
 ```
+
+> **게임에서 확인한 형식(2026-11-19 · 인서터 운반량 측정기 — [inserterMeter.ts](../../src/blueprint/inserterMeter.ts)).**
+> 앱이 처음으로 전선과 회로 설정이 든 블루프린트를 내보냈고, 사용자가 2.0.77 에디터에 붙여 넣어 돌았다.
+>
+> - 전선은 **블루프린트 맨 위의 `wires`** 다. 로컬 API 문서의 `BlueprintEntity.wires`(엔티티 칸)와 다르다 —
+>   게임 데이터 `factoriopedia-simulations.lua` 안의 블루프린트도 맨 위에 둔다.
+> - 연결점 번호: 조합기가 아닌 엔티티 빨강 1 · 초록 2, 조합기 입력 빨강 1 · 입력 초록 2 · 출력 빨강 3 · 출력 초록 4,
+>   구리선 5. 문서의 `defines.wire_connector_id` 에는 이름만 있고 숫자가 없다. 한 조합기의 출력과 입력을 잇는 고리도 된다.
+> - 인서터 `control_behavior.circuit_read_hand_contents: true` — 읽는 방식은 적지 않으면 펄스(문서의 기본값).
+> - 산술 조합기 `control_behavior.arithmetic_conditions` 의 `first_signal` · `second_constant` · `second_signal` ·
+>   `operation` · `output_signal` 은 문서 이름 그대로 들어간다. 가상 신호는 `{ "type": "virtual", "name": "signal-each" }`.
+> - **문서와 문자열이 다른 자리가 하나 더 있다** — 선택 조합기는 문서가 `control_behavior` 를 설정 묶음 그 자체로
+>   적지만, 게임 데이터의 문자열은 `control_behavior.selector_conditions` 안에 담는다(측정기는 안 쓴다 — 쓸 때 확인).
+> - 가져오기(`Toolbar.handleImportString`)는 아직 전선과 회로 설정을 버린다 — 그리드 칸에 담을 자리가 없다.
 
 - 그리드에 와이어 UI 추가 (전선 끌어 연결)
 - 데이터 모델에 wire 그래프 자료구조 (entity_id → connections)
@@ -161,11 +174,11 @@ tags: [blueprint]
 | 2 | items (modules) | ✅ | ✅ | ❌ |
 | 2 | items (fuel) | ❌ | ❌ | ❌ |
 | 2 | burner_fuel_inventory | ❌ | ❌ | ❌ |
-| 3 | wires (circuit) | ❌ | ❌ | ❌ |
+| 3 | wires (circuit) | 측정기만 | — | 내보내기 ✅ · 가져오기 ❌ |
 | 3 | wires (copper) | ❌ | ❌ | ❌ |
 | 4a | ConstantCombinator | ❌ | ❌ | ❌ |
-| 4a | Arithmetic/Decider Combinator | ❌ | ❌ | ❌ |
-| 4a | Inserter circuit | ❌ | ❌ | ❌ |
+| 4a | Arithmetic/Decider Combinator | 산술 — 측정기만 | — | 산술 내보내기 ✅ · 가져오기 ❌ |
+| 4a | Inserter circuit | 손 내용 읽기 — 측정기만 | — | 내보내기 ✅ · 가져오기 ❌ |
 | 4a | TrainStop | ❌ | ❌ | ❌ |
 | 4b | Lamp / Pump / PowerSwitch | ❌ | ❌ | ❌ |
 | 4b | Belt enable/disable | ❌ | ❌ | ❌ |
