@@ -39,7 +39,7 @@ const data = cases.map((c) => {
   if (!r.ok) {
     return {
       key: c.key, title: c.title, story: c.story, name, spec: c.spec, lineCount: c.L, candidates: list.candidates.length, ok: false, reason: r.reason,
-      lines: cand.lines.map((l) => ({ line: l.line, from: l.from, to: l.to, fromText: orderText(l.from), toText: orderText(l.to), amount: amountsOf(c.spec, cand).lines[l.line - 1] })),
+      lines: cand.lines.map((l) => ({ line: l.line, from: l.child, to: l.parent, fromText: orderText(l.child), toText: orderText(l.parent), amount: amountsOf(c.spec, cand).lines[l.line - 1] })),
     };
   }
   const file = { ...r.file, prototypes: "../../split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json" };
@@ -58,7 +58,7 @@ const data = cases.map((c) => {
   });
   return {
     key: c.key, title: c.title, story: c.story, name, spec: c.spec, lineCount: c.L, candidates: list.candidates.length, ok: true,
-    lines: cand.lines.map((l, i) => ({ line: l.line, from: l.from, to: l.to, fromText: orderText(l.from), toText: orderText(l.to), amount: amounts.lines[i] })),
+    lines: cand.lines.map((l, i) => ({ line: l.line, from: l.child, to: l.parent, fromText: orderText(l.child), toText: orderText(l.parent), amount: amounts.lines[i] })),
     record: lineRecord(cand.lines, amounts),
     built: { width: r.built.width, height: r.built.height, columns: r.built.columns, machines: r.built.machines, arms: r.built.arms, belts: r.built.belts, lines: r.built.lines },
     readBack: { same: r.same, lines: r.read.lines, problems: r.read.problems },

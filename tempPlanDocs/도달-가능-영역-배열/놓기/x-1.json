@@ -294,6 +294,42 @@
    "dir": "E"
   },
   {
+   "x": 6,
+   "y": 6,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 6,
+   "y": 7,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 6,
+   "y": 8,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 6,
+   "y": 9,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 6,
+   "y": 10,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 6,
+   "y": 11,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
    "x": 11,
    "y": 1,
    "name": "belt",
@@ -325,42 +361,6 @@
   },
   {
    "x": 11,
-   "y": 6,
-   "name": "belt",
-   "dir": "E"
-  },
-  {
-   "x": 6,
-   "y": 11,
-   "name": "belt",
-   "dir": "N"
-  },
-  {
-   "x": 6,
-   "y": 10,
-   "name": "belt",
-   "dir": "N"
-  },
-  {
-   "x": 6,
-   "y": 9,
-   "name": "belt",
-   "dir": "N"
-  },
-  {
-   "x": 6,
-   "y": 8,
-   "name": "belt",
-   "dir": "N"
-  },
-  {
-   "x": 6,
-   "y": 7,
-   "name": "belt",
-   "dir": "N"
-  },
-  {
-   "x": 6,
    "y": 6,
    "name": "belt",
    "dir": "E"

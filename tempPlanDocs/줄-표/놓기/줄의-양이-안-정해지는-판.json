@@ -1,0 +1,573 @@
+{
+ "title": "줄의 양이 계획으로 하나로 정해지지 않는 판 — 자식 2 와 부모 2 가 세 줄에 함께 걸친다(기본값 · 줄 셋)",
+ "prototypes": "../../split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json",
+ "recipes": [
+  {
+   "id": 411,
+   "name": "e-자식",
+   "localised_name": "e-자식",
+   "category": "test",
+   "energy_required": 1,
+   "enabled": true,
+   "ingredients": [
+    {
+     "name": "plate",
+     "amount": 1,
+     "type": "item"
+    }
+   ],
+   "products": [
+    {
+     "name": "e-품목",
+     "amount": 12,
+     "type": "item"
+    }
+   ]
+  },
+  {
+   "id": 412,
+   "name": "e-부모",
+   "localised_name": "e-부모",
+   "category": "test",
+   "energy_required": 1,
+   "enabled": true,
+   "ingredients": [
+    {
+     "name": "e-품목",
+     "amount": 12,
+     "type": "item"
+    }
+   ],
+   "products": [
+    {
+     "name": "e-완",
+     "amount": 1,
+     "type": "item"
+    }
+   ]
+  }
+ ],
+ "inserterOverrides": {
+  "inserter": {
+   "throughput": 100
+  }
+ },
+ "place": [
+  {
+   "x": 10,
+   "y": 0,
+   "name": "plant",
+   "recipe": "e-자식"
+  },
+  {
+   "x": 9,
+   "y": 1,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 13,
+   "y": 1,
+   "name": "inserter",
+   "dir": "E"
+  },
+  {
+   "x": 14,
+   "y": 1,
+   "name": "infinity-chest",
+   "supply": [
+    "plate"
+   ]
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "name": "plant",
+   "recipe": "e-자식"
+  },
+  {
+   "x": 3,
+   "y": 4,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 2,
+   "y": 4,
+   "name": "infinity-chest",
+   "supply": [
+    "plate"
+   ]
+  },
+  {
+   "x": 7,
+   "y": 3,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 7,
+   "y": 4,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 7,
+   "y": 5,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 4,
+   "y": 6,
+   "name": "plant",
+   "recipe": "e-자식"
+  },
+  {
+   "x": 3,
+   "y": 7,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 2,
+   "y": 7,
+   "name": "infinity-chest",
+   "supply": [
+    "plate"
+   ]
+  },
+  {
+   "x": 7,
+   "y": 7,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 20,
+   "y": 0,
+   "name": "plant",
+   "recipe": "e-부모"
+  },
+  {
+   "x": 23,
+   "y": 1,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 24,
+   "y": 1,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 19,
+   "y": 1,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 20,
+   "y": 3,
+   "name": "plant",
+   "recipe": "e-부모"
+  },
+  {
+   "x": 23,
+   "y": 4,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 24,
+   "y": 4,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 19,
+   "y": 3,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 19,
+   "y": 4,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 19,
+   "y": 5,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 20,
+   "y": 6,
+   "name": "plant",
+   "recipe": "e-부모"
+  },
+  {
+   "x": 23,
+   "y": 7,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 24,
+   "y": 7,
+   "name": "infinity-chest",
+   "sink": true
+  },
+  {
+   "x": 19,
+   "y": 7,
+   "name": "inserter",
+   "dir": "W"
+  },
+  {
+   "x": 8,
+   "y": 1,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 8,
+   "y": 2,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 8,
+   "y": 3,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 9,
+   "y": 3,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 10,
+   "y": 3,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 11,
+   "y": 3,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 12,
+   "y": 3,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 13,
+   "y": 3,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 14,
+   "y": 3,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 15,
+   "y": 3,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 16,
+   "y": 3,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 16,
+   "y": 2,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 16,
+   "y": 1,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 17,
+   "y": 1,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 18,
+   "y": 1,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 18,
+   "y": 2,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 18,
+   "y": 3,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 7,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 8,
+   "y": 6,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 8,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 9,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 10,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 11,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 12,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 13,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 14,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 15,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 16,
+   "y": 5,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 16,
+   "y": 6,
+   "name": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 16,
+   "y": 7,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 17,
+   "y": 7,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 18,
+   "y": 7,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 18,
+   "y": 6,
+   "name": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 18,
+   "y": 5,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 8,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 9,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 10,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 11,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 12,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 13,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 14,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 15,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 16,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 17,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 18,
+   "y": 4,
+   "name": "belt",
+   "dir": "E"
+  }
+ ],
+ "labels": [
+  {
+   "x": 8,
+   "y": 1,
+   "text": "줄 1 — child: 자식 1 → 자식 2 · parent: 부모 1 → 부모 2. 자식 1 이 빈 벨트에 12 를 싣고, 줄 끝의 자식 2 가 a 를 더 싣는다. 줄 1 = 12 + a"
+  },
+  {
+   "x": 18,
+   "y": 1,
+   "text": "부모 1 은 줄 1 에서만 받으니 12 를 다 받는다. 줄 끝의 부모 2 가 남은 a 를 받는다"
+  },
+  {
+   "x": 8,
+   "y": 7,
+   "text": "줄 2 — child: 자식 3 → 자식 2 · parent: 부모 3 → 부모 2. 줄 1 과 같은 꼴로 줄 2 = 12 + b, 부모 2 가 b 를 받는다"
+  },
+  {
+   "x": 8,
+   "y": 4,
+   "text": "줄 3 — child: 자식 2 · parent: 부모 2. 자식 2 의 나머지 c = 12 − a − b 를 싣고 부모 2 가 다 받는다"
+  },
+  {
+   "x": 7,
+   "y": 4,
+   "text": "머신마다의 식 — 자식 2: a + b + c = 12 · 부모 2: a + b + c = 12. 두 식이 같은 식이라 a · b 를 정하는 식이 없다. 그래서 a 를 1 늘리고 c 를 1 줄여도(자식 2 가 줄 1 에 1 더 · 줄 3 에 1 덜 싣고, 부모 2 가 줄 1 에서 1 더 · 줄 3 에서 1 덜 받아도) 여섯 머신이 주고받는 합은 모두 그대로고, 줄 1 과 줄 3 의 양만 바뀐다"
+  },
+  {
+   "x": 12,
+   "y": 3,
+   "text": "줄 상한이 정하는 것은 범위뿐 — 줄 1 = 12 + a ≤ 15 라 a ≤ 3, 같은 까닭으로 b ≤ 3, 그래서 c ≥ 6. range of Amount: 줄 1 · 2 는 12 초과 ~ 15, 줄 3 은 6 ~ 12 미만"
+  },
+  {
+   "x": 12,
+   "y": 4,
+   "text": "게임에서는 놓인 자리가 하나를 고른다 — 자식 2 와 부모 2 가 줄 1 · 2 의 끝에 서서, 자식 2 는 남은 자리만큼(3) 싣고 부모 2 는 남은 물건만큼(3) 받는다. 그래서 a = 3 · b = 3 · c = 6, 줄 1 · 2 = 15 · 줄 3 = 6 — range of Amount 의 한 끝이다. 가동률 검사 세 셈(지금 검사 · 양 · 낱개) 모두 여섯 대 100%"
+  },
+  {
+   "x": 9,
+   "y": 1,
+   "text": "자식 1 을 벨트 오른쪽에 둔 까닭 — 줄 하나는 레인 하나다(줄 상한 15). 아래로 흐르는 벨트에 왼쪽에서 실으면 먼 레인(동쪽)에, 동쪽으로 꺾이는 칸에 뒤에서 실으면 오른 레인(남쪽)에 놓인다. 자식 1 이 왼쪽에 있으면 자식 1 의 12 와 자식 2 의 몫이 서로 다른 레인에 올라 줄 1 이 레인 둘을 쓴다"
+  },
+  {
+   "x": 11,
+   "y": 1,
+   "text": "자식 1 · 12/s"
+  },
+  {
+   "x": 5,
+   "y": 4,
+   "text": "자식 2 · 12/s"
+  },
+  {
+   "x": 5,
+   "y": 7,
+   "text": "자식 3 · 12/s"
+  },
+  {
+   "x": 21,
+   "y": 1,
+   "text": "부모 1 · 12/s"
+  },
+  {
+   "x": 21,
+   "y": 4,
+   "text": "부모 2 · 12/s"
+  },
+  {
+   "x": 21,
+   "y": 7,
+   "text": "부모 3 · 12/s"
+  }
+ ]
+}
