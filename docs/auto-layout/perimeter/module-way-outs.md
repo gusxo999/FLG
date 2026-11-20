@@ -141,8 +141,6 @@ planner 가 미리 하나로 못박아 자유도를 없애면 안 된다. 느슨
 
 불변식 테스트: [`run/reservationEmittable.test.ts`](../../../src/autoLayout/run/reservationEmittable.test.ts)
 — "예약(hint) 재생만으로 모든 상자가 방출된다" + "배정된 출구의 진출 방향은 항상 wayOuts 안".
-[`module/build.wayOuts.test.ts`](../../../src/autoLayout/module/build.wayOuts.test.ts) — 독립
-재계산 일치 + "자기 face 방향은 항상 나갈 수 있다".
 
 advanced-circuit 동형 트리, count 1~8 실측:
 

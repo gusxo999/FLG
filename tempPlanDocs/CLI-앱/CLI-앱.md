@@ -35,7 +35,7 @@ tags: [tooling, 계획]
 
 | 사실 | 근거 |
 |---|---|
-| 게임데이터 → 배치 실행 → 그리드 → 가동률이 node 에서 돈다 | `src/autoLayout/run/splitBelt.test.ts` · `src/analysis/flow/pipeline.test.ts` — vitest 의 node 환경(`vitest.config.ts`). 브라우저 없음 |
+| 게임데이터 → 배치 실행 → 그리드 → 가동률이 node 에서 돈다 | `src/analysis/flow/pipeline.test.ts` — vitest 의 node 환경(`vitest.config.ts`). 브라우저 없음 |
 | 배치 실행은 게임데이터를 스토어에서 **한 번** 읽는다 | `layered.ts` 82행 `gameDataLookupOf(useGameDataStore.getState())`. 그 뒤로는 넘겨받은 값만 쓴다. Zustand 스토어는 node 에서도 만들어진다 |
 | 결과를 그리드 좌표로 넘기는 일은 순수 함수다 | `autoLayout/shared/frames.unifyLeaf` |
 | 가동률은 순수 함수다 | `analysis/flow/build.analyzeLayout(grid, ctx)` — 2026-10-16 `tempPlanDocs/형태-표기/검사.ts` 가 브라우저 없이 돌렸다 |

@@ -496,7 +496,7 @@ function sidesFor(a: CrossingFrame, b: CrossingFrame): Set<"W" | "E" | "X"> {
  * 이 판정의 한 경우다. 출발 행 = 도착 행인 납품은 가로선이 두 벽에 다 붙어 그 행을 지나는 모든 세로선과 완전 교차다.
  *
  * > **같은 답이라는 확인(2026-09-30).** 실제 도형(`routeShape` · `conflicts`)으로 *"어떤 트랙 쌍으로도 겹친다"* 를 작은 판에서
- * > 전수로 재면 이 판정과 어긋남이 0 이고, 셋이 얽혀야만 막히는 경우도 0 이다 — `geometry.test.ts` 가 그 대조를 든다.
+ * > 전수로 재면 이 판정과 어긋남이 0 이고, 셋이 얽혀야만 막히는 경우도 0 이다.
  */
 export function fullCrossing(a: RouteEnds, b: RouteEnds, ctx: Pick<GeometryContext, "yMin" | "yMax">): boolean {
   const fa = frameOf(a, ctx);

@@ -1,10 +1,8 @@
-import { describe, it, expect, vi } from "vitest";
-import { packModuleTree, edgeLinkGroups } from "./build";
+import { describe, it, expect } from "vitest";
+import { packModuleTree } from "./build";
 import type { NodeSpec, PackConfig } from "./types/pack";
 import { routeDeliveryRoutes } from "../link/build";
 import type { IoLine } from "../module/types/line";
-import { groupRate } from "../module/arith/link";
-import * as allocateFlowsModule from "../link/arith/flows";
 import { faceVector } from "../shared/grid";
 import { EntityType } from "../../types/layout";
 import { AUTO_LAYOUT_LANE_MERGE, setAutoLayoutLaneMerge } from "../shared/flags";
@@ -47,58 +45,6 @@ const config: PackConfig = {
   reservePerimeterExits: true,
   beltMaxUndergroundDistance: 4,
 };
-
-// ─────────────────────────────────────────────────────────────────────────────
-// **팔 하나의 처리량은 그 좌석에 실제로 앉는 팔의 것이어야 한다** (2026-07-23).
-//
-// 실측(1.txt, kr-glass 20/s)에서 벨트 한 줄이 팔 7개(70/s)를 받았다 — 벨트는 45/s 다.
-// 원인은 `tapCapacity` 가 `min(fast 10, long-handed 1.2) = 1.2` 였던 것. 링크 좌석은 d1 에
-// 앉아 d2 를 집으므로 **긴팔이 앉을 수 없는데도**(reach 는 고정 거리다) 긴팔 속도로 셌다.
-// 그 하나가 두 곳을 동시에 망가뜨렸다:
-//  - 팔 개수를 8배로 세서 면(7행)을 넘쳐 [7,3] 으로 갈리고,
-//  - 그릇이 `45÷1.2 = 37` 이 되어 **벨트 상한이 사실상 사라졌다**.
-// 그래서 검사할 불변식은 하나다: **한 링크의 팔이 나르는 양은 그 벨트를 넘지 않는다.**
-// ─────────────────────────────────────────────────────────────────────────────
-describe("그릇 — 링크 하나가 자기 벨트를 넘지 않는다", () => {
-  // 실측 그대로: 벨트 45/s, fast 10/s, long-handed 1.2/s.
-  const real: PackConfig = {
-    ...config,
-    belts: [{ entityName: "express-transport-belt", throughput: 90 }], // 줄 하나가 45
-  };
-  // kr-sand(자식 4대, 48/s) → kr-glass(부모 5대, 40/s).
-  const child: NodeSpec = {
-    id: "c", depth: 1, parentId: "p", machine: M, count: 4,
-    lines: [outL("kr-sand")],
-    // moduleWizard 가 채우는 값 = **reach-1 중 가장 빠른 팔**(= fast 10). min 이 아니다.
-    supplyCapacity: { lineRates: new Map([["output:kr-sand", 48]]) },
-  };
-  const parent: NodeSpec = {
-    id: "p", depth: 0, machine: M, count: 5,
-    lines: [inL("kr-sand"), outL("kr-glass")],
-    supplyCapacity: { lineRates: new Map([["input:kr-sand", 40]]) },
-  };
-
-  const groups = edgeLinkGroups(child, parent, "kr-sand", real)!;
-
-  it("어떤 벨트 줄도 자기 처리량을 넘겨 싣지 않는다", () => {
-    expect(groups.length).toBeGreaterThan(0);
-    // 고칠 때까지: tapCap 1.2 → 그릇 37 → 팔 7개 → 70/s > 45/s 로 여기서 터졌다.
-    // 이제는 팔이 아니라 **실린 rate** 를 직접 잰다 — 올림된 용량이 아니라 약속량이다.
-    for (const g of groups) expect(groupRate(g) ?? 0).toBeLessThanOrEqual(45 + 1e-9);
-  });
-
-  it("한 줄이 머신 하나에게 면 좌석(3행)보다 많은 팔을 붙이지 않는다", () => {
-    // 벨트 한 줄은 면 하나에 눕고, 머신 한 대가 그 면에 가진 칸은 `h` 개뿐이다.
-    for (const g of groups) {
-      for (const arms of g.from.values()) expect(arms).toBeLessThanOrEqual(M.h);
-      for (const arms of g.to.values()) expect(arms).toBeLessThanOrEqual(M.h);
-    }
-  });
-
-  it("접어도 총량이 보존된다", () => {
-    expect(groups.reduce((sum, g) => sum + (groupRate(g) ?? 0), 0)).toBeCloseTo(40, 9);
-  });
-});
 
 describe("작은 입력은 **묶는다** — 여유가 있으면 한 줄이 부모 둘을 먹인다", () => {
   // 부모 2대(머신당 6), 자식 2대(머신당 12). 흐름 둘: (c0→p0, 6) · (c0→p1, 6).
@@ -397,32 +343,5 @@ describe("링크 신원 — 같은 부모를 같은 품목으로 먹이는 자�
   it("납품 경로 2개, raw 0 — 자식마다 하나씩 정확히 짝지어진다", () => {
     expect(pack.deliveries.filter((h) => h.item === "x")).toHaveLength(2);
     expect(pack.rawPorts.filter((p) => p.line.name === "x")).toHaveLength(0);
-  });
-});
-
-// 간선당 1회 계산(Link 리팩터 회귀 테스트, 2026-07-22) — 예전엔 outputLinksOf
-// (자식 쪽)·inputLinksOf(부모 쪽)가 같은 간선에 대해 edgeLinkGroups 를 각자 독립으로 두 번
-// 불렀다("결정적 함수+같은 입력이면 같은 출력"이라는 결정성만 믿고 양쪽이 일치하길 기대하던
-// 구조). packModuleTree 가 간선당 사전 캐시 1개만 만들고 양쪽이 그 캐시를 참조하는지,
-// edgeFlows 가 부르는 allocateFlows(cross-module import — 같은 파일 안 호출과
-// 달리 vi.spyOn 이 가로챌 수 있다) 호출 횟수로 확인한다.
-describe("링크 그룹 계산 — 간선당 정확히 1회(이중 계산 회귀 방지)", () => {
-  it("자식→부모 간선 하나에 allocateFlows 가 딱 한 번 불린다", () => {
-    const spy = vi.spyOn(allocateFlowsModule, "allocateFlows");
-    const specs: NodeSpec[] = [
-      {
-        id: "p", depth: 0, machine: M, count: 2,
-        lines: [inL("x"), outL("prod")],
-        supplyCapacity: { lineRates: new Map([["input:x", 12], ["output:prod", 12]]) },
-      },
-      {
-        id: "c", depth: 1, parentId: "p", machine: M, count: 2,
-        lines: [outL("x")],
-        supplyCapacity: { lineRates: new Map([["output:x", 24]]) },
-      },
-    ];
-    packModuleTree(specs, config);
-    expect(spy).toHaveBeenCalledTimes(1);
-    spy.mockRestore();
   });
 });

@@ -9,8 +9,7 @@ aliases: [유체지하횡단, fluid-underground-crossing]
 > **관련:** [[channel-geometry-reservation]] · [[pipe-semantics]]
 
 > **상태(2026-10-01): 채널 장부 안에서 구현.** 계획 두점-라우팅 Step 2. 설계(§2)에서 **덜 한 것**과 **더 한 것**이
-> 있다 — §7. 검증 = `channel/ledger/geometry.test.ts` *"누가 땅속으로 가나"* 6개 · `link/ledger.test.ts` 4개 ·
-> `run/fluidDeliveryReservation.test.ts` *"지하파이프를 고르면"* 3개.
+> 있다 — §7. 검증 = `run/fluidDeliveryReservation.test.ts` *"지하파이프를 고르면"* 3개.
 > 실측 32 픽스처 × 5 플래그에는 유체가 낀 완전 교차가 **한 건도 없어** 배치가 안 바뀌었다. 합성 트리(`packModuleTree` 216)에서는
 > 14 번 돌았고, 장부부터 방출까지(지하파이프 한 쌍)를 `run/fluidDeliveryReservation.test.ts` 가 고정한다.
 >

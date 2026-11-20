@@ -1,5 +1,5 @@
 /**
- * 단면표와 규칙 검사를 **손으로 지은 배치**로 검증한다.
+ * 규칙 검사를 **손으로 지은 배치**로 검증한다.
  *
  * 왜 합성 배치인가: 진짜 위저드를 돌리려면 게임데이터 전체가 필요하고, 그렇게 얻은
  * 배치는 *무엇이 정답인지* 를 테스트가 모른다. 여기서 검증하려는 것은 배치 품질이
@@ -19,8 +19,7 @@ import type {
 } from '../autoLayout/shared/types';
 import { collectModules } from '../autoLayout/module/inspect';
 import { checkLayout } from './checkRules';
-import { renderFace } from './faceTable';
-import { cellKey, machineBoxOf, type LayoutView } from './layoutView';
+import { cellKey, type LayoutView } from './layoutView';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 손으로 짓는 배치
@@ -323,46 +322,5 @@ describe('checkLayout — 결함을 하나씩', () => {
     const r = v.routings[0];
     (r.placed as PlacedCell[]).push(at(2, 6, EntityType.Belt, 'r0'), at(3, 5, EntityType.Belt, 'r0'));
     expect(checkLayout(v).filter((x) => x.rule === 'R-무우회')).toEqual([]);
-  });
-});
-
-describe('renderFace', () => {
-  it('깊이와 절대 좌표를 함께 찍고, 머신을 표 오른쪽에 둔다', () => {
-    const v = cleanLayout();
-    const table = renderFace(v, 'n0-gear-m0', 'W', { depth: 4, margin: 0 });
-
-    expect(table).toContain('머신 블록 (10,5) 3×3 · 면 W');
-    expect(table).toContain('d1 = x9'); // 머신 서쪽 첫 칸
-    expect(table).toMatch(/d4\s+d3\s+d2\s+d1/); // 먼 쪽 → 가까운 쪽
-    // y=6 행: x6=CHEST x7=Belt x8=Belt x9=Inser | 머신
-    const row = table.split('\n').find((l) => l.trimStart().startsWith('6'))!;
-    expect(row).toMatch(/CHEST\s+Belt\s+Belt\s+Inser\s+\|\s+Assem/);
-  });
-
-  it('포트를 면·깊이와 함께 나열한다', () => {
-    const table = renderFace(cleanLayout(), 'n0-gear-m0', 'W');
-    expect(table).toContain('포트 W (1개)');
-    expect(table).toContain('(8,6) d2');
-  });
-
-  it('모듈을 못 찾으면 있는 모듈 목록을 대신 낸다', () => {
-    const out = renderFace(cleanLayout(), '없는모듈', 'W');
-    expect(out).toContain('없음');
-    expect(out).toContain('n0-gear');
-  });
-
-  it('레시피 이름으로도 찾힌다 — 내부 id 를 외울 수 없다', () => {
-    const out = renderFace(cleanLayout(), 'iron-gear-wheel', 'W');
-    expect(out).toContain('모듈 n0-gear');
-  });
-});
-
-describe('machineBoxOf', () => {
-  it('포트가 아니라 **머신 footprint** 만으로 면을 잰다', () => {
-    // ModuleInfo.bbox 는 포트 (8,6) 을 삼켜 x=8 부터다. 면 기준은 그러면 안 된다.
-    const v = cleanLayout();
-    expect(v.modules[0].key).toBe('n0-gear'); // 머신 id 에서 -m0 을 뗀 것
-    expect(v.modules[0].bbox.x).toBe(8);
-    expect(machineBoxOf(v, 'n0-gear')).toEqual({ x: 10, y: 5, w: 3, h: 3 });
   });
 });

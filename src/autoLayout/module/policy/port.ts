@@ -179,8 +179,7 @@ export interface ModulePortPlan {
  * 받은 값은 안 바꾼다. 그래서 `generateModule` 을 같은 입력으로 몇 번 불러도 같은 답이다.
  *
  * **링크가 있는데 굳힌 좌석이 없으면 거절한다.** 링크의 자리는 양끝이 함께 정하는 것이라 모듈 혼자 정할
- * 길이 없다 — 예전의 그 길(모듈 축)은 제품이 안 타서 지웠다(2026-09-24). 시험은 `link/testSeat` 이 제품 경로로
- * 앉혀 준다.
+ * 길이 없다 — 예전의 그 길(모듈 축)은 제품이 안 타서 지웠다(2026-09-24).
  */
 export function moduleFacesOf(input: ModulePortPlannerInput, count: number): ModuleFaces {
   const seated = input.seatedFaces;

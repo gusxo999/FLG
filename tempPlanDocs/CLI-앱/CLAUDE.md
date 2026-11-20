@@ -53,7 +53,7 @@
 | `src/autoLayout/run/build/layered.ts` 82행 | 배치 실행이 게임데이터를 읽는 유일한 자리(스토어 한 번) |
 | `src/UI/components/AutoLayoutContainerPanel.tsx` `handleApplyCandidate` | 결과가 그리드에 올라가는 길(`unifyLeaf` → `setAppliedLayout` → `applyPlacedCells`) |
 | `src/UI/components/Toolbar.tsx` `handleExport` · `handleImportString` · `handleGameDataFile` | 블루프린트 ↔ 칸 · 게임데이터 읽기가 컴포넌트 안에 있다 |
-| `src/autoLayout/run/splitBelt.test.ts` | 게임데이터 → 실행 → 그리드 → 가동률이 node 에서 이미 도는 증거 |
+| `src/analysis/flow/pipeline.test.ts` | 게임데이터 → 실행 → 그리드 → 가동률이 node 에서 이미 도는 증거 |
 
 ## 하지 않는 것
 

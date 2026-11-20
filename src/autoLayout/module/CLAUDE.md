@@ -80,7 +80,7 @@ arith/cut.ts      셈                벨트 줄을 어디서 끊나 — 위에�
 좌석 단계가 끝나면 창구를 닫아 **굳힌 값**(`SeatedFaces`)으로 `ModuleInput.seatedFaces` 에 싣는다.
 `generateModule` 은 그 값에서 자기 장부를 **복사해** 열고(`policy/port.moduleFacesOf`) 나머지 줄을 앉힌다 —
 받은 값을 안 바꾸므로 같은 입력이면 같은 답이다. **링크가 있는데 굳힌 좌석이 없으면 거절한다**(모듈 혼자 링크를
-앉히는 길은 없다). 모듈 하나짜리 시험은 `link/testSeat.seatedAlone` 이 제품 경로로 앉혀 준다.
+앉히는 길은 없다).
 
 ## 이 폴더는 셀을 만들지 않는다
 

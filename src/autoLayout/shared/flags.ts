@@ -76,7 +76,7 @@ export function setAutoLayoutLinkLadder(v: boolean): void {
  *
  * ```
  * 합쳐진 줄의 받는 쪽   받는 모듈에서 그 줄의 벨트가 인서터 행을 다 잇지 못한다 — 집을 칸이 빈 인서터가 남는다
- *                      (2026-10-06 `tree/build.laneMerge.test` 의 판: 꺼짐 0 · 켜짐 2). 배치는 성공으로 나온다 —
+ *                      (2026-10-06 의 판: 꺼짐 0 · 켜짐 2). 배치는 성공으로 나온다 —
  *                      찾는 자리는 `flg.report()` 가동률 줄의 `끊김` · `flg.flow.breaks()` 다
  * 짝의 끝              짝은 같은 끝으로 나가야 한 행에서 만난다(`link/policy/seat`). 두 줄을 쓰는 머신을 그 줄들
  *                      모두에서 맨 끝에 세우려면(용어사전 §split belt 할당량 문제 — 구현 전) 두 줄이 서로 다른

@@ -48,7 +48,7 @@ kr-glass 입력이 W depth3/긴팔로 spill → 상자가 W면 anchor 에 생성
    > 줄을 머신마다 쪼개므로 가로 벨트가 한 대만 먹여도 아무 문제가 없다 — 그래서 그 경로는
    > **W/E 가 다 차면 gap 으로 넘어간다**(링크가 원래 하던 `spillLinkFacesToGap` 을 그대로 탄다).
    > 탭은 여전히 W/E 뿐이고, 여기 §2의 `nsExposure`(count=1 완화)도 탭 경로 그대로다.
-   > → [[machine-link]] · `module/build.test.ts` "W/E 가 다 차면 위/아래로 넘어가고…"
+   > → [[machine-link]]
 5. **⑥A 변 판정 = `meta.side` 단일 출처.** N/S 깊이의 chest 는 트렁크가 깊이를 따라
    수평으로 자라 **코너 어깨**(x·y 둘 다 bbox 밖)에 앉을 수 있어, 기하 추측(X변 우선)이
    W/E 로 오분류 → self-N 직진 대신 채널 우회로 배정되는 낭비/실패. planner 슬롯을
@@ -105,4 +105,4 @@ jog 0). skip 3→2(합성 골든 기준), 후보 penalty 22→20.
      겹침 0·회귀 0. 실측(advanced-circuit 동형, count 1~8): 상자 7개 전부 재배치, skip 0.
   - **남은 trade-off:** copper-cable 의 예약된 채널 트랙은 auto 폴백이 다른 변으로 나가면
     **쓰이지 않고 폭만 낭비**된다. planner 가 뚫린 face 를 먼저 고르는 근본 치료는 좌표 후
-    점유를 봐야 가능 — 후속 과제. 회귀 테스트: [perimeter/late.test.ts](../../../src/autoLayout/perimeter/late.test.ts) "count≥2 코너 어깨".
+    점유를 봐야 가능 — 후속 과제.

@@ -418,7 +418,7 @@ function armsFromCarries(
  * 바뀌어도 팔 수가 안 변하므로 **오늘 동작 그대로**다.
  *
  * **[createLinks] 와 같은 산술을 쓴다** — 그쪽이 reach 1 로 부른 결과가 곧 `from`/`to` 이므로,
- * `armsAt(group, side, reach1 인서터)` 는 `group[side]` 와 **같은 값**이다(`link.form.test.ts`).
+ * `armsAt(group, side, reach1 인서터)` 는 `group[side]` 와 **같은 값**이다.
  */
 export function armsAt(
   group: Link,
@@ -576,8 +576,7 @@ export function machinesOn(group: Link, side: "from" | "to"): number {
  * 이 줄이 싣는 [[흐름]] 수 — 적재 목록의 항목 수. 모르면 `undefined`(지어내지 않는다).
  *
  * [beltLineForm] 은 이 값을 **안 쓴다**(명단으로 판정한다) — 명단은 언제나 있고 적재 목록은
- * 수량 미상이면 없기 때문이다. 둘이 같은 답을 낸다는 것이 `link.form.test.ts`
- * 의 동치 불변식이고, 그게 깨지면 `carries` 와 `from`/`to` 가 어긋난 것이다.
+ * 수량 미상이면 없기 때문이다. 둘은 같은 답을 내야 하고, 어긋나면 `carries` 와 `from`/`to` 가 어긋난 것이다.
  */
 export function flowsOn(group: Link): number | undefined {
   return group.carries?.length;
