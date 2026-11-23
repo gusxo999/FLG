@@ -564,7 +564,7 @@ function ChosenBlock({ result, axis, onAxis, arranged, onArrange }: {
           </table>
         </div>
         <div className="text-[10.5px] text-gray-500">
-          child 는 싣는 쪽(자식) · parent 는 받는 쪽(부모)의 머신을 위에서부터 센 번호로, 벨트가 들르는 차례대로 적는다 — 2 to 1 은 머신 2 앞을 먼저 지난다.
+          child 는 싣는 쪽(자식) · parent 는 받는 쪽(부모)의 머신을 위에서부터 센 번호로, 벨트가 들르는 차례대로 적는다 — [2, 1] 은 머신 2 앞을 먼저 지난다 · [1, 3] 은 머신 2 를 들르지 않는다.
           앞의 수는 그 끝의 Visit Sequence 번호다.
         </div>
       </section>

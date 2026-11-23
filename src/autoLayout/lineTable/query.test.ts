@@ -57,18 +57,18 @@ describe("두 범위 표에서 읽기 · 묶임", () => {
 });
 
 describe("줄 기록", () => {
-  it("child · parent 는 벨트가 들르는 차례대로 — 번호가 이어지면 처음과 끝, 아니면 다", () => {
-    expect([orderText([2]), orderText([2, 1]), orderText([1, 2, 3]), orderText([1, 3]), orderText([3, 1, 2])]).toEqual(["2", "2 to 1", "1 to 3", "1 to 3", "3 to 1 to 2"]);
+  it("child · parent 는 벨트가 들르는 차례대로 다 적은 목록 — [1, 2, 3] 과 [1, 3] 이 갈린다", () => {
+    expect([orderText([2]), orderText([2, 1]), orderText([1, 2, 3]), orderText([1, 3]), orderText([3, 1, 2])]).toEqual(["[2]", "[2, 1]", "[1, 2, 3]", "[1, 3]", "[3, 1, 2]"]);
   });
   it("U11 의 제안 배치(배치-2-문제 §1.1 — 게임에서 부모 1 83% · 자식 5 72%)가 남는 경우에 있다 · 계획한 양은 15 · 3 · 12 · 15 한 점", () => {
     const s = spec(3, 15, 9);
     const want = [[[1, 2], [1]], [[2], [2]], [[3, 4], [2]], [[4, 5], [3]]];
     const c = all(s, 4).find((x) => JSON.stringify(x.lines.map((l) => [l.child, l.parent])) === JSON.stringify(want))!;
     expect(lineRecord(c.lines, rangesOf(s, c.lines)!.amounts)).toBe([
-      "줄 1: { child: 1 to 2, parent: 1, 양: 15 }",
-      "줄 2: { child: 2, parent: 2, 양: 3 }",
-      "줄 3: { child: 3 to 4, parent: 2, 양: 12 }",
-      "줄 4: { child: 4 to 5, parent: 3, 양: 15 }",
+      "줄 1: { child: [1, 2], parent: [1], 양: 15 }",
+      "줄 2: { child: [2], parent: [2], 양: 3 }",
+      "줄 3: { child: [3, 4], parent: [2], 양: 12 }",
+      "줄 4: { child: [4, 5], parent: [3], 양: 15 }",
     ].join("\n"));
   });
 });

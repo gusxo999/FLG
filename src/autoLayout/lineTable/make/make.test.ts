@@ -22,9 +22,9 @@ const stateCounts = (r: ReturnType<typeof makeItemLink>, L: number) =>
 const row = (vals: number[]) => Object.fromEntries(ORDER.map((id, i) => [id, vals[i]]));
 
 describe("Option Table : The Visit Sequence Table", () => {
-  it("머신 셋이면 11 가지 — 이어진 번호가 1 to 3 · 3 to 1 을 지워 9 가지(번호는 비어 있다)", () => {
+  it("머신 셋이면 11 가지 — 이어진 번호가 [1, 3] · [3, 1] 을 지워 9 가지(번호는 비어 있다)", () => {
     const all = visitSequences(3);
-    expect(all.map((s) => s.seq.join(" to "))).toEqual(["1", "2", "3", "1 to 2", "2 to 1", "1 to 3", "3 to 1", "2 to 3", "3 to 2", "1 to 2 to 3", "3 to 2 to 1"]);
+    expect(all.map((s) => s.seq)).toEqual([[1], [2], [3], [1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [1, 2, 3], [3, 2, 1]]);
     const r = makeItemLink(link("0.0", spec(3, 12, 3, 12)));
     const childNos = [...new Set(r.visit.filter((v) => v.module === "0.0").map((v) => v.visitSequence))];
     expect(childNos).toEqual([1, 2, 3, 4, 5, 8, 9, 10, 11]);
@@ -149,19 +149,20 @@ describe("The-State.md 의 보기 — 켜는 The Rule 을 바꿔 가며(2판에�
   const cc = CS.filter((v) => v.contiguous), pc = PS.filter((v) => v.contiguous);
   const off = { lastChild: false, lastParent: false, sameOrder: false, adjacent: false, amount: false };
   const all = { lastChild: true, lastParent: true, sameOrder: true, adjacent: true, amount: true };
-  const opt = (cs: typeof CS, ps: typeof PS, c: string, p: string) => {
-    const o = { c: cs.find((v) => v.seq.join(" to ") === c), p: ps.find((v) => v.seq.join(" to ") === p) };
-    if (!o.c || !o.p) throw new Error(`${c} | ${p}`);
+  type Seq = number[];
+  const opt = (cs: typeof CS, ps: typeof PS, c: Seq, p: Seq) => {
+    const o = { c: cs.find((v) => v.seq.join() === c.join()), p: ps.find((v) => v.seq.join() === p.join()) };
+    if (!o.c || !o.p) throw new Error(`[${c}] | [${p}]`);
     return o as { c: (typeof CS)[number]; p: (typeof PS)[number] };
   };
   const total = (lv: ReturnType<typeof forward>) => lv.slice(1).map((m) => [...m.values()].reduce((a, e) => a + e.count, 0));
   const sizes = (lv: ReturnType<typeof forward>) => lv.slice(1).map((m) => m.size);
   const machines = (mask: number) => [1, 2, 3, 4].filter((m) => mask & (1 << (m - 1)));
 
-  it("§4.3 — 같은 The State 의 뜻은 켠 The Rule 에 매인다: { child: 1 to 2, parent: 1 } 과 { child: 1 to 3, parent: 1 } 에 뒤 1,936 가지를 붙여 판정이 갈린 수", () => {
+  it("§4.3 — 같은 The State 의 뜻은 켠 The Rule 에 매인다: { child: [1, 2], parent: [1] } 과 { child: [1, 3], parent: [1] } 에 뒤 1,936 가지를 붙여 판정이 갈린 수", () => {
     const at = (r: typeof off) => {
       const ctx = stateCtx(s, CS, PS, r);
-      const A = ctx.step(ctx.root, opt(CS, PS, "1 to 2", "1"))!, B = ctx.step(ctx.root, opt(CS, PS, "1 to 3", "1"))!;
+      const A = ctx.step(ctx.root, opt(CS, PS, [1, 2], [1]))!, B = ctx.step(ctx.root, opt(CS, PS, [1, 3], [1]))!;
       const ok = (s0: typeof A, o2: (typeof ctx.options)[number], o3: (typeof ctx.options)[number]) => {
         const s2 = ctx.step(s0, o2); if (!s2) return false;
         const s3 = ctx.step(s2, o3); if (!s3) return false;
@@ -209,7 +210,7 @@ describe("The-State.md 의 보기 — 켜는 The Rule 을 바꿔 가며(2판에�
 
   it("§7 — 한 경우를 자리마다 Field 여덟으로 따라간다", () => {
     const ctx = stateCtx(s, cc, pc, all);
-    const lines: [string, string][] = [["1", "1"], ["2 to 3", "1 to 2"], ["3", "2"]];
+    const lines: [Seq, Seq][] = [[[1], [1]], [[2, 3], [1, 2]], [[3], [2]]];
     const seen: unknown[] = [];
     let st = ctx.root;
     for (const [c, p] of lines) {
@@ -226,15 +227,15 @@ describe("The-State.md 의 보기 — 켜는 The Rule 을 바꿔 가며(2판에�
       { nonLast: [[2], [1]], bottom: [3, 2], previous: [[3], [2]], visited: [[1, 2, 3], [1, 2]], neighbors: [[2], [1]], lineCount: [2, 1, 1, 1, 2, 1, 1, 1, 3, 2, 2, 1, 2, 1, 1] },
     ]);
     expect([[...st.f1].some(Boolean), [...st.f2].some(Boolean), ctx.judge(st)]).toEqual([false, false, 3]);
-    // 3 자리에 { child: 2 to 3, parent: 2 } 는 세 The Rule 이 저마다 막고, 다 켜면 3 자리에는 { child: 3, parent: 2 } 하나뿐이다
+    // 3 자리에 { child: [2, 3], parent: [2] } 는 세 The Rule 이 저마다 막고, 다 켜면 3 자리에는 { child: [3], parent: [2] } 하나뿐이다
     let at2 = ctx.root;
     for (const [c, p] of lines.slice(0, 2)) at2 = ctx.step(at2, opt(cc, pc, c, p))!;
-    expect(ctx.options.filter((o) => ctx.step(at2, o)).map((o) => `${o.c.seq.join(" to ")} | ${o.p.seq.join(" to ")}`)).toEqual(["3 | 2"]);
+    expect(ctx.options.filter((o) => ctx.step(at2, o)).map((o) => [o.c.seq, o.p.seq])).toEqual([[[3], [2]]]);
     for (const r of [{ lastChild: true }, { sameOrder: true }, { adjacent: true }]) {
       const one = stateCtx(s, cc, pc, { ...off, ...r });
       let t = one.root;
       for (const [c, p] of lines.slice(0, 2)) t = one.step(t, opt(cc, pc, c, p))!;
-      expect(one.step(t, opt(cc, pc, "2 to 3", "2"))).toBeNull();
+      expect(one.step(t, opt(cc, pc, [2, 3], [2]))).toBeNull();
     }
   });
 
@@ -242,12 +243,12 @@ describe("The-State.md 의 보기 — 켜는 The Rule 을 바꿔 가며(2판에�
     const m = spec(2, 15, 2, 15), V = visitSequences(2);
     const ctx = stateCtx(m, V, V, { ...off, amount: true });
     // The Parent-Child Pair (The parent 1, The child 1) 은 차례의 둘째
-    const run = (ls: [string, string][]) => {
+    const run = (ls: [Seq, Seq][]) => {
       const st = ls.reduce((a, [c, p]) => ctx.step(a, opt(V, V, c, p))!, ctx.root);
       return [st.m[1], st.f1[1], st.f2[1], ctx.judge(st)];
     };
-    expect(run([["1", "1 to 2"], ["2", "2"]])).toEqual([0, 1, 0, 1]);
-    expect(run([["1", "1"], ["1 to 2", "2"]])).toEqual([0, 0, 1, 1]);
-    expect(run([["1", "1"], ["2", "2"]])).toEqual([0, 0, 0, 3]);
+    expect(run([[[1], [1, 2]], [[2], [2]]])).toEqual([0, 1, 0, 1]);
+    expect(run([[[1], [1]], [[1, 2], [2]]])).toEqual([0, 0, 1, 1]);
+    expect(run([[[1], [1]], [[2], [2]]])).toEqual([0, 0, 0, 3]);
   });
 });

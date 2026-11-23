@@ -40,7 +40,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 
 - **기록 · 코드 · 표의 머리에는 붙이지 않는다.** 문장이 아니라 이름표이기 때문이다. 문장에서는 *The Belt Line 1 은 …* 으로 쓴다.
   ```yaml
-  Belt Line 1: { child: 1 to 2, parent: 2 to 1, Amount: 12 }
+  Belt Line 1: { child: [1, 2], parent: [2, 1], Amount: 12 }
   ```
 - **이름 안에 두 번 넣지 않는다.** The Belt Line Cap · The range of Amount.
 - **수는 이름 뒤에 둔다.** *The Belt Line 둘*. 이 · 그 가 겹치는 곳은 번호로 쓴다(The Belt Line 2).
@@ -129,14 +129,16 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 ### The Child Visit Sequence · The Parent Visit Sequence
 
 - **뜻.** The Child Visit Sequence 는 이 The Belt Line 에 싣는 The child 들을, 벨트가 들르는 차례대로 적은 목록이다. *들른다* 는 벨트가 그 머신 앞을 지나며 그 머신의 인서터가 이 The Belt Line 에 싣는다는 뜻이다 — 앞을 지나기만 하고 싣지 않는 머신은 목록에 없다. The Parent Visit Sequence 는 같은 꼴로, 이 The Belt Line 에서 집는 The parent 들이다.
-- **적는 꼴.** 머신 번호를 들르는 차례대로 `to` 로 잇는다.
-  - `2 to 1` — The child 2 를 먼저, The child 1 을 나중에 들른다.
-  - `1 to 3` — 1 다음에 3. 2 는 들르지 않는다.
-  - `1 to 2 to 3` — 셋을 차례로.
-  - `2` — 하나만.
+- **적는 꼴(2026-11-24).** 머신 번호를 들르는 차례대로 대괄호 한 쌍 안에 쉼표로 늘어놓는다. 머신 하나만 들러도 대괄호를 쓴다. 목록에 없는 머신은 들르지 않는다.
+  - `[2, 1]` — The child 2 를 먼저, The child 1 을 나중에 들른다.
+  - `[1, 3]` — 1 다음에 3. 2 는 들르지 않는다.
+  - `[1, 2, 3]` — 셋을 차례로.
+  - `[2]` — 하나만.
+  - **까닭** *(AI 권함 · 사용자 2026-11-24 *"네 … 진행바랍니다"*)*. 1 부터 센다 — 숫자는 배열의 자리가 아니라 머신의 이름이다(The child 2 = 위에서 둘째 · The Machine Column). 대괄호 한 쌍 — Visit Sequence 하나가 목록 하나이고, The Rule 은 그 목록을 통째로 읽는다(마지막 머신 = 목록의 끝). 대괄호가 없으면 The Belt Line Record(YAML)에서 쉼표가 항목을 갈라 깨진다 — `{ child: [1, 3], parent: [2] }` 는 YAML 이 목록으로 읽는다. 차례가 없는 모음(The State 의 Field 값)은 `{1, 3}` 으로 써서 가른다. 코드의 값(`LineRow.child`)과 같은 꼴이다.
+  - **옛 꼴 `2 to 1` · `1 to 3`(2026-11-12 ~ 11-24).** `to` 가 2026-11-12 줄 표 결정 기록에서는 *처음과 끝 — 사이의 머신까지 정해진다*, 2026-11-20 부터 이 사전에서는 *들르는 머신을 다 적는다* 였고, 화면의 줄 기록(`record.ts` 의 `orderText`)은 2026-11-24 까지 `[1, 2, 3]` 과 `[1, 3]` 을 둘 다 `1 to 3` 으로 적었다. 옛 기록의 `X to Y` 는 앞뒤 글로 어느 뜻인지 가린다.
 - **가짓수.** 머신이 셋이면 한 끝에 11 가지다. 하나만 들르는 것이 3 가지, 둘 이상을 들르는 무리 4 가지마다 차례가 2 가지(번호가 커지는 쪽 · 작아지는 쪽)라 3 + 4 × 2 = 11. 머신이 넷이면 4 + 11 × 2 = 26.
 - **정의에 든 고른 것.** 한 끝에서 정하는 것을 *어느 머신을 들르나 · 어떤 차례로* 로 골랐다. 그 끝에서 주고받는 The Amount 는 The Split Belt Candidate 가 The range of Amount 로 함께 담는다.
-- **Visit 를 넣은 까닭.** Sequence 만으로는 무슨 차례인지 열려 있어 머신 번호 차례로 읽기 쉽다 — `2 to 1` 은 들르는 차례로 읽어야 한다. Visit 가 그것과, 목록에 드는 머신이 *주고받는 머신뿐* 이라는 것을 함께 말한다. 줄 표 계획 폴더의 조사 *방문 순서* 와 같은 말이다 *(AI)*.
+- **Visit 를 넣은 까닭.** Sequence 만으로는 무슨 차례인지 열려 있어 머신 번호 차례로 읽기 쉽다 — `[2, 1]` 은 들르는 차례로 읽어야 한다. Visit 가 그것과, 목록에 드는 머신이 *주고받는 머신뿐* 이라는 것을 함께 말한다. 줄 표 계획 폴더의 조사 *방문 순서* 와 같은 말이다 *(AI)*.
 - **풀어 쓰는 말 — 마지막 머신 · 첫 머신 · 앞의 머신들.**
   - *The Child Visit Sequence 의 마지막 머신* (옛 하류 끝) — 벨트가 마지막으로 들르는 머신.
   - *첫 머신* (옛 상류 끝) · *그 머신보다 앞의 머신들* (옛 상류).
@@ -330,19 +332,19 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 
   | id | Belt Line 수 | Belt Line 1 child | Belt Line 1 parent | Belt Line 2 child | Belt Line 2 parent | Belt Line 3 child | Belt Line 3 parent |
   |---|---|---|---|---|---|---|---|
-  | 1 | 3 | 1 | 1 | 2 | 2 | 3 | 3 |
-  | 2 | 3 | 1 to 2 | 1 to 2 | 2 | 2 | 3 | 3 |
+  | 1 | 3 | [1] | [1] | [2] | [2] | [3] | [3] |
+  | 2 | 3 | [1, 2] | [1, 2] | [2] | [2] | [3] | [3] |
 
   행 하나 = The Split Belt Candidate 하나의 The Belt Line 하나(옛 줄 표 화면의 모양):
 
   | id | Belt Line | child | parent |
   |---|---|---|---|
-  | 1 | 1 | 1 | 1 |
-  | 1 | 2 | 2 | 2 |
-  | 1 | 3 | 3 | 3 |
-  | 2 | 1 | 1 to 2 | 1 to 2 |
-  | 2 | 2 | 2 | 2 |
-  | 2 | 3 | 3 | 3 |
+  | 1 | 1 | [1] | [1] |
+  | 1 | 2 | [2] | [2] |
+  | 1 | 3 | [3] | [3] |
+  | 2 | 1 | [1, 2] | [1, 2] |
+  | 2 | 2 | [2] | [2] |
+  | 2 | 3 | [3] | [3] |
 
   `id` 는 보기로 붙인 수다. 앞의 모양에서 *`child`* 라는 Field 는 없다 — `Belt Line 1 child` · `Belt Line 2 child` · `Belt Line 3 child` 셋이 있다. 뒤의 모양에서는 `child` 가 하나다. 행 수도 2 와 6 으로 다르다. 그래서 *그 표의 `child`* 는 어느 The Table 인지를 말해야 뜻이 선다.
 - **정한 것(사용자 2026-11-17) — The Table 은 정규화한다. 2026-11-24 에 의무에서 거뒀다(§1.5 *표의 꼴은 목적이 정한다*) — 아래 까닭의 *The Rule 이 읽는 것을 행과 Field 로 적을 수 있다* 는 이름 하나에 뜻 하나와 정의가 맡는다.** 뒤의 모양(행 하나 = The Belt Line 하나)에서 한 걸음 더 가, `child` · `parent` 의 Visit Sequence 도 들르는 머신마다 행으로 나눈다.
@@ -389,7 +391,7 @@ Result Table : The Remaining Count Table
 - **뒤의 둘과 고른 하나는 AI 가 같은 꼴로 넓혔다.** 사용자가 적은 보기는 앞의 둘이다. 사용자의 글에는 `Given Table : The Value Table` 로 적혀 있었는데, 같은 글에서 Given 대신 Parameter 를 골라 Parameter 로 적었다.
 - **붙이는 곳.** 문장. 코드 · 기록 · 표의 머리 · 문서의 제목은 §1.2 대로 이름표라 붙이지 않는다 *(AI)*.
 - **얻는 것** *(AI)*. 읽는 사람이 표를 볼 때마다 어느 규칙이 걸리는지 안다 — 종류를 가르지 않고 규칙을 걸어 경계가 정해지지 않던 일(*셈해서 나오는 값은 두지 않는다*)이 되풀이되지 않는다. 새 표를 말하려면 종류부터 정해야 해, 종류가 없는 표가 글에서 드러난다(2026-11-18 까지의 고른 하나).
-- **대가** *(AI)*. 표를 말할 때마다 글이 길어진다 — §1.5 의 *말할 때마다 다 적지 않는다* 와 같은 까닭이 여기에도 걸린다. 종류가 쿼리에 달려 있어(위), 붙인 종류는 한 쿼리에서만 참이다. 쌍점이 기록의 쌍점(`child: 1 to 2`)과 겹친다.
+- **대가** *(AI)*. 표를 말할 때마다 글이 길어진다 — §1.5 의 *말할 때마다 다 적지 않는다* 와 같은 까닭이 여기에도 걸린다. 종류가 쿼리에 달려 있어(위), 붙인 종류는 한 쿼리에서만 참이다. 쌍점이 기록의 쌍점(`child: [1, 2]`)과 겹친다.
 - **다시 볼 때 — 아래 가운데 하나가 일어나면.**
   1. **한 표가 두 쿼리에서 다른 종류가 되는 글을 처음 쓸 때.** The Arrangement 가 고른 하나를 받는 것을 이 표들로 적거나, 품목 여럿을 함께 보는 단계를 적기 시작할 때다. 그때는 앞에 붙인 종류가 한쪽 쿼리에서 틀린 말이 된다 — 어느 쿼리의 종류인지를 함께 적거나 규칙을 거둔다.
   2. **§4.2 의 모든 The Table 정의에 종류가 적히고, 아래 *종류마다 거는 규칙* 이 합의 상태가 될 때.** 종류는 정의에서 한 번 말하면 되어, 말할 때마다 붙일 까닭이 줄어든다.
@@ -492,8 +494,8 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
   | **`Visit Order`** | 벨트가 그 Visit Sequence 에서 몇째로 들르나 | 1 부터 센 수 |
   | `Machine Number` | 들르는 머신이 The Machine Column 의 위에서 몇째인가 | 1 ~ 그 모듈의 `Machine Count` |
 
-- **읽는 것 · 셈하는 법.** Module View 의 `Machine Count` 만 읽는다. 들르는 머신을 하나 이상 고르는 길을 모두 내고, 둘 이상이면 차례를 둘(번호가 커지는 쪽 · 작아지는 쪽) 둔다. Visit Sequence `1 to 2` 는 행 둘이다(`Visit Order` 1 · `Machine Number` 1, `Visit Order` 2 · `Machine Number` 2). 번호는 들르는 머신 수가 적은 것부터.
-- **행을 지우는 The Rule.** Visit Sequence 하나만 읽는 The Rule 은 이 표의 행을 지운다 — 지금은 The Interim Rule *이어진 번호* 하나다(머신이 셋이면 `1 to 3` · `3 to 1` 을 지워 9 가지가 남는다).
+- **읽는 것 · 셈하는 법.** Module View 의 `Machine Count` 만 읽는다. 들르는 머신을 하나 이상 고르는 길을 모두 내고, 둘 이상이면 차례를 둘(번호가 커지는 쪽 · 작아지는 쪽) 둔다. Visit Sequence `[1, 2]` 는 행 둘이다(`Visit Order` 1 · `Machine Number` 1, `Visit Order` 2 · `Machine Number` 2). 번호는 들르는 머신 수가 적은 것부터.
+- **행을 지우는 The Rule.** Visit Sequence 하나만 읽는 The Rule 은 이 표의 행을 지운다 — 지금은 The Interim Rule *이어진 번호* 하나다(머신이 셋이면 `[1, 3]` · `[3, 1]` 을 지워 9 가지가 남는다).
 - **모듈로 가르는 까닭(2026-11-18).** 품목 줄 여럿이 같은 부모 모듈의 행을 함께 읽는다 — 같은 머신이라는 것이 표에 나온다. 옛 `끝`(child · parent)은 품목 줄과 모듈에서 나온다.
 - **만드는 곳 · 읽는 곳.** `visitSequences` · `visitRows`(`make/visit.ts`) — 코드 `VisitSequenceRow`. The State 위의 셈(`make/state.ts`)이 끝마다 남긴 Visit Sequence 를 고를 수 있는 것으로 읽는다(2026-11-20 — 옛 `listCandidates` 를 갈음했다).
 - **옛 말.** split belt 후보 목록 · The Split Belt Candidate List(행 하나가 The Split Belt Candidate 하나 · Field 가 `Belt Line k child` …) · `id` 를 둔 꼴.
@@ -592,7 +594,7 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 
 - **뜻.** The Belt Line 하나를 적는 YAML 한 줄. 키는 `child` · `parent`(값은 Visit Sequence)와 `Amount`(값은 The range of Amount)다. 주장이 읽는 것(머신마다의 The Amount 등)은 더한다. 기록 앞뒤에 문단으로 뜻을 쓴다.
   ```yaml
-  Belt Line 1: { child: 1 to 2, parent: 2 to 1, Amount: 12 }
+  Belt Line 1: { child: [1, 2], parent: [2, 1], Amount: 12 }
   ```
 - **옛 말.** 줄 기록 — `줄 1: { child: …, parent: …, 양: … }`.
 - **상태.** 제안 2026-11-17.
@@ -615,7 +617,7 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
   1. *자리마다 값마다 끝까지 갈 수 있는 경우의 수* — 어느 The Table 에도 없는 셈 결과다. 만들기 초안 1 의 걸음 4(뒤에서부터 센 수)가 The State 마다 이것을 내고, 걸음 5 는 그 수가 0 이 아닌 값만 골라 하나를 짓는다. 기능의 일부다.
   2. *사람이 값을 골라 좁히기* — 걸음 5 가 무엇을 고를지의 입력이다. 지금은 번호가 작은 값부터 고른다(The Goal 이 없다).
   3. *어느 The Rule 이 무엇을 지웠나 보이기* — 판정하는 사람이 본다. 가독성의 일이다.
-- **가독성표와 다른 점.** 가독성표는 The Table 들에 이미 있는 것을 사람이 읽기 좋은 꼴로 다시 보인다(`1 to 2` 처럼 목록으로 · 셈한 값을 함께). 새 정보를 만들지도, 셈의 결과를 바꾸지도 않는다. 위의 1 은 The Table 에 없는 셈 결과이고, 2 는 셈의 결과를 바꾸는 입력이다. 3 만 가독성표와 겹친다.
+- **가독성표와 다른 점.** 가독성표는 The Table 들에 이미 있는 것을 사람이 읽기 좋은 꼴로 다시 보인다(`[1, 2]` 처럼 목록으로 · 셈한 값을 함께). 새 정보를 만들지도, 셈의 결과를 바꾸지도 않는다. 위의 1 은 The Table 에 없는 셈 결과이고, 2 는 셈의 결과를 바꾸는 입력이다. 3 만 가독성표와 겹친다.
 - **AI 제안.** The Board 라는 이름을 거두고 셋을 갈라 다룬다 — 1 은 걸음 4 의 셈으로 둔다(그것을 읽는 것이 코드 밖에 생기면 그때 정의한다) · 2 는 The Goal 과 함께 · 3 은 가독성을 다룰 때.
 - **옛 물음(정규화 전 · 정규화 직후 — 위 제안으로 거둠).** 2026-11-17 에 *자리와 값을 The Visit Sequence Table 의 Field 로(자리 = The Belt Line · 끝 · 머신, 값 = 몇째 또는 안 들른다)* · *데이터는 The Table 로, 그리는 것은 가독성 때* 를 물었다. 그 앞의 물음은 아래 셋이다.
   - **길 하나** *(AI 권함)* — 자리 하나를 The Split Belt Candidate List 의 Field 하나(`Belt Line k child` · `Belt Line k parent`)로 둔다. 자리 안의 값은 Visit Sequence(머신 셋이면 11 가지). 경우 하나는 *자리마다 값 하나* 이고 따로 조건이 없다. 모든 The Rule 이 지운 값이 그대로 보인다. 대가는 자리마다 값이 많다는 것(머신 넷이면 26)과, *The child 3 은 The Belt Line 1 에 못 싣는다* 같은 사실이 값 여럿에 흩어진다는 것.
@@ -675,6 +677,7 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 | 단계 0 · 1 · 2 · 3(초안의 규칙 묶음) | The Value Table 만 읽는 The Rule · The Belt Line 하나를 읽는 The Rule · The Belt Line 사이를 읽는 The Rule · The Amount 를 읽는 The Rule | §3 |
 | 과도기 규칙 | The Interim Rule | §3 |
 | 상태 | The State | §3 |
+| Visit Sequence 의 `to` 꼴(`2 to 1` · `1 to 3` · `1 to 2 to 3`) | 대괄호 목록 `[2, 1]` · `[1, 3]` · `[1, 2, 3]` · 하나도 `[2]`(2026-11-24) — 옛 `X to Y` 는 두 뜻이었다(*처음과 끝* · *다 적기*) | §2 |
 | 무리 짝 · 짝(임시용어) | The Parent-Child Pair(2026-11-24) | §3 |
 | 읽는 값 | The Rule 이 판정하려고 읽는 값 — 풀어 쓴다 | §3 |
 | split belt 후보 | The Split Belt Candidate | §3 |
