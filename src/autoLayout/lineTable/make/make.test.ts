@@ -1,12 +1,14 @@
 /**
  * The Split Belt Candidate 만들기 — Table 초안 6(https://claude.ai/artifact/CRwPrEVpArvDDT33hFXnMW)의 수와 같다.
  * 값 한 벌은 초안의 시험 레시피 넷 — 품목 줄 a: The parent 3 × 12/s · The child 3 × 12/s, b: 3 × 6/s · 2 × 9/s, c: 3 × 15/s · 5 × 9/s(U11). The Belt Line Cap 15/s.
+ * 끝의 describe 둘은 docs/auto-layout/lineTable/The-State.md 의 보기(The parent 2 × 16/s · The child 3 × 12/s)에서 문서가 적은 수를 잰다 — 시험 이름의 § 는 그 문서의 절이다.
  */
 import { describe, expect, it } from "vitest";
 import type { LinkSpec } from "../types";
 import { sharesHold } from "./amount";
-import { makeItemLink, remainingRange } from "./build";
+import { allCandidates, makeItemLink, remainingRange } from "./build";
 import { DEFAULT_COUNT_SETTING, ruleTable } from "./rules";
+import { backward, forward, stateCtx } from "./state";
 import type { ItemLinkInput, RuleId } from "./types";
 import { visitSequences } from "./visit";
 
@@ -92,5 +94,160 @@ describe("Result Table : The Chosen Split Belt Candidate Table · 두 범위 표
     const r = makeItemLink(link("x", spec(3, 12, 2, 10)));
     expect(r.chosen).toEqual([]);
     expect(r.stopped).toContain("The child 가 낼 수 있는");
+  });
+});
+
+describe("The-State.md 의 보기 — The parent 2 × 16/s · The child 3 × 12/s · The Belt Line Cap 15/s · 따로 말하지 않으면 The Interim Rule 을 끈다", () => {
+  const s = spec(2, 16, 3, 12);
+  const rules = ruleTable({ contiguous: false, sameOrder: false, adjacent: false });
+  const CS = visitSequences(3), PS = visitSequences(2);
+  const off = { lastChild: false, lastParent: false, sameOrder: false, adjacent: false, amount: false };
+  const sizes = (lv: ReturnType<typeof forward>) => lv.slice(1).map((m) => m.size);
+  it("§2 — 식으로 나오는 가장 작은 수 3(올림(32 ÷ 15))에서 시작하고, 남는 경우가 있어 3 에서 멈춘다 · 앱의 기본(The Interim Rule 을 켠다)도 3", () => {
+    const r = makeItemLink(link("x", s), rules);
+    expect([...new Set(r.remaining.map((x) => x.beltLineCount))]).toEqual([3]);
+    expect(r.beltLineCount).toBe(3);
+    expect(counts(r, 3)).toEqual({ linesCap: 85184, childSum: 85184, lastChild: 37056, lastParent: 25476, parentAll: 24318, childCap: 15048, lineCap: 9936, shares: 1 });
+    expect(stateCounts(r, 3)).toEqual({ lastChild: 8, lastParent: 32, parentAll: 1056, childCap: 150, lineCap: 24 });
+    expect(r.candidate!.lines.map((l) => [l.child, l.parent])).toEqual([[[1], [1]], [[2], [2]], [[3], [1, 2]]]);
+    const d = makeItemLink(link("x", s));
+    expect([d.beltLineCount, counts(d, 3).shares]).toEqual([3, 18]);
+  });
+  it("§6.1 · §6.2 — The Rule 하나만 켜고 자리를 붙인 뒤의 The State 수", () => {
+    const at = (r: Partial<typeof off>) => sizes(forward(stateCtx(s, CS, PS, { ...off, ...r }), 3));
+    expect(at({ lastParent: true })).toEqual([3, 4, 4]);
+    expect(at({ lastChild: true })).toEqual([6, 8, 8]);
+    expect(at({ sameOrder: true })).toEqual([6, 6, 6]);
+    expect(at({ adjacent: true })).toEqual([21, 217, 259]);
+  });
+  it("§6.3 — 세 The Rule 만 켜면 The State 21 · 150 · 176 가지 · 마지막 판정", () => {
+    const ctx = stateCtx(s, CS, PS, { ...off, amount: true });
+    const lv = forward(ctx, 3);
+    expect(sizes(lv)).toEqual([21, 150, 176]);
+    const tally = [0, 0, 0, 0], states = [0, 0, 0, 0];
+    for (const { count, s: st } of lv[3].values()) { const j = ctx.judge(st); tally[j] += count; states[j]++; }
+    expect(tally).toEqual([2662, 17226, 16632, 48664]);
+    expect(states).toEqual([32, 132, 11, 1]);
+  });
+  it("§8 — The Small Share Rule 1 · 2 와 세 The Rule 을 함께 켜고 앞에서부터 · 뒤에서부터 센다", () => {
+    const ctx = stateCtx(s, CS, PS, { ...off, lastChild: true, lastParent: true, amount: true });
+    const lv = forward(ctx, 3);
+    expect(sizes(lv)).toEqual([44, 431, 1156]);
+    const down = backward(ctx, lv);
+    expect([down[0].get(ctx.keyOf(ctx.root)), down[2].size, down[3].size]).toEqual([9936, 339, 24]);
+  });
+  it("§6.4 · §8.4 — The Small Share Rule 3 까지 지키는 것은 4,368 개 · 같은 The State 에 든 두 경우의 판정이 갈린다", () => {
+    expect(allCandidates(link("x", s), 3, rules, { fullCountLimit: 10000, buildTryLimit: 3000 }).length).toBe(4368);
+    expect(sharesHold(s, [{ child: [3], parent: [1] }, { child: [2], parent: [2] }, { child: [1, 2], parent: [1, 2] }])).toBe(true);
+    expect(sharesHold(s, [{ child: [3], parent: [1] }, { child: [1], parent: [2] }, { child: [1, 2], parent: [1, 2] }])).toBe(false);
+  });
+});
+
+describe("The-State.md 의 보기 — 켜는 The Rule 을 바꿔 가며(2판에서 더한 수)", () => {
+  const s = spec(2, 16, 3, 12);
+  const CS = visitSequences(3), PS = visitSequences(2);
+  const cc = CS.filter((v) => v.contiguous), pc = PS.filter((v) => v.contiguous);
+  const off = { lastChild: false, lastParent: false, sameOrder: false, adjacent: false, amount: false };
+  const all = { lastChild: true, lastParent: true, sameOrder: true, adjacent: true, amount: true };
+  const opt = (cs: typeof CS, ps: typeof PS, c: string, p: string) => {
+    const o = { c: cs.find((v) => v.seq.join(" to ") === c), p: ps.find((v) => v.seq.join(" to ") === p) };
+    if (!o.c || !o.p) throw new Error(`${c} | ${p}`);
+    return o as { c: (typeof CS)[number]; p: (typeof PS)[number] };
+  };
+  const total = (lv: ReturnType<typeof forward>) => lv.slice(1).map((m) => [...m.values()].reduce((a, e) => a + e.count, 0));
+  const sizes = (lv: ReturnType<typeof forward>) => lv.slice(1).map((m) => m.size);
+  const machines = (mask: number) => [1, 2, 3, 4].filter((m) => mask & (1 << (m - 1)));
+
+  it("§4.3 — 같은 The State 의 뜻은 켠 The Rule 에 매인다: { child: 1 to 2, parent: 1 } 과 { child: 1 to 3, parent: 1 } 에 뒤 1,936 가지를 붙여 판정이 갈린 수", () => {
+    const at = (r: typeof off) => {
+      const ctx = stateCtx(s, CS, PS, r);
+      const A = ctx.step(ctx.root, opt(CS, PS, "1 to 2", "1"))!, B = ctx.step(ctx.root, opt(CS, PS, "1 to 3", "1"))!;
+      const ok = (s0: typeof A, o2: (typeof ctx.options)[number], o3: (typeof ctx.options)[number]) => {
+        const s2 = ctx.step(s0, o2); if (!s2) return false;
+        const s3 = ctx.step(s2, o3); if (!s3) return false;
+        return r.amount ? ctx.judge(s3) === 3 : true;
+      };
+      let diff = 0;
+      for (const o2 of ctx.options) for (const o3 of ctx.options) if (ok(A, o2, o3) !== ok(B, o2, o3)) diff++;
+      return [ctx.keyOf(A) === ctx.keyOf(B), diff];
+    };
+    expect(at({ ...off, lastChild: true })).toEqual([true, 0]);
+    expect(at({ ...off, lastParent: true })).toEqual([true, 0]);
+    expect(at({ ...off, sameOrder: true })).toEqual([false, 42]);
+    expect(at({ ...off, adjacent: true })).toEqual([false, 360]);
+    expect(at({ ...off, amount: true })).toEqual([false, 224]);
+    expect(at(all)).toEqual([false, 10]);
+  });
+
+  it("§6.1 — Non-Last Visited Machines 를 두 끝에 함께 두면 The State 18 · 32 · 32 가지 · 채운 것 44 · 1,246 · 25,476 개", () => {
+    const lv = forward(stateCtx(s, CS, PS, { ...off, lastChild: true, lastParent: true }), 3);
+    expect(sizes(lv)).toEqual([18, 32, 32]);
+    expect(total(lv)).toEqual([44, 1246, 25476]);
+  });
+
+  it("§6.2 곁 사실 — 두 끝에서 같은 차례를 켜면 한 머신을 나눠 갖는 … 은 더 지우지 않고 The State 만 가른다", () => {
+    const one = forward(stateCtx(s, CS, PS, { ...off, sameOrder: true }), 3);
+    const both = forward(stateCtx(s, CS, PS, { ...off, sameOrder: true, adjacent: true }), 3);
+    expect([total(one), total(both)]).toEqual([[44, 210, 580], [44, 210, 580]]);
+    expect([sizes(one), sizes(both)]).toEqual([[6, 6, 6], [21, 80, 90]]);
+    const oneC = forward(stateCtx(s, cc, pc, { ...off, sameOrder: true }), 3);
+    const bothC = forward(stateCtx(s, cc, pc, { ...off, sameOrder: true, adjacent: true }), 3);
+    expect([total(oneC), total(bothC)]).toEqual([[36, 182, 520], [36, 182, 520]]);
+  });
+
+  it("§7 — The Rule 을 다 켜면(앱의 기본) 한 자리 36 가지 · The State 36 · 175 · 441 · 셀 수 있는 The Rule 을 다 지키는 것 40 개(The State 26) · The Small Share Rule 3 까지 18 개", () => {
+    const ctx = stateCtx(s, cc, pc, all);
+    expect(ctx.options.length).toBe(36);
+    const lv = forward(ctx, 3);
+    expect(sizes(lv)).toEqual([36, 175, 441]);
+    expect(total(lv)).toEqual([36, 175, 490]);
+    let n = 0, k = 0;
+    for (const { count, s: st } of lv[3].values()) if (ctx.judge(st) === 3) { n += count; k++; }
+    expect([n, k]).toEqual([40, 26]);
+    expect(allCandidates(link("x", s), 3, ruleTable(), { fullCountLimit: 10000, buildTryLimit: 3000 }).length).toBe(18);
+  });
+
+  it("§7 — 한 경우를 자리마다 Field 여덟으로 따라간다", () => {
+    const ctx = stateCtx(s, cc, pc, all);
+    const lines: [string, string][] = [["1", "1"], ["2 to 3", "1 to 2"], ["3", "2"]];
+    const seen: unknown[] = [];
+    let st = ctx.root;
+    for (const [c, p] of lines) {
+      st = ctx.step(st, opt(cc, pc, c, p))!;
+      seen.push({
+        nonLast: [machines(st.nlC), machines(st.nlP)], bottom: [st.cMax, st.pMax], previous: [machines(st.prevC), machines(st.prevP)],
+        visited: [machines(st.seenC), machines(st.seenP)], neighbors: [machines(st.pairC), machines(st.pairP)], lineCount: [...st.m],
+      });
+    }
+    // Parent-Child Pair Line Count 의 차례 — (The parent 1 · The parent 2 · The parent 1 · 2) × 고른 The child(없음 · 1 · 2 · 1 · 2 · 3 · 1 · 3 · 2 · 3, 받아야 할 양이 음수인 것은 없다)
+    expect(seen).toEqual([
+      { nonLast: [[], []], bottom: [1, 1], previous: [[1], [1]], visited: [[1], [1]], neighbors: [[], []], lineCount: [1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1] },
+      { nonLast: [[2], [1]], bottom: [3, 2], previous: [[2, 3], [1, 2]], visited: [[1, 2, 3], [1, 2]], neighbors: [[2], [1]], lineCount: [2, 1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 2, 1, 1] },
+      { nonLast: [[2], [1]], bottom: [3, 2], previous: [[3], [2]], visited: [[1, 2, 3], [1, 2]], neighbors: [[2], [1]], lineCount: [2, 1, 1, 1, 2, 1, 1, 1, 3, 2, 2, 1, 2, 1, 1] },
+    ]);
+    expect([[...st.f1].some(Boolean), [...st.f2].some(Boolean), ctx.judge(st)]).toEqual([false, false, 3]);
+    // 3 자리에 { child: 2 to 3, parent: 2 } 는 세 The Rule 이 저마다 막고, 다 켜면 3 자리에는 { child: 3, parent: 2 } 하나뿐이다
+    let at2 = ctx.root;
+    for (const [c, p] of lines.slice(0, 2)) at2 = ctx.step(at2, opt(cc, pc, c, p))!;
+    expect(ctx.options.filter((o) => ctx.step(at2, o)).map((o) => `${o.c.seq.join(" to ")} | ${o.p.seq.join(" to ")}`)).toEqual(["3 | 2"]);
+    for (const r of [{ lastChild: true }, { sameOrder: true }, { adjacent: true }]) {
+      const one = stateCtx(s, cc, pc, { ...off, ...r });
+      let t = one.root;
+      for (const [c, p] of lines.slice(0, 2)) t = one.step(t, opt(cc, pc, c, p))!;
+      expect(one.step(t, opt(cc, pc, "2 to 3", "2"))).toBeNull();
+    }
+  });
+
+  it("§6.3 단계 5 — Forced Zero Pick · Forced Zero Load 의 따로 둔 보기(The parent 2 × 15/s · The child 2 × 15/s)", () => {
+    const m = spec(2, 15, 2, 15), V = visitSequences(2);
+    const ctx = stateCtx(m, V, V, { ...off, amount: true });
+    // The Parent-Child Pair (The parent 1, The child 1) 은 차례의 둘째
+    const run = (ls: [string, string][]) => {
+      const st = ls.reduce((a, [c, p]) => ctx.step(a, opt(V, V, c, p))!, ctx.root);
+      return [st.m[1], st.f1[1], st.f2[1], ctx.judge(st)];
+    };
+    expect(run([["1", "1 to 2"], ["2", "2"]])).toEqual([0, 1, 0, 1]);
+    expect(run([["1", "1"], ["1 to 2", "2"]])).toEqual([0, 0, 1, 1]);
+    expect(run([["1", "1"], ["2", "2"]])).toEqual([0, 0, 0, 3]);
   });
 });

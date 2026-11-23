@@ -1,11 +1,12 @@
 /**
  * The State 위의 셈 — 경우를 하나씩 만들지 않고 센다(용어 사전 §3 The State · 2026-11-20 의 설명).
  *
- * 경우는 The Belt Line 마다 The child 쪽 Visit Sequence 하나와 The parent 쪽 Visit Sequence 하나를 고른 것이다. The Belt Line 1 부터 하나씩 더하며,
- * 덜 지은 경우를 하나씩 들지 않고 **The State 하나와 그 The State 에 든 덜 지은 경우의 수**만 든다. The State 는 앞으로 판정할 The Rule 들이
- * 지금까지 더한 The Belt Line 에서 읽을 값을 모두 모은 한 벌이다 — 두 덜 지은 경우의 The State 가 같으면 뒤에 무엇을 더하든 함께 지키거나 함께 어긴다.
+ * 경우는 모든 The Belt Line 자리를 한꺼번에 채운 것이다 — 자리마다 The Belt Line 하나가 될 수 있는 것(The child 쪽 Visit Sequence 하나와 The parent 쪽 Visit Sequence 하나).
+ * 하나씩 만들지 않으려고 The Belt Line 1 자리에 올 수 있는 것을 모두 놓고 다음 자리를 차례로 붙이며 센다 — 세는 동안 아무것도 고르지 않고 어긴 것만 지운다.
+ * The Belt Line k 자리까지 채운 것을 하나씩 들지 않고 **The State 하나와 그 The State 에 든 수**만 든다. The State 는 그것을 앞으로의 판정에 필요한 것만 적은
+ * 행 하나다 — Field 는 켠 The Rule 마다 하나(용어 사전 §3 · The-State.md). 행이 같으면 뒤 자리에 무엇을 붙이든 함께 지키거나 함께 어긴다.
  *
- *   The Belt Line 사이를 읽는 The Rule — 새 The Belt Line 을 더하는 순간 판정한다(읽는 값이 그때 처음 다 갖춰진다). 어기면 그 The State 에 든 것이 한꺼번에 지워진다.
+ *   The Belt Line 사이를 읽는 The Rule — 새 자리를 붙이는 순간 판정한다(읽는 값이 그때 처음 다 갖춰진다). 어기면 그 The State 에 든 것이 한꺼번에 지워진다.
  *     The Small Share Rule 1 · 2 — 머신마다 *그 머신을 마지막으로 들르지 않는 The Belt Line 이 이미 있었나*
  *     두 끝에서 같은 차례 — 앞 The Belt Line 들이 들른 가장 큰 번호
  *     한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다 — 바로 앞 The Belt Line 이 들른 머신 · 이미 들른 머신 · 이미 함께 들른 이웃 짝
@@ -129,7 +130,7 @@ export function stateCtx(spec: LinkSpec, childSeqs: readonly VisitSequence[], pa
   return { options, root, keyOf, step, judge };
 }
 
-/** The Belt Line k 개를 더한 뒤의 The State 들 — 열쇠마다 The State 와 그 The State 에 든 덜 지은 경우의 수 */
+/** The Belt Line k 자리를 붙인 뒤의 The State 들 — 열쇠마다 The State 와 그 The State 에 든 수(The Belt Line k 자리까지 채운 것의 가짓수) */
 export type Level = Map<string, { count: number; s: State }>;
 
 /** 앞에서부터 — `levels[k]` 는 The Belt Line k 개를 더한 뒤 */
