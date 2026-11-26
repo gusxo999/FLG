@@ -4,7 +4,7 @@ tags: [auto-layout]
 
 > **부모 문서:** [[lineTable-용어사전]] — 이 문서가 쓰는 말의 정의.
 > **관련 문서:** [[선형-계획]] — The Amount 를 모르는 수로 놓은 1 차식 부등식. §6.3 은 그 부등식에 *해가 있나* 를 경우마다 풀지 않고 The State 로 판정하는 길이다.
-> **다음 문서:** [[The-Extracting]] — 켠 The Rule 을 모두 합친 The State 로 답 하나를 꺼낸다(합치기 · Field 여덟이 함께 움직이는 보기 · 답을 꺼낸다 · The State 위에서 지우지 못하는 것).
+> **다음 문서:** [[The-Extracting]] — 켠 The Rule 을 모두 합친 The State 로 답 하나를 꺼낸다(합치기 · 켠 The Rule 의 Field 가 함께 움직이는 보기 · 답을 꺼낸다 · The State 위에서 지우지 못하는 것).
 > **코드:** [state.ts](../../../src/autoLayout/lineTable/make/state.ts) · [rules.ts](../../../src/autoLayout/lineTable/make/rules.ts) · [visit.ts](../../../src/autoLayout/lineTable/make/visit.ts)
 
 # The State — 경우를 늘어놓지 않고, 기억하는 것만 남겨 어긴 것을 지운다
@@ -361,7 +361,9 @@ The State 수는 값이 될 수 있는 가짓수를 넘지 못한다 — The par
 | 2 자리까지 | 1,116 | 217 |
 | 3 자리까지 | 8,954 | 259 |
 
-**곁 사실 — *두 끝에서 같은 차례* 를 켜면 *한 머신을 나눠 갖는 …* 은 더 지우는 것이 없다.** 끝마다 새 자리의 가장 작은 번호가 바로 앞 자리의 가장 큰 번호 이상이면 둘 다 저절로 선다. (가) 자리 i 와 k(i < k − 1)가 머신 m 을 함께 들르면, m ≤ i 의 가장 큰 번호 ≤ 사이 자리들의 번호 ≤ k 의 가장 작은 번호 ≤ m 이라 사이 자리는 모두 m 만 들른다 — 바로 앞 자리가 m 을 들렀다. (나) 자리 i 가 m · m + 1 을 둘 다 들르면 뒤 자리의 가장 작은 번호가 m + 1 이상이라 m 을 들를 수 없다. 셈도 같다 — *두 끝에서 같은 차례* 만 켜면 44 · 210 · 580, 둘을 함께 켜도 44 · 210 · 580 이다(*이어진 번호* 를 켜면 둘 다 36 · 182 · 520). 다만 함께 켜면 판정을 바꾸지 않는 `Previous Machines` · `Visited Machines` · `Both-Visited Neighbors` 가 The State 를 가른다 — 3 자리까지 6 가지가 90 가지가 된다. The Rule 을 고치는 일은 이 문서의 일이 아니다.
+**곁 사실 — *두 끝에서 같은 차례* 를 켜면 *한 머신을 나눠 갖는 …* 은 더 지우는 것이 없다.** 끝마다 새 자리의 가장 작은 번호가 바로 앞 자리의 가장 큰 번호 이상이면 둘 다 저절로 선다. (가) 자리 i 와 k(i < k − 1)가 머신 m 을 함께 들르면, m ≤ i 의 가장 큰 번호 ≤ 사이 자리들의 번호 ≤ k 의 가장 작은 번호 ≤ m 이라 사이 자리는 모두 m 만 들른다 — 바로 앞 자리가 m 을 들렀다. (나) 자리 i 가 m · m + 1 을 둘 다 들르면 뒤 자리의 가장 작은 번호가 m + 1 이상이라 m 을 들를 수 없다. 셈도 같다 — *두 끝에서 같은 차례* 만 켜면 44 · 210 · 580, 둘을 함께 켜도 44 · 210 · 580 이다(*이어진 번호* 를 켜면 둘 다 36 · 182 · 520).
+
+**그래서 둘을 함께 켜면 이 Field 셋을 두지 않는다**(2026-11-26). 판정할 것이 없으니 `Previous Machines` · `Visited Machines` · `Both-Visited Neighbors` 는 앞으로의 판정을 하나도 바꾸지 않는다 — §4.2 의 정의(*앞으로 판정하려고 알아야 하는 것만*)에 따라 The State 에 들지 않는다. 그 전에는 셋을 두어 판정을 바꾸지 않는 값이 The State 를 갈랐다 — 3 자리까지 6 가지가 90 가지였다. 지금은 함께 켜도 6 · 6 · 6 가지다. *두 끝에서 같은 차례* 를 끄면 이 The Rule 은 위 보기대로 Field 셋으로 판정한다(21 · 217 · 259 가지). The Rule 은 그대로 두고 기억만 뺐다 — 끄고 켤 수 있는 The Interim Rule 이라, 어느 하나를 끈 판에서는 둘 다 필요하다.
 
 ### 6.3 The Parent-Child Pair 마다 센 수(임시제목)
 
@@ -589,12 +591,14 @@ The Belt Line 1 이 The child 3 도 들르나가 다르다. 15 개 가운데 센
 | `Forced Zero Pick` | The Parent-Child Pair 마다, 고른 The parent 를 들르면서 고르지 않은 The parent 도 들르는 The Belt Line 이 있었나 | The Parent-Child Pair 마다 있었다 · 없었다 | §6.3 | 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 마지막 자리를 붙인 뒤 | `f1` |
 | `Forced Zero Load` | The Parent-Child Pair 마다, 고른 The child 가 싣는데 고른 The parent 를 들르지 않거나 고르지 않은 The child 도 싣는 The Belt Line 이 있었나 | The Parent-Child Pair 마다 있었다 · 없었다 | §6.3 | 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 마지막 자리를 붙인 뒤 | `f2` |
 
+*두 끝에서 같은 차례* 를 켜면 `Previous Machines` · `Visited Machines` · `Both-Visited Neighbors` 는 두지 않는다 — *한 머신을 나눠 갖는 …* 이 더 지우는 것이 없다(§6.2 곁 사실). 코드는 그 칸을 0 으로 둔다.
+
 Field 가 없는 The Rule — 받은 값만 읽는 둘 · *이어진 번호*(§3.2) · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다*([[The-Extracting]] §4).
 
 ### 7.2 The Rule 하나를 더할 때 고치는 곳
 
 1. **§3.1 의 목록에 문장 한 행**, §3.2 의 표에 읽는 것과 판정하는 때.
-2. **그 The Rule 이 읽는 것이 이미 있는 Field 면** §7.1 의 *읽는 The Rule* 칸에 더한다. 새 Field 면 §7.1 에 행을 더하고, 그 Field 의 꼴이 §6.1 ~ §6.3 가운데 하나면 그 절에 Field 정의와 보기를 더한다 — 근거는 꼴에 이미 적혀 있다. 꼴이 새로우면 §6 에 절을 하나 두고 근거를 적는다.
+2. **그 The Rule 이 읽는 것이 이미 있는 Field 면** §7.1 의 *읽는 The Rule* 칸에 더한다. 새 Field 면 §7.1 에 행을 더하고, 그 Field 의 꼴이 §6.1 ~ §6.3 가운데 하나면 그 절에 Field 정의와 보기를 더한다 — 근거는 꼴에 이미 적혀 있다. 꼴이 새로우면 §6 에 절을 하나 두고 근거를 적는다. **다른 켠 The Rule 이 판정을 함의하면**(그 The Rule 이 어기는 경우를 다른 The Rule 도 늘 어기면) 함께 켠 판에서는 그 Field 를 두지 않고, 함의의 유도를 그 Field 의 절에 적는다(보기 — §6.2 곁 사실).
 3. **The State 위에서 지우지 못하면** [[The-Extracting]] §4 에 적는다 — 같은 The State 에서 판정이 갈리는 보기와 함께.
 4. **코드** — `rules.ts` 의 `ruleTable` · `state.ts` 의 `State` · `StateRules` · `step` 또는 `judge` · `keyOf`.
 5. **시험** — `make.test.ts` 에 그 The Rule 만 켠 The State 수.

@@ -3,7 +3,7 @@
  *
  * 모든 The Rule 을 켠 앱의 기본(이어진 번호 · 두 끝에서 같은 차례 를 켬)에서, 한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다 를
  * 켜나(1) 끄나(0)를 견준다. 두 끝에서 같은 차례 가 켜져 있으면 그것이 지우는 경우는 같으므로(The-State §6.2 곁 사실),
- * 끈 쪽의 The State 수가 곧 문제 3 을 고친 뒤의 수다.
+ * 끈 쪽의 The State 수가 곧 문제 3 을 고친 뒤의 수다 — Step 1(2026-11-26) 뒤로는 코드가 그렇게 셈해 켜나 끄나 같다.
  *   between  The Belt Line 사이를 읽는 The Rule 만 켠 셈(`build.ts` 의 countAt 이 The Rule 마다 돌리는 셈)
  *   levels   세 The Rule(The parent 는 모두 다 받는다 · The child 한 대는 낼 수 있는 The Amount 까지 · The Belt Line 하나는 The Belt Line Cap 까지)까지 켠 마지막 셈
  *   make     makeItemLink 전체

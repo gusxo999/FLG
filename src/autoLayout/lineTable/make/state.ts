@@ -75,6 +75,9 @@ export function stateCtx(spec: LinkSpec, childSeqs: readonly VisitSequence[], pa
     }
   }
   const K = SY.length;
+  // *두 끝에서 같은 차례* 를 켜면 *한 머신을 나눠 갖는 …* 이 어기는 경우는 그것도 어긴다(The-State §6.2 곁 사실) — 판정할 것이 없으니 Field 셋도 두지 않는다.
+  // 두면 판정을 바꾸지 않는 값이 The State 를 가른다(2026-11-26).
+  const adjacent = rules.adjacent && !rules.sameOrder;
   const incs = new Map<string, { inc: Uint8Array; f1: Uint8Array; f2: Uint8Array }>();
   const incOf = (o: LineOption) => {
     const key = `${o.c.mask}|${o.p.mask}`;
@@ -99,12 +102,12 @@ export function stateCtx(spec: LinkSpec, childSeqs: readonly VisitSequence[], pa
     `${s.cMax},${s.pMax}|${s.prevC},${s.prevP},${s.seenC},${s.seenP},${s.pairC},${s.pairP}|${s.nlC},${s.nlP}|${s.m.join("")}|${s.f1.join("")}|${s.f2.join("")}`;
   const step = (s: State, o: LineOption): State | null => {
     if (rules.sameOrder && (s.cMax > o.c.min || s.pMax > o.p.min)) return null;
-    if (rules.adjacent && ((o.c.mask & ~s.prevC & s.seenC) || (o.p.mask & ~s.prevP & s.seenP) || (pairsOf(o.c.mask) & s.pairC) || (pairsOf(o.p.mask) & s.pairP))) return null;
+    if (adjacent && ((o.c.mask & ~s.prevC & s.seenC) || (o.p.mask & ~s.prevP & s.seenP) || (pairsOf(o.c.mask) & s.pairC) || (pairsOf(o.p.mask) & s.pairP))) return null;
     const notLastC = o.c.mask & ~(1 << (o.c.last - 1)), notLastP = o.p.mask & ~(1 << (o.p.last - 1));
     if ((rules.lastChild && (notLastC & s.nlC)) || (rules.lastParent && (notLastP & s.nlP))) return null;
     const t: State = { m: s.m, f1: s.f1, f2: s.f2, cMax: 0, pMax: 0, prevC: 0, prevP: 0, seenC: 0, seenP: 0, pairC: 0, pairP: 0, nlC: 0, nlP: 0 };
     if (rules.sameOrder) { t.cMax = o.c.max; t.pMax = o.p.max; }
-    if (rules.adjacent) {
+    if (adjacent) {
       t.prevC = o.c.mask; t.prevP = o.p.mask; t.seenC = s.seenC | o.c.mask; t.seenP = s.seenP | o.p.mask;
       t.pairC = s.pairC | pairsOf(o.c.mask); t.pairP = s.pairP | pairsOf(o.p.mask);
     }

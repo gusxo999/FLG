@@ -34,6 +34,8 @@ tags: [auto-layout]
 
 **합쳐도 셈이 맞는 까닭.** 합친 The State 가 같으면 Field 마다 값이 같다. 그러면 켠 The Rule 하나하나가 [[The-State]] §6 의 근거대로 앞으로 같은 판정을 낸다 — 그래서 합친 The State 도 지킬 것(같은 The State 면 앞으로의 판정이 같다)을 지킨다. 합치기에 새 근거는 필요 없다.
 
+**판정이 함의되는 Field 는 모으지 않는다.** *두 끝에서 같은 차례* 를 함께 켜면 *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* 는 더 지우는 것이 없어, 그 Field 셋(`Previous Machines` · `Visited Machines` · `Both-Visited Neighbors`)은 두지 않는다([[The-State]] §6.2 곁 사실 · 2026-11-26). 그래서 The Rule 을 다 켠 앱의 기본에서 The State 에 드는 Field 는 다섯이다.
+
 | 켠 The Rule | The State 수 (3 자리까지) | 곱 |
 |---|---|---|
 | *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* | 8 | |
@@ -53,13 +55,13 @@ tags: [auto-layout]
 
 `Non-Last Visited Machines` 만 켰을 때 같은 25,476 개가 The State 32 가지에 들었다. Field 가 늘면 같은 The State 의 기준도 는다([[The-State]] §4.3) — 그때는 같은 The State 이던 `{ child: [2, 3], parent: [1, 2] }` 와 `{ child: [2, 1], parent: [1, 2] }` 가, 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*)을 더하면 들르는 The child 가 달라 다른 The State 가 된다.
 
-## 2. 한 경우를 끝까지 — Field 여덟이 함께
+## 2. 한 경우를 끝까지 — 켠 The Rule 의 Field 가 함께
 
-- **물음.** The Rule 을 다 켜면 Field 여덟이 함께 어떻게 움직이나?
+- **물음.** The Rule 을 다 켜면 Field 가 함께 어떻게 움직이나?
 - **앞에서 받는 것.** [[The-State]] §6 의 Field 여덟 · §1 의 합치기.
 - **다음에 넘기는 것.** 자리마다의 Field 값 · 어기는 자리를 Field 이름으로 말하는 법 · 끝의 판정.
 
-The Rule 을 다 켠다 — 앱의 기본이고 *이어진 번호* 까지 켠다. 한 자리에 올 수 있는 것은 9 × 4 = 36 가지다. The State 는 1 · 2 · 3 자리까지 36 · 175 · 441 가지(채운 것 36 · 175 · 490 개)이고, 마지막 판정에서 The State 위에서 지우는 The Rule 을 다 지키는 경우가 40 개(The State 26 가지), 그 가운데 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 까지 지키는 것이 18 개다(§4). 그 18 개 가운데 하나를 따라간다.
+The Rule 을 다 켠다 — 앱의 기본이고 *이어진 번호* 까지 켠다. 한 자리에 올 수 있는 것은 9 × 4 = 36 가지다. The State 는 1 · 2 · 3 자리까지 36 · 175 · 390 가지(채운 것 36 · 175 · 490 개)이고, 마지막 판정에서 The State 위에서 지우는 The Rule 을 다 지키는 경우가 40 개(The State 14 가지), 그 가운데 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 까지 지키는 것이 18 개다(§4). 그 18 개 가운데 하나를 따라간다.
 
 ```yaml
 Belt Line 1: { child: [1],    parent: [1] }
@@ -67,25 +69,20 @@ Belt Line 2: { child: [2, 3], parent: [1, 2] }
 Belt Line 3: { child: [3],    parent: [2] }
 ```
 
-**끝마다 있는 Field 다섯.** 칸은 *The child 쪽 / The parent 쪽* 이다.
+**끝마다 있는 Field 둘.** 칸은 *The child 쪽 / The parent 쪽* 이다. *한 머신을 나눠 갖는 …* 의 Field 셋(`Previous Machines` · `Visited Machines` · `Both-Visited Neighbors`)은 두지 않는다 — *두 끝에서 같은 차례* 를 켜서 더 지우는 것이 없다(§1).
 
 | Field | 1 자리까지 | 2 자리까지 | 3 자리까지 |
 |---|---|---|---|
 | `Non-Last Visited Machines` | 없음 / 없음 | {2} / {1} | {2} / {1} |
 | `Previous Bottom Machine` | 1 / 1 | 3 / 2 | 3 / 2 |
-| `Previous Machines` | {1} / {1} | {2, 3} / {1, 2} | {3} / {2} |
-| `Visited Machines` | {1} / {1} | {1, 2, 3} / {1, 2} | {1, 2, 3} / {1, 2} |
-| `Both-Visited Neighbors` | 없음 / 없음 | {2 · 3} / {1 · 2} | {2 · 3} / {1 · 2} |
 
 **2 자리 — `{ child: [2, 3], parent: [1, 2] }`.**
 - `Non-Last Visited Machines` — 이 자리가 들르지만 마지막으로 들르지 않는 머신은 The child 2 와 The parent 1 이다. 둘 다 아직 없으니 지키고 더한다.
-- `Previous Bottom Machine` — The child 쪽은 2 에서 시작해 2 ≥ 1, The parent 쪽은 1 에서 시작해 1 ≥ 1 이라 지킨다. The parent 1 을 1 자리와 나눠 갖는다는 뜻이다.
-- `Previous Machines` · `Visited Machines` — 이 자리가 들르는 머신 가운데 이미 들린 것은 The parent 1 하나이고, 1 이 `Previous Machines` 에 있으니 지킨다.
-- `Both-Visited Neighbors` — 이웃 2 · 3 과 1 · 2 를 둘 다 들르는데 아직 없으니 지키고 더한다.
+- `Previous Bottom Machine` — The child 쪽은 2 에서 시작해 2 ≥ 1, The parent 쪽은 1 에서 시작해 1 ≥ 1 이라 지킨다. The parent 1 을 1 자리와 나눠 갖는다는 뜻이다. 나눠 갖는 것이 바로 앞 자리라 *한 머신을 나눠 갖는 …* 도 저절로 선다.
 
-**3 자리 — `{ child: [3], parent: [2] }`.** 머신 하나씩만 들러 마지막으로 들르지 않는 머신이 없고, 3 ≥ 3 · 2 ≥ 2 이며, The child 3 과 The parent 2 는 `Previous Machines` 에 있고, 이웃 둘을 들르지 않는다 — 다섯 Field 를 다 지난다.
+**3 자리 — `{ child: [3], parent: [2] }`.** 머신 하나씩만 들러 마지막으로 들르지 않는 머신이 없고, 3 ≥ 3 · 2 ≥ 2 다 — 두 Field 를 다 지난다.
 
-같은 자리에 `{ child: [2, 3], parent: [2] }` 를 붙였다면 셋에 걸린다 — The child 2 가 The child 쪽 `Non-Last Visited Machines` 에 있다 · The child 쪽 `Previous Bottom Machine` 이 3 인데 2 에서 시작한다 · The child 쪽 `Both-Visited Neighbors` 에 2 · 3 이 있다. The Rule 의 문장을 다시 쓰지 않고 Field 이름과 끝만으로 까닭이 말해진다. 세 The Rule 이 저마다 혼자서도 이 자리를 막는다 — The Rule 을 다 켜면 이 경우의 3 자리에 올 수 있는 것은 `{ child: [3], parent: [2] }` 하나뿐이다.
+같은 자리에 `{ child: [2, 3], parent: [2] }` 를 붙였다면 둘에 걸린다 — The child 2 가 The child 쪽 `Non-Last Visited Machines` 에 있다 · The child 쪽 `Previous Bottom Machine` 이 3 인데 2 에서 시작한다. The Rule 의 문장을 다시 쓰지 않고 Field 이름과 끝만으로 까닭이 말해진다. *한 머신을 나눠 갖는 …* 도 혼자 켜면 이 자리를 막지만(The child 쪽 `Both-Visited Neighbors` 에 2 · 3 이 있다), 다 켜면 *두 끝에서 같은 차례* 가 이미 막는다. 세 The Rule 이 저마다 혼자서도 이 자리를 막는다 — The Rule 을 다 켜면 이 경우의 3 자리에 올 수 있는 것은 `{ child: [3], parent: [2] }` 하나뿐이다.
 
 **The Parent-Child Pair 마다의 Field 셋.** 끝의 판정은 `Parent-Child Pair Line Count` 15 개로 한다. 칸은 자리마다의 센 수다.
 
@@ -156,7 +153,7 @@ The Amount 를 읽으므로 세 The Rule([[The-State]] §6.3)처럼 마지막에
 
 지키는 경우에는 The Belt Line 2 에 The child 2 가 싣는다. The child 2 는 The Belt Line 2 · 3 이 둘 다 마지막으로 들르는 머신이라(3 의 `[1, 2]` 는 The child 2 에서 끝난다) 둘째 줄의 요구가 없다. 그래서 2 에 11 을 실을 수 있고, 3 은 8 + 5 = 13 을 나른다. 이 차이(2 에 싣는 머신을 3 이 마지막으로 들르나)는 `Parent-Child Pair Line Count` 에 남아 있다가, 판정이 더 바뀌지 않는 수에서 멈춰 셀 때 버려졌다.
 
-**The Rule 을 다 켜도(앱의 기본) 갈린다.** *이어진 번호* 를 비롯한 The Interim Rule 까지 다 켜면 끝까지 지키는 The State 는 26 가지(경우 40 개)이고, 그 가운데 9 가지에서 이 The Rule 의 판정이 갈린다(40 개 가운데 18 개가 지킨다). Field 여덟을 다 합쳐도 판정이 정해지지 않는다는 뜻이다. 그 가운데 한 The State 의 두 경우:
+**The Rule 을 다 켜도(앱의 기본) 갈린다.** *이어진 번호* 를 비롯한 The Interim Rule 까지 다 켜면 끝까지 지키는 The State 는 14 가지(경우 40 개)이고, 그 가운데 12 가지에서 이 The Rule 의 판정이 갈린다(40 개 가운데 18 개가 지킨다). 켠 The Rule 의 Field 를 다 합쳐도 판정이 정해지지 않는다는 뜻이다. *한 머신을 나눠 갖는 …* 의 Field 셋을 두던 2026-11-26 까지는 26 가지 가운데 9 가지였다 — 판정을 바꾸지 않는 Field 가 빠져 The State 가 묶이자, 이 The Rule 의 판정이 갈리는 The State 가 늘었다. 그 가운데 한 The State 의 두 경우:
 
 ```yaml
 지키는 경우:

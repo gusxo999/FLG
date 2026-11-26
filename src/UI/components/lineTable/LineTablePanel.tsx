@@ -388,6 +388,7 @@ function RuleTableBlock({ result }: { result: MakeResult }) {
       <div className="text-[10.5px] text-gray-400">
         Parameter Table : The Count Setting Table — Full Count Limit {setting.fullCountLimit.toLocaleString("en-US")} · Build Try Limit {setting.buildTryLimit.toLocaleString("en-US")}.
         하나씩 확인인 The Rule 이 철학(경우를 늘어놓아 세지 않는다)에 아직 못 미친 자리다. The Interim Rule 을 끄는 단추는 아직 없다.
+        두 끝에서 같은 차례 를 켜면 한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다 는 더 지우는 것이 없어 Field 를 두지 않는다 — 그래서 두 행의 수가 같다.
       </div>
     </div>
   );
