@@ -248,6 +248,15 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
   - *The Belt Line 한 끝이 들르는 머신들* (옛 머신 묶음 — 한 끝).
 - **상태.** 합의 2026-11-17(풀어 쓴 말).
 
+### Unit · 보는 Unit 넓히기(The Viewed Unit Widening)
+
+- **뜻.** **Unit** 은 셈이 한 번에 보는 것이다. 경우를 Unit 들로 나누고, Unit 하나를 볼 때 그 Unit 에 올 수 있는 값을 모두 놓고 The Rule 을 어긴 것을 지운다. 경우는 모든 Unit 에 값을 하나씩 둔 것이다. 이 일을 Unit 하나씩 되풀이하는 셈의 과정이 **보는 Unit 넓히기(The Viewed Unit Widening)** 다. 도중에는 *본 Unit 들* 과 *아직 보지 않은 Unit 들* 이 있다.
+- **보기.** 지금 셈(`make/state.ts`)은 The Belt Line 하나가 Unit 이다 — 값은 그 The Belt Line 의 The Child Visit Sequence 하나와 The Parent Visit Sequence 하나. 계획 *머신 차례 셈*(임시제목 — `tempPlanDocs/머신-차례-셈/`)은 머신 하나가 Unit 이다 — 값은 The Belt Line 마다 그 머신에서 하는 일(들르지 않는다 · 하나만 들른다 · 처음 만나고 더 들른다 등).
+- **정의에 든 고른 것.** 경우를 무엇으로 나누나 — 같은 경우의 수를 세도 Unit 이 다르면 The State 가 기억해야 하는 것이 다르다.
+- **영어 · 한국어.** 한국어 *자리* 는 팩토리오를 아는 사람이 판 위의 머신 자리로 읽어 영어로 뒀다. Unit 은 종류를 가리키는 말이라 The 를 붙이지 않는다(§1.2 — Field 와 같다). 버린 이름 — Slot(배치 코드의 `slotIndex` 와 겹친다) · Stage(위저드 단계 `ValueStage` · 계획서의 Step 과 겹친다). 과정의 이름은 하나뿐인 일이라 The 를 붙인다(The Extracting 과 같다).
+- **옛 말.** 자리 · *The Belt Line k 자리* · *자리를 하나씩 붙인다* · *k 자리까지 채운 것*. [[The-State]] · [[The-Extracting]] 은 아직 옛 말이다 — 계획 *머신 차례 셈* 의 Step 3 에서 고친다.
+- **상태.** 합의 2026-11-27(사용자 *"'보는 Unit 넓히기' 라고 합시다"* · *"자리의 새이름 Unit 좋습니다"* — 영어 이름 The Viewed Unit Widening 은 사용자가 AI 에게 맡겼다).
+
 ### The Requirement · The Rule · The Goal
 
 - **뜻.** The Requirement 는 경우를 지우거나 차례를 매길 때 쓰는 규칙이다. 하는 일로 둘로 갈린다.
@@ -693,6 +702,7 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 | 단계 0 · 1 · 2 · 3(초안의 규칙 묶음) | The Value Table 만 읽는 The Rule · The Belt Line 하나를 읽는 The Rule · The Belt Line 사이를 읽는 The Rule · The Amount 를 읽는 The Rule | §3 |
 | 과도기 규칙 | The Interim Rule | §3 |
 | 상태 | The State | §3 |
+| 자리 · The Belt Line k 자리 · 자리를 하나씩 붙인다 · k 자리까지 채운 것 | Unit · The Belt Line k 의 Unit · 보는 Unit 넓히기(The Viewed Unit Widening) · k 째 Unit 까지 본 것(2026-11-27) | §3 |
 | Visit Sequence 의 `to` 꼴(`2 to 1` · `1 to 3` · `1 to 2 to 3`) | 대괄호 목록 `[2, 1]` · `[1, 3]` · `[1, 2, 3]` · 하나도 `[2]`(2026-11-24) — 옛 `X to Y` 는 두 뜻이었다(*처음과 끝* · *다 적기*) | §2 |
 | 무리 짝 · 짝(임시용어) | The Parent-Child Pair(2026-11-24) | §3 |
 | 읽는 값 | The Rule 이 판정하려고 읽는 값 — 풀어 쓴다 | §3 |
