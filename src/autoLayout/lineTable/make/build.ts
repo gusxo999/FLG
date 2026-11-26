@@ -4,10 +4,10 @@
  * The Belt Line 수마다(`Min Belt Line Count` 부터 처음으로 남는 경우가 있는 수까지) The Rule 을 `Apply Order` 로 켜 가며 센다 —
  *   식으로 셈       Parameter Table 만 읽는 The Rule 은 모두 남기거나 모두 지운다 · Visit Sequence 하나만 읽는 The Rule 은 끝마다 가짓수를 줄여 다시 곱한다
  *   The State 로 셈 나머지 The Rule 은 켠 것까지로 보는 Unit 넓히기를 다시 돌린다 — 머신 하나가 Unit 이다([machine.ts](./machine.ts)).
- *                   The Small Share Rule 3 도 그 머신을 볼 때 판정한다(2026-11-27 — 옛 셈은 하나씩 확인했다 · 계획 tempPlanDocs/머신-차례-셈/)
+ *                   The Small Share Rule 3 도 그 머신을 볼 때 판정한다(2026-11-27 — 옛 셈은 하나씩 확인했다 · docs/auto-layout/lineTable/The-State.md 3판)
  * 답 하나는 The Rule 을 다 켠 셈에서 뒤에서부터 센 수로 끝까지 가는 Unit 값만 따라 꺼낸다 — Unit 차례로, Unit 마다 The Belt Line 1 부터
  * *들른다 · 머신이 적은 쪽 · 커지는 쪽* 을 먼저 본다(The Goal 이 아직 없다). 고른 하나에만 두 범위 표를 셈한다.
- * 옛 셈(The Belt Line 하나가 Unit · [state.ts](./state.ts))은 시험이 견주는 잣대로 남아 있다 — 계획의 Step 3 에서 걷는다.
+ * 옛 셈(The Belt Line 하나가 Unit · 옛 `state.ts`)은 2026-11-27 에 걷었다 — The-State 3판 · 커밋 a520962 까지.
  */
 import { minLineCount } from "../query";
 import type { CandidateRow } from "../types";
@@ -135,10 +135,4 @@ export function allCandidates(input: ItemLinkInput, L: number, rules: readonly R
   const sortKey = (c: CandidateRow) => c.lines.flatMap((l) => [seqNo(allC, l.child), seqNo(allP, l.parent)]);
   const cmp = (a: number[], b: number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
   return rows.map((c) => ({ c, k: sortKey(c) })).sort((x, y) => cmp(x.k, y.k)).map(({ c }, id) => ({ ...c, id }));
-}
-
-/** Result Table : The Remaining Count Table 의 행 사이의 식 — 다 셌나 · 아래 끝 · 위 끝(쿼리 · Field 가 아니다). 하나씩 확인하는 The Rule 이 없어 늘 다 센다 */
-export function remainingRange(rows: readonly RemainingCountRow[], i: number): { full: boolean; lo: number; hi: number } {
-  const row = rows[i];
-  return { full: true, lo: row.confirmedCount, hi: row.confirmedCount };
 }

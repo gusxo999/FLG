@@ -1,9 +1,9 @@
 /**
- * The State 의 양의 영역 — The Belt Line 마다의 양이 함께 될 수 있는 곳을 정확한 부등식으로 적는다(계획 tempPlanDocs/머신-차례-셈/ Step 1).
+ * The State 의 양의 영역 — The Belt Line 마다의 양이 함께 될 수 있는 곳을 정확한 부등식으로 적는다(docs/auto-layout/lineTable/The-State.md §8).
  *
  * 축은 The Belt Line 마다 하나다(The child 쪽을 보는 동안은 실린 양, The parent 쪽을 보는 동안은 아직 집히지 않은 양). 머신 하나를 볼 때
  * 그 머신의 몫을 모르는 수로 넣었다가 지운다(Fourier–Motzkin) — 방향 목록을 미리 정하지 않는다. *The Small Share Rule 3* 이 The Belt Line 셋 이상을
- * 한 머신에서 묶으면 면의 방향이 {−1, 0, 1} 밖으로 나가기 때문이다(그 계획 Step 1 의 유도).
+ * 한 머신에서 묶으면 면의 방향이 {−1, 0, 1} 밖으로 나가기 때문이다(The-State.md §8 의 유도).
  * 부등식마다 열림(<) · 닫힘(≤)을 든다 — 들르는 머신은 0 보다 많이 주고받기 때문이다(The-State §1.2).
  * 같은 영역이 같은 부등식으로 적혀야 같은 The State 로 묶인다 — 군더더기를 지우고 크기를 맞춰 열쇠를 만든다.
  * 수는 부동소수점이다 — 받은 값(한 대의 양 · The Belt Line Cap)이 레시피에서 나와 정수 배율로 다 맞출 수 없다([lpMax] 도 부동소수점이다).

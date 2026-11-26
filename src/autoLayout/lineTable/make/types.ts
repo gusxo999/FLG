@@ -11,7 +11,7 @@
  *                     (`Item Link` 는 아직 없다 — 품목 줄 하나를 셈한 결과 [MakeResult] 가 든다)
  *
  * 경우를 하나씩 만들지 않는다 — 머신 Unit 을 하나씩 보며 어긴 것을 지우고, The State 마다 든 경우의 수만 든다(보는 Unit 넓히기 — [machine.ts](./machine.ts)).
- * The Small Share Rule 3 도 그 머신을 볼 때 판정한다(2026-11-27 — 옛 셈 [state.ts](./state.ts)는 고를 때 하나씩 확인했다).
+ * The Small Share Rule 3 도 그 머신을 볼 때 판정한다(2026-11-27 — 옛 셈은 고를 때 하나씩 확인했다).
  * Field 이름은 영어다(2026-11-20) — 코드의 field 는 그 이름을 camelCase 로 쓴다(`Confirmed Count` → `confirmedCount`).
  */
 import type { AmountRangeRow, CandidateAmounts, CandidateRow, CumulativeRow, LinkSpec } from "../types";
@@ -25,8 +25,8 @@ export type RuleId =
 /** 판정하려고 읽는 값이 처음 다 갖춰지는 자리 */
 export type Reads = "Parameter Table 만" | "Visit Sequence 하나" | "The Belt Line 사이" | "The Amount";
 
-/** 이 The Rule 까지 남은 경우를 어떻게 세나 — 그 The Rule 이 무엇을 읽는가와, 우리가 그것을 The State 로 읽을 줄 아는가로 정해진다 */
-export type CountingMethod = "식으로 셈" | "The State 로 셈" | "하나씩 확인";
+/** 이 The Rule 까지 남은 경우를 어떻게 세나 — 받은 값 · Visit Sequence 하나만 읽으면 식으로, 나머지는 The State 로(2026-11-27 — 옛 값 *하나씩 확인* 은 걷었다) */
+export type CountingMethod = "식으로 셈" | "The State 로 셈";
 
 /** Parameter Table : The Rule Table 의 행 하나 */
 export interface RuleRow {
@@ -57,7 +57,7 @@ export interface VisitSequenceRow {
   machineNumber: number;
 }
 
-/** Result Table : The Remaining Count Table 의 행 하나 — 다 셌나 · 위 끝은 쿼리다([remainingRange]) */
+/** Result Table : The Remaining Count Table 의 행 하나 — 늘 다 센 수다 */
 export interface RemainingCountRow {
   itemLink: string;
   beltLineCount: number;

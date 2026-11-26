@@ -1,5 +1,5 @@
 /**
- * 보는 Unit 넓히기(The Viewed Unit Widening) — 머신 하나를 Unit 으로 본다(용어 사전 §3 · 계획 tempPlanDocs/머신-차례-셈/).
+ * 보는 Unit 넓히기(The Viewed Unit Widening) — 머신 하나를 Unit 으로 본다(용어 사전 §3 · docs/auto-layout/lineTable/The-State.md).
  *
  * 경우(모든 The Belt Line 의 두 Visit Sequence)를 머신 Unit 들로 나눈다 — The child 1 … M, 그다음 The parent 1 … N(The child 먼저가 두 끝을
  * 번갈아 보는 것보다 늘 작았다). Unit 하나의 값은 The Belt Line 마다 그 머신에서의 표시다:
@@ -30,10 +30,11 @@ export interface MachineRules {
   shares: boolean;
 }
 
-interface Unit { end: "c" | "p"; m: number; lastOfEnd: boolean; childLeft: number; parentLeft: number }
+/** 머신 Unit 하나 — 끝 · 위에서부터 센 번호 · 그 끝의 마지막 머신인가 · 뒤에 남은 The child · The parent 수 */
+export interface Unit { end: "c" | "p"; m: number; lastOfEnd: boolean; childLeft: number; parentLeft: number }
 
 /** The State — 끝마다 상태(0 아직 들르지 않았다 · 1 들르는 중(커지는 쪽) · 2 들르는 중(작아지는 쪽) · 3 끝났다), 바로 앞 머신을 들른 The Belt Line(한 머신을 나눠 갖는 … 만), 양의 영역 */
-interface MState { st: number[]; prev: number; ineqs: Ineq[] | null }
+export interface MState { st: number[]; prev: number; ineqs: Ineq[] | null }
 interface Edge { codes: number[]; next: string }
 /** Unit 하나를 본 뒤의 The State 들 — 열쇠마다 든 수 · The State · 다음 Unit 으로 가는 값들 */
 export type MachineLevel = Map<string, { count: number; s: MState; edges: Edge[] }>;
@@ -72,11 +73,18 @@ function choices(stat: number, unit: Unit, contiguous: boolean): number[] {
   return contiguous ? [5, 4] : [5, 0, 4];
 }
 
-/**
- * 보는 Unit 넓히기 — 품목 줄 하나 · The Belt Line 수 L. 앞에서부터 센다.
- * `stateLimit` — Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 던진다(까닭에 The Belt Line 수 · Unit · 수).
- */
-export function widen(spec: LinkSpec, L: number, rules: MachineRules, stateLimit: number): Widened {
+/** 품목 줄 하나 · The Belt Line 수 L · 켠 The Rule 의 셈 — Unit 차례 · 처음 The State · Unit 하나를 보는 셈 · 열쇠 · Unit 에 올 수 있는 값 */
+export interface MachineCtx {
+  units: Unit[];
+  root: MState;
+  /** Unit t 를 값 codes(The Belt Line 마다의 표시)로 본 The State — 켠 The Rule 을 어기면 null */
+  view(S: MState, t: number, codes: number[]): MState | null;
+  keyOf(S: MState): string;
+  /** The State S 에서 Unit t 에 올 수 있는 값 — 답을 꺼낼 때 보는 차례로 */
+  valuesAt(S: MState, t: number): number[][];
+}
+
+export function machineCtx(spec: LinkSpec, L: number, rules: MachineRules): MachineCtx {
   const { parentCount: N, parentRate: d, childCount: M, childRate: p, lineCap: cap } = spec;
   const units: Unit[] = [
     ...Array.from({ length: M }, (_, i): Unit => ({ end: "c", m: i + 1, lastOfEnd: i === M - 1, childLeft: M - i - 1, parentLeft: N })),
@@ -85,7 +93,6 @@ export function widen(spec: LinkSpec, L: number, rules: MachineRules, stateLimit
   const amount = rules.parentAll || rules.childCap || rules.lineCap || rules.shares;
   const adjacent = rules.adjacent && !rules.sameOrder; // 두 끝에서 같은 차례 를 켜면 더 지우는 것이 없다(The-State §6.2 곁 사실)
   const NV = 2 * L, zeros = () => new Array<number>(NV).fill(0), sv = (b: number) => L + b;
-  const unitName = (u: Unit) => `${u.end === "c" ? "The child" : "The parent"} ${u.m}`;
 
   /** Unit t 를 codes 로 본다 — 새 The State, 어기면 null */
   const view = (S: MState, t: number, codes: number[]): MState | null => {
@@ -178,18 +185,33 @@ export function widen(spec: LinkSpec, L: number, rules: MachineRules, stateLimit
   };
 
   const keyOf = (S: MState) => `${S.st.join("")}|${S.prev}|${S.ineqs ? keyOfIneqs(S.ineqs, L) : ""}`;
+  // 처음에는 아무 The Belt Line 도 싣지 않았다 — 축이 모두 0
   const rootIneqs = amount ? [...Array(L).keys()].map((b): Ineq => { const a = zeros(); a[b] = 1; return { a, b: 0, strict: false }; }) : null;
   const root: MState = { st: new Array(2 * L).fill(0), prev: 0, ineqs: rootIneqs };
+  const valuesAt = (S: MState, t: number) => {
+    const unit = units[t], e = unit.end === "c" ? 0 : 1;
+    let combos: number[][] = [[]];
+    for (let b = 0; b < L; b++) { const o = choices(S.st[2 * b + e], unit, rules.contiguous); combos = combos.flatMap((c) => o.map((k) => [...c, k])); }
+    return combos;
+  };
+  return { units, root, view, keyOf, valuesAt };
+}
+
+/**
+ * 보는 Unit 넓히기 — 품목 줄 하나 · The Belt Line 수 L. 앞에서부터 센다.
+ * `stateLimit` — Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 던진다(까닭에 Unit · 수).
+ */
+export function widen(spec: LinkSpec, L: number, rules: MachineRules, stateLimit: number): Widened {
+  const { units, root, view, keyOf, valuesAt } = machineCtx(spec, L, rules);
+  const unitName = (u: Unit) => `${u.end === "c" ? "The child" : "The parent"} ${u.m}`;
   const levels: MachineLevel[] = [new Map([[keyOf(root), { count: 1, s: root, edges: [] }]])];
   let peak = 0;
   for (let t = 0; t < units.length; t++) {
-    const unit = units[t], e = unit.end === "c" ? 0 : 1;
+    const unit = units[t];
     const next: MachineLevel = new Map();
     for (const node of levels[t].values()) {
       const S = node.s;
-      let combos: number[][] = [[]];
-      for (let b = 0; b < L; b++) { const o = choices(S.st[2 * b + e], unit, rules.contiguous); combos = combos.flatMap((c) => o.map((k) => [...c, k])); }
-      for (const codes of combos) {
+      for (const codes of valuesAt(S, t)) {
         const T = view(S, t, codes);
         if (!T) continue;
         const key = keyOf(T);

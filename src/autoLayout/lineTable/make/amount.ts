@@ -1,5 +1,5 @@
 /**
- * The Amount 의 1 차식 부등식 — 고른 하나에만 쓴다(용어 사전 §2 · `docs/auto-layout/lineTable/선형-계획.md`).
+ * The Amount 의 1 차식 부등식 — 고른 하나의 두 범위 표와 시험의 잣대에 쓴다(용어 사전 §2 · `docs/auto-layout/lineTable/선형-계획.md`).
  *
  * 모르는 수는 The Belt Line 마다, 그 The Belt Line 이 들르는 머신마다 그 머신이 그 The Belt Line 과 주고받는 The Amount 하나다.
  *   The Belt Line 은 실은 만큼 내준다(게임 사실)          — The Belt Line 마다 The child 들의 합 = The parent 들의 합
@@ -75,7 +75,7 @@ function maxOf(S: System, c: readonly [number, number][]): number {
 const EPS = 1e-6;
 const round = (x: number) => { const r = Math.round(x * 1e6) / 1e6; return Object.is(r, -0) ? 0 : r; };
 
-/** The Small Share Rule 3 까지 넣어도 해가 있나 — 고를 때 하나씩 확인하는 셈 */
+/** 경우 하나가 The Small Share Rule 3 까지 지키나 — 시험의 잣대(경우 하나에 선형 계획법). 줄 표의 셈은 부르지 않는다(2026-11-27 — 머신을 Unit 으로 보는 셈이 The State 로 센다) */
 export function sharesHold(spec: LinkSpec, lines: readonly ChosenLine[]): boolean {
   const S = systemOf(spec, lines, true, EPS);
   return S !== null && maxOf(S, []) > -Infinity;

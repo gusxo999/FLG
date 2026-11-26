@@ -22,7 +22,6 @@ import { useLineTableModules } from "./useLineTableModules";
 import type { LineLink, LineModule } from "../../../autoLayout/lineTable/gamedata/modules";
 import { fmt, sumRangeOf, tiesOf } from "../../../autoLayout/lineTable/query";
 import { lineRecord, orderText } from "../../../autoLayout/lineTable/record";
-import { remainingRange } from "../../../autoLayout/lineTable/make/build";
 import { DEFAULT_COUNT_SETTING, ruleTable } from "../../../autoLayout/lineTable/make/rules";
 import type { ItemLinkInput, MakeResult, RuleId } from "../../../autoLayout/lineTable/make/types";
 import type { MakeRequest, MakeResponse } from "./make.worker";
@@ -379,7 +378,7 @@ function RuleTableBlock({ result }: { result: MakeResult }) {
                 <td className={`${td} whitespace-nowrap`}>{x.reads}</td>
                 <td className={td}>{x.interim ? "예" : "아니오"}</td>
                 <td className={td}>{x.enabled ? "켰다" : "껐다"}</td>
-                <td className={`${td} whitespace-nowrap ${x.countingMethod === "하나씩 확인" ? "text-amber-300" : ""}`}>{x.countingMethod}</td>
+                <td className={`${td} whitespace-nowrap`}>{x.countingMethod}</td>
               </tr>
             ))}
           </tbody>
@@ -411,8 +410,6 @@ function RemainingBlock({ result }: { result: MakeResult }) {
           <thead>
             <tr>
               {["Belt Line Count", "Rule", "Counting Method", "Confirmed Count"].map((h) => <th key={h} className={th}>{h}</th>)}
-              <th className={`${th} italic text-gray-500`} title="행 사이의 식 — Field 가 아니다">(다 셌나)</th>
-              <th className={`${th} italic text-gray-500`} title="행 사이의 식 — Field 가 아니다">(아래 끝 ~ 위 끝)</th>
             </tr>
           </thead>
           {byL.map((L) => (
@@ -421,11 +418,9 @@ function RemainingBlock({ result }: { result: MakeResult }) {
                 <td className={td}>{L}</td>
                 <td className={td} colSpan={2}>(모든 경우 — 끝마다 Visit Sequence 가짓수의 곱을 {L} 번 곱한 것 · 쿼리)</td>
                 <td className={`${td} text-right`}>{big(all(L))}</td>
-                <td className={td} /><td className={td} />
               </tr>
-              {remaining.map((x, i) => {
+              {remaining.map((x) => {
                 if (x.beltLineCount !== L) return null;
-                const q = remainingRange(remaining, i);
                 const rule = ruleOf(x.rule);
                 return (
                   <tr key={x.rule} className={x.confirmedCount === 0 ? "text-amber-300" : "text-gray-200"}>
@@ -433,8 +428,6 @@ function RemainingBlock({ result }: { result: MakeResult }) {
                     <td className={`${td} whitespace-normal min-w-[18em]`}><span className="text-gray-500">{rule.applyOrder}. </span>{rule.rule}</td>
                     <td className={`${td} whitespace-nowrap`}>{rule.countingMethod}</td>
                     <td className={`${td} text-right`}>{big(x.confirmedCount)}</td>
-                    <td className={`${td} italic text-gray-400`}>{q.full ? "예" : "아니오"}</td>
-                    <td className={`${td} italic text-gray-400 whitespace-nowrap`}>{big(q.lo)} ~ {big(q.hi)}</td>
                   </tr>
                 );
               })}
