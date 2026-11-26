@@ -2,9 +2,10 @@
  * 받은 값 — Parameter Table : The Rule Table 과 Parameter Table : The Count Setting Table 의 기본 행.
  *
  * `Apply Order` 는 `Reads` 의 자리 차례를 따르고, 한 자리 안에서는 The Interim Rule 을 뒤에 둔다(2026-11-18).
- * `Counting Method` 는 `Reads` 에서 나오지 않는다 — The Small Share Rule 3 은 The Amount 를 읽는데도 하나씩 확인이다(2026-11-20).
+ * `Counting Method` — 2026-11-27 부터 Parameter Table 만 · Visit Sequence 하나를 읽는 The Rule 이 식으로 셈, 나머지가 The State 로 셈이다.
+ *   The Small Share Rule 3 도 머신을 Unit 으로 보면 그 머신을 볼 때 판정한다(옛 셈은 하나씩 확인 — 2026-11-20 · 계획 tempPlanDocs/머신-차례-셈/).
  * **The Interim Rule 이 아닌 The Rule 은 늘 켠다** — 끄는 길은 짓지 않았다(게임 사실 · 앱의 목적이라 끌 까닭이 없다). `Enabled` 를 바꿀 수 있는 것은 The Interim Rule 셋이다.
- * 한도 둘은 AI 가 정한 수다(2026-11-20 표에 올렸다).
+ * 한도는 AI 가 정한 수다(2026-11-27 — 옛 한도 둘 `Full Count Limit` · `Build Try Limit` 은 하나씩 확인과 함께 걷었다).
  */
 import type { CountSettingRow, RuleId, RuleRow } from "./types";
 
@@ -19,7 +20,7 @@ const ROWS: readonly Omit<RuleRow, "enabled" | "applyOrder">[] = [
   { id: "parentAll", rule: "The parent 는 모두 다 받는다", reads: "The Amount", interim: false, countingMethod: "The State 로 셈" },
   { id: "childCap", rule: "The child 한 대는 낼 수 있는 The Amount 까지", reads: "The Amount", interim: false, countingMethod: "The State 로 셈" },
   { id: "lineCap", rule: "The Belt Line 하나는 The Belt Line Cap 까지", reads: "The Amount", interim: false, countingMethod: "The State 로 셈" },
-  { id: "shares", rule: "The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다", reads: "The Amount", interim: false, countingMethod: "하나씩 확인" },
+  { id: "shares", rule: "The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다", reads: "The Amount", interim: false, countingMethod: "The State 로 셈" },
 ];
 
 /** The Interim Rule 의 켜고 끄기 — 빠진 것은 켠다 */
@@ -34,7 +35,12 @@ export function ruleTable(interim: InterimSwitches = {}): RuleRow[] {
   }));
 }
 
-export const DEFAULT_COUNT_SETTING: CountSettingRow = { fullCountLimit: 4000, buildTryLimit: 3000 };
+/**
+ * `State Count Limit` 50,000 — Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 까닭을 낸다. 잰 판에서 가장 많은 것은 The Interim Rule 을 끈
+ * 4 × 9 / 4 × 9 · The Belt Line 셋의 2,932 가지(17 초)이고, 앱의 기본은 열두 대씩에서도 1,000 가지 아래였다(12 × 3 / 12 × 3 에서 729) — 그 열 배를 넘게 두고, 멈추는 것은 메모리가
+ * 모자라기 훨씬 앞이다(The State 하나는 부등식 수십 개) *(AI 가 정함 · 2026-11-27)*.
+ */
+export const DEFAULT_COUNT_SETTING: CountSettingRow = { stateCountLimit: 50000 };
 
 /** 켰나 — 표에 없으면 켠 것으로 */
 export const enabledIn = (rules: readonly RuleRow[], id: RuleId) => rules.find((r) => r.id === id)?.enabled ?? true;

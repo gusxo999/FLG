@@ -2,7 +2,7 @@
  * The Split Belt Candidate 만들기 — 품목 줄 하나의 The Table 들의 행(용어 사전 §4.2 · 2026-11-20 확정한 꼴).
  *
  *   Parameter Table : The Rule Table          [RuleRow]          — 어느 The Rule 을 켰고 몇째로 거나 · 어떻게 세나
- *   Parameter Table : The Count Setting Table  [CountSettingRow]  — 하나씩 확인하는 셈의 한도 둘
+ *   Parameter Table : The Count Setting Table  [CountSettingRow]  — 셈의 한도(The State 의 가짓수)
  *   Option Table    : The Visit Sequence Table [VisitSequenceRow] — 모듈 하나에서 될 수 있는 Visit Sequence 하나가 들르는 머신 하나
  *   Result Table    : The Remaining Count Table       [RemainingCountRow]
  *   Result Table    : The Remaining State Count Table [RemainingStateCountRow]
@@ -10,8 +10,8 @@
  *   Result Table    : The range of Amount Table · The Cumulative Table — 행 타입은 `../types` 의 `AmountRangeRow` · `CumulativeRow`
  *                     (`Item Link` 는 아직 없다 — 품목 줄 하나를 셈한 결과 [MakeResult] 가 든다)
  *
- * 경우를 하나씩 만들지 않는다 — The Belt Line 을 하나씩 더하며 어긴 것을 지우고, The State 마다 든 경우의 수만 든다([state.ts](./state.ts)).
- * The Small Share Rule 3 만 The State 위에서 지우지 못해 고를 때 하나씩 확인한다(2026-11-20 — [amount.ts](./amount.ts)).
+ * 경우를 하나씩 만들지 않는다 — 머신 Unit 을 하나씩 보며 어긴 것을 지우고, The State 마다 든 경우의 수만 든다(보는 Unit 넓히기 — [machine.ts](./machine.ts)).
+ * The Small Share Rule 3 도 그 머신을 볼 때 판정한다(2026-11-27 — 옛 셈 [state.ts](./state.ts)는 고를 때 하나씩 확인했다).
  * Field 이름은 영어다(2026-11-20) — 코드의 field 는 그 이름을 camelCase 로 쓴다(`Confirmed Count` → `confirmedCount`).
  */
 import type { AmountRangeRow, CandidateAmounts, CandidateRow, CumulativeRow, LinkSpec } from "../types";
@@ -42,10 +42,8 @@ export interface RuleRow {
 
 /** Parameter Table : The Count Setting Table 의 행(늘 하나) */
 export interface CountSettingRow {
-  /** 하나씩 확인하는 The Rule 을 다 세는 한도 — 앞 행의 수가 이 수 이하일 때만 다 센다 */
-  fullCountLimit: number;
-  /** 다 세지 않을 때, 되는 것 하나를 찾으려고 지어 보는 수의 끝 */
-  buildTryLimit: number;
+  /** `State Count Limit` — Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 까닭을 낸다(이름은 임시 — 용어 선정 대기) */
+  stateCountLimit: number;
 }
 
 /** Option Table : The Visit Sequence Table 의 행 하나 */
@@ -73,7 +71,7 @@ export interface RemainingStateCountRow {
   itemLink: string;
   beltLineCount: number;
   rule: RuleId;
-  /** 그 The Rule 까지 지키는 The State 의 가짓수 */
+  /** 그 The Rule 까지 켜고 머신 Unit 을 볼 때 The State 가 가장 많은 Unit 의 가짓수(2026-11-27 — 옛 셈은 마지막 자리의 가짓수) */
   stateCount: number;
 }
 

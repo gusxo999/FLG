@@ -3,51 +3,51 @@
  *
  * The Belt Line 수마다(`Min Belt Line Count` 부터 처음으로 남는 경우가 있는 수까지) The Rule 을 `Apply Order` 로 켜 가며 센다 —
  *   식으로 셈       Parameter Table 만 읽는 The Rule 은 모두 남기거나 모두 지운다 · Visit Sequence 하나만 읽는 The Rule 은 끝마다 가짓수를 줄여 다시 곱한다
- *   The State 로 셈 The Belt Line 사이를 읽는 The Rule 은 켠 것까지로 The State 를 차려 다시 센다 · The Amount 를 읽는 셋은 그 값을 더해 마지막에 판정한다
- *   하나씩 확인     끝까지 갈 수 있는 The State 만 따라 하나씩 지어, The Small Share Rule 3 까지 해가 있나를 선형 계획법으로 본다
- *                   — 앞 행의 수가 `Full Count Limit` 이하면 다 세고, 아니면 되는 것 하나를 찾을 때(또는 `Build Try Limit` 까지) 멈춘다
- * 고르는 차례는 Visit Sequence 번호가 작은 값부터다(The Goal 이 아직 없다). 고른 하나에만 두 범위 표를 셈한다.
+ *   The State 로 셈 나머지 The Rule 은 켠 것까지로 보는 Unit 넓히기를 다시 돌린다 — 머신 하나가 Unit 이다([machine.ts](./machine.ts)).
+ *                   The Small Share Rule 3 도 그 머신을 볼 때 판정한다(2026-11-27 — 옛 셈은 하나씩 확인했다 · 계획 tempPlanDocs/머신-차례-셈/)
+ * 답 하나는 The Rule 을 다 켠 셈에서 뒤에서부터 센 수로 끝까지 가는 Unit 값만 따라 꺼낸다 — Unit 차례로, Unit 마다 The Belt Line 1 부터
+ * *들른다 · 머신이 적은 쪽 · 커지는 쪽* 을 먼저 본다(The Goal 이 아직 없다). 고른 하나에만 두 범위 표를 셈한다.
+ * 옛 셈(The Belt Line 하나가 Unit · [state.ts](./state.ts))은 시험이 견주는 잣대로 남아 있다 — 계획의 Step 3 에서 걷는다.
  */
 import { minLineCount } from "../query";
 import type { CandidateRow } from "../types";
-import { rangesOf, sharesHold, type ChosenLine } from "./amount";
+import { rangesOf, type ChosenLine } from "./amount";
+import { downCounts, extractAll, extractOne, linesOf, widen, type MachineRules, type Widened } from "./machine";
 import { DEFAULT_COUNT_SETTING, enabledIn, ruleTable } from "./rules";
-import { backward, forward, stateCtx, type LineOption, type StateCtx } from "./state";
 import type { ChosenRow, CountSettingRow, ItemLinkInput, MakeResult, RemainingCountRow, RemainingStateCountRow, RuleId, RuleRow } from "./types";
-import { visitRows, visitSequences } from "./visit";
+import { visitRows, visitSequences, type VisitSequence } from "./visit";
 
 /** 남는 경우가 없으면 몇 개 더 큰 The Belt Line 수까지 셈해 보나 — 넘으면 멈추고 까닭을 낸다 */
 export const EXTRA_BELT_LINES = 2;
 
-const BETWEEN: readonly RuleId[] = ["lastChild", "lastParent", "sameOrder", "adjacent"];
-const AMOUNT: readonly RuleId[] = ["parentAll", "childCap", "lineCap"];
+/** The State 로 세는 The Rule — `Apply Order` 차례로 켜 간다 */
+const BY_STATE: readonly RuleId[] = ["lastChild", "lastParent", "sameOrder", "adjacent", "parentAll", "childCap", "lineCap", "shares"];
 
 /** The Belt Line 수 하나의 셈 */
 interface CountAt {
   remaining: RemainingCountRow[];
   states: RemainingStateCountRow[];
-  /** The Small Share Rule 3 까지 지킨 것 가운데 처음 것 — 없으면 null */
-  one: LineOption[] | null;
+  /** The Rule 을 다 켠 셈 — 남는 경우가 없거나 셈하지 않았으면 null */
+  last: Widened | null;
 }
 
-function countAt(input: ItemLinkInput, rules: readonly RuleRow[], setting: CountSettingRow, L: number, onPass?: (picked: readonly LineOption[]) => void): CountAt {
+function countAt(input: ItemLinkInput, rules: readonly RuleRow[], setting: CountSettingRow, L: number): CountAt {
   const { spec, itemLink } = input;
   const on = (id: RuleId) => enabledIn(rules, id);
   const T = spec.parentCount * spec.parentRate;
   const allC = visitSequences(spec.childCount), allP = visitSequences(spec.parentCount);
   const keep = (s: { contiguous: boolean }) => !on("contiguous") || s.contiguous;
-  const CS = allC.filter(keep), PS = allP.filter(keep);
   const remaining: RemainingCountRow[] = [], states: RemainingStateCountRow[] = [];
   const push = (rule: RuleId, confirmedCount: number, stateCount?: number) => {
     remaining.push({ itemLink, beltLineCount: L, rule, confirmedCount });
     if (stateCount !== undefined) states.push({ itemLink, beltLineCount: L, rule, stateCount });
   };
-  const done = (from: readonly RuleId[]) => {
-    // 앞에서 0 이 되면 뒤의 The Rule 도 0 이다
-    for (const id of from) if (on(id)) push(id, 0, rules.find((r) => r.id === id)!.countingMethod === "The State 로 셈" ? 0 : undefined);
-    return { remaining, states, one: null };
-  };
   const order = rules.filter((r) => r.enabled).sort((a, b) => a.applyOrder - b.applyOrder).map((r) => r.id);
+  const done = (from: readonly RuleId[]): CountAt => {
+    // 앞에서 0 이 되면 뒤의 The Rule 도 0 이다
+    for (const id of from) push(id, 0, rules.find((r) => r.id === id)!.countingMethod === "The State 로 셈" ? 0 : undefined);
+    return { remaining, states, last: null };
+  };
   const after = (id: RuleId) => order.slice(order.indexOf(id) + 1);
   let n = (allC.length * allP.length) ** L;
   // 식으로 셈
@@ -57,53 +57,26 @@ function countAt(input: ItemLinkInput, rules: readonly RuleRow[], setting: Count
   if (spec.childCount * spec.childRate < T - 1e-9) n = 0;
   push("childSum", n);
   if (!n) return done(after("childSum"));
-  if (on("contiguous")) { n = (CS.length * PS.length) ** L; push("contiguous", n); }
-  // The State 로 셈 — The Belt Line 사이
-  const sw = { lastChild: false, lastParent: false, sameOrder: false, adjacent: false };
-  for (const id of BETWEEN) {
+  if (on("contiguous")) n = (allC.filter(keep).length * allP.filter(keep).length) ** L, push("contiguous", n);
+  // The State 로 셈 — 켠 The Rule 을 차례로 더해 가며 보는 Unit 넓히기를 다시 돌린다
+  const sw: MachineRules = { contiguous: on("contiguous"), lastChild: false, lastParent: false, sameOrder: false, adjacent: false, parentAll: false, childCap: false, lineCap: false, shares: false };
+  let last: Widened | null = null;
+  for (const id of BY_STATE) {
     if (!on(id)) continue;
-    sw[id as keyof typeof sw] = true;
-    const level = forward(stateCtx(spec, CS, PS, { ...sw, amount: false }), L)[L];
-    n = 0; for (const { count } of level.values()) n += count;
-    push(id, n, level.size);
-    if (!n) return done(after(id));
+    sw[id as keyof MachineRules] = true;
+    last = widen(spec, L, sw, setting.stateCountLimit);
+    push(id, last.total, last.peak);
+    if (!last.total) return done(after(id));
   }
-  // The State 로 셈 — The Amount 를 읽는 셋
-  const ctx = stateCtx(spec, CS, PS, { ...sw, amount: true });
-  const levels = forward(ctx, L);
-  const tally = [0, 0, 0], tallyStates = [0, 0, 0];
-  for (const { count, s } of levels[L].values()) {
-    const j = ctx.judge(s);
-    for (let i = 0; i < j; i++) { tally[i] += count; tallyStates[i] += 1; }
-  }
-  AMOUNT.forEach((id, i) => push(id, tally[i], tallyStates[i]));
-  if (!tally[2]) return done(["shares"]);
-  // 하나씩 확인 — The Small Share Rule 3
-  const down = backward(ctx, levels);
-  const prev = tally[2];
-  const full = prev <= setting.fullCountLimit;
-  const shares = on("shares");
-  let passed = 0, tries = 0, one: LineOption[] | null = null;
-  const picked: LineOption[] = [];
-  const walk = (k: number, s: Parameters<StateCtx["step"]>[0]): boolean => {
-    for (const o of ctx.options) {
-      const t = ctx.step(s, o);
-      if (!t || !down[k + 1].get(ctx.keyOf(t))) continue;
-      picked[k] = o;
-      if (k === L - 1) {
-        tries++;
-        if (!shares || sharesHold(spec, picked.map(lineOf))) { passed++; if (!one) one = [...picked]; onPass?.(picked); }
-        if (!full && (one || tries >= setting.buildTryLimit)) return true;
-      } else if (walk(k + 1, t)) return true;
-    }
-    return false;
-  };
-  walk(0, ctx.root);
-  if (shares) push("shares", full ? passed : one ? 1 : 0);
-  return { remaining, states, one };
+  return { remaining, states, last };
 }
 
-const lineOf = (o: LineOption): ChosenLine => ({ child: o.c.seq, parent: o.p.seq });
+const seqNo = (all: readonly VisitSequence[], seq: readonly number[]) => all.find((v) => v.seq.join() === seq.join())!.no;
+
+/** Unit 값 한 줄들 → CandidateRow 들 */
+function rowsOf(w: Widened, paths: readonly number[][][], L: number): CandidateRow[] {
+  return paths.map((path, id) => ({ id, lineCount: L, lines: linesOf(w, path, L).map((l, k) => ({ line: k + 1, child: l.child, parent: l.parent })) }));
+}
 
 /**
  * 품목 줄 하나를 셈한다. 고른 것이 없으면 `stopped` 가 까닭을 말한다.
@@ -132,37 +105,40 @@ export function makeItemLink(
     remaining.push(...r.remaining); states.push(...r.states);
     const childShort = r.remaining.find((x) => x.rule === "childSum")?.confirmedCount === 0;
     if (childShort) return none("The child 가 낼 수 있는 The Amount 의 합이 The parent 가 받는 합보다 적다 — The Belt Line 수와 상관없이 남는 경우가 없다");
-    if (!r.one) continue;
-    const lines = r.one.map(lineOf);
+    if (!r.last) continue;
+    const path = extractOne(r.last, downCounts(r.last));
+    if (!path) continue;
+    const one = rowsOf(r.last, [path], L)[0];
+    const lines: ChosenLine[] = one.lines.map((l) => ({ child: l.child, parent: l.parent }));
     const ranges = rangesOf(spec, lines);
     if (!ranges) return none("고른 하나의 범위를 셈하지 못했다 — The Small Share Rule 3 을 지키는 차례가 아니다(셈의 결함)");
-    const chosen: ChosenRow[] = r.one.flatMap((o, k) => [
-      { itemLink: input.itemLink, beltLine: k + 1, module: input.childModule, visitSequence: o.c.no },
-      { itemLink: input.itemLink, beltLine: k + 1, module: input.parentModule, visitSequence: o.p.no },
+    const allC = visitSequences(spec.childCount), allP = visitSequences(spec.parentCount);
+    const chosen: ChosenRow[] = one.lines.flatMap((l) => [
+      { itemLink: input.itemLink, beltLine: l.line, module: input.childModule, visitSequence: seqNo(allC, l.child) },
+      { itemLink: input.itemLink, beltLine: l.line, module: input.parentModule, visitSequence: seqNo(allP, l.parent) },
     ]);
-    const candidate: CandidateRow = { id: 0, lineCount: L, lines: r.one.map((o, k) => ({ line: k + 1, child: [...o.c.seq], parent: [...o.p.seq] })) };
-    return { ...base, remaining, states, chosen, beltLineCount: L, amount: ranges.amount, cumulative: ranges.cumulative, candidate, amounts: ranges.amounts, stopped: null };
+    return { ...base, remaining, states, chosen, beltLineCount: L, amount: ranges.amount, cumulative: ranges.cumulative, candidate: one, amounts: ranges.amounts, stopped: null };
   }
-  return none(`The Belt Line ${minL} ~ ${maxL} 개에 남는 경우가 없다(또는 \`Build Try Limit\` 까지 지어 보고 못 찾았다) — 더 큰 수는 셈하지 않았다`);
+  return none(`The Belt Line ${minL} ~ ${maxL} 개에 남는 경우가 없다 — 더 큰 수는 셈하지 않았다`);
 }
 
 /**
- * 시험 · 진단용 — The Belt Line L 개에서 The Small Share Rule 3 까지 지키는 것을 다 짓는다(하나씩 확인). The Small Share Rule 3 앞의 수가 `Full Count Limit` 을 넘으면 던진다.
- * 화면은 쓰지 않는다 — 끝에는 되는 것 하나다.
+ * 시험 · 진단용 — The Belt Line L 개에서 켠 The Rule 을 다 지키는 것을 모두 늘어놓는다(경우를 늘어놓으니 화면은 쓰지 않는다 — 끝에는 되는 것 하나다).
+ * 차례는 옛 셈과 같다 — The Belt Line 1 부터 The child 쪽 · The parent 쪽 Visit Sequence 번호가 작은 것부터.
  */
 export function allCandidates(input: ItemLinkInput, L: number, rules: readonly RuleRow[] = ruleTable(), setting: CountSettingRow = DEFAULT_COUNT_SETTING): CandidateRow[] {
-  const out: CandidateRow[] = [];
-  const r = countAt(input, rules, setting, L, (picked) => out.push({ id: out.length, lineCount: L, lines: picked.map((o, k) => ({ line: k + 1, child: [...o.c.seq], parent: [...o.p.seq] })) }));
-  const before = r.remaining.find((x) => x.rule === "lineCap")?.confirmedCount ?? 0;
-  if (before > setting.fullCountLimit) throw new Error(`The Small Share Rule 3 앞이 ${before} 개 — Full Count Limit(${setting.fullCountLimit})을 넘어 다 짓지 않는다`);
-  return out;
+  const { spec } = input;
+  const r = countAt(input, rules, setting, L);
+  if (!r.last) return [];
+  const allC = visitSequences(spec.childCount), allP = visitSequences(spec.parentCount);
+  const rows = rowsOf(r.last, extractAll(r.last, downCounts(r.last)), L);
+  const sortKey = (c: CandidateRow) => c.lines.flatMap((l) => [seqNo(allC, l.child), seqNo(allP, l.parent)]);
+  const cmp = (a: number[], b: number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+  return rows.map((c) => ({ c, k: sortKey(c) })).sort((x, y) => cmp(x.k, y.k)).map(({ c }, id) => ({ ...c, id }));
 }
 
-/** Result Table : The Remaining Count Table 의 행 사이의 식 — 다 셌나 · 아래 끝 · 위 끝(쿼리 · Field 가 아니다) */
-export function remainingRange(rows: readonly RemainingCountRow[], i: number, rules: readonly RuleRow[], setting: CountSettingRow): { full: boolean; lo: number; hi: number } {
+/** Result Table : The Remaining Count Table 의 행 사이의 식 — 다 셌나 · 아래 끝 · 위 끝(쿼리 · Field 가 아니다). 하나씩 확인하는 The Rule 이 없어 늘 다 센다 */
+export function remainingRange(rows: readonly RemainingCountRow[], i: number): { full: boolean; lo: number; hi: number } {
   const row = rows[i];
-  const method = rules.find((r) => r.id === row.rule)?.countingMethod;
-  const prev = i > 0 && rows[i - 1].beltLineCount === row.beltLineCount ? rows[i - 1].confirmedCount : row.confirmedCount;
-  const full = method !== "하나씩 확인" || prev <= setting.fullCountLimit;
-  return { full, lo: row.confirmedCount, hi: full ? row.confirmedCount : prev };
+  return { full: true, lo: row.confirmedCount, hi: row.confirmedCount };
 }

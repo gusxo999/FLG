@@ -22,8 +22,8 @@ describe("시험 키트 — 앱이 쓰는 넷은 놓기/kit.json 과 같다", ()
   });
 });
 
-/** 품목 줄 하나 — The Small Share Rule 3 까지 지키는 것을 다 짓는다(시험이라 다 세는 한도를 넉넉히) */
-const all = (s: LinkSpec, L: number) => allCandidates({ itemLink: "x", childModule: "x", parentModule: "p", spec: s }, L, ruleTable(), { fullCountLimit: 1e6, buildTryLimit: 3000 });
+/** 품목 줄 하나 — The Small Share Rule 3 까지 지키는 것을 다 늘어놓는다(시험 · 진단용) */
+const all = (s: LinkSpec, L: number) => allCandidates({ itemLink: "x", childModule: "x", parentModule: "p", spec: s }, L, ruleTable());
 
 const spec = (N: number, d: number, p: number, cap = 15, M = Math.ceil((N * d) / p - 1e-9)): LinkSpec => ({
   parentCount: N, parentRate: d, childCount: M, childRate: p, lineCap: cap,

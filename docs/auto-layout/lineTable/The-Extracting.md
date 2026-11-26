@@ -7,6 +7,8 @@ tags: [auto-layout]
 > **관련 문서:** [[선형-계획]] — The Amount 를 모르는 수로 놓은 1 차식 부등식. §4.2 는 꺼낸 하나에 이 부등식을 푼다.
 > **코드:** [build.ts](../../../src/autoLayout/lineTable/make/build.ts) · [state.ts](../../../src/autoLayout/lineTable/make/state.ts) · [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts)
 
+> **2026-11-27 — `makeItemLink` 는 이 문서대로 꺼내지 않는다.** 줄 표는 머신 하나를 Unit 으로 보는 셈([machine.ts](../../../src/autoLayout/lineTable/make/machine.ts))으로 세고, 뒤에서부터 센 수로 끝까지 가는 Unit 값만 따라 머신 Unit 차례로 꺼낸다. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도 그 셈 안에서 판정한다 — §4 의 *The State 위에서 지우지 못하는 것* 은 The Belt Line 하나가 Unit 인 옛 셈의 일이다. 이 문서는 옛 셈의 설명이고, 고치는 일은 계획 `tempPlanDocs/머신-차례-셈/` 의 Step 3 이다.
+
 # The Extracting(임시제목) — 켠 The Rule 을 모두 합친 The State 로 답 하나를 꺼낸다
 
 > **이 문서를 읽어야 하는 때**

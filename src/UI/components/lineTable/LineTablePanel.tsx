@@ -326,7 +326,7 @@ function ReadyBody({ spec, roles }: { spec: LinkSpec; roles: { parentKey: string
   const [arr, setArr] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [statesOpen, setStatesOpen] = useState(false);
-  if (state.kind === "running") return <div className="text-[11px] text-gray-400">셈하는 중 — The Belt Line 을 하나씩 더하며 The State 마다 경우의 수를 센다…</div>;
+  if (state.kind === "running") return <div className="text-[11px] text-gray-400">셈하는 중 — 머신 Unit 을 하나씩 보며 The State 마다 경우의 수를 센다…</div>;
   if (state.kind === "error") return <div className="rounded border border-red-800/60 bg-red-950/30 text-red-200 px-2 py-1">셈하지 못했다 — {state.error}</div>;
   const r = state.result;
   const title = r.beltLineCount ? `The Belt Line ${r.beltLineCount} 개` : "";
@@ -336,7 +336,7 @@ function ReadyBody({ spec, roles }: { spec: LinkSpec; roles: { parentKey: string
         <RuleTableBlock result={r} />
       </Fold>
       <RemainingBlock result={r} />
-      <Fold open={statesOpen} onToggle={() => setStatesOpen(!statesOpen)} title="Result Table : The Remaining State Count Table" note="The State 로 센 The Rule 마다 남은 The State 의 가짓수">
+      <Fold open={statesOpen} onToggle={() => setStatesOpen(!statesOpen)} title="Result Table : The Remaining State Count Table" note="The State 로 센 The Rule 마다 The State 가 가장 많은 Unit 의 가짓수">
         <StateCountBlock result={r} />
       </Fold>
       {r.candidate && r.amounts
@@ -386,8 +386,8 @@ function RuleTableBlock({ result }: { result: MakeResult }) {
         </table>
       </div>
       <div className="text-[10.5px] text-gray-400">
-        Parameter Table : The Count Setting Table — Full Count Limit {setting.fullCountLimit.toLocaleString("en-US")} · Build Try Limit {setting.buildTryLimit.toLocaleString("en-US")}.
-        하나씩 확인인 The Rule 이 철학(경우를 늘어놓아 세지 않는다)에 아직 못 미친 자리다. The Interim Rule 을 끄는 단추는 아직 없다.
+        Parameter Table : The Count Setting Table — State Count Limit {setting.stateCountLimit.toLocaleString("en-US")}(머신 Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 까닭을 낸다).
+        The State 로 셈은 머신 하나를 Unit 으로 본다 — The Small Share Rule 3 도 그 머신을 볼 때 판정한다. The Interim Rule 을 끄는 단추는 아직 없다.
         두 끝에서 같은 차례 를 켜면 한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다 는 더 지우는 것이 없어 Field 를 두지 않는다 — 그래서 두 행의 수가 같다.
       </div>
     </div>
@@ -398,7 +398,7 @@ function RuleTableBlock({ result }: { result: MakeResult }) {
 const seqCount = (n: number) => n + 2 * (2 ** n - 1 - n);
 
 function RemainingBlock({ result }: { result: MakeResult }) {
-  const { remaining, rules, setting, input } = result;
+  const { remaining, rules, input } = result;
   const byL = [...new Set(remaining.map((x) => x.beltLineCount))];
   const ruleOf = (id: RuleId) => rules.find((x) => x.id === id)!;
   const all = (L: number) => (seqCount(input.spec.childCount) * seqCount(input.spec.parentCount)) ** L;
@@ -425,7 +425,7 @@ function RemainingBlock({ result }: { result: MakeResult }) {
               </tr>
               {remaining.map((x, i) => {
                 if (x.beltLineCount !== L) return null;
-                const q = remainingRange(remaining, i, rules, setting);
+                const q = remainingRange(remaining, i);
                 const rule = ruleOf(x.rule);
                 return (
                   <tr key={x.rule} className={x.confirmedCount === 0 ? "text-amber-300" : "text-gray-200"}>
@@ -443,8 +443,7 @@ function RemainingBlock({ result }: { result: MakeResult }) {
         </table>
       </div>
       <div className="text-[10.5px] text-gray-400">
-        The Belt Line 수는 가장 적은 수부터 처음으로 남는 경우가 있는 수까지 셈한다. 지운 수는 앞 행과의 차다. The Small Share Rule 3 은 앞 행이 Full Count Limit 을 넘으면 하나를 찾고
-        멈춘다 — 그때 Confirmed Count 1 은 *하나 이상 있다*, 0 은 *모른다* 이다.
+        The Belt Line 수는 가장 적은 수부터 처음으로 남는 경우가 있는 수까지 셈한다. 지운 수는 앞 행과의 차다. 모든 행을 다 센다.
       </div>
     </section>
   );
@@ -470,7 +469,7 @@ function StateCountBlock({ result }: { result: MakeResult }) {
         </tbody>
       </table>
       <div className="text-[10.5px] text-gray-400 mt-1">
-        The State 는 그 자리까지 켠 The Rule 이 읽는 값 한 벌이라, The Rule 이 늘면 가르는 것이 늘어 가짓수가 늘 수 있다.
+        State Count 는 그 The Rule 까지 켜고 머신 Unit 을 하나씩 볼 때 The State 가 가장 많은 Unit 의 가짓수다. The State 는 The Belt Line 마다 두 끝의 상태와 양의 영역이라, The Rule 이 늘면 가르는 것이 늘어 가짓수가 늘 수 있다.
       </div>
     </div>
   );

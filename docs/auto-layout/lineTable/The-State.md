@@ -7,6 +7,8 @@ tags: [auto-layout]
 > **다음 문서:** [[The-Extracting]] — 켠 The Rule 을 모두 합친 The State 로 답 하나를 꺼낸다(합치기 · 켠 The Rule 의 Field 가 함께 움직이는 보기 · 답을 꺼낸다 · The State 위에서 지우지 못하는 것).
 > **코드:** [state.ts](../../../src/autoLayout/lineTable/make/state.ts) · [rules.ts](../../../src/autoLayout/lineTable/make/rules.ts) · [visit.ts](../../../src/autoLayout/lineTable/make/visit.ts)
 
+> **2026-11-27 — `makeItemLink` 는 이 문서의 셈을 쓰지 않는다.** 줄 표는 머신 하나를 Unit 으로 보는 셈([machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) · 용어 사전 §3 *Unit · 보는 Unit 넓히기* · *The Frontier*)으로 센다. 이 문서는 The Belt Line 하나가 Unit 인 옛 셈([state.ts](../../../src/autoLayout/lineTable/make/state.ts) — 시험이 견주는 잣대로 남았다)의 설명이고, 문서의 *자리* 는 그 셈의 Unit 이다. 새 셈의 설명으로 고치는 일은 계획 `tempPlanDocs/머신-차례-셈/` 의 Step 3 이다.
+
 # The State — 경우를 늘어놓지 않고, 기억하는 것만 남겨 어긴 것을 지운다
 
 > **이 문서를 읽어야 하는 때**

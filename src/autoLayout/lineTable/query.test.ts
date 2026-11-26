@@ -15,7 +15,7 @@ const spec = (N: number, d: number, p: number, cap = 15, M = Math.ceil((N * d) /
 });
 /** 판 1 — 2026-11-08 의 물음에 쓴 판(부모 8 대 × 2.5/s · 자식 2 대 × 10/s · 줄 하나 15/s) */
 const one = spec(8, 2.5, 10);
-const all = (s: LinkSpec, L: number) => allCandidates({ itemLink: "x", childModule: "x", parentModule: "p", spec: s }, L, ruleTable(), { fullCountLimit: 1e6, buildTryLimit: 3000 });
+const all = (s: LinkSpec, L: number) => allCandidates({ itemLink: "x", childModule: "x", parentModule: "p", spec: s }, L, ruleTable());
 
 describe("가장 적은 줄 수 — 받는 합 ÷ 줄 상한을 올림", () => {
   it.each([

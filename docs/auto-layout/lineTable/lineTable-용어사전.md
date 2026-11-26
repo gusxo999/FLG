@@ -206,7 +206,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
   - **The Small Share Rule 2:** *The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다.* — 들르는 차례만 읽는다. 1 과 까닭이 같아 한 문장으로 쓸 수 있지만, 싣는 쪽과 집는 쪽이 따로 보이게 둘로 나눴다(사용자 2026-11-19).
   - **The Small Share Rule 3:** *머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다.* — The Amount 를 읽는다. 같으면 된다 — 정확히 반은 어느 쪽으로 읽어도 된다(정의 3판 U9).
 - **영어 이름(AI 권함 · 사용자 합의 2026-11-20).** *Small Share* — 한국어 *작은 몫* 을 그대로 옮겨 크기로 가리키는 것이 같고, 옛 문서를 그대로 바꿔 읽을 수 있다. 버린 후보 — Lesser Share(드문 말) · Leftover Share(생기는 까닭을 이름에 넣어 The Belt Line 위에 남은 물건과 헷갈린다) · Minor Share(*중요하지 않은 몫* 으로도 읽힌다).
-- **The State 위에서 지우나.** 1 · 2 는 The State 위에서 지운다. 3 은 The State 위에서 지우지 못해 답을 꺼낼 때 하나씩 확인한다 — 아래 항목들과 [[The-State]] §6.1 · [[The-Extracting]] §4.
+- **The State 위에서 지우나.** 셋 다 지운다(2026-11-27 — 머신 하나를 Unit 으로 보면 그 머신을 볼 때 3 이 읽는 몫이 다 있다 · §3 *Unit · 보는 Unit 넓히기*). The Belt Line 하나가 Unit 이던 옛 셈([[The-State]] §6.1 · [[The-Extracting]] §4)은 3 을 지우지 못해 답을 꺼낼 때 하나씩 확인했다 — 아래 두 문단은 그때의 기록이다.
 - **옛 말.** 작은 몫 · 작은 몫 Rule 의 첫째 · 둘째 · 셋째 문장.
 - **상태.** 합의 2026-11-20.
 
@@ -230,11 +230,11 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 | 멈추지 않고 센 수 | 1,240 | 108 |
 | The Belt Line 마다 들르는 머신과 마지막 머신 (The Belt Line 의 차례는 무시) | 2,532 | 0 |
 
-판정이 갈리지 않게 하려면 The Belt Line 마다 무엇을 들르는지를 거의 다 기억해야 해서, 묶음이 거의 생기지 않는다 *(AI 판단, 보기 하나에서)*. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 를 The Parent-Child Pair 의 부등식(최대 흐름 · 최소 자르기)처럼 다시 쓸 수 있는지 조사하는 일은 **하나의 품목 기능을 다 지은 뒤, 하나씩 확인하는 셈이 느리다고 드러날 때** 다시 꺼낸다.
+판정이 갈리지 않게 하려면 The Belt Line 마다 무엇을 들르는지를 거의 다 기억해야 해서, 묶음이 거의 생기지 않는다 *(AI 판단, 보기 하나에서)*. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 를 The Parent-Child Pair 의 부등식(최대 흐름 · 최소 자르기)처럼 다시 쓸 수 있는지 조사하는 일은 **하나의 품목 기능을 다 지은 뒤, 하나씩 확인하는 셈이 느리다고 드러날 때** 다시 꺼낸다. *(2026-11-27 — 머신 하나를 Unit 으로 보는 셈이 풀었다. 부등식을 따로 세우지 않고, 그 머신을 볼 때 그 몫의 부등식을 양의 영역에 넣는다 — 계획 `tempPlanDocs/머신-차례-셈/`.)*
 
 ## 3. 셈 — 경우를 세고 지우는 것
 
-줄 표는 경우를 하나씩 늘어놓아 세지 않는다. 모든 경우가 어떻게 만들어지는지 알고, The Rule 마다 지우는 범위를 식으로 알아 지운다. 셈은 경우가 아니라 The State 위에서 한다. 셀 수 있는 것은 지어 보고서 알지 않는다. 끝에는 되는 것 하나를 The Arrangement 에 넘긴다(**제약 전파** — 사용자 2026-11-15 · 11-16 · 이름은 2026-11-20, 옛 이름 *SQL 쿼리 철학*). 지금은 과도기라 해 보고 나서야 아는 찾기(골라 지어 보고 못 되면 다음)를 두지 않는다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 의 하나씩 확인(§2)은 알고 둔 예외다. 정의 전문(늘 지향하는 것 · 과도기 · 나중 · 예외)과 이름을 바꾼 까닭은 [정의 3판](../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/split-belt-문제와-도달-가능-영역-배열-문제-정리-3판.md) §2.1 · §2.3 에 있다.
+줄 표는 경우를 하나씩 늘어놓아 세지 않는다. 모든 경우가 어떻게 만들어지는지 알고, The Rule 마다 지우는 범위를 식으로 알아 지운다. 셈은 경우가 아니라 The State 위에서 한다. 셀 수 있는 것은 지어 보고서 알지 않는다. 끝에는 되는 것 하나를 The Arrangement 에 넘긴다(**제약 전파** — 사용자 2026-11-15 · 11-16 · 이름은 2026-11-20, 옛 이름 *SQL 쿼리 철학*). 지금은 과도기라 해 보고 나서야 아는 찾기(골라 지어 보고 못 되면 다음)를 두지 않는다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 의 하나씩 확인(§2)은 알고 둔 예외였다 — 2026-11-27 부터 머신 하나를 Unit 으로 보는 셈이 The State 위에서 지워 예외가 닫혔다(정의 3판 §2.1 의 4 는 계획 머신-차례-셈 Step 3 에서 고친다). 정의 전문(늘 지향하는 것 · 과도기 · 나중 · 예외)과 이름을 바꾼 까닭은 [정의 3판](../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/split-belt-문제와-도달-가능-영역-배열-문제-정리-3판.md) §2.1 · §2.3 에 있다.
 
 - **제약 전파 — 철학의 이름**(합의 2026-11-20 — 사용자 *제약 전파 좋습니다*). 제약 풀이의 두 일 가운데 *제약 전파*(제약마다 그 제약을 어기게 되는 값을 범위에서 한꺼번에 지운다)를 가리킨다. 다른 하나인 *탐색*(값을 하나 넣어 보고 막히면 되돌아간다)은 과도기에 두지 않는다. 버린 이름 — SQL 쿼리 철학(행을 다 늘어놓고 행마다 따지는 것으로 읽혔다) · 제약 프로그래밍(탐색을 당연한 일로 들여온다) · 스도쿠 원칙(빗댄 말). SQL 의 말은 표를 담는 데(§4) 그대로 쓴다.
 
@@ -256,6 +256,15 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 - **영어 · 한국어.** 한국어 *자리* 는 팩토리오를 아는 사람이 판 위의 머신 자리로 읽어 영어로 뒀다. Unit 은 종류를 가리키는 말이라 The 를 붙이지 않는다(§1.2 — Field 와 같다). 버린 이름 — Slot(배치 코드의 `slotIndex` 와 겹친다) · Stage(위저드 단계 `ValueStage` · 계획서의 Step 과 겹친다). 과정의 이름은 하나뿐인 일이라 The 를 붙인다(The Extracting 과 같다).
 - **옛 말.** 자리 · *The Belt Line k 자리* · *자리를 하나씩 붙인다* · *k 자리까지 채운 것*. [[The-State]] · [[The-Extracting]] 은 아직 옛 말이다 — 계획 *머신 차례 셈* 의 Step 3 에서 고친다.
 - **상태.** 합의 2026-11-27(사용자 *"'보는 Unit 넓히기' 라고 합시다"* · *"자리의 새이름 Unit 좋습니다"* — 영어 이름 The Viewed Unit Widening 은 사용자가 AI 에게 맡겼다).
+
+### The Frontier
+
+- **뜻.** 보는 Unit 넓히기의 도중에, 본 Unit 들과 아직 보지 않은 Unit 들이 **둘 다 닿는** 머신이나 The Belt Line. The State 가 기억해야 하는 것(앞으로 판정하려고 알아야 하는 것)은 늘 The Frontier 에 대한 것이다 — The Rule 은 머신 하나 · The Belt Line 하나 · 이웃한 The Belt Line 둘을 두고 읽어서, 한쪽만 닿는 것에는 앞이 정해 둔 것을 뒤가 읽을 일이 없다.
+- **보기.** The Belt Line 하나가 Unit 이면(옛 셈) 앞의 The Belt Line 과 뒤의 The Belt Line 이 같은 머신을 들를 수 있어 The Frontier 는 머신이다 — The State 가 머신 무리마다(The Parent-Child Pair) 수를 들어야 했던 까닭이다. *두 끝에서 같은 차례* 를 켜면 끝마다 앞 Unit 이 끝난 머신 하나로 준다(철회한 계획 *띄엄띄엄한 범위* 의 *경계 머신*). 머신 하나가 Unit 이면 The Frontier 는 The Belt Line 이다 — The State 가 The Belt Line 마다 상태와 양의 영역을 든다.
+- **정의에 든 고른 것.** *둘 다 닿는* 것만 — The State 의 크기를 정하는 것이 무엇인가의 경계.
+- **쓰는 곳.** Field 를 정할 때(뒤가 The Frontier 에 대해 무엇을 읽나) · Field 가 넘치거나 모자란지 볼 때 · Unit 을 무엇으로 둘지 정할 때.
+- **이름.** 컴퓨터 과학의 frontier 기반 탐색이 처리한 쪽과 처리하지 않은 쪽이 함께 닿는 것을 frontier 라 부른다. 사용자가 처음 낸 *전체 Unit 읽기* 는 쓰지 않았다 — *전체* 가 반대쪽(본 것 전부)을 가리키고, 읽히는 값 자체는 이미 The State 의 정의다 *(AI 판단 — 사용자가 이름을 정했다)*. *본 Unit 들과 아직 보지 않은 Unit 들이 함께 읽는 것* 에는 따로 이름을 두지 않는다.
+- **상태.** 합의 2026-11-27(사용자 *"용어 The Frontier 라고 하겠습니다"*).
 
 ### The Requirement · The Rule · The Goal
 
@@ -484,18 +493,17 @@ Result Table : The Remaining Count Table
 | `Interim` | The Interim Rule 인가 | 예 · 아니오 |
 | `Enabled` | 켰나 | 켰다 · 껐다 |
 | `Apply Order` | 몇째로 거나 | 1 부터 센 수 — `Reads` 의 자리 차례를 따르고, 한 자리 안에서는 The Interim Rule 을 뒤에 둔다(2026-11-18) |
-| `Counting Method` | 이 The Rule 까지 남은 경우를 어떻게 세나 | 식으로 셈 · The State 로 셈 · 하나씩 확인 |
+| `Counting Method` | 이 The Rule 까지 남은 경우를 어떻게 세나 | 식으로 셈 · The State 로 셈(옛 값 *하나씩 확인* 은 2026-11-27 에 걷었다) |
 
-`Counting Method` 는 그 The Rule 이 무엇을 읽는가와, 우리가 그것을 The State 로 읽을 줄 아는가로 정해진다 — `Reads` 에서 나오지 않는다. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 는 The Amount 를 읽는데도 하나씩 확인이다(2026-11-20, §2). 하나씩 확인인 행이 철학(경우를 늘어놓아 세지 않는다)에 아직 못 미친 자리로 늘 보인다. 끈 The Rule 은 Result Table 에 행이 없다.
+`Counting Method` 는 그 The Rule 이 무엇을 읽는가와, 우리가 그것을 The State 로 읽을 줄 아는가로 정해진다. 2026-11-27 부터 Parameter Table 만 · Visit Sequence 하나를 읽는 The Rule 이 식으로 셈, 나머지가 The State 로 셈이다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도 머신을 Unit 으로 보면 The State 로 센다(옛 셈은 하나씩 확인 — 2026-11-20, §2). 끈 The Rule 은 Result Table 에 행이 없다.
 
-**Parameter Table : The Count Setting Table** (2026-11-20)
+**Parameter Table : The Count Setting Table** (2026-11-20 · Field 를 바꿈 2026-11-27)
 
 | Field | 묻는 것 | 값 |
 |---|---|---|
-| `Full Count Limit` | 하나씩 확인하는 The Rule 을 다 세는 한도 — 앞 행의 수가 이 수 이하일 때만 다 센다 | 4,000 |
-| `Build Try Limit` | 다 세지 않을 때, 되는 것 하나를 찾으려고 지어 보는 수의 끝 | 3,000 |
+| `State Count Limit` | 머신 Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 까닭을 낸다 | 50,000 |
 
-AI 가 정한 수다. 바꾸면 같은 값에서도 Result Table : The Remaining Count Table 의 행이 다 센 것인지가 바뀌어 받은 값으로 올렸다.
+AI 가 정한 수다(2026-11-27 — 잰 판에서 가장 많은 것은 The Interim Rule 을 끈 4 × 9 / 4 × 9 · The Belt Line 셋의 2,932 가지, 앱의 기본은 열두 대씩에서도 1,000 가지 아래). 이름은 임시다 — 용어 선정이 필요하다. 옛 Field `Full Count Limit`(4,000 · 하나씩 확인하는 The Rule 을 다 세는 한도) · `Build Try Limit`(3,000 · 다 세지 않을 때 지어 보는 수의 끝)은 하나씩 확인과 함께 걷었다.
 
 #### view 들 — 쿼리로 낸 것 (The Table 이 아니다)
 
@@ -538,11 +546,10 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
   | **`Rule`** | Parameter Table : The Rule Table 의 어느 것인가 — 켠 것만 | The Rule Table 의 `Rule` |
   | `Confirmed Count` | `Apply Order` 로 그 The Rule 까지 다 지킨다고 확인한 경우의 수 | 0 이상의 수 |
 
-- **읽는 것 · 셈하는 법.** Option Table : The Visit Sequence Table 에서 그 품목 줄의 두 모듈 행 · Item Link View · The Rule Table · The Count Setting Table 을 읽는다. `Counting Method` 대로 센다 — 식으로 셈은 곱셈(모든 경우는 끝마다 Visit Sequence 가짓수의 곱을 `Belt Line Count` 만큼 곱한 것), The State 로 셈은 The Belt Line 을 하나씩 더하며 The State 마다 든 경우의 수를 들고(§3 The State), 하나씩 확인은 The State 로 끝까지 갈 수 있는 경우만 따라 지어 하나마다 선형 계획법으로 확인한다.
+- **읽는 것 · 셈하는 법.** Option Table : The Visit Sequence Table 에서 그 품목 줄의 두 모듈 행 · Item Link View · The Rule Table · The Count Setting Table 을 읽는다. `Counting Method` 대로 센다 — 식으로 셈은 곱셈(모든 경우는 끝마다 Visit Sequence 가짓수의 곱을 `Belt Line Count` 만큼 곱한 것), The State 로 셈은 머신 Unit 을 하나씩 보며 The State 마다 든 경우의 수를 든다(§3 *Unit · 보는 Unit 넓히기* — 2026-11-27. 옛 셈은 The Belt Line 을 하나씩 더했고, 하나씩 확인은 The State 로 끝까지 갈 수 있는 경우만 따라 지어 하나마다 선형 계획법으로 확인했다).
 - **행 사이의 식 (규칙 1 — 쿼리로 나오는 것은 Field 로 두지 않는다).**
-  - *다 셌나* = `Counting Method` 가 하나씩 확인이 아니거나, 앞 행의 `Confirmed Count` ≤ `Full Count Limit`.
-  - *아래 끝* = `Confirmed Count`. *위 끝* = 다 셌으면 `Confirmed Count`, 아니면 앞 행의 `Confirmed Count`.
-  - 다 세지 않으면 하나를 찾을 때 멈추므로 `Confirmed Count` 는 1(하나 이상 있다) 또는 0(`Build Try Limit` 까지 못 찾았다 — 모른다)이다.
+  - *다 셌나* — 2026-11-27 부터 늘 다 센다(하나씩 확인이 없다). 옛 식: `Counting Method` 가 하나씩 확인이 아니거나, 앞 행의 `Confirmed Count` ≤ `Full Count Limit`.
+  - *아래 끝* = *위 끝* = `Confirmed Count`(옛 셈은 다 세지 않으면 위 끝이 앞 행의 수이고, `Confirmed Count` 는 1(하나 이상 있다) 또는 0(`Build Try Limit` 까지 못 찾았다 — 모른다)이었다).
   - *남는 경우가 있다* = `Confirmed Count` ≥ 1. 모르면 다음 The Belt Line 수로 간다 *(AI — 정한 규칙에서 따라 나옴)*.
   - 지운 수는 앞 행과의 차다. 맨 앞의 *모든 경우* 는 The Rule 이 아니라 행이 아니다.
 - **행의 수(2026-11-18).** `Belt Line Count` 는 가장 적은 줄 수부터 처음으로 남는 경우가 있는 수까지 — 사이의 수는 *왜 이 수로는 안 되나* 를 보인다.
@@ -553,7 +560,7 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 #### Result Table : The Remaining State Count Table
 
 - **행 하나.** 품목 줄 하나 · The Belt Line 수 하나에서 `Counting Method` 가 The State 로 셈인 켠 The Rule 하나.
-- **Field.** **`Item Link`** · **`Belt Line Count`** · **`Rule`** (Result Table : The Remaining Count Table 과 같다) · `State Count` — 그 The Rule 까지 지키는 The State 의 가짓수(0 이상 — 앞에서 남는 경우가 다 지워졌으면 0). 코드 `RemainingStateCountRow`(`make/build.ts` 가 낸다).
+- **Field.** **`Item Link`** · **`Belt Line Count`** · **`Rule`** (Result Table : The Remaining Count Table 과 같다) · `State Count` — 그 The Rule 까지 켜고 머신 Unit 을 하나씩 볼 때 The State 가 가장 많은 Unit 의 가짓수(0 이상 — 앞에서 남는 경우가 다 지워졌으면 0 · 2026-11-27. 옛 셈은 마지막 자리까지 지키는 The State 의 가짓수). 코드 `RemainingStateCountRow`(`make/build.ts` 가 낸다).
 - **읽는 것 · 셈하는 법.** Result Table : The Remaining Count Table 과 같은 셈에서 나온다. The State 는 그 자리까지 켠 The Rule 이 읽는 Field 로 된 행이라, The Rule 이 늘면 Field 가 늘어 가짓수가 늘 수 있다(정의대로다).
 - **떼어 낸 까닭(2026-11-20).** 이 Field 는 The State 로 세는 The Rule 의 행에만 값이 있다. 일부 행에만 해당하는 Field 를 떼는 것이 정규화의 보통 꼴이고, 그러면 비는 칸이 없다.
 - **상태.** 꼴 · 이름 합의 2026-11-20.
@@ -571,7 +578,7 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
   | `Visit Sequence` | Option Table : The Visit Sequence Table 과 같다 | 그 모듈의 번호 |
 
 - **잇는 것.** `Module` · `Visit Sequence` 로 Option Table : The Visit Sequence Table 과 이으면 The Belt Line 마다 들르는 머신이 나온다. `Item Link` · `Belt Line` 으로 두 범위 표와 잇는다.
-- **읽는 것 · 셈하는 법.** Result Table : The Remaining Count Table 과 같은 셈에서, 끝까지 갈 수 있는 The State 만 따라 Visit Sequence 번호가 작은 값부터 고른다(The Goal 이 아직 없다). *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 는 다 고른 뒤 하나씩 확인한다.
+- **읽는 것 · 셈하는 법.** Result Table : The Remaining Count Table 과 같은 셈(The Rule 을 다 켠 것)에서, 뒤에서부터 센 수로 끝까지 가는 Unit 값만 따라 꺼낸다 — 머신 Unit 차례로, Unit 마다 The Belt Line 1 부터 *이것 하나만 → 들르지 않는다 → 커지는 쪽으로 시작 → 작아지는 쪽으로 시작*, 들르는 중이면 *여기서 끝 → 건너뛴다 → 가운데* 를 먼저 본다(Visit Sequence 번호의 차례를 머신마다 따른다 · The Goal 이 아직 없다 · 2026-11-27). *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도 그 셈 안에서 판정한다. 옛 셈은 Visit Sequence 번호가 작은 값부터 고르고 이 The Rule 을 다 고른 뒤 하나씩 확인했다 — 꺼낸 하나가 품목 줄 c(U11)에서 달라졌다.
 - **만드는 곳 · 읽는 곳.** `makeItemLink`(`make/build.ts`) — 코드 `ChosenRow`. 같은 셈이 이 표를 The Visit Sequence Table 과 이은 옛 꼴 `CandidateRow`(The Belt Line 마다 머신 번호의 목록)도 함께 내고, The Arrangement 가 그것을 받는다.
 - **옛 말 · 옛 꼴.** 고른 The Split Belt Candidate 하나(이름 미정 — 2026-11-17 ~ 11-20). 행 하나가 The Belt Line 하나이고 Field 가 `Belt Line` · `child` · `parent` 였다가, 같은 물음을 끝마다 한 번씩 물은 것이라 `끝` 을 올렸고(2026-11-17), 품목 줄을 갈라 담으며 `끝` 대신 `Module` 을 썼다(2026-11-18).
 - **상태.** 꼴 2026-11-18 · 이름 합의 2026-11-20.
