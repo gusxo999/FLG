@@ -10,8 +10,8 @@
  *   Result Table    : The range of Amount Table · The Cumulative Table — 행 타입은 `../types` 의 `AmountRangeRow` · `CumulativeRow`
  *                     (`Item Link` 는 아직 없다 — 품목 줄 하나를 셈한 결과 [MakeResult] 가 든다)
  *
- * 경우를 하나씩 만들지 않는다 — The Belt Line 을 하나씩 더하며 The State 마다 든 경우의 수만 든다([state.ts](./state.ts)).
- * The Small Share Rule 3 만 The State 로 세지 못해 고를 때 하나씩 확인한다(2026-11-20 — [amount.ts](./amount.ts)).
+ * 경우를 하나씩 만들지 않는다 — The Belt Line 을 하나씩 더하며 어긴 것을 지우고, The State 마다 든 경우의 수만 든다([state.ts](./state.ts)).
+ * The Small Share Rule 3 만 The State 위에서 지우지 못해 고를 때 하나씩 확인한다(2026-11-20 — [amount.ts](./amount.ts)).
  * Field 이름은 영어다(2026-11-20) — 코드의 field 는 그 이름을 camelCase 로 쓴다(`Confirmed Count` → `confirmedCount`).
  */
 import type { AmountRangeRow, CandidateAmounts, CandidateRow, CumulativeRow, LinkSpec } from "../types";

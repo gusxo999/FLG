@@ -1,8 +1,8 @@
 /**
- * The State 위의 셈 — 경우를 하나씩 만들지 않고 센다(용어 사전 §3 The State · 2026-11-20 의 설명).
+ * The State 위의 셈 — 경우를 하나씩 만들지 않고 어긴 것을 지우며, 남은 수를 센다(용어 사전 §3 The State · 2026-11-20 의 설명).
  *
  * 경우는 모든 The Belt Line 자리를 한꺼번에 채운 것이다 — 자리마다 The Belt Line 하나가 될 수 있는 것(The child 쪽 Visit Sequence 하나와 The parent 쪽 Visit Sequence 하나).
- * 하나씩 만들지 않으려고 The Belt Line 1 자리에 올 수 있는 것을 모두 놓고 다음 자리를 차례로 붙이며 센다 — 세는 동안 아무것도 고르지 않고 어긴 것만 지운다.
+ * 하나씩 만들지 않으려고 The Belt Line 1 자리에 올 수 있는 것을 모두 놓고 다음 자리를 차례로 붙이며 어긴 것을 지운다 — 붙이는 동안 아무것도 고르지 않는다.
  * The Belt Line k 자리까지 채운 것을 하나씩 들지 않고 **The State 하나와 그 The State 에 든 수**만 든다. The State 는 그것을 앞으로의 판정에 필요한 것만 적은
  * 행 하나다 — Field 는 켠 The Rule 마다 하나(용어 사전 §3 · The-State.md). 행이 같으면 뒤 자리에 무엇을 붙이든 함께 지키거나 함께 어긴다.
  *
@@ -14,7 +14,7 @@
  *     *S 가 받아야 할 것 ≤ Y 가 낼 수 있는 것 + The Belt Line Cap × (S 를 들르면서 Y 밖의 The child 도 들르는 The Belt Line 수)* 가 다 참이면 해가 있다.
  *     그래서 짝마다 그 수를 판정이 더 바뀌지 않는 수에서 멈춰 센다. 등호가 딱 맞는 짝은 *들르는 머신은 0 보다 많이 주고받는다* 때문에 표시 둘을 더 둔다.
  *
- * The Small Share Rule 3 은 여기서 세지 못한다 — 한 The State 안에서 판정이 갈린다(용어 사전 §2). 고를 때 하나씩 확인한다([amount.ts](./amount.ts)).
+ * The Small Share Rule 3 은 여기서 지우지 못한다 — 한 The State 안에서 판정이 갈린다(용어 사전 §2). 고를 때 하나씩 확인한다([amount.ts](./amount.ts)).
  * 옮겨 온 곳: Table 초안 6 의 셈(스크래치 `make-engine4.js`) — 초안의 수와 같은지는 `make.test.ts` 가 잰다.
  */
 import type { LinkSpec } from "../types";
@@ -85,7 +85,9 @@ export function stateCtx(spec: LinkSpec, childSeqs: readonly VisitSequence[], pa
         const t = SY[i];
         const touch = (o.p.mask & t.S) !== 0, inY = (o.c.mask & ~t.Y) === 0, meetY = (o.c.mask & t.Y) !== 0, inS = (o.p.mask & ~t.S) === 0;
         r.inc[i] = touch && !inY ? 1 : 0;
-        r.f1[i] = t.eqPossible && touch && inY && !inS ? 1 : 0;
+        // 꼭 맞으면 고른 The parent 를 들르는 The Belt Line 은 누가 싣든 제 양을 다 고른 The parent 에게 준다 — 고르지 않은 The parent 가 집는 양이 0(The-State §6.3 단계 5).
+        // 2026-11-25 까지는 *고른 The child 만 싣는* The Belt Line 만 봐서, 고르지 않은 The child 도 싣는 The Belt Line 을 놓쳤다(U11 줄 넷 1,209 → 498).
+        r.f1[i] = t.eqPossible && touch && !inS ? 1 : 0;
         r.f2[i] = t.eqPossible && meetY && (!touch || !inY) ? 1 : 0;
       }
       incs.set(key, r);

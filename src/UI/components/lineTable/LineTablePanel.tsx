@@ -5,7 +5,7 @@
  * 지금 셈은 품목 줄마다 따로다 — 위의 품목 단추로 하나를 골라 보인다(2026-11-18 — 품목 둘 이상은 갈라 담기만).
  *
  * **줄 표는 레시피 · 머신 · 벨트가 다 정해져야 선다**(사용자 2026-11-11). 서면 품목 줄 하나의 The Split Belt Candidate 를 만든다(용어 사전 §4.2 · 2026-11-20) —
- * The State 위에서 세어 지우는 과정을 Result Table : The Remaining Count Table 로 보이고, 끝에는 되는 것 하나(Result Table : The Chosen Split Belt Candidate Table)다.
+ * The State 위에서 어긴 것을 지우는 과정을 Result Table : The Remaining Count Table 로 보이고, 끝에는 되는 것 하나(Result Table : The Chosen Split Belt Candidate Table)다.
  * 화면은 데이터를 읽기만 한다. 위에서 아래로:
  *   준비 상자     셋 가운데 무엇이 아직인가 · 어디서 고르나. 다 정해지면 *줄 표가 섰다* 와 가장 적은 줄 수
  *   값 표         수가 어떻게 만들어졌나 — 줄 표가 서면 기본으로 접는다
