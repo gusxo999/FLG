@@ -175,7 +175,7 @@ tags: [auto-layout/module, 문제정의]
 
 **4. 알고 둔 예외 — The Small Share Rule 3**(줄 표 결정 기록 2026-11-20)
 
-The Small Share Rule 3 은 The State 로 세지 못해 고를 때 하나씩 확인한다 — The State 로 끝까지 갈 수 있는 경우를 차례로 지어 선형 계획법으로 확인하고, 처음 통과하는 것을 낸다(`src/autoLayout/lineTable/make/build.ts`). 배열로 지어 보는 것이 아니라 셈이라 1.8 은 어기지 않지만, 하나씩 해 보며 찾는 것이라 2 를 어긴다. 3.1 도 맞지 않는다 — 셀 수 없다고 밝혀진 것이 아니라 The State 로 세는 식을 아직 못 찾은 것이다. 다시 꺼낼 때 — 하나의 품목 기능을 다 지은 뒤, 하나씩 확인하는 셈이 느리다고 드러날 때.
+The Small Share Rule 3 은 The State 위에서 지우지 못해 고를 때 하나씩 확인한다 — The State 로 끝까지 갈 수 있는 경우를 차례로 지어 선형 계획법으로 확인하고, 처음 통과하는 것을 낸다(`src/autoLayout/lineTable/make/build.ts`). 배열로 지어 보는 것이 아니라 셈이라 1.8 은 어기지 않지만, 하나씩 해 보며 찾는 것이라 2 를 어긴다. 3.1 도 맞지 않는다 — 배열 전에 셀 수 없다고 밝혀진 것이 아니라 The State 위에서 지우는 법을 아직 못 찾은 것이다. 다시 꺼낼 때 — 하나의 품목 기능을 다 지은 뒤, 하나씩 확인하는 셈이 느리다고 드러날 때.
 
 **5. 이 정의 밖 — 표를 담는 규칙.** 표를 정규화한다(id 를 두지 않는다 · 다른 Field 에서 셈으로 나오는 Field 를 두지 않는다 · 셈한 표는 읽는 것과 셈하는 법을 정의에 적는다 — 사용자 2026-11-17)는 푸는 법이 아니라 표를 담는 규칙이라, 이 정의에 넣지 않고 [The Belt Line Table 의 용어 사전](../../docs/auto-layout/lineTable/lineTable-용어사전.md) §4 에 둔다.
 

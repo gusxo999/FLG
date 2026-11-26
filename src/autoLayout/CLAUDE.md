@@ -69,6 +69,6 @@ run/build/layered.runLayeredWizard        ← 레시피 트리 전개 + 머신 �
 ```
 module/ ↔ docs/auto-layout/module/     link/ ↔ .../link/     channel/ ↔ .../channel/
 perimeter/ ↔ .../perimeter/            나머지 ↔ .../common/
-lineTable/ ↔ .../lineTable/  — 흐름 2 의 용어 사전(lineTable-용어사전.md · 2026-11-17) · 선형 계획(선형-계획.md · 2026-11-20 — lp.ts · query.ts 의 부등식) · The State(The-State.md · 2판 2026-11-24 — make/state.ts 의 셈을 기억하는 것(Field 여덟)으로 · §9.1 이 Field 와 `State` 의 값을 잇는다).
+lineTable/ ↔ .../lineTable/  — 흐름 2 의 용어 사전(lineTable-용어사전.md · 2026-11-17) · 선형 계획(선형-계획.md · 2026-11-20 — lp.ts · query.ts 의 부등식) · The State(The-State.md · 2판 2026-11-24 — make/state.ts 의 셈을 기억하는 것(Field 여덟)으로 · §7.1 이 Field 와 `State` 의 값을 잇는다) · The Extracting(The-Extracting.md · 임시제목 2026-11-24 — 켠 The Rule 을 모두 합친 The State 로 답 하나를 꺼낸다: make/build.ts 의 `makeItemLink` · make/state.ts 의 `backward` · make/amount.ts 의 `sharesHold`).
                                줄 표가 완성되면 tempPlanDocs/줄-표/ 의 사실을 옮긴다
 ```

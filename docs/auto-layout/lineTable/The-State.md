@@ -4,22 +4,24 @@ tags: [auto-layout]
 
 > **부모 문서:** [[lineTable-용어사전]] — 이 문서가 쓰는 말의 정의.
 > **관련 문서:** [[선형-계획]] — The Amount 를 모르는 수로 놓은 1 차식 부등식. §6.3 은 그 부등식에 *해가 있나* 를 경우마다 풀지 않고 The State 로 판정하는 길이다.
-> **코드:** [state.ts](../../../src/autoLayout/lineTable/make/state.ts) · [build.ts](../../../src/autoLayout/lineTable/make/build.ts) · [rules.ts](../../../src/autoLayout/lineTable/make/rules.ts) · [visit.ts](../../../src/autoLayout/lineTable/make/visit.ts) · [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts)
+> **다음 문서:** [[The-Extracting]] — 켠 The Rule 을 모두 합친 The State 로 답 하나를 꺼낸다(합치기 · Field 여덟이 함께 움직이는 보기 · 답을 꺼낸다 · The State 위에서 지우지 못하는 것).
+> **코드:** [state.ts](../../../src/autoLayout/lineTable/make/state.ts) · [rules.ts](../../../src/autoLayout/lineTable/make/rules.ts) · [visit.ts](../../../src/autoLayout/lineTable/make/visit.ts)
 
-# The State — 경우를 늘어놓지 않고, 기억하는 것만 남겨 센다
+# The State — 경우를 늘어놓지 않고, 기억하는 것만 남겨 어긴 것을 지운다
 
 > **이 문서를 읽어야 하는 때**
 > - The State 를 처음 알고 싶을 때 → §0 부터 차례로. 팩토리오만 알면 읽힌다.
-> - `state.ts` 의 `stateCtx` · `step` · `judge` · `keyOf` · `forward` · `backward` 를 고칠 때 → §6 의 Field 와 §9 의 표
-> - The Rule 을 새로 더할 때 → §5 의 물음 넷 · §9 의 *The Rule 하나를 더할 때 고치는 곳*
+> - `state.ts` 의 `stateCtx` · `step` · `judge` · `keyOf` · `forward` 를 고칠 때 → §6 의 Field 와 §7 의 표
+> - The Rule 을 새로 더할 때 → §5 의 물음 넷 · §7 의 *The Rule 하나를 더할 때 고치는 곳*
 > - *같은 The State 면 무엇이 같나* 싶을 때 → §4.3 · *`[1, 3]` 은 The child 2 를 들르나* 싶을 때 → §1.3
+> - The Rule 을 다 켜고 답 하나를 꺼내는 일 · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 를 왜 꺼낸 하나에 확인하나 → [[The-Extracting]]
 
 ## 0. 출발점과 도착점
 
 - **읽는 사람이 아는 것.** 팩토리오 — 머신 · 벨트 · 레인 · 인서터.
-- **다 읽으면 답할 물음.** (1) 자동 배치는 품목 하나를 나르는 벨트에 대해 무엇을 정하고, 무엇이 그것을 막나(§1 ~ §3). (2) 경우를 늘어놓지 않고 어떻게 세나 — The State 는 무엇을 기억하나(§4 · §6). (3) 왜 그것만 기억해도 셈이 맞나(§5 · §6). (4) The Rule 하나를 더할 때 어디를 고치나(§9).
+- **다 읽으면 답할 물음.** (1) 자동 배치는 품목 하나를 나르는 벨트에 대해 무엇을 정하고, 무엇이 그것을 막나(§1 ~ §3). (2) 경우를 늘어놓지 않고 The Rule 을 어기는 경우를 어떻게 지우나 — The State 는 무엇을 기억하나(§4 · §6). (3) 왜 그것만 기억해도 셈이 맞나(§5 · §6). (4) The Rule 하나를 더할 때 어디를 고치나(§7). 켠 The Rule 을 모두 합쳐 답 하나를 꺼내는 일은 다음 문서 [[The-Extracting]] 이다.
 
-**한 줄 요약.** The Belt Line 수는 식으로 나오는 가장 작은 수에서 시작한다. 그 수만큼의 자리를 한꺼번에 채운 것이 경우인데, 경우를 하나씩 만들지 않고 자리를 차례로 붙이며 센다. 이때 채운 것을 하나하나 들고 가지 않고, 켠 The Rule 들이 앞으로 판정하려고 알아야 하는 것만 남긴다 — 그것이 The State 이고, 그 하나하나가 Field 다. Field 는 여덟이고 셋으로 갈린다 — 옛 값에 새 자리의 것을 더해 가는 것 · 바로 앞 자리의 것만 두는 것 · The Parent-Child Pair 마다 센 수. The State 가 같은 것들은 뒤에 무엇을 붙이든 판정이 같으므로 The State 마다 든 수만 들고 간다. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 하나만 The State 로 세지 못해, 꺼낸 답 하나에 확인한다.
+**한 줄 요약.** The Belt Line 수는 식으로 나오는 가장 작은 수에서 시작한다. 그 수만큼의 자리를 한꺼번에 채운 것이 경우인데, 경우를 하나씩 만들지 않고 자리를 하나씩 붙이며 어긴 것을 지운다. 이때 채운 것을 하나하나 들고 가지 않고, 켠 The Rule 들이 앞으로 판정하려고 알아야 하는 것만 남긴다 — 그것이 The State 이고, 그 하나하나가 Field 다. Field 는 여덟이고 셋으로 갈린다 — 옛 값에 새 자리의 것을 더해 가는 것 · 바로 앞 자리의 것만 두는 것 · The Parent-Child Pair 마다 센 수. The State 가 같은 것들은 뒤에 무엇을 붙이든 판정이 같으므로 The State 마다 든 수만 들고 간다. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 하나만 The State 위에서 지우지 못해, 꺼낸 답 하나에 확인한다 — 다 켜고 답을 꺼내는 일과 함께 [[The-Extracting]] 에 있다.
 
 ## 1. 짓는 것
 
@@ -71,17 +73,17 @@ Belt Line 3: { child: [3, 1], parent: [1] }
 
 ## 2. 보기와 The Belt Line 수
 
-- **물음.** 이 문서는 어떤 값으로 세고, The Belt Line 은 몇 개인가?
+- **물음.** 이 문서는 어떤 값으로 셈하고, The Belt Line 은 몇 개인가?
 - **앞에서 받는 것.** §1 의 말.
 - **다음에 넘기는 것.** 보기의 값 · The Belt Line 수 3 · 한 자리에 올 수 있는 것 44 가지 · 경우 85,184 개.
 
-**보기 — 이 문서 전체가 쓴다.** The parent 2 대(한 대마다 16/s 를 받는다) · The child 3 대(한 대마다 12/s 까지 낸다) · The Belt Line Cap 15/s. 임시로 거는 The Rule(The Interim Rule — §3.1)은 따로 말하지 않으면 끈다 — §7 만 다 켠다. 수는 모두 이 보기에서 `state.ts` · `build.ts` 를 그대로 돌려 얻었고 `make.test.ts` 가 잰다.
+**보기 — 이 문서 전체가 쓴다.** The parent 2 대(한 대마다 16/s 를 받는다) · The child 3 대(한 대마다 12/s 까지 낸다) · The Belt Line Cap 15/s. 임시로 거는 The Rule(The Interim Rule — §3.1)은 따로 말하지 않으면 끈다 — 다 켜는 것은 [[The-Extracting]] 이다. 수는 모두 이 보기에서 `state.ts` · `build.ts` 를 그대로 돌려 얻었고 `make.test.ts` 가 잰다.
 
 **The Belt Line 수 — 식으로 나오는 가장 작은 수에서 시작한다.** The Belt Line 하나는 15 까지 나르고, The parent 는 모두 2 × 16 = 32 를 받아야 한다. 그래서 The Belt Line 수 × 15 ≥ 32 여야 하고, 이것을 지키는 가장 작은 수는 올림(32 ÷ 15) = 3 이다. 앱은 이 수를 식으로 바로 얻는다(Item Link View 의 `Min Belt Line Count`).
 
 | The Belt Line 수 | 하는 일 |
 |---|---|
-| 1 · 2 | 세지 않는다 — 2 × 15 = 30 < 32 라 어떤 경우에서도 The parent 가 다 받지 못한다. 하나씩 따져 버리는 것이 아니라 식이 처음부터 막는다 |
+| 1 · 2 | 자리를 붙여 보지 않는다 — 2 × 15 = 30 < 32 라 어떤 경우에서도 The parent 가 다 받지 못한다. 하나씩 따져 버리는 것이 아니라 식이 처음부터 막는다 |
 | **3 = 올림(32 ÷ 15)** | 여기서 시작한다. 남는 경우가 있어 여기서 멈춘다 — The Interim Rule 을 끄면 4,368 개, 다 켜는 앱의 기본으로 18 개 |
 | 4 | 3 에서 남는 경우가 하나도 없을 때만 간다(`build.ts` 의 `makeItemLink`) |
 
@@ -118,7 +120,7 @@ Belt Line 3: { child: [3, 1], parent: [1] }
 - *두 끝에서 같은 차례* — The Belt Line k 는 두 끝에서 다 위에서 k 째다. 끝마다, 뒤 자리의 The Belt Line 이 들르는 가장 작은 번호는 바로 앞 자리가 들른 가장 큰 번호보다 작지 않다(같으면 그 머신을 둘이 나눠 갖는다).
 - *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* — 끝마다 둘을 본다. 앞 자리들이 이미 들른 머신을 새 자리가 들르면 바로 앞 자리도 그 머신을 들렀어야 한다. 위아래 이웃한 두 머신(m 과 m + 1)을 둘 다 들르는 The Belt Line 은 많아야 하나다. 둘째는 이름에 없지만 같은 The Rule 로 건다(출처 — [조사-방문-순서](../../../tempPlanDocs/줄-표/조사-방문-순서.md) 의 셋째 형태).
 
-The Rule 은 개발하며 는다 — 더할 때 고칠 곳은 §9.
+The Rule 은 개발하며 는다 — 더할 때 고칠 곳은 §7.
 
 ### 3.2 읽는 것으로 넷 — 둘은 기억이 필요 없다
 
@@ -130,7 +132,7 @@ The Rule 은 판정하려고 무엇을 읽나로 넷으로 갈린다. The Rule �
 | Visit Sequence 하나 | *이어진 번호* | Visit Sequence 를 늘어놓을 때 — 그 Visit Sequence 를 늘어놓지 않는다 | 없다 |
 | The Belt Line 사이 | *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* · *두 끝에서 같은 차례* · *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* | 자리를 붙일 때 | **있다** — §6.1 · §6.2 |
 | The Amount | 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 마지막 자리를 붙인 뒤 | **있다** — §6.3 |
-| The Amount | *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 답을 꺼낼 때 하나씩 | 세지 못한다 — §6.4 |
+| The Amount | *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 답을 꺼낼 때 하나씩 | The State 위에서 지우지 못한다 — [[The-Extracting]] §4 |
 
 ### 3.3 기억이 필요 없는 둘의 보기
 
@@ -141,15 +143,32 @@ The State 가 필요한 것은 The Belt Line 여럿을 함께 읽는 셋째 · �
 
 ## 4. The State
 
-- **물음.** 85,184 개를 늘어놓지 않고 어떻게 세나?
+- **물음.** 85,184 개를 늘어놓지 않고, The Rule 을 어기는 경우를 어떻게 지우나? 남은 경우가 몇 개인지는 어떻게 아나?
 - **앞에서 받는 것.** The Rule 과 판정하는 때(§3).
-- **다음에 넘기는 것.** 자리를 붙이며 센다 · The State 와 Field · 앞에서부터 센 수 · *같은 The State 의 뜻은 켠 The Rule 에 매인다*.
+- **다음에 넘기는 것.** 자리를 붙이며 어긴 것을 지운다 · 지운 결과가 경우마다 판정한 것과 같은 까닭 · The State 와 Field · 앞에서부터 센 수 · *같은 The State 의 뜻은 켠 The Rule 에 매인다*.
 
-### 4.1 자리를 하나씩 붙이며 센다
+### 4.1 자리를 하나씩 붙이며 어긴 것을 지운다
 
-The Belt Line 1 자리에 올 수 있는 것 44 가지를 모두 놓고, 거기에 2 자리를 붙이고, 다시 3 자리를 붙인다. **자리 차례는 세는 차례일 뿐이다** — 경우는 세 자리를 한꺼번에 정한 것이고, 세는 동안 어느 자리의 것도 먼저 고르지 않는다. 버리는 것은 The Rule 을 어긴 것뿐이다. 그래서 세어 얻은 결과는 모든 자리를 한꺼번에 놓고 경우마다 판정한 것과 같다(§4.2 의 *같은 The State 면 뒤에 무엇을 붙여도 판정이 같다* 가 이것을 보장한다).
+The Belt Line 1 자리에 올 수 있는 것 44 가지를 모두 놓고, 거기에 2 자리를 붙이고, 다시 3 자리를 붙인다. **자리 차례는 붙이는 차례일 뿐이다** — 경우는 세 자리를 한꺼번에 정한 것이고, 붙이는 동안 어느 자리의 것도 먼저 고르지 않는다. 2 자리를 붙일 때도 1 자리의 44 가지가 모두 남아 있다. 지우는 것은 The Rule 을 어긴 것뿐이다.
 
-세는 도중에는 *The Belt Line 1 자리부터 k 자리까지 채운 것* 이 생긴다 — 이 문서는 이름을 두지 않고 *k 자리까지 채운 것* 이라 쓴다. 자리를 붙일 때마다 그 순간 판정할 수 있는 The Rule 을 판정하고 어긴 것을 지운다. 다만 채운 것을 하나씩 들고 가면 2 자리까지만 해도 1,936 개이고, 끝에서는 85,184 개를 다 만든다. The State 는 이것을 피하려고 둔다.
+붙이는 도중에는 *The Belt Line 1 자리부터 k 자리까지 채운 것* 이 생긴다 — 이 문서는 이름을 두지 않고 *k 자리까지 채운 것* 이라 쓴다. 자리를 붙일 때마다 그 순간 판정할 수 있는 The Rule 을 판정하고 어긴 것을 지운다.
+
+**보기 — *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* 만 켠다.** 1 자리에서는 The Belt Line 이 하나라 어길 수 없어 44 개가 다 남는다. 2 자리를 붙여 1,936 개를 만들면 이런 것이 어긴다.
+
+```yaml
+Belt Line 1: { child: [1], parent: [1, 2] }
+Belt Line 2: { child: [3], parent: [1, 2] }
+```
+
+The parent 1 을 들르지만 마지막으로 들르지 않는 The Belt Line 이 둘이다. 두 자리의 The parent 쪽이 다 `[1, 2]` 인 것 121 개와 다 `[2, 1]` 인 것 121 개를 지워 1,694 개가 남는다. 지운 242 개는 저마다 3 자리에 44 가지가 붙을 경우를 대신하므로, 경우 242 × 44 = 10,648 개가 하나도 만들어지지 않은 채 지워진 것이다. 3 자리를 붙여 1,694 × 44 = 74,536 개를 만들고 15,972 개를 지우면 58,564 개가 남는다. 85,184 − 10,648 − 15,972 = 58,564 — 경우를 다 만들어 하나씩 판정한 수와 같다.
+
+**지운 결과가 경우마다 판정한 것과 같은 까닭.** 둘이다.
+- 자리를 붙일 때 판정하는 The Rule 은 이미 채운 자리만 읽는다. 그래서 어긴 것은 뒤에 무엇을 붙여도 어긴 채다 — 위 보기의 The Belt Line 둘은 3 자리를 붙여도 그대로 The parent 1 을 마지막으로 들르지 않는다. 일찍 지워도 끝까지 지킬 경우를 지우지 않는다.
+- The Rule 을 다 지키는 경우는 어느 자리에서도 지워지지 않는다 — 그 경우의 앞 자리들이 어겼다면 경우 자신이 어긴 것이다.
+
+세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*)은 첫째가 서지 않는다 — 앞 자리까지 모자란 양이 뒤 자리를 붙이면 채워질 수 있다. 그래서 마지막 자리를 붙인 뒤에만 판정한다(§6.3 단계 8).
+
+다만 채운 것을 하나씩 기억해 두면 위 보기에서 2 자리에 1,694 개, 3 자리에 74,536 개를 만들어야 하고, 지우는 The Rule 이 없으면 끝에서 85,184 개를 다 만든다. The State 는 이것을 피하려고 둔다 — 채운 것을 판정이 같은 것끼리 묶고, 묶음마다 든 수만 센다(§4.2). 묶어도 결과가 같은 까닭은 위의 둘과 따로, §4.2 의 *같은 The State 면 앞으로의 판정이 같다* 다.
 
 ### 4.2 The State 와 Field
 
@@ -165,7 +184,7 @@ The Belt Line 1 자리에 올 수 있는 것 44 가지를 모두 놓고, 거기�
 | 2 자리까지 | 1,936 | 1 |
 | 3 자리까지 — 경우를 다 채움 | 85,184 | 1 |
 
-**The State 에 든 수 — 앞에서부터 센 수.** 채운 것을 하나씩 들지 않고 The State 마다 든 수만 든다. 여기서는 The State 가 늘 하나이고 든 수만 44 → 1,936 → 85,184 로 는다. 든 수는 The State 에 다는 수이지 The State 가 아니다. 뒤에서부터 센 수는 §8.2.
+**The State 에 든 수 — 앞에서부터 센 수.** 채운 것을 하나씩 들지 않고 The State 마다 든 수만 든다. 여기서는 The State 가 늘 하나이고 든 수만 44 → 1,936 → 85,184 로 는다. 든 수는 The State 에 다는 수이지 The State 가 아니다. 뒤에서부터 센 수는 [[The-Extracting]] §3.1.
 
 ### 4.3 같은 The State 의 뜻은 켠 The Rule 에 매인다
 
@@ -210,7 +229,7 @@ Field 는 새 값이 무엇에서 정해지나로 셋으로 갈린다. 이것이
 | §6.1 지금까지 쌓인 모음 | 옛 값과 새 자리 — 옛 값에 새 자리의 것을 더한다 | `Non-Last Visited Machines` · `Visited Machines` · `Both-Visited Neighbors` | *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* · *한 머신을 나눠 갖는 …* |
 | §6.2 바로 앞 자리의 것 | 새 자리만 — 옛 값은 버린다 | `Previous Bottom Machine` · `Previous Machines` | *두 끝에서 같은 차례* · *한 머신을 나눠 갖는 …* |
 | §6.3 The Parent-Child Pair 마다 센 수 | 옛 값과 새 자리 — 맞으면 1 을 더하고 판정이 더 바뀌지 않는 수에서 멈춘다 · *있었다* 는 한 번 있으면 계속 | `Parent-Child Pair Line Count` · `Forced Zero Pick` · `Forced Zero Load` | 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) |
-| §6.4 셀 수 없는 것 | — | 없음 | *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* |
+| The State 위에서 지우지 못하는 것 — [[The-Extracting]] §4 | — | 없음 | *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* |
 
 끝마다 있는 Field(앞의 다섯)는 이름에 끝을 넣지 않는다. 값이 끝마다 하나씩 있고, 문장이 *The child 쪽 `Visited Machines`* 처럼 끝을 말한다.
 
@@ -438,7 +457,7 @@ The child 3 을 들르는 The Belt Line 이 없어 물건은 The child 1 · 2 �
 
 **단서 — 양의 상한이 받아야 할 양과 꼭 같을 때.** 그 The Parent-Child Pair 에서는 양이 남김없이 꼭 맞게 흘러야 해서, 들르는 머신 가운데 0 만 주고받아야 하는 것이 생길 수 있다. 들르는 머신은 0 보다 많이 주고받아야 하므로 그런 경우는 해가 없다. 0 이어야 하는 것이 *집는 양* 인가 *싣는 양* 인가에 따라 둘을 기억한다.
 
-- **`Forced Zero Pick`** — The Parent-Child Pair 마다, *고른 The child 만 싣고, 고른 The parent 를 들르면서 고르지 않은 The parent 도 들르는* The Belt Line 이 있었나. 꼭 맞으면 그 The Belt Line 의 물건은 모두 고른 The parent 에게 가야 해서, 그 고르지 않은 The parent 가 집는 양이 0 이어야 한다.
+- **`Forced Zero Pick`** — The Parent-Child Pair 마다, *고른 The parent 를 들르면서 고르지 않은 The parent 도 들르는* The Belt Line 이 있었나. 꼭 맞으면 고른 The parent 를 들르는 The Belt Line 은 누가 싣든 제 물건을 모두 고른 The parent 에게 줘야 해서, 그 고르지 않은 The parent 가 집는 양이 0 이어야 한다. 까닭은 양의 상한의 두 항이다 — 고른 The child 만 싣는 The Belt Line 은 고른 The child 가 낸 것을 하나도 남김없이 고른 The parent 에게 날라야 하고(앞 항), 고르지 않은 The child 도 싣는 The Belt Line 은 The Belt Line Cap 을 꽉 채워 고른 The parent 에게 날라야 한다(뒤 항).
 - **`Forced Zero Load`** — The Parent-Child Pair 마다, *고른 The child 가 싣는데, 고른 The parent 를 들르지 않거나 고르지 않은 The child 도 싣는* The Belt Line 이 있었나. 꼭 맞으면 고른 The child 의 물건은 모두 고른 The parent 에게 가고 고르지 않은 The child 의 몫이 그 The Belt Line 을 다 채워야 해서, 그 고른 The child 가 싣는 양이 0 이어야 한다.
 
 값은 둘 다 The Parent-Child Pair 마다 *있었다 · 없었다* 이고, 양의 상한이 꼭 같아질 수 있는 The Parent-Child Pair 에만 쓴다. 이 문서의 보기에는 그런 The Parent-Child Pair 가 없다 — 받아야 할 양 − 12 × (고른 The child 대수) 가 16 · 4 · 32 · 20 · 8 가운데 하나이고, 0 이거나 15 의 배수인 것이 없다. 그래서 보기를 따로 둔다.
@@ -450,6 +469,15 @@ The child 3 을 들르는 The Belt Line 이 없어 물건은 The child 1 · 2 �
 | `{ child: [1], parent: [1, 2] }` · `{ child: [2], parent: [2] }` | 0 — 15 × 0 = 0, 꼭 같다 | 있었다 | 없었다 | 어긴다 — The parent 1 의 15 는 1 자리로만 오고 거기엔 The child 1 의 15 만 실려, 같은 자리를 들르는 The parent 2 가 집는 양이 0 이어야 한다 |
 | `{ child: [1], parent: [1] }` · `{ child: [1, 2], parent: [2] }` | 0 — 꼭 같다 | 없었다 | 있었다 | 어긴다 — The child 1 의 15 가 다 1 자리로 가야 해, 2 자리에 싣는 양이 0 이어야 한다 |
 | `{ child: [1], parent: [1] }` · `{ child: [2], parent: [2] }` | 0 — 꼭 같다 | 없었다 | 없었다 | 지킨다 |
+
+**뒤 항이 꼭 맞는 보기** — 같은 판의 The Parent-Child Pair (The parent 2, The child 없음).
+
+```yaml
+Belt Line 1: { child: [1, 2], parent: [1] }
+Belt Line 2: { child: [2, 1], parent: [1, 2] }
+```
+
+The parent 2 를 들르는 The Belt Line 은 2 자리 하나라 양의 상한이 15 × 1 = 15, 받아야 할 15 와 꼭 같다. Belt Line 2 는 15 를 다 The parent 2 에게 줘야 해서 The parent 1 이 Belt Line 2 에서 집는 양이 0 이어야 한다 — 해가 없다(단계 8 에서 *The Belt Line 하나는 The Belt Line Cap 까지* 를 어긴다). Belt Line 2 를 싣는 것은 고르지 않은 The child 1 · 2 다. **2026-11-25 까지의 정의는 앞 항(고른 The child 만 싣는 The Belt Line)만 봐서 이런 경우를 남겼다** — U11(The parent 3 × 15/s · The child 5 × 9/s)의 The Belt Line 넷에서 세 The Rule 을 지킨다고 본 1,209 개 가운데 711 개가 해가 없었다. 고친 판정은 경우마다 1 차식 부등식을 선형 계획법으로 직접 푼 것과 같다(판 아홉 — 일곱 판은 모든 경우, 두 판은 지킨다고 본 것). 꺼낸 답은 그 전에도 틀리지 않았다 — 꺼낸 하나를 선형 계획법으로 확인할 때 모든 부등식이 들어간다([[The-Extracting]] §4.2). 틀렸던 것은 Result Table : The Remaining Count Table 의 세 The Rule 행이다.
 
 #### 단계 6 — 어길 수 없는 The Parent-Child Pair 를 뺀다(임시제목)
 
@@ -485,7 +513,7 @@ The Belt Line 하나가 이 조건에 맞나는 그 The Belt Line 이 들르는 
 
 - **물음.** 이 The State 에 든 경우들을 남길까, 지울까? 지운다면 어느 The Rule 때문인가?
 - **앞에서 받는 것.** 마지막 자리까지 붙인 뒤의 `Parent-Child Pair Line Count` · `Forced Zero Pick` · `Forced Zero Load`.
-- **다음에 넘기는 것.** The State 마다 판정 — 이것으로 뒤에서부터 세고 답 하나를 꺼낸다(§8).
+- **다음에 넘기는 것.** The State 마다 판정 — 이것으로 뒤에서부터 세고 답 하나를 꺼낸다([[The-Extracting]] §3).
 
 판정은 마지막 자리를 붙인 뒤에만 한다. 그 전에는 뒤의 자리가 센 수를 아직 늘릴 수 있어, 지금 모자란 The Parent-Child Pair 가 끝내 모자랄지 모른다. 모든 The Parent-Child Pair 가 넉넉하면 남기고, 하나라도 모자라면 지운다. 모자란 모양이 어긴 The Rule 을 말한다 — 위에서부터 처음 맞는 줄로 센다.
 
@@ -495,7 +523,7 @@ The Belt Line 하나가 이 조건에 맞나는 그 The Belt Line 이 들르는 
 | `Parent-Child Pair Line Count` 가 0 인데 받아야 할 양이 고른 The child 가 낼 수 있는 양보다 많다(보기 A · B), 또는 꼭 같은데 `Forced Zero Pick` · `Forced Zero Load` 가운데 하나가 *있었다* | *The child 한 대는 낼 수 있는 The Amount 까지* |
 | 센 수는 있지만 15 × (센 수) 가 모자란다, 또는 꼭 같은데 `Forced Zero Pick` · `Forced Zero Load` 가운데 하나가 *있었다* (보기 — `{ child: [1], parent: [1] }` · `{ child: [2], parent: [1] }` · `{ child: [2, 3], parent: [2] }` 는 The parent 2 를 들르는 The Belt Line 이 하나뿐이라 (The parent 2, The child 없음) 에서 15 × 1 < 16) | *The Belt Line 하나는 The Belt Line Cap 까지* |
 
-남는 경우가 하나도 없으면 The Belt Line 수에 1 을 더해 다시 센다.
+남는 경우가 하나도 없으면 The Belt Line 수에 1 을 더해 처음부터 다시 자리를 붙인다.
 
 #### 물음 넷으로 다시 보면
 
@@ -540,139 +568,13 @@ The Belt Line 1 이 The child 3 도 들르나가 다르다. 15 개 가운데 센
 
 지키는 The State 는 하나뿐이다. 지키려면 모든 `Parent-Child Pair Line Count` 가 판정이 더 바뀌지 않는 수에 닿아야 해서, 지키는 것끼리는 값이 모두 같다.
 
-### 6.4 셀 수 없는 것 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다*
-
-> **The Small Share Rule 3:** 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다.
-
-The Amount 를 읽으므로 §6.3 처럼 마지막에 판정할 자리다. 그런데 §8.1 의 셈(*The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* · 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*)을 켠다)에서 끝까지 지킨 The State 24 가지 가운데 21 가지에서, 같은 The State 에 든 경우끼리 이 The Rule 의 판정이 갈렸다(9,936 개 가운데 4,368 개가 지킨다). 같은 The State 면 판정이 같아야 한다는 지킬 것(§4.2)이 서지 않으니, 지금의 Field 로는 셀 수 없다.
-
-```yaml
-지키는 경우:
-  Belt Line 1: { child: [3],    parent: [1] }
-  Belt Line 2: { child: [2],    parent: [2] }
-  Belt Line 3: { child: [1, 2], parent: [1, 2] }
-어기는 경우:   # Belt Line 2 만 다르다
-  Belt Line 2: { child: [1],    parent: [2] }
-```
-
-두 경우는 2 자리까지 채운 뒤에는 다른 The State 였다가, 3 자리를 붙이며 같은 The State 가 된다. 보기로 (The parent 2, The child 1) 의 `Parent-Child Pair Line Count` 는 — 2 자리까지 채운 뒤 지키는 경우는 1(2 자리에 The child 2 가 싣는다), 어기는 경우는 0 이다. 3 자리(The child 2 도 싣는다)를 붙이면 어기는 경우는 1 로 오르고, 지키는 경우는 이미 판정이 더 바뀌지 않는 수 1 이라 그대로다. 센 수가 갈린 The Parent-Child Pair 여섯이 모두 이렇게 — 한쪽이 오르는 동안 다른 쪽은 이미 멈춰 있어 — 같아진다.
-
-어기는 까닭은 이렇다.
-- The parent 1 은 The Belt Line 1 과 3 에서 받는다. The Belt Line 3 은 The parent 1 을 마지막으로 들르지 않는다(The parent 2 를 더 들른다). 그래서 The Belt Line 3 에서 받는 양이 1 에서 받는 양보다 작지 않아야 한다. 둘을 합해 16 이니 3 에서 8 이상을 받는다.
-- The child 1 은 The Belt Line 2 와 3 에 싣는다. The Belt Line 3 은 The child 1 을 마지막으로 들르지 않는다(The child 2 를 더 들른다). 같은 까닭으로 3 에 싣는 양이 2 에 싣는 양보다 작지 않다. 둘을 합해 12 까지이니 2 에 싣는 양은 6 이하다.
-- The parent 2 는 The Belt Line 2 와 3 에서 16 을 받는다. 2 에서 6 이하이니 3 에서 10 이상을 받는다.
-- The Belt Line 3 이 나르는 양은 8 + 10 = 18 이상인데 The Belt Line Cap 은 15 다 — 해가 없다.
-
-지키는 경우에는 The Belt Line 2 에 The child 2 가 싣는다. The child 2 는 The Belt Line 2 · 3 이 둘 다 마지막으로 들르는 머신이라(3 의 `[1, 2]` 는 The child 2 에서 끝난다) 둘째 줄의 요구가 없다. 그래서 2 에 11 을 실을 수 있고, 3 은 8 + 5 = 13 을 나른다. 이 차이(2 에 싣는 머신을 3 이 마지막으로 들르나)는 `Parent-Child Pair Line Count` 에 남아 있다가, 판정이 더 바뀌지 않는 수에서 멈춰 셀 때 버려졌다.
-
-기억을 늘려 본 시험(용어 사전 §2) — 판정이 갈리지 않게 하려면 자리마다 무엇을 들르는지를 거의 다 기억해야 해서, 같은 The State 에 함께 드는 것이 거의 없었다. 그래서 답을 꺼낼 때 하나씩 확인한다(2026-11-20 결정) — 뒤에서부터 센 수가 0 이 아닌 The State 만 따라 완성된 경우 하나를 꺼낸 뒤, 그 하나의 부등식에 해가 있나를 선형 계획법으로 본다(`amount.ts` 의 `sharesHold`). 없으면 다음 것을 꺼낸다. *먼저 고르지 않는다*(§8.3)가 서지 않는 유일한 곳이고, 정의 문서가 *알고 둔 예외* 로 적은 자리다.
-
-## 7. 한 경우를 끝까지 — Field 여덟이 함께
-
-- **물음.** The Rule 을 다 켜면 Field 여덟이 함께 어떻게 움직이나?
-- **앞에서 받는 것.** §6 의 Field 여덟.
-- **다음에 넘기는 것.** 자리마다의 Field 값 · 어기는 자리를 Field 이름으로 말하는 법 · 끝의 판정.
-
-The Rule 을 다 켠다 — 앱의 기본이고 *이어진 번호* 까지 켠다. 한 자리에 올 수 있는 것은 9 × 4 = 36 가지다. The State 는 1 · 2 · 3 자리까지 36 · 175 · 441 가지(채운 것 36 · 175 · 490 개)이고, 마지막 판정에서 셀 수 있는 The Rule 을 다 지키는 경우가 40 개(The State 26 가지), 그 가운데 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 까지 지키는 것이 18 개다. 그 18 개 가운데 하나를 따라간다.
-
-```yaml
-Belt Line 1: { child: [1],    parent: [1] }
-Belt Line 2: { child: [2, 3], parent: [1, 2] }
-Belt Line 3: { child: [3],    parent: [2] }
-```
-
-**끝마다 있는 Field 다섯.** 칸은 *The child 쪽 / The parent 쪽* 이다.
-
-| Field | 1 자리까지 | 2 자리까지 | 3 자리까지 |
-|---|---|---|---|
-| `Non-Last Visited Machines` | 없음 / 없음 | {2} / {1} | {2} / {1} |
-| `Previous Bottom Machine` | 1 / 1 | 3 / 2 | 3 / 2 |
-| `Previous Machines` | {1} / {1} | {2, 3} / {1, 2} | {3} / {2} |
-| `Visited Machines` | {1} / {1} | {1, 2, 3} / {1, 2} | {1, 2, 3} / {1, 2} |
-| `Both-Visited Neighbors` | 없음 / 없음 | {2 · 3} / {1 · 2} | {2 · 3} / {1 · 2} |
-
-**2 자리 — `{ child: [2, 3], parent: [1, 2] }`.**
-- `Non-Last Visited Machines` — 이 자리가 들르지만 마지막으로 들르지 않는 머신은 The child 2 와 The parent 1 이다. 둘 다 아직 없으니 지키고 더한다.
-- `Previous Bottom Machine` — The child 쪽은 2 에서 시작해 2 ≥ 1, The parent 쪽은 1 에서 시작해 1 ≥ 1 이라 지킨다. The parent 1 을 1 자리와 나눠 갖는다는 뜻이다.
-- `Previous Machines` · `Visited Machines` — 이 자리가 들르는 머신 가운데 이미 들린 것은 The parent 1 하나이고, 1 이 `Previous Machines` 에 있으니 지킨다.
-- `Both-Visited Neighbors` — 이웃 2 · 3 과 1 · 2 를 둘 다 들르는데 아직 없으니 지키고 더한다.
-
-**3 자리 — `{ child: [3], parent: [2] }`.** 머신 하나씩만 들러 마지막으로 들르지 않는 머신이 없고, 3 ≥ 3 · 2 ≥ 2 이며, The child 3 과 The parent 2 는 `Previous Machines` 에 있고, 이웃 둘을 들르지 않는다 — 다섯 Field 를 다 지난다.
-
-같은 자리에 `{ child: [2, 3], parent: [2] }` 를 붙였다면 셋에 걸린다 — The child 2 가 The child 쪽 `Non-Last Visited Machines` 에 있다 · The child 쪽 `Previous Bottom Machine` 이 3 인데 2 에서 시작한다 · The child 쪽 `Both-Visited Neighbors` 에 2 · 3 이 있다. The Rule 의 문장을 다시 쓰지 않고 Field 이름과 끝만으로 까닭이 말해진다. 세 The Rule 이 저마다 혼자서도 이 자리를 막는다 — The Rule 을 다 켜면 이 경우의 3 자리에 올 수 있는 것은 `{ child: [3], parent: [2] }` 하나뿐이다.
-
-**The Parent-Child Pair 마다의 Field 셋.** 끝의 판정은 `Parent-Child Pair Line Count` 15 개로 한다. 칸은 자리마다의 센 수다.
-
-| 고른 The parent | 고른 The child | 받아야 할 양 − 12 × (고른 The child 대수) | 판정이 더 바뀌지 않는 수 | 1 자리까지 | 2 자리까지 | 3 자리까지 |
-|---|---|---|---|---|---|---|
-| 1 | 없음 | 16 | 2 | 1 | 2 | 2 |
-| 1 | 1 | 4 | 1 | 0 | 1 | 1 |
-| 1 | 2 | 4 | 1 | 1 | 1 | 1 |
-| 1 | 3 | 4 | 1 | 1 | 1 | 1 |
-| 2 | 없음 | 16 | 2 | 0 | 1 | 2 |
-| 2 | 1 | 4 | 1 | 0 | 1 | 1 |
-| 2 | 2 | 4 | 1 | 0 | 1 | 1 |
-| 2 | 3 | 4 | 1 | 0 | 1 | 1 |
-| 1 · 2 | 없음 | 32 | 3 | 1 | 2 | 3 |
-| 1 · 2 | 1 | 20 | 2 | 0 | 1 | 2 |
-| 1 · 2 | 2 | 20 | 2 | 1 | 2 | 2 |
-| 1 · 2 | 1 · 2 | 8 | 1 | 0 | 1 | 1 |
-| 1 · 2 | 3 | 20 | 2 | 1 | 2 | 2 |
-| 1 · 2 | 1 · 3 | 8 | 1 | 0 | 1 | 1 |
-| 1 · 2 | 2 · 3 | 8 | 1 | 1 | 1 | 1 |
-
-한 행을 따라가면 — (The parent 1 · 2, The child 1). 1 자리는 The parent 1 을 들르지만 싣는 것이 고른 The child 1 뿐이라 세지 않고(0), 2 자리는 고르지 않은 The child 2 · 3 을 싣고(1), 3 자리는 The child 3 을 싣는다(2). 15 × 2 = 30 ≥ 20 이라 넉넉하다. 열다섯이 다 판정이 더 바뀌지 않는 수에 닿아 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*)을 지킨다. `Forced Zero Pick` · `Forced Zero Load` 는 이 보기에서 늘 *없었다* 다(§6.3 단계 5).
-
-## 8. 답 하나를 꺼낸다
-
-- **물음.** 다 지키는 경우 하나를 어떻게 얻나?
-- **앞에서 받는 것.** The State 와 앞에서부터 센 수(§4) · Field 의 판정(§6).
-- **다음에 넘기는 것.** 뒤에서부터 센 수 · 답 하나.
-
-### 8.1 합치기 — The State 는 곱을 넘지 못한다
-
-여러 The Rule 을 켜면 그 The Rule 들이 읽는 Field 를 모은다. 같은 The State 는 모든 Field 가 같은 것이라, The State 수는 Field 마다 될 수 있는 값의 수를 곱한 것을 넘지 못한다.
-
-| 켠 The Rule | The State 수 (3 자리까지) | 곱 |
-|---|---|---|
-| *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* | 8 | |
-| *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* | 4 | |
-| 위 둘 — `Non-Last Visited Machines` 두 끝 | 32 | 8 × 4 = 32 |
-| 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 176 | |
-| 위 둘과 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 1,156 | 32 × 176 = 5,632 이하 |
-
-**지우는 때는 Field 마다 다르다.** 자리를 붙일 때 The Belt Line 사이를 읽는 The Rule 을 모두 판정하고, 하나라도 어기면 그 자리에 붙인 것은 새 The State 로 가지 않는다(모두 지켜야 하니 판정하는 차례는 결과를 바꾸지 않는다). 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*)은 마지막에 판정한다. 위 표의 마지막 줄처럼 켜면:
-
-| 채운 자리 | 채운 것의 수 | The State 수 |
-|---|---|---|
-| 1 자리까지 | 44 | 44 |
-| 2 자리까지 | 1,246 | 431 |
-| 3 자리까지 | 25,476 | 1,156 |
-| 마지막 판정에서 셋 다 지킨 것 | **9,936** | **24** |
-
-`Non-Last Visited Machines` 만 켰을 때 같은 25,476 개가 The State 32 가지에 들었다. Field 가 늘면 같은 The State 의 기준도 는다(§4.3) — 그때는 같은 The State 이던 `{ child: [2, 3], parent: [1, 2] }` 와 `{ child: [2, 1], parent: [1, 2] }` 가, 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*)을 더하면 들르는 The child 가 달라 다른 The State 가 된다.
-
-### 8.2 뒤에서부터 센 수
-
-마지막 판정이 끝나면 거꾸로 센다 — 2 자리까지 채운 뒤의 The State 마다 *여기서 3 자리에 무엇을 붙이면 다 지키는 The State 에 닿나* 의 가짓수, 그 앞도 같은 식. 이 수가 0 인 The State 는 끝까지 가도 지키는 길이 없다(위 셈에서 2 자리까지의 431 가지 가운데 339 가지가 끝까지 간다). 앞에서부터 센 수와 뒤에서부터 센 수를 곱해 더하면 다 지키는 경우의 수(9,936)다.
-
-### 8.3 답 하나 — 먼저 고르지 않는다
-
-답을 꺼낼 때는 뒤에서부터 센 수가 0 이 아닌 The State 만 따라, 1 자리부터 Visit Sequence 번호가 작은 것을 적어 나간다(경우에 차례를 매기는 The Goal 은 아직 없다). 자리마다 적는 순간, 그것으로 시작하는 완성된 경우가 몇 개인지 이미 안다 — 위 셈에서 1 자리에 `{ child: [1], parent: [1] }` 을 적을 때 그것으로 시작하는 경우가 324 개다. 2 자리에서는 번호가 더 작은 다섯 가지(`{ child: [1], parent: [1] }` 부터 `{ child: [2], parent: [1] }` 까지)를 적지 않는다 — 붙여도 The Rule 을 어기지는 않지만 뒤에서부터 센 수가 0 이다. 보기로 2 자리에도 `{ child: [1], parent: [1] }` 을 붙이면 The parent 2 의 16 을 3 자리 하나가 날라야 하는데 15 까지다. 그래서 2 자리에는 `{ child: [2], parent: [2] }` 를 적고(그것으로 시작하는 경우 14 개), 3 자리에서는 끝까지 가는 14 가지에서만 적는다. 3 자리에 처음 적은 `{ child: [3], parent: [1, 2] }` 까지 채운 경우가 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도 지켜 답이 된다(§8.4).
-
-뜻으로는 다 지키는 경우 가운데 1 자리의 번호부터 차례로 견줘, 앞에서부터 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 까지 지키는 첫 것이다. 전체가 먼저 정해지고, 1 자리부터 적는 것은 그 하나를 읽어 내는 차례다.
-
-### 8.4 꺼낸 하나에 확인한다
-
-꺼낸 하나의 부등식에 해가 있나를 선형 계획법으로 본다(`sharesHold`). 없으면 다음 것을 꺼낸다(§6.4). 이 보기에서 다 지키는 9,936 개 가운데 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 까지 지키는 것은 4,368 개이고, 처음 꺼낸 것이 바로 지킨다.
-
-## 9. Field 목록과 The Rule 을 더할 때 고치는 곳
+## 7. Field 목록과 The Rule 을 더할 때 고치는 곳
 
 - **물음.** 새 The Rule 을 어디에 적고 무엇을 고치나?
 - **앞에서 받는 것.** §6 의 Field.
 - **다음에 넘기는 것.** Field 목록 한 곳 · 고칠 곳 목록 · 구현 위치.
 
-### 9.1 Field 목록
+### 7.1 Field 목록
 
 이 문서의 Field 는 끝을 가르지 않은 여덟이다(읽는 글이라 판정 문장이 Field 마다 한 번이게). 코드는 셈하는 꼴로 끝마다 값을 따로 둔다 — 목적이 다른 두 꼴이고, 이 표가 둘을 잇는다(용어 사전 §1.5 *표의 꼴은 목적이 정한다*).
 
@@ -684,21 +586,21 @@ Belt Line 3: { child: [3],    parent: [2] }
 | `Previous Bottom Machine` | 바로 앞 자리의 The Belt Line 이 들른 가장 아래 머신(가장 큰 번호)은 몇째인가 | 끝마다 머신 번호 하나 | §6.2 | *두 끝에서 같은 차례* | 자리를 붙일 때 | `cMax` · `pMax` |
 | `Previous Machines` | 바로 앞 자리의 The Belt Line 이 들른 머신은 어느 것인가 | 끝마다 머신 번호의 모음 | §6.2 | *한 머신을 나눠 갖는 …* | 자리를 붙일 때 | `prevC` · `prevP` |
 | `Parent-Child Pair Line Count` | The Parent-Child Pair 마다, 고른 The parent 를 들르면서 고르지 않은 The child 도 싣는 The Belt Line 은 몇 개인가 | The Parent-Child Pair 마다 0 ~ 판정이 더 바뀌지 않는 수 | §6.3 | 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 마지막 자리를 붙인 뒤 | `m` |
-| `Forced Zero Pick` | The Parent-Child Pair 마다, 고른 The child 만 싣고 고른 The parent 를 들르면서 고르지 않은 The parent 도 들르는 The Belt Line 이 있었나 | The Parent-Child Pair 마다 있었다 · 없었다 | §6.3 | 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 마지막 자리를 붙인 뒤 | `f1` |
+| `Forced Zero Pick` | The Parent-Child Pair 마다, 고른 The parent 를 들르면서 고르지 않은 The parent 도 들르는 The Belt Line 이 있었나 | The Parent-Child Pair 마다 있었다 · 없었다 | §6.3 | 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 마지막 자리를 붙인 뒤 | `f1` |
 | `Forced Zero Load` | The Parent-Child Pair 마다, 고른 The child 가 싣는데 고른 The parent 를 들르지 않거나 고르지 않은 The child 도 싣는 The Belt Line 이 있었나 | The Parent-Child Pair 마다 있었다 · 없었다 | §6.3 | 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 마지막 자리를 붙인 뒤 | `f2` |
 
-Field 가 없는 The Rule — 받은 값만 읽는 둘 · *이어진 번호*(§3.2) · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다*(§6.4).
+Field 가 없는 The Rule — 받은 값만 읽는 둘 · *이어진 번호*(§3.2) · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다*([[The-Extracting]] §4).
 
-### 9.2 The Rule 하나를 더할 때 고치는 곳
+### 7.2 The Rule 하나를 더할 때 고치는 곳
 
 1. **§3.1 의 목록에 문장 한 행**, §3.2 의 표에 읽는 것과 판정하는 때.
-2. **그 The Rule 이 읽는 것이 이미 있는 Field 면** §9.1 의 *읽는 The Rule* 칸에 더한다. 새 Field 면 §9.1 에 행을 더하고, 그 Field 의 꼴이 §6.1 ~ §6.3 가운데 하나면 그 절에 Field 정의와 보기를 더한다 — 근거는 꼴에 이미 적혀 있다. 꼴이 새로우면 §6 에 절을 하나 두고 근거를 적는다.
-3. **세지 못하면** §6.4 에 적는다 — 같은 The State 에서 판정이 갈리는 보기와 함께.
+2. **그 The Rule 이 읽는 것이 이미 있는 Field 면** §7.1 의 *읽는 The Rule* 칸에 더한다. 새 Field 면 §7.1 에 행을 더하고, 그 Field 의 꼴이 §6.1 ~ §6.3 가운데 하나면 그 절에 Field 정의와 보기를 더한다 — 근거는 꼴에 이미 적혀 있다. 꼴이 새로우면 §6 에 절을 하나 두고 근거를 적는다.
+3. **The State 위에서 지우지 못하면** [[The-Extracting]] §4 에 적는다 — 같은 The State 에서 판정이 갈리는 보기와 함께.
 4. **코드** — `rules.ts` 의 `ruleTable` · `state.ts` 의 `State` · `StateRules` · `step` 또는 `judge` · `keyOf`.
 5. **시험** — `make.test.ts` 에 그 The Rule 만 켠 The State 수.
-6. **보기의 표** — 그 The Rule 을 켠 행이 있는 표(§4.3 · §8.1)에 행을 더하거나 고친다. 수는 시험이 잰다.
+6. **보기의 표** — 그 The Rule 을 켠 행이 있는 표(§4.3 · [[The-Extracting]] §1)에 행을 더하거나 고친다. 수는 시험이 잰다.
 
-### 9.3 구현 위치
+### 7.3 구현 위치
 
 | 하는 일 | 파일 | 심볼 |
 |---|---|---|
@@ -706,17 +608,17 @@ Field 가 없는 The Rule — 받은 값만 읽는 둘 · *이어진 번호*(§3
 | Visit Sequence 와 한 자리에 올 수 있는 것 | [visit.ts](../../../src/autoLayout/lineTable/make/visit.ts) · [state.ts](../../../src/autoLayout/lineTable/make/state.ts) | `visitSequences` · `LineOption` |
 | The State 를 차리고 자리를 붙이고 판정한다 | [state.ts](../../../src/autoLayout/lineTable/make/state.ts) | `stateCtx` · `StateRules` · `step` · `judge` · `keyOf` |
 | The Parent-Child Pair 의 목록과 판정이 더 바뀌지 않는 수 | [state.ts](../../../src/autoLayout/lineTable/make/state.ts) | `Pair` · `capAt` |
-| 앞에서부터 · 뒤에서부터 센다 | [state.ts](../../../src/autoLayout/lineTable/make/state.ts) | `forward` · `backward` |
-| The Rule 마다 남은 수 · 답 하나를 꺼낸다 | [build.ts](../../../src/autoLayout/lineTable/make/build.ts) | `makeItemLink` · `allCandidates` |
-| *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 를 하나씩 확인 | [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts) | `sharesHold` |
+| 앞에서부터 센다 | [state.ts](../../../src/autoLayout/lineTable/make/state.ts) | `forward` |
+| 뒤에서부터 센다 · 답 하나를 꺼낸다 · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 를 꺼낸 하나에 확인 | [[The-Extracting]] §5 | |
 
-## 10. 함정
+## 8. 함정
 
 - **옛 기록의 `1 to 3` 은 두 뜻이다.** 2026-11-24 까지 Visit Sequence 는 `to` 로 이어 적었다(`2 to 1`). 2026-11-12 의 줄 표 결정 기록은 *처음과 끝 — 사이의 머신까지 정해진다* 로, 2026-11-20 부터의 용어 사전은 *들르는 머신을 다 적는다* 로 읽었고, 화면의 줄 기록은 `[1, 2, 3]` 과 `[1, 3]` 을 둘 다 `1 to 3` 으로 적었다. 옛 기록의 `X to Y` 는 앞뒤 글로 어느 뜻인지 가린다 — 지금 꼴은 `[1, 3]`(§1.3).
+- **앱의 기본에서도 셈의 크기를 머신 수가 정한다 — 철학(경우가 아니라 상태 위에서 셈한다)에 못 미친 자리.** The Parent-Child Pair 는 The parent 무리 × The child 무리라 Field 가 머신 수에 따라 2 의 거듭제곱으로 커진다. 5 × 7.2 / 5 × 7.2 에서 20 초 · 1.7 GB 이고 6 × 6 부터는 기억이 모자라 멈춘다 — `MAX_PAIR_SPACE`(2^16)는 The parent 수 + The child 수가 16 을 넘을 때만 막아 6 × 6 을 거르지 못한다. 앱의 기본에서 The State 는 채운 것과 거의 같은 수다(5 × 7.2 / 5 × 7.2 · The Belt Line 셋의 2 자리까지 21,025 개가 21,025 가지) — 줄어드는 것은 묶어서가 아니라 일찍 지워서다. 두 The Interim Rule 을 켠 판에서 뒤 판정이 같은 채운 것끼리 묶으면 2 ~ 16 가지라(채운 자리 2 · 3), 큰 것은 Field 를 고른 탓이다. 이것을 잰 계획 *띄엄띄엄한 범위*(경계 머신과 Cumulative 의 영역만 기억하는 셈 — 2026-11-25)는 2026-11-26 철회했다(줄 표 결정 기록).
+- **2026-11-25 이전의 세 The Rule 행은 너무 크다.** 그때의 `Forced Zero Pick` 은 고른 The child 만 싣는 The Belt Line 만 봤다(§6.3 단계 5). 양의 상한이 꼭 같아질 수 있는 판(받아야 할 양 − 고른 The child 가 낼 수 있는 양이 0 이거나 The Belt Line Cap 의 배수)의 옛 수 — 초안 6 의 U11 *80 · 1,209* 등 — 은 고친 수(4 · 498)로 읽는다.
 - **The State 수는 경우 수가 아니다.** §6.3 에서 지키는 The State 는 1 가지지만 그 안의 경우는 48,664 개다. The State 수는 셈하는 양을, 든 수는 남은 경우를 말한다.
 - **같은 The State 는 켠 The Rule 에 매인다.** The Rule 하나만 켠 보기의 *같은 The State 다* 는 그 The Rule 만 켰을 때의 말이다(§4.3).
 - **Field 의 꼴이 보기에 따라 바뀐다.** The Parent-Child Pair 의 수와 판정이 더 바뀌지 않는 수는 머신 수 · The Amount · The Belt Line Cap 에서 나온다. 이 보기의 *15 개 · 1 · 2 · 3* 을 일반 사실로 읽지 않는다(기본값 The parent 3 대 × 12/s · The child 3 대 × 12/s 에서는 41 개).
-- **코드의 값은 Field 와 하나씩 맞지 않는다.** Field 여덟에 코드의 값이 열셋이다 — 끝마다 따로 두는 것은 셈하는 꼴이다(§9.1).
+- **코드의 값은 Field 와 하나씩 맞지 않는다.** Field 여덟에 코드의 값이 열셋이다 — 끝마다 따로 두는 것은 셈하는 꼴이다(§7.1).
 - **`keyOf` 의 열쇠에는 끈 The Rule 의 칸도 든다.** 끈 The Rule 의 칸은 늘 0 이라 같은 The State 를 가르지 않는다. 열쇠가 길다고 Field 가 많은 것이 아니다.
-- **1 자리까지 채운 뒤 같은 The State 에 함께 드는 것이 없어도 셈이 틀린 것이 아니다.** §8.1 의 셈은 1 자리에서 44 개가 The State 44 가지에 하나씩 든다. 같은 The State 에 함께 드는 것은 2 자리부터 생긴다(자리만 바뀐 것 · 판정이 더 바뀌지 않는 수에서 멈춰 세서 같아진 것).
-- **자리 차례를 *먼저 고르는 차례* 로 읽지 않는다.** 세는 동안에는 아무것도 고르지 않고, 답을 꺼낼 때는 끝까지 가는 것만 적는다(§4.1 · §8.3). 예외는 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 하나다(§6.4).
+- **자리 차례를 *먼저 고르는 차례* 로 읽지 않는다.** 자리를 붙이는 동안에는 아무것도 고르지 않고, 답을 꺼낼 때는 끝까지 가는 것만 적는다(§4.1 · [[The-Extracting]] §3.2). 예외는 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 하나다([[The-Extracting]] §4).
