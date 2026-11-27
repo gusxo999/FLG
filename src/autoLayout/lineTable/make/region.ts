@@ -6,7 +6,7 @@
  * 한 머신에서 묶으면 면의 방향이 {−1, 0, 1} 밖으로 나가기 때문이다(The-State.md §8 의 유도).
  * 부등식마다 열림(<) · 닫힘(≤)을 든다 — 들르는 머신은 0 보다 많이 주고받기 때문이다(The-State §1.2).
  * 같은 영역이 같은 부등식으로 적혀야 같은 The State 로 묶인다 — 군더더기를 지우고 크기를 맞춰 열쇠를 만든다. 영역이 모든 축으로 펼쳐지지 않으면
- * (늘 같음으로 지켜지는 부등식이 있으면) 군더더기 없는 적기가 하나로 정해지지 않아, 늘 같음을 한 꼴로 맞춘 뒤 적는다([canonical] · The-State.md §8).
+ * (늘 같음으로 지켜지는 부등식이 있으면) 군더더기 없는 적기가 하나로 정해지지 않아, 늘 같음을 한 꼴로 맞춘 뒤 적는다([canonical] · docs/auto-layout/lineTable/The-Region-Building.md §4).
  * 수는 부동소수점이다 — 받은 값(한 대의 양 · The Belt Line Cap)이 레시피에서 나와 정수 배율로 다 맞출 수 없다([lpMax] 도 부동소수점이다).
  */
 import { lpMax } from "../lp";
@@ -53,7 +53,7 @@ const popcount = (h: readonly number[]) => {
  * 모르는 수 여럿을 차례로 지운다(Fourier–Motzkin) — 부등식마다 처음 부등식 몇 개를 더해 나왔나를 들고 다니며, k 개를 지운 뒤 처음 부등식 k + 1 개보다
  * 많이를 더해 나올 부등식은 짓지 않는다(Chernikov 규칙). 모르는 수 k 개를 없애는 더하기는 식 k 개를 맞추는 일이라, 그보다 많이를 쓴 더하기는 더 적은
  * 수를 쓴 더하기들의 합으로 나뉘고 그것들은 다 지어진다 — 짓지 않은 것은 지어진 것들이 이미 지키게 한다. 열린 처음 부등식을 쓴 것을 짓지 않아도, 그 부등식에
- * 곱한 수가 0 보다 크니 나눈 더하기 가운데 그것을 쓰는 것이 있어 열림도 남는다(The-State.md §8).
+ * 곱한 수가 0 보다 크니 나눈 더하기 가운데 그것을 쓰는 것이 있어 열림도 남는다(docs/auto-layout/lineTable/The-Region-Building.md §2).
  */
 export function eliminateAll(ineqs: readonly Ineq[], vars: readonly number[]): Ineq[] {
   const W = Math.max(1, Math.ceil(ineqs.length / 32));

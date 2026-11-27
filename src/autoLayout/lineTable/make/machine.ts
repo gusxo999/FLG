@@ -94,7 +94,7 @@ export function machineCtx(spec: LinkSpec, L: number, rules: MachineRules): Mach
   const adjacent = rules.adjacent && !rules.sameOrder; // 두 끝에서 같은 차례 를 켜면 더 지우는 것이 없다(The-State §6.2 곁 사실)
   /**
    * 마지막 Unit 바로 앞에서는 영역을 남기지 않는다 — 마지막 Unit 은 끝나지 않은 The Belt Line 을 모두 들러 남은 양을 다 집을 뿐이고, 그 앞 영역의 점은 모두
-   * 남은 합(합 = 한 대분)과 *남은 양 > 0* 을 이미 지켜, 그 판정은 들르는 상태와 *영역이 비어 있지 않음* 만 읽는다(The-State §7 *마지막 Unit 바로 앞*).
+   * 남은 합(합 = 한 대분)과 *남은 양 > 0* 을 이미 지켜, 그 판정은 들르는 상태와 *영역이 비어 있지 않음* 만 읽는다(docs/auto-layout/lineTable/The-Forgetting.md §2).
    * The Small Share Rule 3 을 켜면 마지막 Unit 이 몫끼리 견주어 영역의 모양을 읽으니 쓰지 않는다.
    */
   const feasOnlyAt = rules.shares ? -1 : units.length - 2;

@@ -315,6 +315,20 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 - **이름.** 임시제목(사용자 2026-11-24 *"the ~~ing 이라고 임시제목을 짓겠습니다"* — *Extracting* 은 AI 권함, *답을 꺼낸다* 의 꺼내기). 사용자가 처음 *조합* 으로 부른 일이다. *조합* 은 쓰지 않았다 — 이 일에서 *조합* 은 *자리마다 하나씩 정한 것의 짝*(경우)이나 *Field 값의 짝*(The State 의 행)으로 읽히고, 경우의 수를 세는 글에서는 수학의 조합(n 개에서 순서 없이 r 개를 고르는 수)으로 읽힌다 *(AI 판단 — 사용자가 새 이름을 정했다)*. 품목 여럿 쪽의 *조합*(§4.6)은 그대로다.
 - **상태.** 임시제목 2026-11-24.
 
+### The Region Building(임시제목)
+
+- **뜻(2026-11-27).** 머신 Unit 하나를 볼 때 `Amount Region`(양의 영역)을 짓고 적는 법에서, 남은 경우의 수와 꺼낸 답을 바꾸지 않고 헛일을 덜어 낸 것 — 몫 k 개를 지운 뒤 처음 부등식 k + 1 개보다 많이를 더해 나올 부등식은 짓지 않고(Chernikov 규칙), 방향이 같은 부등식은 가장 좁은 것 하나만 남기며, 영역이 늘 지키는 같음(늘 같음)을 기약 행 사다리꼴로 맞춰 같은 영역을 한 가지로 적는다. 문서 [[The-Region-Building]].
+- **The State · The Forgetting 과 가르는 곳.** The State 는 무엇을 기억하나, The Region Building 은 그중 영역을 어떻게 짓고 적나, The Forgetting 은 기억할 것을 줄이나다. 앞의 것은 영역(점의 모음)을 바꾸지 않고, The Forgetting 은 다른 영역을 같은 The State 로 묶기도 한다(유도가 설 때만).
+- **이름.** 임시제목 — 용어 선정이 필요하다(사용자 2026-11-27 *"제목은 임시 제목으로 적당히 영어이름으로 구분해서 정의바랍니다"* — *Region Building* 은 AI 권함). 대화에서는 *B* · *영역 짓기의 헛일 덜기* 로 불렀다. The Forgetting 과 함께 *헛일 덜기*(The Waste Reduction · 임시)로 묶어 불렀다.
+- **상태.** 임시제목 2026-11-27.
+
+### The Forgetting(임시제목)
+
+- **뜻(2026-11-27).** The State 가 뒤에 남은 Unit 들의 판정이 가르지 않는 차이를 기억하지 않게 하는 것. 지금 하는 것은 하나 — 마지막 Unit 바로 앞에서는 영역 대신 *해가 있다* 만 남긴다(마지막 Unit 의 판정은 들르는 상태와 영역이 비어 있지 않음만 읽는다 · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 켜면 하지 않는다). 그 밖에서 잊는 길은 아직 모른다. 문서 [[The-Forgetting]].
+- **가장 작은 기억과.** 가장 작은 기억(The-State §5.2)은 잊을 수 있는 끝이다 — 지은 The State 가 그 몇 배인가가 The Forgetting 이 줄일 몫이다(The Interim Rule 을 끈 느린 판 9 행 8.5 배 · 앱의 기본 10 × 6 9 행 2.6 배).
+- **이름.** 임시제목 — 용어 선정이 필요하다(*Forgetting* 은 AI 권함 — The State 문서가 쓰는 *뒤가 가르지 않는 차이를 잊는다* 에서). 대화에서는 *C* · *기억 덜기* 로 불렀다.
+- **상태.** 임시제목 2026-11-27.
+
 ### The Parent-Child Pair
 
 - **뜻.** The parent 를 하나 이상, The child 를 0 개 이상 고른 것. 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*)을 The State 로 판정할 때 이것마다 부등식 하나를 본다 — 고른 The parent 들이 받아야 할 The Amount 의 합은, 고른 The child 들이 낼 수 있는 The Amount 의 합과, *고른 The parent 를 들르면서 고르지 않은 The child 도 싣는 The Belt Line* 마다 많아야 The Belt Line Cap 으로만 채워진다. 이 부등식이 모든 The Parent-Child Pair 에 참이면 머신마다 The Belt Line 마다 주고받는 The Amount 를 나눌 수 있다(최대 흐름 · 최소 자르기 정리 — [[The-State]] §6.3).

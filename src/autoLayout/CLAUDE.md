@@ -69,6 +69,6 @@ run/build/layered.runLayeredWizard        ← 레시피 트리 전개 + 머신 �
 ```
 module/ ↔ docs/auto-layout/module/     link/ ↔ .../link/     channel/ ↔ .../channel/
 perimeter/ ↔ .../perimeter/            나머지 ↔ .../common/
-lineTable/ ↔ .../lineTable/  — 흐름 2 의 용어 사전(lineTable-용어사전.md · 2026-11-17) · 선형 계획(선형-계획.md · 2026-11-20 — lp.ts · query.ts 의 부등식) · The State(The-State.md · 3판 2026-11-27 — make/machine.ts · make/region.ts 의 셈: Unit · 보는 Unit 넓히기 · The Frontier · Field 셋 · 양의 영역 · §9.1 이 Field 와 `MState` 의 값을 잇는다) · The Extracting(The-Extracting.md · 임시제목 — The Rule 을 차례로 켜 가며 센 수와 답 하나 꺼내기: make/build.ts 의 `makeItemLink` · make/machine.ts 의 `downCounts` · `extractOne`).
+lineTable/ ↔ .../lineTable/  — 흐름 2 의 용어 사전(lineTable-용어사전.md · 2026-11-17) · 선형 계획(선형-계획.md · 2026-11-20 — lp.ts · query.ts 의 부등식) · The State(The-State.md · 3판 2026-11-27 — make/machine.ts · make/region.ts 의 셈: Unit · 보는 Unit 넓히기 · The Frontier · Field 셋 · 양의 영역 · §9.1 이 Field 와 `MState` 의 값을 잇는다) · The Extracting(The-Extracting.md · 임시제목 — The Rule 을 차례로 켜 가며 센 수와 답 하나 꺼내기: make/build.ts 의 `makeItemLink` · make/machine.ts 의 `downCounts` · `extractOne`) · The Region Building(The-Region-Building.md · 임시제목 — make/region.ts 의 `eliminateAll` · `reduce` · `canonical`) · The Forgetting(The-Forgetting.md · 임시제목 — make/machine.ts 의 `feasOnlyAt`).
                                줄 표가 완성되면 tempPlanDocs/줄-표/ 의 사실을 옮긴다
 ```
