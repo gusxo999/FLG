@@ -1,5 +1,6 @@
 ---
 tags: [visualization]
+education: education/UI/flow-inspection-교육.md
 ---
 
 > **관련 문서:** [[flow-model]] — 이 화면이 보여 주는 값이 어떻게 나오나 · [[ai-console]] — 같은 값을 콘솔로(`flg.flow`)
@@ -7,6 +8,7 @@ tags: [visualization]
 # 흐름 검사 화면 — 100% 가 아닌 머신은 빨간 테두리, 포트가 막힌 머신은 빗금
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[flow-inspection-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - `src/UI/components/flow/**` · `pixi/pixi-draw-flow.ts` · `store/flowStore.ts` 를 수정할 때
 > - 벨트나 머신을 눌렀는데 흐름이 안 나온다고 느낄 때 → **§2.3**
 > - 빗금 친 머신 · ✗ 표시된 상자가 무엇인지 → **§2.1**(까닭은 [[flow-model]] §2.6)
