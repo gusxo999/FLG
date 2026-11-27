@@ -1,5 +1,6 @@
 ---
 tags: [factorio-data, fluid]
+education: education/factorio/fluid-box-semantics-교육.md
 ---
 
 # 유체 상자(FluidBox) 시맨틱스 — `production_type` vs `flow_direction`

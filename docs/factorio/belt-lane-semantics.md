@@ -1,5 +1,6 @@
 ---
 tags: [factorio-data, routing, auto-layout]
+education: education/factorio/belt-lane-semantics-교육.md
 ---
 
 > **짝 문서:** [[pipe-semantics]] — 파이프의 작동 방식(같은 자리의 유체판)
@@ -8,6 +9,7 @@ tags: [factorio-data, routing, auto-layout]
 # 벨트 레인 — 한 줄은 언제 두 줄이고 언제 한 줄인가
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[belt-lane-semantics-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - 벨트 한 칸에 **두 품목**을 실으려 할 때
 > - 두 벨트를 **합류**시키려 할 때 (`collectBeltFlow` · `beltFlowConflictCell` 을 건드릴 때)
 > - `analysis/flow/` 의 흐름 계산(가동률 검사)을 고칠 때 — 이 문서의 규칙 일곱이 그 모델의 벨트 규칙이다([[flow-model]])

@@ -1,5 +1,6 @@
 ---
 tags: [factorio-data, routing, auto-layout]
+education: education/factorio/pipe-semantics-교육.md
 ---
 
 # 파이프의 작동 방식 — 벨트와 무엇이 같고 무엇이 다른가
