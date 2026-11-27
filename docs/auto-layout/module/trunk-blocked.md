@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, module]
+education: education/auto-layout/module/trunk-blocked-교육.md
 ---
 
 > **부모 문서:** [[trunk-assignment]] — 배정 모델(막히기 **전에** 무엇을 어떻게 나누나)
@@ -10,6 +11,7 @@ tags: [auto-layout, placement, module]
 # 막힐 때 — **지하 · 진출 · gap**
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[trunk-blocked-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - `LadderRung`(`seat-budget` · `seat-blocked` · `span-blocked` · `port-blocked`)을 다룰 때
 > - *"좌석이 모자란다"* · *"진출이 막혔다"* 는 실패를 조사할 때
 > - **지하 벨트를 아껴 쓰려는** 생각이 들 때 → **§4**
