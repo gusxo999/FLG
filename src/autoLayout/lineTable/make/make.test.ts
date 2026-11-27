@@ -11,7 +11,7 @@
  * 값 한 벌은 초안의 시험 레시피 넷 — 품목 줄 a: The parent 3 × 12/s · The child 3 × 12/s, b: 3 × 6/s · 2 × 9/s, c: 3 × 15/s · 5 × 9/s(U11). The Belt Line Cap 15/s.
  * 아래의 describe 둘은 docs/auto-layout/lineTable/The-State.md(3판) · The-Extracting.md 의 보기(The parent 2 × 16/s · The child 3 × 12/s)에서 문서가 적은 수를 잰다 —
  * 시험 이름의 맨 § 는 그 describe 가 가리키는 문서의 절이다.
- * 파일 끝의 describe 는 교육용 문서 education/auto-layout/lineTable/The-State-교육.md 의 보기(만드는 기계 2 × 12/s · 쓰는 기계 2 × 10/s)에서 그 글이 적은 수를 잰다 —
+ * 파일 끝의 describe 들은 교육용 문서(education/auto-layout/lineTable/ 의 글들)의 보기(만드는 기계 2 × 12/s · 쓰는 기계 2 × 10/s)에서 그 글이 적은 수를 잰다 —
  * 수가 바뀌면 그 글도 고친다(education/CLAUDE.md).
  */
 import { describe, expect, it } from "vitest";
@@ -315,5 +315,46 @@ describe("education/auto-layout/lineTable/The-State-교육.md 의 보기 — 만
   it("2.4 · 6.4 — 앱의 기본 설정으로 세면 벨트 줄 둘에서 25 개가 남는다", () => {
     const r = makeItemLink(link("edu", s));
     expect([r.beltLineCount, counts(r, 2).lineCap]).toEqual([2, 25]);
+  });
+});
+
+describe("education/auto-layout/lineTable/The-Extracting-교육.md 의 보기 — The-State-교육 과 같은 보기 · 앱의 기본(임시 규칙 켬 · 작은 몫 규칙 3 끔)", () => {
+  const s = spec(2, 10, 2, 12);
+  const app: MachineRules = { contiguous: true, lastChild: true, lastParent: true, sameOrder: true, adjacent: true, parentAll: true, childCap: true, lineCap: true, shares: false };
+  const interimOff = { contiguous: false, sameOrder: false, adjacent: false };
+
+  it("2.2 — 규칙을 하나씩 켜 가며 센 표: 임시 규칙 끔 · 켬, 작은 몫 규칙 3 을 켜면 104 · 15", () => {
+    const pick = (r: ReturnType<typeof makeItemLink>) => counts(r, 2);
+    expect(pick(makeItemLink(link("edu", s), ruleTable(interimOff)))).toEqual({ linesCap: 256, childSum: 256, lastChild: 224, lastParent: 196, parentAll: 168, childCap: 144, lineCap: 144 });
+    expect(pick(makeItemLink(link("edu", s)))).toEqual({ linesCap: 256, childSum: 256, contiguous: 256, lastChild: 224, lastParent: 196, sameOrder: 49, adjacent: 49, parentAll: 35, childCap: 25, lineCap: 25 });
+    expect(pick(makeItemLink(link("edu", s), ruleTable({ ...interimOff, shares: true }))).shares).toBe(104);
+    expect(pick(makeItemLink(link("edu", s), ruleTable({ shares: true }))).shares).toBe(15);
+  });
+  it("3.2 — 기계마다 The State 6 · 3 · 5 · 1, 끝까지 갈 수 있는 것 5 · 3 · 5 · 1, 처음의 뒤 수 25", () => {
+    const w = widen(s, 2, app, 1e9), down = downCounts(w);
+    expect([w.levels.slice(1).map((m) => m.size), down.slice(1).map((m) => m.size), [...down[0].values()][0]]).toEqual([[6, 3, 5, 1], [5, 3, 5, 1], 25]);
+  });
+  it("4.1 — 차례대로 본 표시와 끝까지 가는 수 · 꺼낸 답 A [1] → [1] · B [2] → [2]", () => {
+    const w = widen(s, 2, app, 1e9), down = downCounts(w);
+    let key = [...w.levels[0].keys()][0];
+    const seen: string[] = [];
+    for (let t = 0; t < w.units.length; t++) {
+      const edges = w.levels[t].get(key)!.edges;
+      seen.push(edges.map((e) => `${e.codes.join("")}:${down[t + 1].get(e.next) ?? 0}`).join(" "));
+      key = edges.find((e) => (down[t + 1].get(e.next) ?? 0) > 0)!.next;
+    }
+    expect(seen).toEqual(["11:0 10:5 12:5 13:5 20:5 30:5", "01:5", "10:1 12:1 13:1 20:1 30:1", "01:1"]);
+    const r = makeItemLink(link("edu", s));
+    expect(r.candidate!.lines.map((l) => [l.child, l.parent])).toEqual([[[1], [1]], [[2], [2]]]);
+  });
+  it("5.1 — 꺼낸 답은 줄마다 10 · 합 20, A [1] → [1, 2] · B [2] → [2] 는 10 < a ≤ 12 · 8 ≤ b < 10", () => {
+    const r = makeItemLink(link("edu", s));
+    expect([r.amount.map((b) => [b.lo, b.hi]), r.cumulative.map((c) => [c.lo, c.hi])]).toEqual([[[10, 10], [10, 10]], [[20, 20]]]);
+    const other = rangesOf(s, [{ child: [1], parent: [1, 2] }, { child: [2], parent: [2] }], false)!;
+    expect(other.amount.map((b) => [b.lo, b.loIn, b.hi, b.hiIn])).toEqual([[10, false, 12, true], [8, true, 10, false]]);
+  });
+  it("6 — 작은 몫 규칙 3 이 A [1] → [1] · B [2] → [1, 2] 를 지운다(끄면 남는다)", () => {
+    const lines = [{ child: [1], parent: [1] }, { child: [2], parent: [1, 2] }];
+    expect([rangesOf(s, lines, false) !== null, rangesOf(s, lines, true)]).toEqual([true, null]);
   });
 });

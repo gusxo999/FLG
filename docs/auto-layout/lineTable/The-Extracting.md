@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout]
+education: education/auto-layout/lineTable/The-Extracting-교육.md
 ---
 
 > **부모 문서:** [[lineTable-용어사전]] — 이 문서가 쓰는 말의 정의.
@@ -10,6 +11,7 @@ tags: [auto-layout]
 # The Extracting(임시제목) — The Rule 을 차례로 켜 가며 세고, 답 하나를 꺼낸다
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[The-Extracting-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - Result Table : The Remaining Count Table · The Remaining State Count Table 의 수가 어떻게 나오나 → §1
 > - The Rule 을 다 켜면 한 경우가 Unit 마다 어떻게 움직이나 → §2
 > - 다 지키는 경우 하나가 어떻게 나오나 · 왜 먼저 고르지 않나 → §3
