@@ -358,3 +358,16 @@ describe("education/auto-layout/lineTable/The-Extracting-교육.md 의 보기 �
     expect([rangesOf(s, lines, false) !== null, rangesOf(s, lines, true)]).toEqual([true, null]);
   });
 });
+
+describe("education/auto-layout/lineTable/선형-계획-교육.md 의 보기 — 같은 보기 · 경우 하나의 범위", () => {
+  const s = spec(2, 10, 2, 12);
+  const flags = (r: NonNullable<ReturnType<typeof rangesOf>>) => r.amount.map((b) => [b.lo, b.loIn, b.hi, b.hiIn]);
+  it("2.3 · 5.2 · 5.3 — A [1] → [1, 2] · B [2] → [2] 는 10 < a ≤ 12 · 8 ≤ b < 10 · a + b = 20", () => {
+    const r = rangesOf(s, [{ child: [1], parent: [1, 2] }, { child: [2], parent: [2] }], false)!;
+    expect([flags(r), r.cumulative.map((c) => [c.lo, c.loIn, c.hi, c.hiIn])]).toEqual([[[10, false, 12, true], [8, true, 10, false]], [[20, true, 20, true]]]);
+  });
+  it("4 — A [1] → [1] · B [2] → [1, 2] 는 작은 몫 규칙 3 없이 8 ≤ a < 10, 함께 놓으면 지키는 값이 없다", () => {
+    const lines = [{ child: [1], parent: [1] }, { child: [2], parent: [1, 2] }];
+    expect([flags(rangesOf(s, lines, false)!), rangesOf(s, lines, true)]).toEqual([[[8, true, 10, false], [10, false, 12, true]], null]);
+  });
+});
