@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, routing]
+education: education/auto-layout/perimeter/perimeter-export-교육.md
 ---
 
 > **부모 문서:** [wizard.md](../wizard.md)
@@ -11,6 +12,7 @@ tags: [auto-layout, placement, routing]
 # perimeter 반출 — 살아남은 무한상자를 전역 외곽으로
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[perimeter-export-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - `perimeter/late.ts` · `perimeter/policy.ts` · `perimeter/shape/router.ts` ·
 > `planner/perimeter/{wayOuts,lanes}.ts` 를 수정할 때
 > - `PERIMETER_MARGIN` · `reservedExportCells` · `ExitAssignment` · `rePathToPerimeter` 를 건드릴 때

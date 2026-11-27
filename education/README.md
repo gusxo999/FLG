@@ -58,3 +58,4 @@ tags: [education, moc]
 | 차례 | 글 | 무엇을 배우나 | 먼저 읽을 글 |
 |---|---|---|---|
 | 1 | [[module-way-outs-교육]] | 모듈이 상자마다 빠져나갈 수 있는 방향을 알려 주는 법, 출구를 후보로 남기는 까닭 | [[layout-models-교육]] · [[exit-ray-교육]] |
+| 2 | [[perimeter-export-교육]] | 갇힌 상자를 약속 → 예약 → 그리기로 끌어내는 법, 곧게 나가는 반출의 장부 | [[module-way-outs-교육]] · [[exit-ray-교육]] |
