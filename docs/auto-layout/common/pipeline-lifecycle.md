@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout]
+education: education/auto-layout/common/pipeline-lifecycle-교육.md
 ---
 
 > **부모 문서:** [[wizard]] — 이 문서는 그 파이프라인의 **시간 축**이다
