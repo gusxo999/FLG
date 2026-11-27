@@ -1,5 +1,6 @@
 ---
 tags: [visualization, factorio-data, fluid]
+education: education/analysis/flow-model-교육.md
 ---
 
 > **관련 문서:** [[flow-inspection]] — 이 결과가 화면에 어떻게 나오나 · [[belt-lane-semantics]] — 레인 규칙 일곱(이 모델의 벨트 규칙) ·
@@ -8,6 +9,7 @@ tags: [visualization, factorio-data, fluid]
 # 흐름 모델 — 그리드를 정상상태로 풀어 머신마다 가동률을 낸다
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[flow-model-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - `src/analysis/flow/**` 를 수정할 때
 > - 캔버스의 빨간 테두리 · 정보 모달의 가동률 · `flg.flow` 가 게임과 다른 답을 낸다고 느낄 때
 > - *"이 머신은 왜 미달인가"* 의 까닭(`limit`)이 이상할 때 → **§4 함정을 먼저**

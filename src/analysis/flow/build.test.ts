@@ -679,6 +679,7 @@ describe('analyzeLayout — ⑭ 갇힌 상자', () => {
   });
 });
 
+// education/analysis/flow-model-교육.md 3.3 이 이 describe 의 수(1.5 · 1.5 · 1 · 2 · 1 · 1 과 2/3)를 쓴다 — 수가 바뀌면 그 글도 고친다
 describe('analyzeLayout — ⑮ 한 머신의 팔 여럿은 몫을 반반 나눈다 · 막히면 다른 쪽으로', () => {
   /**
    * P(trio 3/s) 가 벨트 둘에 싣는다. 벨트는 끝의 회수 팔이 집는 만큼만 받아들인다(정체).
