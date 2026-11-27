@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, routing]
+education: education/auto-layout/common/layout-models-교육.md
 ---
 
 > **관련 문서:** [[code-folders]] — 코드 폴더의 경계(이 문서는 **모델**의 경계다) ·
