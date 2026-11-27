@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, module]
+education: education/auto-layout/module/trunk-assignment-교육.md
 ---
 
 > **부모 문서:** [[module-planning]] — 계획의 **구조**(누가 언제 정하나)

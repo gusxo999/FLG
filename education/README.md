@@ -69,6 +69,7 @@ tags: [education, moc]
 | 1 | [[trunk-concepts-교육]] | 여러 기계가 한 벨트를 함께 쓰는 트렁크, 합칠 조건, 직선이 아니라 경로로 봐야 하는 까닭 | [[entity-roles-교육]] · [[layout-models-교육]] |
 | 2 | [[belt-terminus-교육]] | 벨트의 마지막 칸이 남의 벨트로 흘러들지 않게 방향을 정하는 법 | [[belt-lane-semantics-교육]] · [[layout-models-교육]] |
 | 3 | [[face-occupancy-교육]] | 면의 자리를 어느 해상도로 세는지, 자리와 배정이 서로를 기다리는 고리, 구간 그래프 | [[layout-models-교육]] · [[pipeline-lifecycle-교육]] |
+| 4 | [[trunk-assignment-교육]] | 한 벨트가 먹일 기계 수 · 못을 피해 자르기 · 깊이와 행을 정하는 차례 · 공짜 관통 · 배분으로 푸는 까닭 | [[trunk-concepts-교육]] · [[face-occupancy-교육]] |
 
 ## 모듈 사이를 잇기
 
