@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, routing]
+education: education/auto-layout/common/placement-search-교육.md
 ---
 
 # 배치 탐색 알고리즘 — 컨테이너 모델

@@ -39,3 +39,4 @@ tags: [education, moc]
 | 2 | [[entity-roles-교육]] | 자동 배치가 다루는 엔티티의 네 역할, 인서터가 옮기는 양, 벨트가 닿기만 해도 섞이는 문제 | [[wizard-교육]] |
 | 3 | [[layout-models-교육]] | 자동 배치를 이루는 다섯 모델, 모델마다 그릴 수 없는 것, 두 경로가 한 칸을 원할 때의 원칙 | [[wizard-교육]] · [[entity-roles-교육]] |
 | 4 | [[pipeline-lifecycle-교육]] | 배치가 정해지는 여섯 단계, 단계마다 볼 수 있는 것, 장부와 폭 역전, 고리처럼 보이는 것을 끊는 법 | [[layout-models-교육]] |
+| 5 | [[placement-search-교육]] | 기계와 바깥 출입구를 컨테이너 하나로 묶는 법, 잇는 모양, 어떤 배치든 지킬 조건 | [[entity-roles-교육]] |
