@@ -392,3 +392,30 @@ describe("education/auto-layout/lineTable/The-Region-Building-교육.md 의 보�
     expect(key([...plane, q([0, -1], -12), q([0, 1], 15)])).not.toBe(key([...plane, q([0, -1], -12, true), q([0, 1], 15)]));
   });
 });
+
+describe("education/auto-layout/lineTable/The-Forgetting-교육.md 의 보기 — 양 규칙 셋과 작은 몫 규칙 1 · 2(임시 규칙 끔)", () => {
+  const s = spec(2, 10, 2, 12);
+  const edu: MachineRules = { contiguous: false, lastChild: true, lastParent: true, sameOrder: false, adjacent: false, parentAll: true, childCap: true, lineCap: true, shares: false };
+  /** 가장 작은 기억 — 뒤에서부터, 다음 Unit 의 값마다 닿는 묶음이 같은 The State 를 하나로(Unit 마다 묶음 수) */
+  const minimalMemory = (w: ReturnType<typeof widen>) => {
+    const U = w.units.length;
+    let group = new Map([...w.levels[U].keys()].map((k) => [k, "end"]));
+    const sizes = [1];
+    for (let t = U - 1; t >= 1; t--) {
+      const sig = new Map([...w.levels[t]].map(([k, n]) => [k, n.edges.map((e) => `${e.codes.join("")}>${group.get(e.next)}`).sort().join("|")]));
+      const ids = new Map([...new Set(sig.values())].map((x, i) => [x, `g${i}`]));
+      group = new Map([...sig].map(([k, x]) => [k, ids.get(x)!]));
+      sizes.unshift(ids.size);
+    }
+    return sizes;
+  };
+  it("2.2 — 만든 The State 14 · 4 · 13 · 1, 가장 작은 기억 8 · 1 · 8 · 1", () => {
+    const w = widen(s, 2, edu, 1e9);
+    expect([w.levels.slice(1).map((m) => m.size), minimalMemory(w), w.total]).toEqual([[14, 4, 13, 1], [8, 1, 8, 1], 144]);
+  });
+  it("3.2 · 4 — 쓰는 기계 1 을 본 뒤 13 개는 모두 범위가 비고 진행 상황이 서로 다르다 · 작은 몫 규칙 3 을 켜면 범위를 남긴다", () => {
+    const after = [...widen(s, 2, edu, 1e9).levels[3].values()];
+    expect([after.every((n) => n.s.ineqs!.length === 0), new Set(after.map((n) => n.s.st.join(""))).size]).toEqual([true, 13]);
+    expect([...widen(s, 2, { ...edu, shares: true }, 1e9).levels[3].values()].some((n) => n.s.ineqs!.length > 0)).toBe(true);
+  });
+});

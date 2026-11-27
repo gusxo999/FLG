@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout]
+education: education/auto-layout/lineTable/The-Forgetting-교육.md
 ---
 
 > **부모 문서:** [[lineTable-용어사전]] — 이 문서가 쓰는 말의 정의.
@@ -10,6 +11,7 @@ tags: [auto-layout]
 # The Forgetting(임시제목) — 뒤의 판정이 가르지 않는 차이를 The State 에서 잊는다
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[The-Forgetting-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - 마지막 Unit 바로 앞의 The State 에 왜 영역이 없나 → §2
 > - `machine.ts` 의 `feasOnlyAt` 을 고치거나, The Small Share Rule 3 을 다시 켤 때 → §2
 > - The State 수가 가장 작은 기억보다 몇 배인 까닭과, 줄이는 길을 찾을 때 → §1 · §3
