@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, module]
+education: education/auto-layout/module/trunk-concepts-교육.md
 ---
 
 > **부모 문서:** [[trunk-assignment]] — 배정 모델(이 용어들로 **무엇을 하나**)
@@ -12,6 +13,7 @@ tags: [auto-layout, placement, module]
 > **부록 A** 로 이관, 2026-09-02 독립 문서로 분리. 그 폴더는 삭제됐다).
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[trunk-concepts-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - 트렁크·다이렉트라는 말이 처음일 때 — **한 번 읽고 안 돌아와도 되게 썼다**
 > - *"직선 트렁크면 충분하지 않나"* 는 생각이 들 때 → **A5**
 > - *"경로 말고 (깊이, 구간) 셋으로 표현하자"* 는 생각이 들 때 → **A6**
