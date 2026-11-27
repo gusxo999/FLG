@@ -40,3 +40,4 @@ tags: [education, moc]
 | 3 | [[layout-models-교육]] | 자동 배치를 이루는 다섯 모델, 모델마다 그릴 수 없는 것, 두 경로가 한 칸을 원할 때의 원칙 | [[wizard-교육]] · [[entity-roles-교육]] |
 | 4 | [[pipeline-lifecycle-교육]] | 배치가 정해지는 여섯 단계, 단계마다 볼 수 있는 것, 장부와 폭 역전, 고리처럼 보이는 것을 끊는 법 | [[layout-models-교육]] |
 | 5 | [[placement-search-교육]] | 기계와 바깥 출입구를 컨테이너 하나로 묶는 법, 잇는 모양, 어떤 배치든 지킬 조건 | [[entity-roles-교육]] |
+| 6 | [[exit-ray-교육]] | 갇힌 상자가 이 방향으로 나가면 무엇을 지나는지 좌표 없이 따지는 법, 납품과 반출이 같은 모양인 까닭 | [[layout-models-교육]] · [[pipeline-lifecycle-교육]] |
