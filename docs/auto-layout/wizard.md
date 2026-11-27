@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, routing]
+education: education/auto-layout/wizard-교육.md
 ---
 
 # 레이아웃 자동완성 — 위저드 인터페이스 (parent)

@@ -118,3 +118,19 @@ describe('assignThroughputCounts', () => {
     expect(find(out, 'iron-plate').machineCount).toBe(1);
   });
 });
+
+// education/auto-layout/wizard-교육.md 3.3 의 보기 — 수가 바뀌면 그 글도 고친다(education/CLAUDE.md)
+describe('education/auto-layout/wizard-교육.md 3.3 — 제작 속도 0.75 로 운송 벨트 6/s', () => {
+  it('운송 벨트 2 대 · 톱니바퀴 2 대 · 톱니바퀴 요구 3/s', () => {
+    const belt = node('transport-belt', 'transport-belt', false, [
+      node('iron-gear', 'iron-gear', false, [node(undefined, 'iron-plate', true, [])]),
+      node(undefined, 'iron-plate', true, []),
+    ]);
+    const map = new Map<string, Recipe>([
+      ['transport-belt', recipe('transport-belt', 0.5, [{ name: 'transport-belt', amount: 2 }], [{ name: 'iron-gear', amount: 1 }, { name: 'iron-plate', amount: 1 }])],
+      ['iron-gear', recipe('iron-gear', 0.5, [{ name: 'iron-gear', amount: 1 }], [{ name: 'iron-plate', amount: 2 }])],
+    ]);
+    const r = assignThroughputCounts(belt, 6, map, speed(0.75));
+    expect([r.machineCount, find(r, 'iron-gear').machineCount]).toEqual([2, 2]);
+  });
+});
