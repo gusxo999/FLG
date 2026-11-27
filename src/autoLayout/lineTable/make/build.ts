@@ -24,7 +24,7 @@ export const EXTRA_BELT_LINES = 2;
  * 개발용 시간 한도 300 초 — 품목 줄 하나의 셈이 이보다 오래 걸리면 멈추고 까닭을 낸다. 셈이 화면을 붙잡고 멈춰 버리지 않게 둔다.
  * Field 가 아니다(The Count Setting Table 에 두지 않는다) — 목표는 오래 걸려도 답을 내는 것이고, 셈을 빠르게 해 가며 이 한도는 걷는다(2026-11-27 사용자).
  * 수는 AI 가 정했다 — 끝까지 센 판 가운데 가장 오래 걸린 것(The Interim Rule 을 끈 The parent 2 × 12/s · The child 3 × 9/s · The Belt Line Cap 7.5/s ·
- * The Belt Line 넷)이 95 초였고 그 세 배쯤이다. 앱의 기본은 4.6 초를 넘지 않았다.
+ * The Belt Line 넷)이 95 초였고 그 세 배쯤이다. 헛일을 덜어 낸 뒤(같은 날) 그 판은 4 초, 가장 오래 걸리는 앱의 기본 12 × 6 / 12 × 6 은 138 초다(The-State.md §5.3).
  */
 export const DEV_TIME_LIMIT_MS = 300_000;
 

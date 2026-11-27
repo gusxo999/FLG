@@ -41,9 +41,9 @@ export function ruleTable(sw: RuleSwitches = {}): RuleRow[] {
 }
 
 /**
- * `State Count Limit` 50,000 — Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 까닭을 낸다. 잰 판에서 가장 많은 것은 The Interim Rule 을 끈
- * 4 × 9 / 4 × 9 · The Belt Line 셋의 2,932 가지(17 초)이고, 앱의 기본은 열두 대씩에서도 1,000 가지 아래였다(12 × 3 / 12 × 3 에서 729) — 그 열 배를 넘게 두고, 멈추는 것은 메모리가
- * 모자라기 훨씬 앞이다(The State 하나는 부등식 수십 개) *(AI 가 정함 · 2026-11-27)*.
+ * `State Count Limit` 50,000 — Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 까닭을 낸다 *(AI 가 정함 · 2026-11-27)*. 정할 때 잰 판에서 가장 많은 것은
+ * The Interim Rule 을 끈 4 × 9 / 4 × 9 · The Belt Line 셋의 2,932 가지였다. 같은 날 뒤에 잰 앱의 기본 12 × 6 / 12 × 6(The Belt Line 다섯)은 30,495 가지
+ * (9 행 *The child 한 대는 낼 수 있는 The Amount 까지* — The-State.md §5.3)로 한도의 6 할이다. 멈추는 것은 메모리가 모자라기 훨씬 앞이다(The State 하나는 부등식 수십 개).
  */
 export const DEFAULT_COUNT_SETTING: CountSettingRow = { stateCountLimit: 50000 };
 
