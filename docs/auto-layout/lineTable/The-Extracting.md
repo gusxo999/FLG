@@ -47,7 +47,7 @@ The Rule 은 `Apply Order` 로 하나씩 더 켠다. 받은 값만 읽는 둘과
 | 6 *두 끝에서 같은 차례* | (끔) / 490 | — / 10 |
 | 7 *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* | (끔) / 490 | — / 10 |
 | 8 *The parent 는 모두 다 받는다* | 24,318 / 392 | 63 / 10 |
-| 9 *The child 한 대는 낼 수 있는 The Amount 까지* | 15,048 / 104 | 347 / 27 |
+| 9 *The child 한 대는 낼 수 있는 The Amount 까지* | 15,048 / 104 | 303 / 27 |
 | 10 *The Belt Line 하나는 The Belt Line Cap 까지* | 9,936 / 40 | 294 / 24 |
 | 11 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 4,368 / 18 | 692 / 32 |
 

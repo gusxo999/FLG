@@ -15,7 +15,7 @@
  * 남은 합 — 실린 양의 합은 끝에 The parent 가 받는 합과 같다(받은 값에서 나오고 끝까지 지키는 경우를 지우지 않는다).
  */
 import type { LinkSpec } from "../types";
-import { constOk, eliminate, feasibleOpen, keyOfIneqs, reduce, type Ineq } from "./region";
+import { canonical, constOk, eliminateAll, feasibleOpen, keyOfIneqs, type Ineq } from "./region";
 
 /** 켠 The Rule — Unit 을 볼 때 판정한다 */
 export interface MachineRules {
@@ -92,6 +92,12 @@ export function machineCtx(spec: LinkSpec, L: number, rules: MachineRules): Mach
   ];
   const amount = rules.parentAll || rules.childCap || rules.lineCap || rules.shares;
   const adjacent = rules.adjacent && !rules.sameOrder; // 두 끝에서 같은 차례 를 켜면 더 지우는 것이 없다(The-State §6.2 곁 사실)
+  /**
+   * 마지막 Unit 바로 앞에서는 영역을 남기지 않는다 — 마지막 Unit 은 끝나지 않은 The Belt Line 을 모두 들러 남은 양을 다 집을 뿐이고, 그 앞 영역의 점은 모두
+   * 남은 합(합 = 한 대분)과 *남은 양 > 0* 을 이미 지켜, 그 판정은 들르는 상태와 *영역이 비어 있지 않음* 만 읽는다(The-State §7 *마지막 Unit 바로 앞*).
+   * The Small Share Rule 3 을 켜면 마지막 Unit 이 몫끼리 견주어 영역의 모양을 읽으니 쓰지 않는다.
+   */
+  const feasOnlyAt = rules.shares ? -1 : units.length - 2;
   const NV = 2 * L, zeros = () => new Array<number>(NV).fill(0), sv = (b: number) => L + b;
 
   /** Unit t 를 codes 로 본다 — 새 The State, 어기면 null */
@@ -157,7 +163,8 @@ export function machineCtx(spec: LinkSpec, L: number, rules: MachineRules): Mach
         else ineqs.push({ a, b: 0, strict: true }); // 들르는 중 — 남은 양 0 보다 많이
       }
     }
-    for (const b of vis) ineqs = eliminate(ineqs, sv(b));
+    if (t === feasOnlyAt) return feasibleOpen(ineqs, NV) ? { st, prev, ineqs: [] } : null; // 몫을 넣은 채로 해가 있나만
+    ineqs = eliminateAll(ineqs, vis.map(sv));
     if (!constOk(ineqs)) return null;
     // 쓰지 않는 축은 0 — The child 쪽에서 아직 들르지 않은 The Belt Line · The parent 쪽에서 끝난 The Belt Line. 다른 부등식의 그 축 계수도 0 으로 맞춘다
     for (let b = 0; b < L; b++) {
@@ -166,22 +173,15 @@ export function machineCtx(spec: LinkSpec, L: number, rules: MachineRules): Mach
       if (!constOk(ineqs)) return null;
       const a = zeros(); a[b] = 1; ineqs.push({ a, b: 0, strict: false });
     }
-    let live = ineqs.filter((q) => q.a.some((x) => Math.abs(x) > 1e-12));
-    if (!feasibleOpen(live, L)) return null;
-    // 남은 합이 정해진 평면 위(The child 를 다 본 뒤 · The parent 쪽)에서는 마지막 쓰는 축의 계수를 0 으로 맞춘다 — 같은 영역이 같은 부등식으로 적힌다
+    const live = ineqs.filter((q) => q.a.some((x) => Math.abs(x) > 1e-12));
+    // 남은 합이 정해진 평면(The child 를 다 본 뒤 · The parent 쪽) — 쓰는 축의 합 = 남은 합. 늘 같음으로 [canonical] 이 한 꼴로 맞춘다
     if (rules.parentAll && (u.end === "p" || u.childLeft === 0)) {
       const T = u.end === "p" ? d * u.parentLeft : N * d;
       const act = [...Array(L).keys()].filter((b) => (u.end === "c" ? st[2 * b] !== 0 : st[2 * b + 1] !== 3));
-      if (act.length) {
-        const last = act[act.length - 1];
-        const moved = live.map((q) => { const c = q.a[last]; if (Math.abs(c) < 1e-12) return q; const a = [...q.a]; for (const b of act) a[b] -= c; return { a, b: q.b - c * T, strict: q.strict }; });
-        if (!constOk(moved)) return null;
-        live = moved.filter((q) => q.a.some((x) => Math.abs(x) > 1e-12));
-        const one = zeros(); act.forEach((b) => (one[b] = 1));
-        live.push({ a: one, b: T, strict: false, fixed: true }, { a: one.map((x) => -x), b: -T, strict: false, fixed: true });
-      }
+      if (act.length) { const one = zeros(); act.forEach((b) => (one[b] = 1)); live.push({ a: one, b: T, strict: false }, { a: one.map((x) => -x), b: -T, strict: false }); }
     }
-    return { st, prev, ineqs: reduce(live, L) };
+    if (!feasibleOpen(live, L)) return null;
+    return { st, prev, ineqs: canonical(live, L) };
   };
 
   const keyOf = (S: MState) => `${S.st.join("")}|${S.prev}|${S.ineqs ? keyOfIneqs(S.ineqs, L) : ""}`;

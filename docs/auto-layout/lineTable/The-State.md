@@ -278,6 +278,7 @@ Field 이름은 임시다 — 용어 선정이 필요하다.
 - **읽는 것.** 양을 읽는 The Rule 넷(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지* · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다*)과 *The Belt Line 은 실은 만큼 내준다*. 넷 가운데 하나라도 켜면 든다.
 - **판정이 같은 근거.** 뒤 머신의 판정이 앞에 대해 읽는 양은 The Belt Line 마다의 양뿐이다 — 앞 머신은 다시 나오지 않고, The Belt Line 하나의 실은 양은 집힌 양과 같아야 한다. 영역이 같으면 뒤에 무엇을 보아도 지키는 양이 있나가 같다.
 - **버린 차이.** 어느 머신이 얼마를 실었나(집었나) — 영역의 묶임으로만 남는다.
+- **비우는 때.** 마지막 Unit 바로 앞에서는 든 것이 없다 — 마지막 Unit 이 영역에서 읽는 것은 *비어 있지 않음* 뿐이라서다(§7 *마지막 Unit 바로 앞* · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 켜면 든다).
 
 **보기 — 머신이 달라도 같은 The State.** The Rule 을 다 켜고 The Interim Rule 만 끈다(*The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 과 양을 읽는 셋). §5.1 의 나 와, 나 에서 Belt Line 1 · 2 의 The child 쪽을 맞바꾼 나′ 를 The child 2 까지 본다. ① · ② · ③ 은 Belt Line 1 · 2 · 3 에 실린 양이다.
 
@@ -319,6 +320,8 @@ The child 2 까지 본 뒤 둘은 같은 The State 다 — `Visit Status` 도 �
 
 Unit 하나를 보면 몫을 영역에 더하고(The child 쪽 — 실린 양 + 몫, The parent 쪽 — 아직 집히지 않은 양 − 몫) 몫을 지운다(§8). 영역이 비면 어긴 것이다.
 
+**마지막 Unit 바로 앞 — 영역을 남기지 않는다**(2026-11-27 · 계획 헛일-덜기-기억 Step 1). 마지막 Unit 은 The parent N(The parent 가 하나면 그것)이다. 끝마다 모든 The Belt Line 이 끝나야 하니 그 머신은 아직 끝나지 않은 The Belt Line 을 모두 들르고 남은 양을 다 집는다 — 지킬 것은 *집은 합 = 한 대가 받는 양* 과 *들르는 The Belt Line 마다 0 보다 많이* 다. 그런데 그 앞 영역의 점은 모두 이미 *끝나지 않은 The Belt Line 의 남은 양의 합 = 한 대분*(남은 합)과 *끝나지 않은 The Belt Line 마다 남은 양 > 0* 을 지킨다. 그래서 영역이 비어 있지만 않으면 마지막 Unit 의 판정은 들르는 상태만으로 정해진다(다른 판정 — *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* · *두 끝에서 같은 차례* · *한 머신을 나눠 갖는 …* · 모두 끝났나 · 아무도 들르지 않은 The parent — 는 원래 들르는 상태만 읽는다). 그 앞 Unit 을 볼 때는 몫을 넣은 채로 해가 있나만 보고(선형 계획 한 번), 영역은 비운다 — 몫을 지우고 군더더기를 지우는 일이 없어진다. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 켜면 마지막 The parent 가 몫끼리 견주어 영역의 모양을 읽으므로 하지 않는다. The parent 가 둘인 판에서는 이 Unit(The parent 1)이 가장 무거웠다 — The Interim Rule 을 끈 The parent 2 × 12/s · The child 3 × 9/s · The Belt Line Cap 7.5/s · The Belt Line 넷에서 양을 읽는 세 행이 78.8 초에서 6 초쯤으로 준다.
+
 **The Rule 마다 잰 수**(이 문서의 보기 · The Interim Rule 을 끈다 · Unit 마다 The State 수는 The child 1 · 2 · 3 · The parent 1 · 2 를 본 뒤).
 
 | 켠 The Rule | 남은 경우 | The State 수 |
@@ -328,12 +331,12 @@ Unit 하나를 보면 몫을 영역에 더하고(The child 쪽 — 실린 양 + 
 | *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* | 58,564 | 64 · 64 · 1 · 54 · 1 |
 | *두 끝에서 같은 차례* | 580 | 10 · 10 · 1 · 10 · 1 |
 | *한 머신을 나눠 갖는 …* | 8,954 | 55 · 298 · 1 · 55 · 1 |
-| 양을 읽는 셋(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 48,664 | 63 · 459 · 29 · 304 · 1 |
-| *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* 와 양을 읽는 셋 | 9,936 | 53 · 294 · 29 · 236 · 1 |
+| 양을 읽는 셋(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 48,664 | 63 · 459 · 29 · 44 · 1 |
+| *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* 와 양을 읽는 셋 | 9,936 | 53 · 294 · 29 · 34 · 1 |
 | 위에 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 4,368 | 53 · 384 · 65 · 692 · 1 |
 | 모두(The Interim Rule 도 켬) | 18 | 9 · 32 · 20 · 22 · 1 |
 
-남은 경우의 수는 모두 옛 셈과 같다 — 보는 차례만 바뀌었다. The Rule 이 늘면 The State 가 늘기도 한다(*The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 이 영역에 부등식을 더해 가르는 것이 는다).
+남은 경우의 수는 모두 옛 셈과 같다 — 보는 차례만 바뀌었다. The parent 1 뒤의 수가 작은 행(44 · 34)은 위의 *마지막 Unit 바로 앞* 으로 들르는 상태만 든 것이다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 켠 행은 영역을 든다. The Rule 이 늘면 The State 가 늘기도 한다(*The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 이 영역에 부등식을 더해 가르는 것이 는다).
 
 ## 8. 양의 영역을 적는 법
 
@@ -343,13 +346,15 @@ Unit 하나를 보면 몫을 영역에 더하고(The child 쪽 — 실린 양 + 
 
 **정확한 부등식으로 적는다.** 머신 Unit 하나를 볼 때 몫을 모르는 수로 넣어 그 머신의 부등식(§7)을 더한 뒤, 몫을 지운다 — 몫 하나를 지울 때 그 몫이 양쪽에 든 부등식 둘을 더해 몫을 없앤 부등식을 모두 만든다(Fourier–Motzkin). 남는 것은 The Belt Line 마다의 축 위의 부등식이다. 들르는 머신은 0 보다 많이 주고받아, 부등식마다 열림(<) · 닫힘(≤)을 든다 — 둘을 더할 때 하나라도 열리면 열린다.
 
+**지었다가 버릴 부등식은 짓지 않는다**(2026-11-27 · 계획 헛일-덜기-영역-짓기 Step 2). 몫을 하나씩 지우면 둘씩 더한 부등식이 곱으로 불어난다 — The Interim Rule 을 끈 The parent 2 × 12/s · The child 3 × 9/s · The Belt Line Cap 7.5/s · The Belt Line 넷의 The parent 1 Unit 에서 값마다 평균 367 개를 지어 군더더기를 지우면 7 개가 남았다. 그래서 부등식마다 처음 부등식 몇 개를 더해 나왔나를 들고 다니며, 몫 k 개를 지운 뒤 처음 부등식 k + 1 개보다 많이를 더해 나올 부등식은 짓지 않는다(Chernikov 규칙). 몫 k 개를 없애는 더하기는 식 k 개를 맞추는 일이라, 그보다 많이를 쓴 더하기는 더 적은 수를 쓴 더하기들의 합으로 나뉘고 그것들은 다 지어진다 — 짓지 않은 것은 지어진 것들이 이미 지키게 한다. 열림 — 짓지 않은 것이 열린 처음 부등식을 썼으면, 그 부등식에 곱한 수가 0 보다 크니 나눈 더하기 가운데 그것을 쓰는 것이 있어 열림도 남는다.
+
 **같은 영역을 같은 글로.** 같은 영역이 다른 부등식으로 적히면 같은 The State 로 묶이지 않는다(남은 경우의 수는 그대로이고 The State 가 늘 뿐이다). 그래서 넷을 한다.
-- 군더더기를 지운다 — 남은 부등식들이 이미 그 끝을 넘지 못하게 하면 지운다(선형 계획법). 열린 것은 남은 것들이 그 끝에 닿지도 못할 때만 지운다.
+- 군더더기를 지운다 — 방향이 같은 것은 끝이 가장 좁은 하나만 남기고(끝이 같으면 열린 것), 남은 부등식들이 이미 그 끝을 넘지 못하게 하면 지운다(선형 계획법). 열린 것은 남은 것들이 그 끝에 닿지도 못할 때만 지운다.
 - 크기를 맞춘다 — 가장 큰 계수의 크기를 1 로.
 - 쓰지 않는 축(The child 쪽에서 아직 들르지 않은 The Belt Line · The parent 쪽에서 끝난 The Belt Line — 값이 0)의 계수를 다른 부등식에서 0 으로 맞춘다.
-- 남은 합이 정해진 평면 위(The child 를 다 본 뒤 · The parent 쪽)에서는 마지막 쓰는 축의 계수를 0 으로 맞춘다.
+- **늘 같음을 한 꼴로 맞춘다**(2026-11-27 · 계획 헛일-덜기-영역-짓기 Step 1). 영역 위에서 가장 작은 값이 끝과 같은 닫힌 부등식은 늘 같음으로 지켜진다 — 영역이 그 평면 위에 있다. 영역이 모든 축으로 펼쳐지지 않으면 군더더기 없는 적기가 하나로 정해지지 않고, 군더더기를 지우는 차례가 어느 것을 남길지 정했다. 보기 — 두 The State 가 모두 *① + ② + ③ = 18* 위에 있고, 하나는 *① + ½② + ½③ < 13.5* 를, 다른 하나는 *① < 9* 를 들었다(평면 위에서 같은 부등식). 그래서 늘 같음들을 기약 행 사다리꼴(같은 평면이면 늘 같은 식)로 맞추고, 각 행의 첫 축을 나머지 부등식에서 지운 뒤(지운 축이 0 이상인 것도 부등식으로 옮긴다) 군더더기를 지운다. 남은 축으로는 영역이 모든 방향으로 펼쳐져 군더더기 없는 적기가 크기를 빼고 하나다(다면체의 알려진 사실 — 면마다 부등식 하나). 남은 합이 정해진 평면(The child 를 다 본 뒤 · The parent 쪽 — 쓰는 축의 합 = 남은 합)도 이 늘 같음의 하나로 맞춘다(옛 셈은 이 평면만 따로 마지막 쓰는 축의 계수를 0 으로 맞췄다).
 
-같은 영역이 아직 다른 부등식으로 적히는 자리가 조금 남아 있다(3 × 12 / 3 × 12 · 셋 · 끔에서 582 가지 — 방향 {−1, 0, 1} 꼴로는 570 가지).
+열림 · 닫힘만 다른 두 영역(예: *① ≥ 12* 와 *① > 12*)은 다른 영역이라 둘로 남는다. 4 × 9 / 4 × 9 · 셋 · 끔(양을 읽는 셋)에서 Unit 마다 The State 수가 열림 · 닫힘까지 같은 영역을 묶은 수와 같다 — 한 Unit 의 541 가지가 505 가지가 됐다.
 
 **방향 목록을 미리 정하지 않는 까닭.** 영역을 몇 방향(예: The Belt Line 마다의 양과 그 합 · 차 — 방향 {−1, 0, 1})의 가장 큰 값으로 적을 수도 있다. 그러나 그 목록이 영역의 면을 다 담는다는 보장이 없다.
 - ***The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 이 없으면 넉넉하다** *(수학 사실에 기댄 유도 — g-폴리매트로이드(Frank · Tardos 1988))*. 머신 하나의 몫이 g-폴리매트로이드이고, 영역은 몫을 더하고 The Belt Line Cap · 남은 합 · 0 이상으로 자른 것이라 늘 g-폴리매트로이드다. 그 면의 방향은 모두 {−1, 0, 1} 안에 있다.
@@ -384,7 +389,7 @@ Unit 하나를 보면 몫을 영역에 더하고(The child 쪽 — 실린 양 + 
 | Visit Sequence | [visit.ts](../../../src/autoLayout/lineTable/make/visit.ts) | `visitSequences` |
 | Unit · Unit 의 값 · Unit 하나를 본다 · 열쇠 | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `machineCtx` · `view` · `valuesAt` · `keyOf` |
 | 앞에서부터 센다 · The State Count Limit | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `widen` |
-| 양의 영역 — 몫 지우기 · 군더더기 · 열쇠 | [region.ts](../../../src/autoLayout/lineTable/make/region.ts) | `eliminate` · `reduce` · `keyOfIneqs` |
+| 양의 영역 — 몫 지우기 · 군더더기 · 한 가지로 적기 · 열쇠 | [region.ts](../../../src/autoLayout/lineTable/make/region.ts) | `eliminateAll` · `reduce` · `canonical` · `keyOfIneqs` |
 | 뒤에서부터 센다 · 답 하나를 꺼낸다 | [[The-Extracting]] §5 | |
 
 ## 10. 함정
@@ -394,4 +399,5 @@ Unit 하나를 보면 몫을 영역에 더하고(The child 쪽 — 실린 양 + 
 - **The Rule 을 다 꺼도 The State 는 하나가 아니다** — `Visit Status` 는 경우의 꼴을 지키려고 늘 든다(§4.3).
 - **The Rule 을 켜는 차례마다 셈을 다시 돌린다.** Result Table : The Remaining Count Table 의 행 하나가 셈 한 번이다([[The-Extracting]] §1). 행마다 The State 의 뜻이 다르다 — 켠 The Rule 이 다르기 때문이다.
 - **2 판까지의 수와 섞지 않는다.** 남은 경우의 수는 같지만, The State 수 · *자리* · Field 여덟 · The Parent-Child Pair 는 The Belt Line 이 Unit 인 옛 셈의 말이다(커밋 `a520962`).
+- **마지막 Unit 바로 앞의 The State 는 영역이 비어 있다**(§7). 그 Unit 의 The State 수는 들르는 상태의 가짓수다. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 켜면 영역을 든다 — 두 판의 수를 견주지 않는다.
 - **남은 합은 The Rule 이 아니다.** 받은 값에서 나오는 조건이라 Result Table 에 행이 없다. 남은 경우의 수를 바꾸지 않고 일찍 지우게만 한다.

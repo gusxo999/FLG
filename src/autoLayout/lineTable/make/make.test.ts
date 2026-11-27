@@ -118,7 +118,7 @@ describe("The-State.md 의 보기 — The parent 2 × 16/s · The child 3 × 12/
     expect([...new Set(r.remaining.map((x) => x.beltLineCount))]).toEqual([3]);
     expect(r.beltLineCount).toBe(3);
     expect(counts(r, 3)).toEqual({ linesCap: 85184, childSum: 85184, lastChild: 37056, lastParent: 25476, parentAll: 24318, childCap: 15048, lineCap: 9936, shares: 4368 });
-    expect(stateCounts(r, 3)).toEqual({ lastChild: 64, lastParent: 63, parentAll: 63, childCap: 347, lineCap: 294, shares: 692 });
+    expect(stateCounts(r, 3)).toEqual({ lastChild: 64, lastParent: 63, parentAll: 63, childCap: 303, lineCap: 294, shares: 692 });
     expect(r.candidate!.lines.map((l) => [l.child, l.parent])).toEqual([[[1], [1]], [[2], [2]], [[3], [1, 2]]]);
     const d = makeItemLink(link("x", s));
     expect([d.beltLineCount, counts(d, 3).lineCap, counts(d, 3).shares]).toEqual([3, 40, undefined]);
@@ -140,12 +140,19 @@ describe("The-State.md 의 보기 — The parent 2 × 16/s · The child 3 × 12/
     expect(at({ lastChild: true })).toEqual([37056, [54, 63, 1, 64, 1]]);
     expect(at({ sameOrder: true })).toEqual([580, [10, 10, 1, 10, 1]]);
     expect(at({ adjacent: true })).toEqual([8954, [55, 298, 1, 55, 1]]);
-    expect(at(amount)).toEqual([48664, [63, 459, 29, 304, 1]]);
-    expect(at({ ...amount, lastChild: true, lastParent: true })).toEqual([9936, [53, 294, 29, 236, 1]]);
+    expect(at(amount)).toEqual([48664, [63, 459, 29, 44, 1]]);
+    expect(at({ ...amount, lastChild: true, lastParent: true })).toEqual([9936, [53, 294, 29, 34, 1]]);
     expect(at({ ...amount, lastChild: true, lastParent: true, shares: true })).toEqual([4368, [53, 384, 65, 692, 1]]);
     const all: MachineRules = { contiguous: true, lastChild: true, lastParent: true, sameOrder: true, adjacent: true, parentAll: true, childCap: true, lineCap: true, shares: true };
     const w = widen(s, 3, all, 1e9);
     expect([w.total, sizes(w), filled(w)]).toEqual([18, [9, 32, 20, 22, 1], [9, 32, 20, 29, 18]]);
+  });
+  it("§7 마지막 Unit 바로 앞 — 영역을 남기지 않고 들르는 상태만 든다(The Small Share Rule 3 을 끄면) · 켜면 영역을 남긴다", () => {
+    const lastButOne = (r: Partial<MachineRules>) => { const w = run(r); return [...w.levels[w.units.length - 1].values()].map((x) => x.s); };
+    const sr3Off = lastButOne({ ...amount, lastChild: true, lastParent: true });
+    expect(sr3Off.every((x) => x.ineqs!.length === 0)).toBe(true);
+    expect(new Set(sr3Off.map((x) => x.st.join("") + "|" + x.prev)).size).toBe(sr3Off.length);
+    expect(lastButOne({ ...amount, lastChild: true, lastParent: true, shares: true }).some((x) => x.ineqs!.length > 0)).toBe(true);
   });
   it("§7 — 양을 읽는 셋을 하나씩 더하면 2,662 · 17,226 · 16,632 를 지운다(옛 셈의 마지막 판정과 같다)", () => {
     expect([run({ parentAll: true }).total, run({ parentAll: true, childCap: true }).total]).toEqual([85184 - 2662, 85184 - 2662 - 17226]);
@@ -212,7 +219,7 @@ describe("The-Extracting.md 의 보기 — The Rule 을 다 켬(The Small Share 
 describe("보는 Unit 넓히기 — 큰 판 · 한도", () => {
   it("옛 셈이 메모리가 모자라 멈추던 6 × 6 판(The Rule 을 다 켬) — 끝까지 지키는 것 274 개(경우를 하나씩 늘어놓아 센 수와 같다)", () => {
     const r = makeItemLink(link("x", spec(6, 6, 6, 6)), SR3);
-    expect([r.beltLineCount, counts(r, 3).shares, stateCounts(r, 3).shares]).toEqual([3, 274, 126]);
+    expect([r.beltLineCount, counts(r, 3).shares, stateCounts(r, 3).shares]).toEqual([3, 274, 124]); // The State 124 — 같은 영역을 한 가지로 적어 둘이 묶였다(2026-11-27 · 옛 126)
   });
   it("State Count Limit 을 넘으면 멈추고 까닭을 낸다", () => {
     const r = makeItemLink(link("x", spec(2, 16, 3, 12)), ruleTable(), { stateCountLimit: 5 });
