@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, fluid, module, delivery]
+education: education/auto-layout/link/fluid-delivery-교육.md
 aliases: [유체납품 경로, fluid-delivery]
 ---
 

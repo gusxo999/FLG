@@ -68,3 +68,11 @@ tags: [education, moc]
 |---|---|---|---|
 | 1 | [[belt-terminus-교육]] | 벨트의 마지막 칸이 남의 벨트로 흘러들지 않게 방향을 정하는 법 | [[belt-lane-semantics-교육]] · [[layout-models-교육]] |
 | 2 | [[face-occupancy-교육]] | 면의 자리를 어느 해상도로 세는지, 자리와 배정이 서로를 기다리는 고리, 구간 그래프 | [[layout-models-교육]] · [[pipeline-lifecycle-교육]] |
+
+## 모듈 사이를 잇기
+
+재료 모듈과 그 재료를 쓰는 모듈 사이를 벨트와 파이프로 잇는 방법입니다.
+
+| 차례 | 글 | 무엇을 배우나 | 먼저 읽을 글 |
+|---|---|---|---|
+| 1 | [[fluid-delivery-교육]] | 유체 납품이 물건 납품과 다른 점, 출구와 납품을 함께 만드는 까닭, 유체를 여럿 쓰는 기계 | [[pipe-semantics-교육]] · [[layout-models-교육]] |
