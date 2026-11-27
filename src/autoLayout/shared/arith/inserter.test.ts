@@ -102,3 +102,12 @@ describe('inserterReach — 프로토타입이 정한다(이름 무관)', () => 
     expect(inserterReach(undefined)).toBe(1);
   });
 });
+
+// education/auto-layout/common/entity-roles-교육.md 3 장의 보기 — 수가 바뀌면 그 글도 고친다(education/CLAUDE.md)
+describe('education/auto-layout/common/entity-roles-교육.md — 한 번에 3 개를 집는 기본 · 고속 인서터', () => {
+  it('기본 0.014 → 70 틱 · 약 2.57/s, 고속 0.04 → 24 틱 · 7.5/s', () => {
+    expect([inserterCycleTicks(ins(0.014)), inserterCycleTicks(ins(0.04))]).toEqual([70, 24]);
+    expect(inserterThroughput(ins(0.014), { stackSize: 3 })).toBeCloseTo(2.571, 3);
+    expect(inserterThroughput(ins(0.04), { stackSize: 3 })).toBe(7.5);
+  });
+});

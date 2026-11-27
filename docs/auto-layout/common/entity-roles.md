@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, routing]
+education: education/auto-layout/common/entity-roles-교육.md
 ---
 
 # 자동완성 위저드 — 엔티티 역할 4분류
