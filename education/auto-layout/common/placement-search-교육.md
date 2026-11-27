@@ -126,7 +126,7 @@ synced: 2026-11-27
 | 길 찾기 | Dijkstra | `dijkstraWithJumps` |
 | 정사각형에 가까운 정도 | O1 | `squarenessPenalty` |
 | 기계 놓기 | | `commitContainer` |
-| 여러 기계가 한 벨트를 함께 쓰기 | 트렁크 병합 | `module/emit` 의 `emitTapInserting` |
+| 여러 기계가 한 벨트를 함께 쓰기 | 트렁크 병합 | `module/emit` 의 링크 방출(옛 `emitTapInserting` 은 지워졌다) |
 
 길 찾기의 상태는 (x, y, 도착한 방식과 방향)이고, *출구에서는 같은 방향으로 곧게만 · 다시 건너기 금지*, *건너기는 도착한 방향과 같은 방향으로만 시작*의 두 제약으로 꺾이는 모서리에 땅 위 칸을 남깁니다.
 
