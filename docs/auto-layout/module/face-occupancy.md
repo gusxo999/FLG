@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, module]
+education: education/auto-layout/module/face-occupancy-교육.md
 ---
 
 > **부모 문서:** [[module-planning]] — 계획의 **구조**(누가 언제 정하나)
@@ -10,6 +11,7 @@ tags: [auto-layout, placement, module]
 # 면 점유 — **행 구간을 계산으로 낼 수 있나**
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[face-occupancy-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - `module/ledger/face.ts` · `module/arith/depth.ts` · `module/policy/link.ts` 를 건드릴 때
 > - *"깊이가 남아 보이는데 왜 못 앉나"* 를 조사할 때
 > - *"깊이 예산을 면마다 세자"* 는 생각이 들 때 → **§3 의 대가를 먼저 읽는다**
