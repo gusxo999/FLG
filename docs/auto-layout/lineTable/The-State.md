@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout]
+education: education/auto-layout/lineTable/The-State-교육.md
 ---
 
 > **부모 문서:** [[lineTable-용어사전]] — 이 문서가 쓰는 말의 정의(Unit · 보는 Unit 넓히기 · The Frontier 는 §3).
@@ -11,7 +12,7 @@ tags: [auto-layout]
 # The State — 머신을 하나씩 보며, The Belt Line 마다 기억하는 것만 남겨 어긴 것을 지운다
 
 > **이 문서를 읽어야 하는 때**
-> - The State 를 처음 알고 싶을 때 → §0 부터 차례로. 팩토리오만 알면 읽힌다.
+> - The State 를 처음 알고 싶을 때 → [[The-State-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - 왜 The Belt Line 이 아니라 머신을 Unit 으로 보나 → §5(The Frontier)
 > - `machine.ts` 의 `machineCtx` · `view` · `widen` 을 고칠 때 → §6 · §7 · §9
 > - `region.ts` 를 고칠 때 · 왜 방향 목록이 아니라 부등식인가 → §8 · 몫 지우기 · 군더더기 · 한 가지로 적기는 [[The-Region-Building]]

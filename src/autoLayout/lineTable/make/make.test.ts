@@ -7,10 +7,12 @@
  * 2026-11-27 부터 머신 하나를 Unit 으로 본다(보는 Unit 넓히기 — machine.ts). 남은 경우의 수는 그대로이고(The Small Share Rule 3 은 이제 늘 다 센다),
  * The State 수는 뜻이 바뀌었고(가장 많은 Unit 의 가짓수), 꺼낸 하나는 품목 줄 c 에서 달라졌다. 옛 셈(state.ts — The Belt Line 하나가 Unit)은 걷었다(커밋 a520962 까지).
  * 같은 날 앱의 기본은 The Small Share Rule 3 을 껐다(rules.ts — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때). 초안 6 과 두 문서의 수는 이 The Rule 을
- * 켠 수라, 그 수를 재는 시험은 `SR3`(이 The Rule 까지 켠 The Rule Table)로 센다 — 끈 앱의 기본은 맨 아래 describe 가 잰다.
+ * 켠 수라, 그 수를 재는 시험은 `SR3`(이 The Rule 까지 켠 The Rule Table)로 센다 — 끈 앱의 기본은 *앱의 기본* describe 가 잰다.
  * 값 한 벌은 초안의 시험 레시피 넷 — 품목 줄 a: The parent 3 × 12/s · The child 3 × 12/s, b: 3 × 6/s · 2 × 9/s, c: 3 × 15/s · 5 × 9/s(U11). The Belt Line Cap 15/s.
  * 아래의 describe 둘은 docs/auto-layout/lineTable/The-State.md(3판) · The-Extracting.md 의 보기(The parent 2 × 16/s · The child 3 × 12/s)에서 문서가 적은 수를 잰다 —
  * 시험 이름의 맨 § 는 그 describe 가 가리키는 문서의 절이다.
+ * 파일 끝의 describe 는 교육용 문서 education/auto-layout/lineTable/The-State-교육.md 의 보기(만드는 기계 2 × 12/s · 쓰는 기계 2 × 10/s)에서 그 글이 적은 수를 잰다 —
+ * 수가 바뀌면 그 글도 고친다(education/CLAUDE.md).
  */
 import { describe, expect, it } from "vitest";
 import type { LinkSpec } from "../types";
@@ -18,6 +20,7 @@ import { rangesOf, sharesHold } from "./amount";
 import { allCandidates, makeItemLink } from "./build";
 import { DEFAULT_COUNT_SETTING, ruleTable } from "./rules";
 import { downCounts, machineCtx, widen, type MachineRules } from "./machine";
+import { feasibleOpen } from "./region";
 import type { ItemLinkInput, RuleId } from "./types";
 import { visitSequences } from "./visit";
 
@@ -261,5 +264,56 @@ describe("앱의 기본 — The Small Share Rule 3 을 꺼 둔다(2026-11-27 · 
     expect(r.chosen).toEqual([]);
     expect(r.stopped).toContain("개발용");
     expect(r.stopped).toContain("The child 1");
+  });
+});
+
+describe("education/auto-layout/lineTable/The-State-교육.md 의 보기 — 만드는 기계 2 대 × 12/s · 쓰는 기계 2 대 × 10/s · 벨트 줄 한도 15/s · 벨트 줄 둘", () => {
+  const s = spec(2, 10, 2, 12);
+  const off: MachineRules = { contiguous: false, lastChild: false, lastParent: false, sameOrder: false, adjacent: false, parentAll: false, childCap: false, lineCap: false, shares: false };
+  /** 6 장의 셈 — 양 규칙 셋과 작은 몫 규칙 1 · 2 */
+  const edu: MachineRules = { ...off, lastChild: true, lastParent: true, parentAll: true, childCap: true, lineCap: true };
+  const steps = (r: MachineRules) => {
+    const w = widen(s, 2, r, 1e9);
+    return { total: w.total, seen: w.levels.slice(1).map((m) => [...m.values()].reduce((a, n) => a + n.count, 0)), states: w.levels.slice(1).map((m) => m.size) };
+  };
+  const ctx = machineCtx(s, 2, edu);
+  /** 만드는 기계 Unit 들의 표시(줄 A · 줄 B)를 차례로 본 The State — 어기면 null */
+  const after = (...codes: number[][]) => codes.reduce<ReturnType<typeof ctx.view>>((S, c, t) => (S ? ctx.view(S, t, c) : null), ctx.root);
+  /** 줄 B 의 양 b 가 이 값일 수 있나 */
+  const bCan = (S: NonNullable<ReturnType<typeof ctx.view>>, b: number) =>
+    feasibleOpen([...S.ineqs!, { a: [0, 1], b, strict: false }, { a: [0, -1], b: -b, strict: false }], 2);
+
+  it("2.4 · 4 장 — 들르는 순서는 기계 2 · 3 · 6 · 12 대에서 4 · 11 · 120 · 8,178 가지, 경우는 256 개", () => {
+    expect([2, 3, 6, 12].map((n) => visitSequences(n).length)).toEqual([4, 11, 120, 8178]);
+    expect(steps(off).total).toBe(256);
+  });
+  it("5.3 · 6.3 — 지운 넷과 지운 때: A [2] B [2] · A [1, 2] B [1, 2] 는 만드는 기계 1, A [1] B [1] · A [2, 1] B [2, 1] 은 만드는 기계 2", () => {
+    expect(ctx.valuesAt(ctx.root, 0).filter((c) => !ctx.view(ctx.root, 0, c))).toEqual([[0, 0], [2, 2]]);
+    expect([after([1, 1]) !== null, after([1, 1], [0, 0])]).toEqual([true, null]);
+    expect([after([3, 3]) !== null, after([3, 3], [5, 5])]).toEqual([true, null]);
+  });
+  it("6.3 — 만드는 기계를 다 본 열두 가지가 The State 넷(가 · 나 · 다 · 라)으로 묶인다", () => {
+    const key = (...c: number[][]) => ctx.keyOf(after(...c)!);
+    const ga = [key([1, 0], [0, 1]), key([0, 1], [1, 0])];
+    const na = [key([1, 2], [0, 5]), key([1, 3], [0, 5]), key([0, 2], [1, 5]), key([0, 3], [1, 5])];
+    const da = [key([2, 1], [5, 0]), key([2, 0], [5, 1]), key([3, 1], [5, 0]), key([3, 0], [5, 1])];
+    const ra = [key([2, 3], [5, 5]), key([3, 2], [5, 5])];
+    expect([ga, na, da, ra].map((g) => new Set(g).size)).toEqual([1, 1, 1, 1]);
+    expect(new Set([ga[0], na[0], da[0], ra[0]]).size).toBe(4);
+  });
+  it("6.3 · 8.2 — 네 The State 의 양의 범위(a + b = 20): 가 8 ≤ b ≤ 12 · 나 8 < b ≤ 15 · 다 5 ≤ b < 12 · 라 5 ≤ b ≤ 15", () => {
+    const at = (S: NonNullable<ReturnType<typeof ctx.view>>, bs: number[]) => bs.map((b) => bCan(S, b));
+    expect(at(after([1, 0], [0, 1])!, [7.9, 8, 12, 12.1])).toEqual([false, true, true, false]);
+    expect(at(after([1, 2], [0, 5])!, [8, 8.1, 15, 15.1])).toEqual([false, true, true, false]);
+    expect(at(after([2, 1], [5, 0])!, [4.9, 5, 11.9, 12])).toEqual([false, true, true, false]);
+    expect(at(after([2, 3], [5, 5])!, [4.9, 5, 15, 15.1])).toEqual([false, true, true, false]);
+  });
+  it("6.4 — 단계마다 살아남은 것과 The State: 규칙을 켜면 14 · 12 · 156 · 144 와 14 · 4 · 13 · 1, 끄면 16 · 16 · 256 · 256 과 16 · 1 · 16 · 1", () => {
+    expect(steps(edu)).toEqual({ total: 144, seen: [14, 12, 156, 144], states: [14, 4, 13, 1] });
+    expect(steps(off)).toEqual({ total: 256, seen: [16, 16, 256, 256], states: [16, 1, 16, 1] });
+  });
+  it("2.4 · 6.4 — 앱의 기본 설정으로 세면 벨트 줄 둘에서 25 개가 남는다", () => {
+    const r = makeItemLink(link("edu", s));
+    expect([r.beltLineCount, counts(r, 2).lineCap]).toEqual([2, 25]);
   });
 });
