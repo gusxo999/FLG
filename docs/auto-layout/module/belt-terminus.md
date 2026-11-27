@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, module]
+education: education/auto-layout/module/belt-terminus-교육.md
 ---
 
 > **부모 문서:** [[module-planning]] — 모듈 안쪽 계획이 어떻게 도는가
@@ -9,6 +10,7 @@ tags: [auto-layout, placement, module]
 # 벨트의 끝 칸 — **벨트에는 끝이 없다**
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[belt-terminus-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - `module/late.ts` · `emitInputLinks` 의 ③ 수집 루프를 건드릴 때
 > - *"벨트가 멀쩡한데 한 줄에 남의 품목이 섞인다"* 를 조사할 때
 > - *"끝 칸이니까 아무 방향이나 되겠지"* 라는 생각이 들 때 → **§1**
