@@ -207,6 +207,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
   - **The Small Share Rule 3:** *머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다.* — The Amount 를 읽는다. 같으면 된다 — 정확히 반은 어느 쪽으로 읽어도 된다(정의 3판 U9).
 - **영어 이름(AI 권함 · 사용자 합의 2026-11-20).** *Small Share* — 한국어 *작은 몫* 을 그대로 옮겨 크기로 가리키는 것이 같고, 옛 문서를 그대로 바꿔 읽을 수 있다. 버린 후보 — Lesser Share(드문 말) · Leftover Share(생기는 까닭을 이름에 넣어 The Belt Line 위에 남은 물건과 헷갈린다) · Minor Share(*중요하지 않은 몫* 으로도 읽힌다).
 - **The State 위에서 지우나.** 셋 다 지운다(2026-11-27 — 머신 하나를 Unit 으로 보면 그 머신을 볼 때 3 이 읽는 몫이 다 있다 · §3 *Unit · 보는 Unit 넓히기*). The Belt Line 하나가 Unit 이던 옛 셈([[The-State]] §6.1 · [[The-Extracting]] §4)은 3 을 지우지 못해 답을 꺼낼 때 하나씩 확인했다 — 아래 두 문단은 그때의 기록이다.
+- **켜나(2026-11-27).** 앱의 기본은 3 을 꺼 둔다 — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때다(사용자 — 지금은 인서터를 늘 100/s 로 본다). 1 · 2 는 늘 켠다. 끄면 3 을 어기는 답이 남는다 — 품목 줄 U11(The parent 3 × 15/s · The child 5 × 9/s)은 The Belt Line 셋으로 답하고(켜면 셋에서 다 지웠다), 그 답은 The child 2 가 The Belt Line 1 에 6 이상 · The Belt Line 2 에 3 이하를 싣는다(`make.test.ts` 의 *앱의 기본* describe).
 - **옛 말.** 작은 몫 · 작은 몫 Rule 의 첫째 · 둘째 · 셋째 문장.
 - **상태.** 합의 2026-11-20.
 
@@ -496,6 +497,8 @@ Result Table : The Remaining Count Table
 
 `Counting Method` 는 그 The Rule 이 무엇을 읽는가와, 우리가 그것을 The State 로 읽을 줄 아는가로 정해진다. 2026-11-27 부터 Parameter Table 만 · Visit Sequence 하나를 읽는 The Rule 이 식으로 셈, 나머지가 The State 로 셈이다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도 머신을 Unit 으로 보면 The State 로 센다(옛 셈은 하나씩 확인 — 2026-11-20, §2). 끈 The Rule 은 Result Table 에 행이 없다.
 
+`Enabled` 를 바꿀 수 있는 것은 The Interim Rule 셋과 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 이다. 앱의 기본은 The Interim Rule 을 켜고 이 The Rule 을 끈다(2026-11-27 — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때). 나머지 The Rule 은 게임 사실 · 앱의 목적이라 늘 켠다.
+
 **Parameter Table : The Count Setting Table** (2026-11-20 · Field 를 바꿈 2026-11-27)
 
 | Field | 묻는 것 | 값 |
@@ -503,6 +506,8 @@ Result Table : The Remaining Count Table
 | `State Count Limit` | 머신 Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 까닭을 낸다 | 50,000 |
 
 AI 가 정한 수다(2026-11-27 — 잰 판에서 가장 많은 것은 The Interim Rule 을 끈 4 × 9 / 4 × 9 · The Belt Line 셋의 2,932 가지, 앱의 기본은 열두 대씩에서도 1,000 가지 아래). 이름은 임시다 — 용어 선정이 필요하다. 옛 Field `Full Count Limit`(4,000 · 하나씩 확인하는 The Rule 을 다 세는 한도) · `Build Try Limit`(3,000 · 다 세지 않을 때 지어 보는 수의 끝)은 하나씩 확인과 함께 걷었다.
+
+개발용 시간 한도(300 초 — 품목 줄 하나의 셈이 이보다 오래 걸리면 멈추고 까닭을 낸다)는 Field 가 아니다 — 코드 안의 수(`build.ts` 의 `DEV_TIME_LIMIT_MS`)다. 목표는 오래 걸려도 답을 내는 것이고, 셈을 빠르게 해 가며 이 한도는 걷는다(2026-11-27 사용자). 수는 AI 가 정했다 — 끝까지 센 판 가운데 가장 오래 걸린 것(95 초)의 세 배쯤.
 
 #### view 들 — 쿼리로 낸 것 (The Table 이 아니다)
 

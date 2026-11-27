@@ -12,13 +12,21 @@
 import { minLineCount } from "../query";
 import type { CandidateRow } from "../types";
 import { rangesOf, type ChosenLine } from "./amount";
-import { downCounts, extractAll, extractOne, linesOf, widen, type MachineRules, type Widened } from "./machine";
+import { downCounts, extractAll, extractOne, linesOf, widen, type MachineRules, type TimeLimit, type Widened } from "./machine";
 import { DEFAULT_COUNT_SETTING, enabledIn, ruleTable } from "./rules";
 import type { ChosenRow, CountSettingRow, ItemLinkInput, MakeResult, RemainingCountRow, RemainingStateCountRow, RuleId, RuleRow } from "./types";
 import { visitRows, visitSequences, type VisitSequence } from "./visit";
 
 /** 남는 경우가 없으면 몇 개 더 큰 The Belt Line 수까지 셈해 보나 — 넘으면 멈추고 까닭을 낸다 */
 export const EXTRA_BELT_LINES = 2;
+
+/**
+ * 개발용 시간 한도 300 초 — 품목 줄 하나의 셈이 이보다 오래 걸리면 멈추고 까닭을 낸다. 셈이 화면을 붙잡고 멈춰 버리지 않게 둔다.
+ * Field 가 아니다(The Count Setting Table 에 두지 않는다) — 목표는 오래 걸려도 답을 내는 것이고, 셈을 빠르게 해 가며 이 한도는 걷는다(2026-11-27 사용자).
+ * 수는 AI 가 정했다 — 끝까지 센 판 가운데 가장 오래 걸린 것(The Interim Rule 을 끈 The parent 2 × 12/s · The child 3 × 9/s · The Belt Line Cap 7.5/s ·
+ * The Belt Line 넷)이 95 초였고 그 세 배쯤이다. 앱의 기본은 4.6 초를 넘지 않았다.
+ */
+export const DEV_TIME_LIMIT_MS = 300_000;
 
 /** The State 로 세는 The Rule — `Apply Order` 차례로 켜 간다 */
 const BY_STATE: readonly RuleId[] = ["lastChild", "lastParent", "sameOrder", "adjacent", "parentAll", "childCap", "lineCap", "shares"];
@@ -31,7 +39,7 @@ interface CountAt {
   last: Widened | null;
 }
 
-function countAt(input: ItemLinkInput, rules: readonly RuleRow[], setting: CountSettingRow, L: number): CountAt {
+function countAt(input: ItemLinkInput, rules: readonly RuleRow[], setting: CountSettingRow, L: number, time?: TimeLimit): CountAt {
   const { spec, itemLink } = input;
   const on = (id: RuleId) => enabledIn(rules, id);
   const T = spec.parentCount * spec.parentRate;
@@ -64,7 +72,7 @@ function countAt(input: ItemLinkInput, rules: readonly RuleRow[], setting: Count
   for (const id of BY_STATE) {
     if (!on(id)) continue;
     sw[id as keyof MachineRules] = true;
-    last = widen(spec, L, sw, setting.stateCountLimit);
+    last = widen(spec, L, sw, setting.stateCountLimit, time);
     push(id, last.total, last.peak);
     if (!last.total) return done(after(id));
   }
@@ -81,14 +89,17 @@ function rowsOf(w: Widened, paths: readonly number[][][], L: number): CandidateR
 /**
  * 품목 줄 하나를 셈한다. 고른 것이 없으면 `stopped` 가 까닭을 말한다.
  * `maxBeltLineCount` — 이 수까지만 셈한다(기본 `Min Belt Line Count` + [EXTRA_BELT_LINES]).
+ * `timeLimitMs` — 개발용 시간 한도(기본 [DEV_TIME_LIMIT_MS]). 셈한 The Belt Line 수 모두를 합친 시간이다.
  */
 export function makeItemLink(
   input: ItemLinkInput,
   rules: readonly RuleRow[] = ruleTable(),
   setting: CountSettingRow = DEFAULT_COUNT_SETTING,
-  opts: { maxBeltLineCount?: number } = {},
+  opts: { maxBeltLineCount?: number; timeLimitMs?: number } = {},
 ): MakeResult {
   const { spec } = input;
+  const limitMs = opts.timeLimitMs ?? DEV_TIME_LIMIT_MS;
+  const time: TimeLimit = { until: performance.now() + limitMs, limitMs };
   const keepOf = (n: number) => visitSequences(n).filter((s) => !enabledIn(rules, "contiguous") || s.contiguous);
   const base = {
     input, rules: [...rules], setting,
@@ -101,7 +112,7 @@ export function makeItemLink(
   });
   for (let L = minL; L <= maxL; L++) {
     let r: CountAt;
-    try { r = countAt(input, rules, setting, L); } catch (e) { return none(`The Belt Line ${L} 개를 셈하지 못했다 — ${(e as Error).message}`); }
+    try { r = countAt(input, rules, setting, L, time); } catch (e) { return none(`The Belt Line ${L} 개를 셈하지 못했다 — ${(e as Error).message}`); }
     remaining.push(...r.remaining); states.push(...r.states);
     const childShort = r.remaining.find((x) => x.rule === "childSum")?.confirmedCount === 0;
     if (childShort) return none("The child 가 낼 수 있는 The Amount 의 합이 The parent 가 받는 합보다 적다 — The Belt Line 수와 상관없이 남는 경우가 없다");
@@ -110,8 +121,8 @@ export function makeItemLink(
     if (!path) continue;
     const one = rowsOf(r.last, [path], L)[0];
     const lines: ChosenLine[] = one.lines.map((l) => ({ child: l.child, parent: l.parent }));
-    const ranges = rangesOf(spec, lines);
-    if (!ranges) return none("고른 하나의 범위를 셈하지 못했다 — The Small Share Rule 3 을 지키는 차례가 아니다(셈의 결함)");
+    const ranges = rangesOf(spec, lines, enabledIn(rules, "shares"));
+    if (!ranges) return none("고른 하나의 범위를 셈하지 못했다 — 켠 The Rule 을 다 지키는 양이 없다(셈의 결함 — 셈이 남긴 답이면 늘 있다)");
     const allC = visitSequences(spec.childCount), allP = visitSequences(spec.parentCount);
     const chosen: ChosenRow[] = one.lines.flatMap((l) => [
       { itemLink: input.itemLink, beltLine: l.line, module: input.childModule, visitSequence: seqNo(allC, l.child) },

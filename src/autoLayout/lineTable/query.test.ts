@@ -44,7 +44,7 @@ describe("두 범위 표에서 읽기 · 묶임", () => {
   });
   it("고른 것들의 묶임도 보기가 조건을 어긴다 — 판 1 의 The Belt Line 셋", () => {
     for (const c of all(one, 3)) {
-      const r = rangesOf(one, c.lines)!;
+      const r = rangesOf(one, c.lines, false)!;
       for (const t of tiesOf(r.amount, r.cumulative)) {
         const { a, b: bb } = t.example;
         expect(a).toBeGreaterThanOrEqual(sumRangeOf(r.amount, r.cumulative, 1, t.from).lo);
@@ -64,7 +64,7 @@ describe("줄 기록", () => {
     const s = spec(3, 15, 9);
     const want = [[[1, 2], [1]], [[2], [2]], [[3, 4], [2]], [[4, 5], [3]]];
     const c = all(s, 4).find((x) => JSON.stringify(x.lines.map((l) => [l.child, l.parent])) === JSON.stringify(want))!;
-    expect(lineRecord(c.lines, rangesOf(s, c.lines)!.amounts)).toBe([
+    expect(lineRecord(c.lines, rangesOf(s, c.lines, false)!.amounts)).toBe([
       "줄 1: { child: [1, 2], parent: [1], 양: 15 }",
       "줄 2: { child: [2], parent: [2], 양: 3 }",
       "줄 3: { child: [3, 4], parent: [2], 양: 12 }",

@@ -19,6 +19,8 @@ tags: [auto-layout]
 
 **판.** 3판(2026-11-27). 2판(The Belt Line 하나가 Unit 이던 옛 셈 · Field 여덟 · The Parent-Child Pair 마다 센 수)은 커밋 `a520962` 의 이 문서에 있다 — 옛 셈은 머신 여섯 대씩에서 메모리가 모자라 멈췄고, *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 를 The State 위에서 지우지 못했다. 둘 다 무엇을 Unit 으로 두나에서 왔다(§5).
 
+**앱의 기본은 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼 둔다**(2026-11-27 — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때다. 지금은 인서터를 늘 100/s 로 본다). 셈과 시험은 남아 있어 켜면 그대로 센다([rules.ts](../../../src/autoLayout/lineTable/make/rules.ts)). 이 문서가 그 The Rule 을 켠 판으로 적은 수는 켠 셈의 수다.
+
 ## 0. 출발점과 도착점
 
 - **읽는 사람이 아는 것.** 팩토리오 — 머신 · 벨트 · 레인 · 인서터.
@@ -87,7 +89,7 @@ Belt Line 3: { child: [3, 1], parent: [1] }
 | The Belt Line 수 | 하는 일 |
 |---|---|
 | 1 · 2 | Unit 을 보지 않는다 — 2 × 15 = 30 < 32 라 어떤 경우에서도 The parent 가 다 받지 못한다. 하나씩 따져 버리는 것이 아니라 식이 처음부터 막는다 |
-| **3 = 올림(32 ÷ 15)** | 여기서 시작한다. 남는 경우가 있어 여기서 멈춘다 — The Interim Rule 을 끄면 4,368 개, 다 켜는 앱의 기본으로 18 개 |
+| **3 = 올림(32 ÷ 15)** | 여기서 시작한다. 남는 경우가 있어 여기서 멈춘다 — The Interim Rule 을 끄면 4,368 개, The Rule 을 다 켜면 18 개(앱의 기본은 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼 40 개) |
 | 4 | 3 에서 남는 경우가 하나도 없을 때만 간다(`build.ts` 의 `makeItemLink`) |
 
 **경우의 수.** The Belt Line 하나가 될 수 있는 것은 The child 쪽 Visit Sequence 하나와 The parent 쪽 하나 — 11 × 4 = 44 가지다. 셋이면 44 × 44 × 44 = 85,184 개. 이 문서의 셈은 The Belt Line 수가 3 일 때다 — The Belt Line 수가 바뀌는 것은 위 표뿐이다.
@@ -329,7 +331,7 @@ Unit 하나를 보면 몫을 영역에 더하고(The child 쪽 — 실린 양 + 
 | 양을 읽는 셋(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 48,664 | 63 · 459 · 29 · 304 · 1 |
 | *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* 와 양을 읽는 셋 | 9,936 | 53 · 294 · 29 · 236 · 1 |
 | 위에 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 4,368 | 53 · 384 · 65 · 692 · 1 |
-| 모두(앱의 기본 — The Interim Rule 도 켬) | 18 | 9 · 32 · 20 · 22 · 1 |
+| 모두(The Interim Rule 도 켬) | 18 | 9 · 32 · 20 · 22 · 1 |
 
 남은 경우의 수는 모두 옛 셈과 같다 — 보는 차례만 바뀌었다. The Rule 이 늘면 The State 가 늘기도 한다(*The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 이 영역에 부등식을 더해 가르는 것이 는다).
 

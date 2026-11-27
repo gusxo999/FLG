@@ -197,11 +197,15 @@ export function machineCtx(spec: LinkSpec, L: number, rules: MachineRules): Mach
   return { units, root, view, keyOf, valuesAt };
 }
 
+/** 시간 한도 — `until`(performance.now 의 값)을 넘으면 멈추고 던진다. `limitMs` 는 까닭에 적는 수 */
+export interface TimeLimit { until: number; limitMs: number }
+
 /**
  * 보는 Unit 넓히기 — 품목 줄 하나 · The Belt Line 수 L. 앞에서부터 센다.
  * `stateLimit` — Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 던진다(까닭에 Unit · 수).
+ * `time` — 개발용 시간 한도(build.ts 의 `DEV_TIME_LIMIT_MS`). The State 하나를 볼 때마다 견준다.
  */
-export function widen(spec: LinkSpec, L: number, rules: MachineRules, stateLimit: number): Widened {
+export function widen(spec: LinkSpec, L: number, rules: MachineRules, stateLimit: number, time?: TimeLimit): Widened {
   const { units, root, view, keyOf, valuesAt } = machineCtx(spec, L, rules);
   const unitName = (u: Unit) => `${u.end === "c" ? "The child" : "The parent"} ${u.m}`;
   const levels: MachineLevel[] = [new Map([[keyOf(root), { count: 1, s: root, edges: [] }]])];
@@ -210,6 +214,8 @@ export function widen(spec: LinkSpec, L: number, rules: MachineRules, stateLimit
     const unit = units[t];
     const next: MachineLevel = new Map();
     for (const node of levels[t].values()) {
+      if (time && performance.now() >= time.until)
+        throw new Error(`${t + 1} 째 Unit(${unitName(unit)})을 보던 중 시간 한도 ${time.limitMs / 1000} 초를 넘어 멈췄다 — 셈이 멈춰 버리지 않게 둔 개발용 한도다`);
       const S = node.s;
       for (const codes of valuesAt(S, t)) {
         const T = view(S, t, codes);

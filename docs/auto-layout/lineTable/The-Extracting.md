@@ -18,6 +18,8 @@ tags: [auto-layout]
 
 **판.** 2026-11-27 고쳐 씀 — 머신 하나가 Unit 인 셈(The-State 3판)으로. 옛 글(The Belt Line 하나가 Unit · Field 를 합치기 · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼낸 하나에 확인)은 커밋 `a520962` 의 이 문서에 있다.
 
+**앱의 기본은 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼 둔다**(2026-11-27 — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때다. 지금은 인서터를 늘 100/s 로 본다). 셈과 시험은 남아 있어 켜면 그대로 센다([rules.ts](../../../src/autoLayout/lineTable/make/rules.ts)). §1 의 표와 §2 ~ §4 의 보기는 그 The Rule 까지 켠 수다. 끈 앱의 기본은 §1 표의 10 행(40)에서 끝나고, 꺼낸 답은 같지만 The Amount 가 셋 다 8 ~ 12 로 움직인다(`make.test.ts` 의 *앱의 기본* describe).
+
 ## 0. 출발점과 도착점
 
 - **읽는 사람이 아는 것.** [[The-State]] 전체 — 보기도 같다: The parent 2 대 × 16/s · The child 3 대 × 12/s · The Belt Line Cap 15/s · The Belt Line 수 3.
@@ -35,7 +37,7 @@ tags: [auto-layout]
 
 The Rule 은 `Apply Order` 로 하나씩 더 켠다. 받은 값만 읽는 둘과 *이어진 번호* 는 식으로 센다(곱셈). 나머지는 켠 것까지로 보는 Unit 넓히기를 다시 돌려, 끝까지 지키는 경우의 수를 `Confirmed Count` 에, The State 가 가장 많은 Unit 의 The State 수를 `State Count` 에 적는다. 앞에서 0 이 되면 뒤 행도 0 이다.
 
-| `Apply Order` · The Rule | `Confirmed Count` — 끔 / 켬(앱의 기본) | `State Count` — 끔 / 켬 |
+| `Apply Order` · The Rule | `Confirmed Count` — 끔 / 켬 | `State Count` — 끔 / 켬 |
 |---|---|---|
 | 1 *The Belt Line 수 × The Belt Line Cap 이 The parent 가 받는 The Amount 의 합 이상이다* | 85,184 / 85,184 | — |
 | 2 *The child 가 낼 수 있는 The Amount 의 합이 The parent 가 받는 The Amount 의 합 이상이다* | 85,184 / 85,184 | — |
@@ -57,7 +59,7 @@ The Rule 은 `Apply Order` 로 하나씩 더 켠다. 받은 값만 읽는 둘과
 - **앞에서 받는 것.** Field 셋([[The-State]] §6) · Unit 을 볼 때 판정하는 것(§7).
 - **다음에 넘기는 것.** Unit 마다 The State · 양이 하나로 정해지는 모습.
 
-앱의 기본(The Rule 을 다 켬)에서 §3 이 꺼내는 답이다.
+The Rule 을 다 켠 셈(*The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 까지)에서 §3 이 꺼내는 답이다.
 
 ```yaml
 Belt Line 1: { child: [1], parent: [1] }
@@ -115,9 +117,9 @@ Belt Line 3: { child: [3], parent: [2] }
 
 이 The Rule 은 한 머신에서 그 머신을 들르는 모든 The Belt Line 과 주고받는 양을 읽는다. 머신 Unit 을 볼 때 그 양(몫)이 다 있어, 몫 위의 부등식(*마지막으로 들르지 않는 것의 몫 ≥ 다른 몫 하나하나*)으로 양의 영역에 넣는다. 영역이 비면 어긴 것이다.
 
-**옛 셈은 못 했다.** The Belt Line 하나가 Unit 이면 한 머신을 들르는 The Belt Line 들이 여러 Unit 에 흩어지고, 그 The Belt Line 들이 그 머신과 주고받는 양은 어느 Field 에도 남지 않았다. 그래서 같은 The State 안에서 판정이 갈렸고(앱의 기본에서 끝까지 지키는 The State 14 가지 가운데 12 가지), 답을 꺼낸 뒤 하나씩 선형 계획법으로 확인했다 — 정의 3판 §2.1 의 *알고 둔 예외* 였다. 앞 행이 4,000 을 넘으면 다 세지도 못했다.
+**옛 셈은 못 했다.** The Belt Line 하나가 Unit 이면 한 머신을 들르는 The Belt Line 들이 여러 Unit 에 흩어지고, 그 The Belt Line 들이 그 머신과 주고받는 양은 어느 Field 에도 남지 않았다. 그래서 같은 The State 안에서 판정이 갈렸고(The Rule 을 다 켠 판에서 끝까지 지키는 The State 14 가지 가운데 12 가지), 답을 꺼낸 뒤 하나씩 선형 계획법으로 확인했다 — 정의 3판 §2.1 의 *알고 둔 예외* 였다. 앞 행이 4,000 을 넘으면 다 세지도 못했다.
 
-**보기 — 옛 셈이 같은 The State 에 넣던 두 경우.** 앱의 기본.
+**보기 — 옛 셈이 같은 The State 에 넣던 두 경우.** The Rule 을 다 켬.
 
 ```yaml
 지키는 경우:
@@ -144,9 +146,9 @@ Belt Line 3: { child: [3], parent: [2] }
 |---|---|---|
 | The Rule 을 차례로 켜 가며 센다 · 답 하나 · 두 범위 표 | [build.ts](../../../src/autoLayout/lineTable/make/build.ts) | `makeItemLink` · `countAt` |
 | 다 지키는 것을 모두 늘어놓는다(시험 · 진단) | [build.ts](../../../src/autoLayout/lineTable/make/build.ts) | `allCandidates` |
-| 앞에서부터 센다 | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `widen` |
+| 앞에서부터 센다 · 개발용 시간 한도를 넘으면 멈춘다(한도의 수는 build.ts 의 `DEV_TIME_LIMIT_MS`) | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `widen` |
 | 뒤에서부터 센다 · 답 하나를 꺼낸다 · Unit 값 한 줄 → Visit Sequence | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `downCounts` · `extractOne` · `extractAll` · `linesOf` |
-| 꺼낸 하나의 두 범위 표(The range of Amount Table · The Cumulative Table) | [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts) | `rangesOf` |
+| 꺼낸 하나의 두 범위 표(The range of Amount Table · The Cumulative Table) — 셈에서 켠 The Rule 만 식에 넣는다 | [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts) | `rangesOf` |
 | 경우 하나에 선형 계획법 — 시험의 잣대 | [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts) | `sharesHold` |
 
 ## 6. 함정
@@ -154,4 +156,5 @@ Belt Line 3: { child: [3], parent: [2] }
 - **뒤에서부터 센 수는 답을 꺼낼 때 *0 인가* 만 쓰인다.** 꺼내는 답은 수에 기대지 않는다. 수는 과정을 보이려고 함께 센다.
 - **`State Count` 는 마지막 Unit 의 수가 아니다.** 마지막 Unit 뒤에는 모든 The Belt Line 이 끝나 한두 가지뿐이라, 가장 많은 Unit 의 수를 적는다(옛 셈은 마지막 자리의 수였다).
 - **행마다 셈을 다시 돌린다.** 한 행의 The State 와 다른 행의 The State 는 켠 The Rule 이 달라 뜻이 다르다 — 행 사이에서 The State 수를 빼거나 견주지 않는다.
+- **두 범위 표의 식은 셈에서 켠 The Rule 과 같아야 한다.** 끈 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 식에 넣으면 그것을 어기는 답의 범위가 비었다(2026-11-27 고침 — `rangesOf` 의 `shares`).
 - **답이 옛 셈과 다르다고 틀린 것이 아니다.** 다 지키는 경우의 모음은 같고, 그 가운데 첫 것을 읽는 차례가 달라졌다(§3.2).

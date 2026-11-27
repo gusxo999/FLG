@@ -81,10 +81,14 @@ export function sharesHold(spec: LinkSpec, lines: readonly ChosenLine[]): boolea
   return S !== null && maxOf(S, []) > -Infinity;
 }
 
-/** 고른 하나의 범위 — The range of Amount Table · The Cumulative Table 의 행과 닫힌 범위(화면의 축 · 줄 기록). The Small Share Rule 3 을 지킬 수 없으면 null */
-export function rangesOf(spec: LinkSpec, lines: readonly ChosenLine[]): { amount: AmountRangeRow[]; cumulative: CumulativeRow[]; amounts: CandidateAmounts } | null {
-  const open = systemOf(spec, lines, true, EPS), closed = systemOf(spec, lines, true, 0);
-  if (!open || !closed) return null;
+/**
+ * 고른 하나의 범위 — The range of Amount Table · The Cumulative Table 의 행과 닫힌 범위(화면의 축 · 줄 기록).
+ * `shares` — The Small Share Rule 3 을 식에 넣나. 셈에서 켠 것과 같아야 한다(2026-11-27 — 끈 The Rule 을 넣으면 그것을 어기는 답의 범위가 비었다).
+ * 해가 없으면 null — 셈이 남긴 답이면 늘 있다(없으면 셈의 결함).
+ */
+export function rangesOf(spec: LinkSpec, lines: readonly ChosenLine[], shares: boolean): { amount: AmountRangeRow[]; cumulative: CumulativeRow[]; amounts: CandidateAmounts } | null {
+  const open = systemOf(spec, lines, shares, EPS), closed = systemOf(spec, lines, shares, 0);
+  if (!open || !closed || maxOf(open, []) === -Infinity) return null;
   const L = lines.length;
   /** 모르는 수들의 합의 범위 — 끝은 닫힌 셈에서 재고, 끝에 닿는 해가 있나는 열린 셈(모든 수가 0 보다 크다)의 끝과 같은가로 가린다 */
   const boundOf = (ids: readonly number[]): Bound => {

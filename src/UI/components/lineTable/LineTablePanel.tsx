@@ -22,6 +22,7 @@ import { useLineTableModules } from "./useLineTableModules";
 import type { LineLink, LineModule } from "../../../autoLayout/lineTable/gamedata/modules";
 import { fmt, sumRangeOf, tiesOf } from "../../../autoLayout/lineTable/query";
 import { lineRecord, orderText } from "../../../autoLayout/lineTable/record";
+import { DEV_TIME_LIMIT_MS } from "../../../autoLayout/lineTable/make/build";
 import { DEFAULT_COUNT_SETTING, ruleTable } from "../../../autoLayout/lineTable/make/rules";
 import type { ItemLinkInput, MakeResult, RuleId } from "../../../autoLayout/lineTable/make/types";
 import type { MakeRequest, MakeResponse } from "./make.worker";
@@ -276,7 +277,7 @@ function ReadyBox({ base, values, belt, how, relation, item, parentName }: {
           <Pieces p={[{ ref: ids.parentTotal, text: fmt(base.spec.parentCount * base.spec.parentRate) }]} /> ÷ 줄 상한{" "}
           <Pieces p={[{ ref: ids.lineCap, text: fmt(base.spec.lineCap) }]} /> 올림
           {base.minLines > 1 ? " — 이보다 적은 줄로는 줄 상한을 넘는다" : " — 줄 하나로 다 나른다"}. The Belt Line 수는 여기부터 셈하고, 처음으로 남는 경우가 있는 수에서 멈춘다 —
-          가장 적은 수에 남는 경우가 없을 수도 있다(The Small Share Rule 3 이 다 지울 때).
+          가장 적은 수에 남는 경우가 없을 수도 있다(켠 The Rule 이 다 지울 때).
         </div>
       )}
       {base.kind === "waiting" && (
@@ -386,7 +387,9 @@ function RuleTableBlock({ result }: { result: MakeResult }) {
       </div>
       <div className="text-[10.5px] text-gray-400">
         Parameter Table : The Count Setting Table — State Count Limit {setting.stateCountLimit.toLocaleString("en-US")}(머신 Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 까닭을 낸다).
-        The State 로 셈은 머신 하나를 Unit 으로 본다 — The Small Share Rule 3 도 그 머신을 볼 때 판정한다. The Interim Rule 을 끄는 단추는 아직 없다.
+        품목 줄 하나의 셈이 {DEV_TIME_LIMIT_MS / 1000} 초를 넘으면 멈추고 까닭을 낸다(개발용 한도 — Field 가 아니다).
+        The State 로 셈은 머신 하나를 Unit 으로 본다. The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다 은 꺼 두었다 — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때다(지금은 인서터를 늘 100/s 로 본다).
+        The Rule 을 켜고 끄는 단추는 아직 없다.
         두 끝에서 같은 차례 를 켜면 한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다 는 더 지우는 것이 없어 Field 를 두지 않는다 — 그래서 두 행의 수가 같다.
       </div>
     </div>

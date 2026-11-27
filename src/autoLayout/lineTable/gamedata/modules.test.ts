@@ -14,6 +14,7 @@ import { lineTableModulesOf } from "./modules";
 import { boundInfos, boundPiece, byStage, CONSTANTS, DERIVED, boundNumbers, piecesText, stagesOf, type SeedIds } from "../values";
 import { minLineCount } from "../query";
 import { allCandidates } from "../make/build";
+import { ruleTable } from "../make/rules";
 import { rangesOf } from "../make/amount";
 import type { NumberInfo, Piece, ValueRow } from "../types";
 import kitRaw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw";
@@ -137,12 +138,12 @@ describe("U11 — 줄 표가 읽는 값은 값 표의 행에서 온다", () => {
       parentCount: "0:count", parentRate: "0:take:u11-품목", parentTotal: "0:total:u11-품목",
       childCount: "0.0:count", childRate: "0.0:out", lineCap: "lineCap",
     };
-    const cands = allCandidates({ itemLink: "0.0", childModule: "0.0", parentModule: "0", spec }, 4);
+    const cands = allCandidates({ itemLink: "0.0", childModule: "0.0", parentModule: "0", spec }, 4, ruleTable({ shares: true })); // The Small Share Rule 3 까지 켠 수(앱의 기본은 2026-11-27 부터 끈다)
     expect(cands.length).toBe(74);
     const pieces: Piece[][] = [];
     const vs: number[] = [];
     for (const cand of cands) {
-      const r = rangesOf(spec, cand.lines)!;
+      const r = rangesOf(spec, cand.lines, true)!;
       for (const b of [...r.cumulative.filter((x) => x.first === 1), ...r.amount]) { vs.push(b.lo, b.hi); pieces.push([boundPiece(spec, b.lo, ids), boundPiece(spec, b.hi, ids)]); }
     }
     // 줄 1 까지 15 는 줄 상한의 행, 30 은 그 수의 설명(줄 2 개가 줄 상한까지)
