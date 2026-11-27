@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, routing]
+education: education/auto-layout/channel/channel-geometry-reservation-교육.md
 ---
 
 # 채널 기하 예약 — 납품·반출 경로의 "완전 교차"

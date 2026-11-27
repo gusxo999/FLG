@@ -76,3 +76,4 @@ tags: [education, moc]
 | 차례 | 글 | 무엇을 배우나 | 먼저 읽을 글 |
 |---|---|---|---|
 | 1 | [[fluid-delivery-교육]] | 유체 납품이 물건 납품과 다른 점, 출구와 납품을 함께 만드는 까닭, 유체를 여럿 쓰는 기계 | [[pipe-semantics-교육]] · [[layout-models-교육]] |
+| 2 | [[channel-geometry-reservation-교육]] | 통로를 먼저 비워 두는 까닭, 누가 어느 칸을 쓸지 미리 정하는 법, 완전 교차를 푸는 사다리, VLSI 채널 라우팅 | [[layout-models-교육]] · [[pipeline-lifecycle-교육]] |

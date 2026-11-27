@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, routing]
+education: education/auto-layout/channel/channel-geometry-reservation-교육.md
 ---
 
 # S-LAYER — 인접 레이어 사이 라우팅 채널 예약
