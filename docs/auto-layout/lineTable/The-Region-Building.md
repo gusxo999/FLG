@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout]
+education: education/auto-layout/lineTable/The-Region-Building-교육.md
 ---
 
 > **부모 문서:** [[lineTable-용어사전]] — 이 문서가 쓰는 말의 정의.
@@ -10,6 +11,7 @@ tags: [auto-layout]
 # The Region Building(임시제목) — 양의 영역을 헛일 없이 짓고, 같은 영역은 한 가지로 적는다
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[The-Region-Building-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - `region.ts` 의 `eliminateAll` · `reduce` · `canonical` 을 고칠 때
 > - The State 수가 판마다 · 걸음마다 흔들릴 때 → §4
 > - The Interim Rule 을 끈 판의 셈이 느릴 때 어디서 시간이 드나 → §1

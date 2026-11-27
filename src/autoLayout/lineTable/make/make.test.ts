@@ -20,7 +20,7 @@ import { rangesOf, sharesHold } from "./amount";
 import { allCandidates, makeItemLink } from "./build";
 import { DEFAULT_COUNT_SETTING, ruleTable } from "./rules";
 import { downCounts, machineCtx, widen, type MachineRules } from "./machine";
-import { feasibleOpen } from "./region";
+import { canonical, feasibleOpen, keyOfIneqs, reduce } from "./region";
 import type { ItemLinkInput, RuleId } from "./types";
 import { visitSequences } from "./visit";
 
@@ -369,5 +369,26 @@ describe("education/auto-layout/lineTable/선형-계획-교육.md 의 보기 —
   it("4 — A [1] → [1] · B [2] → [1, 2] 는 작은 몫 규칙 3 없이 8 ≤ a < 10, 함께 놓으면 지키는 값이 없다", () => {
     const lines = [{ child: [1], parent: [1] }, { child: [2], parent: [1, 2] }];
     expect([flags(rangesOf(s, lines, false)!), rangesOf(s, lines, true)]).toEqual([[[8, true, 10, false], [10, false, 12, true]], null]);
+  });
+});
+
+describe("education/auto-layout/lineTable/The-Region-Building-교육.md 의 보기 — 범위를 짓고 적는 걸음", () => {
+  const q = (a: number[], b: number, strict = false) => ({ a, b, strict });
+  it("2 — 만드는 기계 1 이 줄 A 에만 실으면 8 ≤ a ≤ 12 · b = 0", () => {
+    const ctx = machineCtx(spec(2, 10, 2, 12), 2, { contiguous: false, lastChild: false, lastParent: false, sameOrder: false, adjacent: false, parentAll: true, childCap: true, lineCap: true, shares: false });
+    const S = ctx.view(ctx.root, 0, [1, 0])!;
+    const can = (a: number, b: number) => feasibleOpen([...S.ineqs!, q([1, 0], a), q([-1, 0], -a), q([0, 1], b), q([0, -1], -b)], 2);
+    expect([can(7.9, 0), can(8, 0), can(12, 0), can(12.1, 0), can(10, 0.1)]).toEqual([false, true, true, false, false]);
+  });
+  it("4 — 같은 방향은 좁은 것 하나 · 나머지가 보장하는 것은 지운다(a + b ≤ 30 은 지우고 a + b ≤ 20 은 남긴다)", () => {
+    expect(reduce([q([1, 0], 12), q([1, 0], 15), q([-1, 0], -8), q([-1, 0], 0, true)], 2).length).toBe(2);
+    expect(reduce([q([1, 0], 12), q([0, 1], 12), q([1, 1], 30)], 2).length).toBe(2);
+    expect(reduce([q([1, 0], 12), q([0, 1], 12), q([1, 1], 20)], 2).length).toBe(3);
+  });
+  it("5.2 · 5.3 — a + b = 20 위의 8 < b ≤ 15 와 5 ≤ a < 12 는 같은 열쇠, b ≥ 12 와 b > 12 는 다른 열쇠", () => {
+    const plane = [q([1, 1], 20), q([-1, -1], -20)];
+    const key = (xs: ReturnType<typeof q>[]) => keyOfIneqs(canonical(xs, 2), 2);
+    expect(key([...plane, q([0, -1], -8, true), q([0, 1], 15)])).toBe(key([...plane, q([-1, 0], -5), q([1, 0], 12, true)]));
+    expect(key([...plane, q([0, -1], -12), q([0, 1], 15)])).not.toBe(key([...plane, q([0, -1], -12, true), q([0, 1], 15)]));
   });
 });
