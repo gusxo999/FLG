@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, routing, fluid]
+education: education/auto-layout/module/trunk-pipe-교육.md
 aliases: [트렁크 파이프, trunk-pipe, 유체 레시피]
 ---
 
