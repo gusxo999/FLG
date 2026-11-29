@@ -313,7 +313,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 - **뜻(2026-11-30).** 보는 Unit 넓히기에서 Unit 하나를 볼 때, 그 Unit 에 올 수 있는 값 하나를 행 하나로 담는 표. 행은 *앞 The State · 그 Unit 의 값 · 뒤 The State* 다. 켠 The Rule 한 벌 · 품목 줄 하나 · The Belt Line 수 하나마다 Unit 수만큼 있다. 켠 The Rule 을 어기는 값은 행이 없다.
 - **경우의 수는 이 표들을 이어 곱한 것이다.** 뒤 The State 의 앞에서부터 센 수는 그리로 가는 행마다 앞 The State 의 앞에서부터 센 수를 더한 것이고, 뒤에서부터 센 수는 거꾸로 더한 것이다. 경우의 수 = 마지막 Unit 뒤 The State 들의 앞에서부터 센 수의 합 = 처음 The State 의 뒤에서부터 센 수. 행렬로 적으면 1ᵀ · M₁ ⋯ M_U · 1 이고 Mₜ(앞, 뒤) 는 그 짝을 잇는 행의 수다(수학의 전이 행렬). SQL 로는 이웃한 Unit 의 표를 The State 로 잇고(JOIN) 수를 곱해 더하는(SUM) 일이다.
 - **곱셈은 그 특별한 경우다.** `Counting Method` 의 *식으로 셈* 은 The State 가 하나뿐인 경우, 곧 표가 1 × 1 인 경우의 곱셈이다. 일반으로, 어느 경계에서 앞에서부터 센 수가 0 이 아닌 The State 들의 뒤에서부터 센 수가 모두 같으면 경우의 수가 *경계 앞의 수 × 경계 뒤의 수* 로 갈라진다. 보기(The child 2 × 12/s · The parent 2 × 10/s · The Belt Line Cap 15/s · The Belt Line 둘 · The Interim Rule 끔 · 양을 읽는 셋과 The Small Share Rule 1 · 2): The child 를 다 본 경계의 The State 넷이 앞에서부터 센 수 2 · 4 · 4 · 2, 뒤에서부터 센 수는 모두 12 라 144 = 12 × 12 다. The child 를 10/s 로 바꾸면 뒤에서부터 센 수가 4 · 6 · 6 · 12 가 되어 2·4 + 4·6 + 4·6 + 2·12 = 80 이고, 곱셈으로 갈라지지 않는다.
-- **The Rule 이 표를 고치는 법.** The Rule 은 그것이 읽는 값이 처음 다 갖춰지는 Unit 의 표에서 행을 지운다. 켜도 The State 가 그대로인 The Rule(The Small Share Rule 1 · 2 · 두 끝에서 같은 차례)은 행만 지운다. The State 가 기억하는 것을 바꾸는 The Rule(한 머신을 나눠 갖는 … · The Amount 를 읽는 셋 · The Small Share Rule 3)은 표의 행과 열 자체를 바꾼다.
+- **The Rule 이 표를 고치는 법.** The Rule 은 그것이 읽는 값이 처음 다 갖춰지는 Unit 의 표에서 행을 지운다. 켜도 The State 가 그대로인 The Rule(The Small Share Rule 1 · 2 · 두 끝에서 같은 차례)은 행만 지운다. The State 가 기억하는 것을 바꾸는 The Rule(한 머신을 나눠 갖는 … · The Amount 를 읽는 셋 · The Small Share Rule 3)은 표의 행과 열 자체를 바꾼다. 지운 수를 Unit 마다 나누는 셈(짝 넓히기)은 [[The-Extracting]] §1.1.
 - **만드는 곳.** `widen`(`make/machine.ts`) 의 `levels[t]` 의 `edges` 다. 따로 내는 표가 아니다(Result Table 이 아니다).
 - **이름.** 사용자가 *규칙마다 곱셈식의 인수를 줄여 센다* 를 내자 AI 가 *인수를 수에서 표로* 넓히며 낸 이름이다. 사용자 2026-11-30 *"용어선정좋습니다"*.
 - **상태.** 합의 2026-11-30.
@@ -593,6 +593,24 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 - **읽는 것 · 셈하는 법.** Result Table : The Remaining Count Table 과 같은 셈에서 나온다. The State 는 그 자리까지 켠 The Rule 이 읽는 Field 로 된 행이라, The Rule 이 늘면 Field 가 늘어 가짓수가 늘 수 있다(정의대로다).
 - **떼어 낸 까닭(2026-11-20).** 이 Field 는 The State 로 세는 The Rule 의 행에만 값이 있다. 일부 행에만 해당하는 Field 를 떼는 것이 정규화의 보통 꼴이고, 그러면 비는 칸이 없다.
 - **상태.** 꼴 · 이름 합의 2026-11-20.
+
+#### Result Table : The Removed Count Table
+
+- **행 하나.** 품목 줄 하나 · The Belt Line 수 하나 · `Counting Method` 가 The State 로 셈인 켠 The Rule 하나 · 머신 Unit 하나.
+- **Field.** **`Item Link`** · **`Belt Line Count`** · **`Rule`** (The Remaining Count Table 과 같다) · **`Unit`** — 어느 머신 Unit 인가 · `Removed Count` — 앞 The Rule 들은 지키고 이 Unit 에서 처음 이 The Rule 을 어겨 지워진 경우의 수.
+- **행 사이의 식.** 한 The Rule 의 `Removed Count` 를 Unit 마다 더하면 The Remaining Count Table 의 앞 행 − 이 행이다(셈이 단언한다).
+- **읽는 것 · 셈하는 법.** 앞 행의 셈과 이 행의 셈의 The State 를 짝으로 들고 넓힌다 — [[The-Extracting]] §1.1. 지운 Unit 값은 행으로 두지 않는다(The Transition Table 을 보이는 화면이 보인다 *— AI 2026-11-30 · 확인 대기*).
+- **만드는 곳 · 읽는 곳.** `removedOf`(`make/removed.ts`) — 코드 `RemovedCountRow`. `makeItemLink` 가 내지 않고 따로 부른다(The Overlap Table 의 혼자 켠 셈이 느린 판이 있다).
+- **상태.** 표 이름 합의 2026-11-30(사용자 *"용어선정좋습니다"*). Field `Unit` · `Removed Count` 는 임시 — 모든 계획이 끝난 뒤 정한다.
+
+#### Result Table : The Overlap Table (임시)
+
+- **행 하나.** 품목 줄 하나 · The Belt Line 수 하나 · 켠 The Rule 하나.
+- **Field.** **`Item Link`** · **`Belt Line Count`** · **`Rule`** · `Alone Removed Count` — 그 The Rule 하나만 켠 셈에서 지워지는 경우의 수 · `Joint Removed Count` — 앞 행 − 이 행 가운데 그 The Rule 혼자로는 안 지워지는 경우의 수.
+- **행 사이의 식.** *겹친 수*(혼자면 지우는데 앞 The Rule 들이 먼저 지운 것) = `Alone Removed Count` − (앞 행 − 이 행 − `Joint Removed Count`). 쿼리로 나와 Field 로 두지 않는다(규칙 1).
+- **읽는 것 · 셈하는 법.** [[The-Extracting]] §1.1. 식으로 셈인 The Rule 은 식으로 낸다(함께 지운 수 0).
+- **만드는 곳.** `removedOf` — 코드 `OverlapRow`. 혼자 켠 셈이 한도에 걸린 The Rule 은 행이 없고 까닭을 낸다.
+- **상태.** 표 이름 · Field 이름 모두 임시(2026-11-30) — 모든 계획이 끝난 뒤 정한다.
 
 #### Result Table : The Chosen Split Belt Candidate Table
 

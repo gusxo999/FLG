@@ -7,6 +7,7 @@
  *   Result Table    : The Remaining Count Table       [RemainingCountRow]
  *   Result Table    : The Remaining State Count Table [RemainingStateCountRow]
  *   Result Table    : The Chosen Split Belt Candidate Table [ChosenRow]
+ *   Result Table    : The Removed Count Table [RemovedCountRow] · The Overlap Table(임시) [OverlapRow] — `removedOf`(removed.ts)가 따로 낸다
  *   Result Table    : The range of Amount Table · The Cumulative Table — 행 타입은 `../types` 의 `AmountRangeRow` · `CumulativeRow`
  *                     (`Item Link` 는 아직 없다 — 품목 줄 하나를 셈한 결과 [MakeResult] 가 든다)
  *
@@ -73,6 +74,39 @@ export interface RemainingStateCountRow {
   rule: RuleId;
   /** 그 The Rule 까지 켜고 머신 Unit 을 볼 때 The State 가 가장 많은 Unit 의 가짓수(2026-11-27 — 옛 셈은 마지막 자리의 가짓수) */
   stateCount: number;
+}
+
+/**
+ * Result Table : The Removed Count Table 의 행 하나 — The Rule 하나를 더했을 때 Unit 하나에서 지워진 경우의 수(2026-11-30 · Field 이름은 임시).
+ * `Counting Method` 가 The State 로 셈인 켠 The Rule 만. 한 The Rule 의 행을 Unit 마다 더하면 The Remaining Count Table 의 앞 행 − 이 행이다.
+ */
+export interface RemovedCountRow {
+  itemLink: string;
+  beltLineCount: number;
+  rule: RuleId;
+  /** `Unit`(임시) — 어느 머신 Unit 인가(`The child 1` 꼴) */
+  unit: string;
+  /** `Removed Count`(임시) — 앞 The Rule 들은 지키고 이 Unit 에서 처음 이 The Rule 을 어겨 지워진 경우의 수 */
+  removedCount: number;
+}
+
+/** Result Table : The Overlap Table(임시)의 행 하나 — 켠 The Rule 하나(2026-11-30 · Field 이름은 임시). 겹친 수는 쿼리로 나와 Field 가 아니다 */
+export interface OverlapRow {
+  itemLink: string;
+  beltLineCount: number;
+  rule: RuleId;
+  /** `Alone Removed Count`(임시) — 그 The Rule 하나만 켠 셈에서 지워지는 경우의 수 */
+  aloneRemovedCount: number;
+  /** `Joint Removed Count`(임시) — 앞 행 − 이 행 가운데 그 The Rule 혼자로는 안 지워지는 경우의 수 */
+  jointRemovedCount: number;
+}
+
+/** 규칙이 지운 수를 셈한 것(`removedOf`) — 멈췄으면 까닭. The Overlap Table 은 셈하지 못한 The Rule 의 행이 없다 */
+export interface RemovedResult {
+  removed: RemovedCountRow[];
+  overlap: OverlapRow[];
+  /** 셈하지 못한 것이 있으면 왜인가(사람이 읽는 글). 다 셈했으면 null */
+  stopped: string | null;
 }
 
 /** Result Table : The Chosen Split Belt Candidate Table 의 행 하나 — 고른 The Belt Line 하나의 한 끝 */

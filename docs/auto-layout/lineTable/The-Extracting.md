@@ -13,6 +13,7 @@ education: education/auto-layout/lineTable/The-Extracting-교육.md
 > **이 문서를 읽어야 하는 때**
 > - 처음 알고 싶을 때 → [[The-Extracting-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - Result Table : The Remaining Count Table · The Remaining State Count Table 의 수가 어떻게 나오나 → §1
+> - 행과 행의 차가 어느 Unit 에서 지워졌나 · 앞 The Rule 과 겹친 것 · 함께여야 지워진 것 → §1.1
 > - The Rule 을 다 켜면 한 경우가 Unit 마다 어떻게 움직이나 → §2
 > - 다 지키는 경우 하나가 어떻게 나오나 · 왜 먼저 고르지 않나 → §3
 > - *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 어디서 판정하나 · 옛 셈은 왜 못 했나 → §4
@@ -56,6 +57,31 @@ The Rule 은 `Apply Order` 로 하나씩 더 켠다. 받은 값만 읽는 둘과
 `Confirmed Count` 는 옛 셈과 같다 — 경우와 The Rule 은 그대로이고 보는 차례만 바뀌었다. 다만 11 행은 옛 셈이 앞 행이 4,000 을 넘으면 다 세지 못해 *1(하나 이상)* 로 적던 자리다. 행 7 이 행 6 과 같은 것은 *두 끝에서 같은 차례* 를 켜면 *한 머신을 나눠 갖는 …* 이 더 지우는 것이 없어서다([[The-State]] §6.2).
 
 **몫은 차례로 매긴다(2026-11-30).** 행이 그 The Rule 까지 다 지키는 수라, 한 경우는 그것을 처음 지우는 The Rule 의 행에서만 빠진다. 행과 행의 차는 *그 The Rule 을 더했을 때 지워진 수* 다. 행 7 의 0 도 *한 머신을 나눠 갖는 …* 이 지울 것이 없어서가 아니다 — 혼자 켜면 76,230 개를 지우는데(The Interim Rule 켬 열의 모든 경우 85,184 개에서), 행 6 까지가 모두 먼저 지웠다. 정의는 [[lineTable-용어사전]] §4.2 *Result Table : The Remaining Count Table*.
+
+### 1.1 지운 수를 Unit 마다 나누고, 겹친 것과 함께 지운 것을 가른다 (2026-11-30 · 낱말은 임시)
+
+- **물음.** 행과 행의 차는 *어느 Unit 에서* 지워졌나? 그 The Rule 혼자라면 얼마를 지우고, 그 가운데 앞 The Rule 이 먼저 지운 것은 얼마이며, 차 가운데 그 The Rule 혼자로는 안 지워지는 것은 얼마인가?
+- **앞에서 받는 것.** 행마다의 셈(위) · 뒤에서부터 센 수(§3.1) · The Transition Table([[lineTable-용어사전]] §3).
+- **다음에 넘기는 것.** Result Table : The Removed Count Table · The Overlap Table(임시) — 화면이 따로 부른다.
+
+**Unit 마다 나누기 — 짝 넓히기.** 앞 행의 셈(A)과 이 행의 셈(B)의 The State 를 짝으로 들고 A 의 값으로 Unit 을 하나씩 본다(짝 The State · 임시). A 를 지키는 값이 B 를 처음 어기면 *그 짝에 든 수 × A 의 뒤 The State 에서 뒤에서부터 센 수* 를 그 Unit 의 지운 수에 더한다. 한 경우는 처음 어긴 Unit 에서만 세므로 겹치지 않고, 한 The Rule 의 Unit 마다의 합은 앞 행 − 이 행이다. 켜도 The State 가 그대로인 The Rule 은 짝의 두 열쇠가 늘 같아 *새 셈의 앞에서부터 센 수 × 옛 셈의 뒤에서부터 센 수* 가 된다. 곱셈식으로 보면 a × b 에서 a 와 b 를 1 씩 줄일 때 ab − (a − 1)(b − 1) = 1 × b + (a − 1) × 1 이다 — 앞은 새 수, 뒤는 옛 수를 곱한다.
+
+**혼자 · 겹침 · 함께.** *혼자 켜면 지우는 수* 는 그 The Rule 하나만 켠 셈이다. *함께 지운 수* 는 (앞 The Rule 들과 그 The Rule 혼자를 둘 다 지키는 수) − 이 행 — 같은 짝 넓히기로 센다. *겹친 수* = 혼자 켜면 지우는 수 − (앞 행 − 이 행 − 함께 지운 수) 로 쿼리로 나온다. 함께 지운 수는 The Amount 를 읽는 The Rule 끼리만 0 이 아니다 — 다른 The Rule 은 경우 하나의 Unit 값만 읽어 판정이 다른 The Rule 과 상관없다.
+
+보기 — 위 표의 *끔* 열(모든 경우 85,184 개):
+
+| 행 · The Rule | 앞 행 − 이 행 | Unit 마다(The child 1 · 2 · 3 · The parent 1 · 2) | 혼자 켜면 지우는 수 | 겹친 수 | 함께 지운 수 |
+|---|---|---|---|---|---|
+| 4 *The Small Share Rule 1* | 48,128 | 15,552 · 21,312 · 11,264 · 0 · 0 | 48,128 | 0 | 0 |
+| 5 *The Small Share Rule 2* | 11,580 | 0 · 0 · 0 · 5,790 · 5,790 | 26,620 | 15,040 | 0 |
+| 8 *The parent 는 모두 다 받는다* | 1,158 | 0 · 0 · 0 · 1,158 · 0 | 2,662 | 1,504 | 0 |
+| 9 *The child 한 대는 낼 수 있는 The Amount 까지* | 9,270 | 1,848 · 1,806 · 1,764 · 3,852 · 0 | 0 | 0 | 9,270 |
+| 10 *The Belt Line 하나는 The Belt Line Cap 까지* | 5,112 | 0 · 192 · 384 · 4,536 · 0 | 0 | 0 | 5,112 |
+
+- 5 행의 차 11,580 은 *The Small Share Rule 2* 가 지울 수 있는 것의 일부다. 혼자면 26,620 개를 지우는데 15,040 개는 *The Small Share Rule 1* 이 먼저 지웠다.
+- 9 · 10 행은 혼자서 하나도 못 지운다. 위쪽 한계만 걸어, *The parent 는 모두 다 받는다* 가 합을 정하지 않으면 조금씩 실어 늘 지킬 수 있다 *(AI 유도 — `machine.ts` 의 `view` 가 두 The Rule 에 위쪽 한계만 넣는다)*. 그래서 두 행의 차는 모두 함께 지운 것이다 — 표의 *9 행이 9,270 개를 지웠다* 는 그 The Rule 하나의 일이 아니다.
+
+**`makeItemLink` 에 넣지 않는다.** The Amount 를 읽는 The Rule 을 혼자 켠 셈은 영역이 넓어 느린 판이 있다 — 6 × 6 판(The parent · The child 6 대 × 6/s · The Belt Line 셋)에서 *The child 한 대는 …* 혼자는 The State 42,460 가지 · 276 초, 같은 판의 차례 셈은 0.15 초다(2026-11-30). 그래서 `removedOf` 를 따로 두고 화면이 부른다. 한도(State Count Limit · 시간)에 걸린 The Rule 은 The Overlap Table 에 행이 없고 까닭을 낸다.
 
 ## 2. 한 경우를 끝까지 — The Rule 을 다 켜고
 
@@ -150,6 +176,7 @@ Belt Line 3: { child: [3], parent: [2] }
 |---|---|---|
 | The Rule 을 차례로 켜 가며 센다 · 답 하나 · 두 범위 표 | [build.ts](../../../src/autoLayout/lineTable/make/build.ts) | `makeItemLink` · `countAt` |
 | 다 지키는 것을 모두 늘어놓는다(시험 · 진단) | [build.ts](../../../src/autoLayout/lineTable/make/build.ts) | `allCandidates` |
+| 지운 수를 Unit 마다 · 혼자 켜면 지우는 수 · 함께 지운 수(§1.1 · 이름은 임시) | [removed.ts](../../../src/autoLayout/lineTable/make/removed.ts) | `removedOf` · `pairWiden` |
 | 앞에서부터 센다 · 개발용 시간 한도를 넘으면 멈춘다(한도의 수는 build.ts 의 `DEV_TIME_LIMIT_MS`) | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `widen` |
 | 뒤에서부터 센다 · 답 하나를 꺼낸다 · Unit 값 한 줄 → Visit Sequence | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `downCounts` · `extractOne` · `extractAll` · `linesOf` |
 | 꺼낸 하나의 두 범위 표(The range of Amount Table · The Cumulative Table) — 셈에서 켠 The Rule 만 식에 넣는다 | [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts) | `rangesOf` |
