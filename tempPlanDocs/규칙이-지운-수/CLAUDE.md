@@ -1,4 +1,4 @@
-> 상태: 승인 대기 (2026-11-30)
+> 상태: 진행 중 (2026-11-30 승인 — Step 1 끝 · Step 2 진행). 사용자: *"제가 결정해야할 일이 나올때까지 계획을 멈추지말고 진행해주세요."*
 
 # 규칙이 지운 수: 이 작업의 컨텍스트
 
@@ -26,7 +26,20 @@ The Rule 하나를 더했을 때 지워진 경우의 수를, 두 셈의 차가 �
 | The Transition Table | Unit 하나를 볼 때 *앞 The State · 그 Unit 의 값 · 뒤 The State* 를 한 행으로 담는 표. 경우의 수는 Unit 차례로 이 표들을 이어 곱한 것이다(수학의 전이 행렬). |
 | The Removed Count Table | The Rule 하나를 더했을 때 Unit 하나에서 지워진 경우의 수를 담는 Result Table. |
 
-계획서의 다른 낱말(앞 수 · 뒤 수 · 겹친 수 · 함께 지운 수 · 짝 The State · 두 갈래의 이름)은 임시다. Step 1 에서 용어 사전에 넣을 때 정한다.
+## 정할 낱말 — 임시로 쓰고, 모든 계획이 끝난 뒤 사용자와 함께 정한다
+
+사용자 2026-11-30: *"결정해야할 낱말은 모든 계획이 끝나고 결정하고싶으니 임시낱말명으로 작업바랍니다."* 그래서 이름 때문에 멈추지 않는다. 아래는 모두 임시이고, 끝날 때 이 표로 묻는다. 앞 수 · 뒤 수는 새 낱말을 두지 않고 기존 말 *앞에서부터 센 수 · 뒤에서부터 센 수* 를 쓴다.
+
+| 임시 낱말 | 뜻 | 쓰인 곳 |
+|---|---|---|
+| 혼자 켜면 지우는 수 · Field `Alone Removed Count` | 그 The Rule 하나만 켠 셈에서 지워지는 경우의 수 | 계획서 §6 · 코드(Step 2) |
+| 함께 지운 수 · Field `Joint Removed Count` | 차례로 지운 것 가운데 그 The Rule 혼자로는 안 지워지는 것의 수 | 계획서 §6 · 코드 |
+| 겹친 수 | 혼자 켜면 지우는 경우 가운데 앞 The Rule 들이 먼저 지운 것의 수(쿼리로 나와 Field 가 아니다) | 계획서 §6 · 화면 |
+| The Overlap Table | The Rule 마다 위 둘을 담는 Result Table | 계획서 §7 · 코드 |
+| Field `Unit` · `Removed Count` | The Removed Count Table 의 칸 — 어느 Unit 인가 · 그 Unit 에서 지워진 수 | 계획서 §7 · 코드 |
+| 짝 The State | 두 셈의 The State 를 짝으로 들고 한 번 넓힌 것 | 계획서 §5.4 · 코드 |
+| 기억을 바꾸지 않는 The Rule · 기억을 바꾸는 The Rule | 켜도 The State 의 열쇠가 그대로인가로 가른 두 갈래 | 계획서 §5.2 · 용어 사전 §3 The Transition Table 은 이름 없이 풀어 썼다 |
+| 코드 이름 `removedOf` · `pairWiden` · `RemovedCountRow` · `OverlapRow` · `RemovedResult` | 위 낱말을 따른 임시 코드 이름 | `make/removed.ts` · `make/types.ts` |
 
 ## 이 계획이 쓴 수의 출처
 

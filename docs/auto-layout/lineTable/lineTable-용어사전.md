@@ -308,6 +308,16 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 - **옛 말.** 상태.
 - **상태.** 이름은 제안 2026-11-17. 뜻은 2026-11-27 에 머신이 Unit 인 셈으로 바꿨다(사용자 *"step 2 진행해주세요"* · *"네 step 3 진행해주세요"*).
 
+### The Transition Table
+
+- **뜻(2026-11-30).** 보는 Unit 넓히기에서 Unit 하나를 볼 때, 그 Unit 에 올 수 있는 값 하나를 행 하나로 담는 표. 행은 *앞 The State · 그 Unit 의 값 · 뒤 The State* 다. 켠 The Rule 한 벌 · 품목 줄 하나 · The Belt Line 수 하나마다 Unit 수만큼 있다. 켠 The Rule 을 어기는 값은 행이 없다.
+- **경우의 수는 이 표들을 이어 곱한 것이다.** 뒤 The State 의 앞에서부터 센 수는 그리로 가는 행마다 앞 The State 의 앞에서부터 센 수를 더한 것이고, 뒤에서부터 센 수는 거꾸로 더한 것이다. 경우의 수 = 마지막 Unit 뒤 The State 들의 앞에서부터 센 수의 합 = 처음 The State 의 뒤에서부터 센 수. 행렬로 적으면 1ᵀ · M₁ ⋯ M_U · 1 이고 Mₜ(앞, 뒤) 는 그 짝을 잇는 행의 수다(수학의 전이 행렬). SQL 로는 이웃한 Unit 의 표를 The State 로 잇고(JOIN) 수를 곱해 더하는(SUM) 일이다.
+- **곱셈은 그 특별한 경우다.** `Counting Method` 의 *식으로 셈* 은 The State 가 하나뿐인 경우, 곧 표가 1 × 1 인 경우의 곱셈이다. 일반으로, 어느 경계에서 앞에서부터 센 수가 0 이 아닌 The State 들의 뒤에서부터 센 수가 모두 같으면 경우의 수가 *경계 앞의 수 × 경계 뒤의 수* 로 갈라진다. 보기(The child 2 × 12/s · The parent 2 × 10/s · The Belt Line Cap 15/s · The Belt Line 둘 · The Interim Rule 끔 · 양을 읽는 셋과 The Small Share Rule 1 · 2): The child 를 다 본 경계의 The State 넷이 앞에서부터 센 수 2 · 4 · 4 · 2, 뒤에서부터 센 수는 모두 12 라 144 = 12 × 12 다. The child 를 10/s 로 바꾸면 뒤에서부터 센 수가 4 · 6 · 6 · 12 가 되어 2·4 + 4·6 + 4·6 + 2·12 = 80 이고, 곱셈으로 갈라지지 않는다.
+- **The Rule 이 표를 고치는 법.** The Rule 은 그것이 읽는 값이 처음 다 갖춰지는 Unit 의 표에서 행을 지운다. 켜도 The State 가 그대로인 The Rule(The Small Share Rule 1 · 2 · 두 끝에서 같은 차례)은 행만 지운다. The State 가 기억하는 것을 바꾸는 The Rule(한 머신을 나눠 갖는 … · The Amount 를 읽는 셋 · The Small Share Rule 3)은 표의 행과 열 자체를 바꾼다.
+- **만드는 곳.** `widen`(`make/machine.ts`) 의 `levels[t]` 의 `edges` 다. 따로 내는 표가 아니다(Result Table 이 아니다).
+- **이름.** 사용자가 *규칙마다 곱셈식의 인수를 줄여 센다* 를 내자 AI 가 *인수를 수에서 표로* 넓히며 낸 이름이다. 사용자 2026-11-30 *"용어선정좋습니다"*.
+- **상태.** 합의 2026-11-30.
+
 ### The Extracting(임시제목)
 
 - **뜻(2026-11-27).** The Rule 을 `Apply Order` 로 차례로 켜 가며 보는 Unit 넓히기를 다시 돌려 Result Table 들의 행을 내고, The Rule 을 다 켠 셈에서 거꾸로 세어 끝까지 갈 수 있는 The State 만 따라 The child 1 Unit 부터 적어 답 하나(The Split Belt Candidate)를 꺼내는 일. 옛 셈은 The State 위에서 지우지 못하던 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 를 꺼낸 하나에 확인했다. 처음 보는 사람용 설명은 [[The-Extracting]].
@@ -509,7 +519,7 @@ Result Table : The Remaining Count Table
 | `Apply Order` | 몇째로 거나 | 1 부터 센 수 — `Reads` 의 자리 차례를 따르고, 한 자리 안에서는 The Interim Rule 을 뒤에 둔다(2026-11-18) |
 | `Counting Method` | 이 The Rule 까지 남은 경우를 어떻게 세나 | 식으로 셈 · The State 로 셈(옛 값 *하나씩 확인* 은 2026-11-27 에 걷었다) |
 
-`Counting Method` 는 그 The Rule 이 무엇을 읽는가와, 우리가 그것을 The State 로 읽을 줄 아는가로 정해진다. 2026-11-27 부터 Parameter Table 만 · Visit Sequence 하나를 읽는 The Rule 이 식으로 셈, 나머지가 The State 로 셈이다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도 머신을 Unit 으로 보면 The State 로 센다(옛 셈은 하나씩 확인 — 2026-11-20, §2). 끈 The Rule 은 Result Table 에 행이 없다.
+`Counting Method` 는 그 The Rule 이 무엇을 읽는가와, 우리가 그것을 The State 로 읽을 줄 아는가로 정해진다. 2026-11-27 부터 Parameter Table 만 · Visit Sequence 하나를 읽는 The Rule 이 식으로 셈, 나머지가 The State 로 셈이다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도 머신을 Unit 으로 보면 The State 로 센다(옛 셈은 하나씩 확인 — 2026-11-20, §2). 끈 The Rule 은 Result Table 에 행이 없다. 두 값은 같은 셈의 두 꼴이다 — *식으로 셈* 의 곱셈은 The Transition Table 이 1 × 1 인 경우다(§3 The Transition Table · 2026-11-30).
 
 `Enabled` 를 바꿀 수 있는 것은 The Interim Rule 셋과 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 이다. 앱의 기본은 The Interim Rule 을 켜고 이 The Rule 을 끈다(2026-11-27 — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때). 나머지 The Rule 은 게임 사실 · 앱의 목적이라 늘 켠다.
 
@@ -569,6 +579,8 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
   - *다 셌나 · 아래 끝 · 위 끝* — 2026-11-27 에 걷었다. 늘 다 센다(하나씩 확인이 없다). 옛 식: *다 셌나* = `Counting Method` 가 하나씩 확인이 아니거나 앞 행의 `Confirmed Count` ≤ `Full Count Limit` · 다 세지 않으면 위 끝이 앞 행의 수이고 `Confirmed Count` 는 1(하나 이상 있다) 또는 0(모른다).
   - *남는 경우가 있다* = `Confirmed Count` ≥ 1. 모르면 다음 The Belt Line 수로 간다 *(AI — 정한 규칙에서 따라 나옴)*.
   - 지운 수는 앞 행과의 차다. 맨 앞의 *모든 경우* 는 The Rule 이 아니라 행이 아니다.
+  - **몫은 차례로 매긴다(2026-11-30 · 사용자 물음 *앞 규칙이 지운 경우를 다음 규칙도 지웠어야 했다면*).** 행이 `Apply Order` 로 그 The Rule 까지 다 지키는 수라, 한 경우는 그것을 처음 지우는 The Rule 의 행에서만 빠진다. 뒤 The Rule 은 이미 지워진 경우를 다시 보지 않는다. 그래서 행 하나의 지운 수는 *그 The Rule 이 지운 수* 가 아니라 *그 The Rule 을 더했을 때 지워진 수* 이고, 지운 수의 합은 늘 *모든 경우 − 마지막 행* 이며, 마지막 행은 차례와 상관없고, 행 하나의 지운 수는 차례에 따라 바뀐다. 이 정의가 가리는 것 둘(앞 The Rule 이 먼저 지운 것 · 그 The Rule 혼자로는 안 지워지는 것)은 [[The-Extracting]] §1.
+  - 몫을 차례로 매기는 까닭 *(AI 2026-11-30 — 사용자 확인 대기)*: 몫의 합이 지운 경우 전체와 같아 표가 셈과 맞는다 · 행마다 보는 Unit 넓히기 한 번으로 나와 경우를 늘어놓지 않는다 · `Apply Order` 가 `Reads` 의 자리 차례를 따르므로 *읽는 값이 먼저 갖춰지는 The Rule 이 먼저 지운다* 와 같은 차례다.
 - **행의 수(2026-11-18).** `Belt Line Count` 는 가장 적은 줄 수부터 처음으로 남는 경우가 있는 수까지 — 사이의 수는 *왜 이 수로는 안 되나* 를 보인다.
 - **만드는 곳 · 읽는 곳.** `makeItemLink`(`make/build.ts`) — 코드 `RemainingCountRow`. 줄 표 화면이 읽는다(옛 `remainingRange` 는 2026-11-27 에 걷었다). 수는 Table 초안 6 과 같다(`make/make.test.ts` — 2026-11-20).
 - **옛 꼴.** Result Table : The Rule 마다 남은 수(2026-11-18 ~ 11-20) — `남은 경우의 수` · `남은 The State 수` · `센 법`(식으로 셈 · The State 로 셈 · 하나씩 확인 · 세지 않음). `센 법` 의 값 셋은 The Rule 이 정해 규칙 1 에 걸렸고, *세지 않음* 은 *하나 이상 있다* 와 *모른다* 를 섞었으며, 비는 칸이 생겼다(§4.1 의 거둔 첫 사례).

@@ -1,7 +1,7 @@
 ---
 tags: [education]
 source: docs/auto-layout/lineTable/The-State.md
-synced: 2026-11-27
+synced: 2026-11-30
 ---
 
 # The State 쉽게 이해하기

@@ -1,7 +1,7 @@
 ---
 tags: [education]
 source: docs/auto-layout/lineTable/The-Extracting.md
-synced: 2026-11-27
+synced: 2026-11-30
 ---
 
 # 답 하나 꺼내기 쉽게 이해하기
