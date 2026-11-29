@@ -81,7 +81,7 @@ The Rule 은 `Apply Order` 로 하나씩 더 켠다. 받은 값만 읽는 둘과
 - 5 행의 차 11,580 은 *The Small Share Rule 2* 가 지울 수 있는 것의 일부다. 혼자면 26,620 개를 지우는데 15,040 개는 *The Small Share Rule 1* 이 먼저 지웠다.
 - 9 · 10 행은 혼자서 하나도 못 지운다. 위쪽 한계만 걸어, *The parent 는 모두 다 받는다* 가 합을 정하지 않으면 조금씩 실어 늘 지킬 수 있다 *(AI 유도 — `machine.ts` 의 `view` 가 두 The Rule 에 위쪽 한계만 넣는다)*. 그래서 두 행의 차는 모두 함께 지운 것이다 — 표의 *9 행이 9,270 개를 지웠다* 는 그 The Rule 하나의 일이 아니다.
 
-**`makeItemLink` 에 넣지 않는다.** The Amount 를 읽는 The Rule 을 혼자 켠 셈은 영역이 넓어 느린 판이 있다 — 6 × 6 판(The parent · The child 6 대 × 6/s · The Belt Line 셋)에서 *The child 한 대는 …* 혼자는 The State 42,460 가지 · 276 초, 같은 판의 차례 셈은 0.15 초다(2026-11-30). 그래서 `removedOf` 를 따로 두고 화면이 부른다. 한도(State Count Limit · 시간)에 걸린 The Rule 은 The Overlap Table 에 행이 없고 까닭을 낸다.
+**`makeItemLink` 에 넣지 않는다.** The Amount 를 읽는 The Rule 을 혼자 켠 셈은 영역이 넓어 느린 판이 있다 — 6 × 6 판(The parent · The child 6 대 × 6/s · The Belt Line 셋)에서 *The child 한 대는 …* 혼자는 The State 42,460 가지 · 276 초, 같은 판의 차례 셈은 0.15 초다(2026-11-30). 그래서 `removedOf` 를 따로 두고, 줄 표 화면이 접은 표를 펼칠 때만 부른다(`UI/components/lineTable/removed.worker.ts`). 한도(State Count Limit · 시간)에 걸린 The Rule 은 The Overlap Table 에 행이 없고 까닭을 낸다.
 
 ## 2. 한 경우를 끝까지 — The Rule 을 다 켜고
 
