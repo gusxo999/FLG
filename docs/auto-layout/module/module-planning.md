@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, module]
+education: education/auto-layout/module/module-planning-교육.md
 ---
 
 > **부모 문서:** [wizard.md](../wizard.md)
@@ -9,6 +10,7 @@ tags: [auto-layout, placement, module]
 # 모듈 안쪽 계획 — 자리를 정하는 주체는 하나다
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[module-planning-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - `module/policy/port.ts` · `module/policy/link.ts` · `module/arith/depth.ts` 를 수정할 때
 > - `module/build.generateModule` 의 **순서**를 바꾸고 싶을 때
 > - `ModulePortPlan` · `rest.ok` · `slotIndex` · `rowGaps` 를 건드릴 때

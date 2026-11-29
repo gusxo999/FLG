@@ -72,6 +72,7 @@ tags: [education, moc]
 | 4 | [[trunk-assignment-교육]] | 한 벨트가 먹일 기계 수 · 못을 피해 자르기 · 깊이와 행을 정하는 차례 · 공짜 관통 · 배분으로 푸는 까닭 | [[trunk-concepts-교육]] · [[face-occupancy-교육]] |
 | 5 | [[trunk-blocked-교육]] | 나가는 길이 막히거나 인서터 자리가 모자랄 때의 수단(지하로 건너기 · 끊기 · 틈 열기)과 누가 값을 치르나 | [[trunk-assignment-교육]] |
 | 6 | [[trunk-pipe-교육]] | 유체 입구가 이웃 기계에 막히는 문제와 기계 돌리기, 한 면의 여러 유체 줄, 유체 면에 물건 벨트를 앉히는 값 | [[trunk-concepts-교육]] · [[pipe-semantics-교육]] |
+| 7 | [[module-planning-교육]] | 자리를 정하는 주체가 하나여야 하는 까닭, 제약이 센 쪽부터 정하는 차례, 계획 · 배치 · 그리기, 되먹임 0 | [[trunk-assignment-교육]] · [[pipeline-lifecycle-교육]] |
 
 ## 모듈 사이를 잇기
 
