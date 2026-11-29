@@ -16,7 +16,7 @@ tags: [education, moc]
 | 1 | [[belt-lane-semantics-교육]] | 벨트 한 줄이 두 레인이라는 것, 두 벨트가 만나면 레인이 어떻게 되는지 | 없음 |
 | 2 | [[pipe-semantics-교육]] | 파이프가 벨트와 무엇이 다른지, 잘못 이어지면 왜 조용한지 | [[belt-lane-semantics-교육]] |
 | 3 | [[fluid-box-semantics-교육]] | 기계의 유체 상자가 가진 정보와, 질문마다 어느 정보를 봐야 하는지 | [[pipe-semantics-교육]] |
-| 4 | [[custom-recipe-교육]] | 게임에 없는 레시피를 넣는 까닭, 면과 칸을 좌표로 바꾸기, 게임 데이터 안에 진짜로 넣기, 저장할 때 막기 | [[fluid-box-semantics-교육]] · [[trunk-pipe-교육]] |
+| 4 | [[custom-recipe-교육]] | 게임에 없는 레시피를 넣는 까닭, 면과 칸을 좌표로 바꾸기, 게임 데이터 안에 진짜로 넣기, 저장할 때 막기 | [[fluid-box-semantics-교육]] |
 
 ## 벨트 줄 정하기
 
