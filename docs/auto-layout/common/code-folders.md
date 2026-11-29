@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, routing]
+education: education/auto-layout/common/code-structure-교육.md
 ---
 
 > **부모 문서:** [auto-layout-wizard.md](../wizard.md)

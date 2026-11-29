@@ -17,7 +17,7 @@ tags: [education, moc]
 | 2 | [[pipe-semantics-교육]] | 파이프가 벨트와 무엇이 다른지, 잘못 이어지면 왜 조용한지 | [[belt-lane-semantics-교육]] |
 | 3 | [[fluid-box-semantics-교육]] | 기계의 유체 상자가 가진 정보와, 질문마다 어느 정보를 봐야 하는지 | [[pipe-semantics-교육]] |
 | 4 | [[custom-recipe-교육]] | 게임에 없는 레시피를 넣는 까닭, 면과 칸을 좌표로 바꾸기, 게임 데이터 안에 진짜로 넣기, 저장할 때 막기 | [[fluid-box-semantics-교육]] |
-| 5 | [[direction-and-position-교육]] | 방향을 적는 수 16개, 옛 판 블루프린트의 방향 바꾸기, 좌표가 오는 두 꼴, 세 경계에서 지키기 | — |
+| 5 | [[direction-and-position-교육]] | 방향을 적는 수 16개, 옛 판 블루프린트의 방향 바꾸기, 좌표가 오는 두 꼴, 세 경계에서 지키기 | 없음 |
 
 ## 벨트 줄 정하기
 
@@ -43,6 +43,7 @@ tags: [education, moc]
 | 4 | [[pipeline-lifecycle-교육]] | 배치가 정해지는 여섯 단계, 단계마다 볼 수 있는 것, 장부와 폭 역전, 고리처럼 보이는 것을 끊는 법 | [[layout-models-교육]] |
 | 5 | [[placement-search-교육]] | 기계와 바깥 출입구를 컨테이너 하나로 묶는 법, 잇는 모양, 어떤 배치든 지킬 조건 | [[entity-roles-교육]] |
 | 6 | [[exit-ray-교육]] | 갇힌 상자가 이 방향으로 나가면 무엇을 지나는지 좌표 없이 따지는 법, 납품과 반출이 같은 모양인 까닭 | [[layout-models-교육]] · [[pipeline-lifecycle-교육]] |
+| 7 | [[code-structure-교육]] | 폴더는 관심사 · 파일 이름은 일의 종류, 셈과 정책 가르기, 불러 쓰기 규칙, 값이면 데이터 · 자원의 종류면 갈래 | [[pipeline-lifecycle-교육]] |
 
 ## 만든 배치 검사하기
 

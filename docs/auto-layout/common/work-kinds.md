@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout]
+education: education/auto-layout/common/code-structure-교육.md
 ---
 
 > **부모 문서:** [wizard](../wizard.md)
@@ -9,6 +10,7 @@ tags: [auto-layout]
 # 일의 종류 — 이 코드에는 **여덟 가지 일**이 있다
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[code-structure-교육]](교육용 — 처음 보는 개발자가 읽힌다)
 > - 새 파일을 어디에 둘지, 큰 파일을 **어디서 자를지** 정할 때
 > - *"이 함수가 하는 일이 하나인가"* 를 판정할 때
 > - 파일 하나가 500줄을 넘어갈 때 → **§5 를 먼저 본다**
