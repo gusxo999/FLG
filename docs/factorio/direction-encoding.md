@@ -1,5 +1,6 @@
 ---
 tags: [factorio-data, blueprint]
+education: education/factorio/direction-and-position-교육.md
 ---
 
 # Direction 인코딩 — Factorio 2.0 16-방향 정렬

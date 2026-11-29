@@ -1,5 +1,6 @@
 ---
 tags: [factorio-data, blueprint]
+education: education/factorio/direction-and-position-교육.md
 ---
 
 # MapPosition 파싱 및 정규화 전략

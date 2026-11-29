@@ -17,6 +17,7 @@ tags: [education, moc]
 | 2 | [[pipe-semantics-교육]] | 파이프가 벨트와 무엇이 다른지, 잘못 이어지면 왜 조용한지 | [[belt-lane-semantics-교육]] |
 | 3 | [[fluid-box-semantics-교육]] | 기계의 유체 상자가 가진 정보와, 질문마다 어느 정보를 봐야 하는지 | [[pipe-semantics-교육]] |
 | 4 | [[custom-recipe-교육]] | 게임에 없는 레시피를 넣는 까닭, 면과 칸을 좌표로 바꾸기, 게임 데이터 안에 진짜로 넣기, 저장할 때 막기 | [[fluid-box-semantics-교육]] |
+| 5 | [[direction-and-position-교육]] | 방향을 적는 수 16개, 옛 판 블루프린트의 방향 바꾸기, 좌표가 오는 두 꼴, 세 경계에서 지키기 | — |
 
 ## 벨트 줄 정하기
 
