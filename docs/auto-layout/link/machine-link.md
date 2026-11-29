@@ -1,5 +1,6 @@
 ---
 tags: [auto-layout, placement, routing]
+education: education/auto-layout/link/machine-link-교육.md
 ---
 
 # 자식→부모 연결의 통일 모델 — Link · 통로 · 예약

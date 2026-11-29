@@ -1,4 +1,4 @@
-> 상태: 진행 중 (2026-11-27 승인 — Step 1 ~ 4 끝, Step 5 진행 중 — 남은 것 trunk-pipe · module-planning · machine-link, 그다음 Step 6)
+> 상태: 진행 중 (2026-11-27 승인 — Step 1 ~ 5 끝, Step 6 진행 중)
 
 # 교육용 문서: 이 작업의 컨텍스트
 
