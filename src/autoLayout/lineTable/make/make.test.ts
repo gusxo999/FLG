@@ -358,6 +358,21 @@ describe("education/auto-layout/lineTable/The-Extracting-교육.md 의 보기 �
     const lines = [{ child: [1], parent: [1] }, { child: [2], parent: [1, 2] }];
     expect([rangesOf(s, lines, false) !== null, rangesOf(s, lines, true)]).toEqual([true, null]);
   });
+  it("2.3 · 2.4 — 줄과 줄의 차 · 혼자 켜면 · 앞 규칙이 먼저 지운 것 · 혼자로는 안 지워지는 것, 기계마다 지운 수", () => {
+    const r = removedOf(link("edu", s), 2);
+    const rows = counts(makeItemLink(link("edu", s)), 2);
+    const ord = ORDER.filter((id) => id in rows);
+    const table = r.overlap.filter((x) => ["lastParent", "sameOrder", "adjacent", "parentAll", "childCap", "lastChild"].includes(x.rule)).map((x) => {
+      const d = rows[ord[ord.indexOf(x.rule) - 1]] - rows[x.rule];
+      return [x.rule, d, x.aloneRemovedCount, x.aloneRemovedCount - (d - x.jointRemovedCount), x.jointRemovedCount];
+    });
+    expect(table).toEqual([
+      ["lastChild", 32, 32, 0, 0], ["lastParent", 28, 32, 4, 0], ["sameOrder", 147, 207, 60, 0],
+      ["adjacent", 0, 112, 112, 0], ["parentAll", 14, 32, 18, 0], ["childCap", 10, 0, 0, 10],
+    ]);
+    const unit = (id: RuleId) => r.removed.filter((x) => x.rule === id).map((x) => x.removedCount);
+    expect(["lastChild", "lastParent", "sameOrder", "parentAll", "childCap"].map((id) => unit(id as RuleId))).toEqual([[16, 16, 0, 0], [0, 0, 14, 14], [98, 0, 49, 0], [0, 0, 14, 0], [5, 5, 0, 0]]);
+  });
 });
 
 describe("education/auto-layout/lineTable/선형-계획-교육.md 의 보기 — 같은 보기 · 경우 하나의 범위", () => {
