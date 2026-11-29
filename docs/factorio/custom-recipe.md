@@ -1,5 +1,6 @@
 ---
 tags: [factorio-data, fluid, tooling]
+education: education/factorio/custom-recipe-교육.md
 ---
 
 > **관련 문서:** [[fluid-box-semantics]] — 유체 상자 네 필드의 뜻 · [[ai-console]] — 콘솔로 치는 법
@@ -7,6 +8,7 @@ tags: [factorio-data, fluid, tooling]
 # 커스텀 레시피 — 사용자 어휘를 게임데이터 어휘로
 
 > **이 문서를 읽어야 하는 때**
+> - 처음 알고 싶을 때 → [[custom-recipe-교육]](교육용 — 팩토리오를 몰라도 읽힌다)
 > - `src/factorio/customRecipe*.ts` · `customDataStore` · `CustomRecipeModal` 을 수정할 때
 > - *"커스텀 머신을 만들었는데 배치가 안 선다"* 를 조사할 때 → **§4**
 > - 게임데이터에 무언가를 **더 넣고 싶을** 때 → **§3 이 합류 규약이다**

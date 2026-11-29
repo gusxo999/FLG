@@ -24,6 +24,7 @@ import {
   type CustomFluidBoxSpec,
   type CustomMachineSpec,
 } from './customRecipe';
+import { fitFluidLines, validateCustomData } from './customRecipeValidate';
 import { resolveFluidConnection } from '../autoLayout/module/gamedata';
 import type { Direction } from '../types/layout';
 
@@ -245,5 +246,47 @@ describe('레시피 합성', () => {
     expect([...roleOrdinals(boxes, 'input')]).toEqual([[0, 1], [2, 2], [3, 3]]);
     // 출력은 자리 1·3 이 1·2.
     expect([...roleOrdinals(boxes, 'output')]).toEqual([[1, 1], [3, 2]]);
+  });
+});
+
+/**
+ * 교육용 문서 `education/factorio/custom-recipe-교육.md` 의 보기 — 3×3 믹서(유체 재료 북쪽 1번 칸 · 결과물 남쪽 1번 칸)와
+ * 4×4 서쪽 면의 반정수 좌표. 글의 표가 이 수를 그대로 싣는다. 깨지면 그 글도 함께 고친다.
+ */
+describe('custom-recipe-교육 — 보기', () => {
+  const mixer = (outFace: CustomFluidBoxSpec['face']): CustomMachineSpec => ({
+    name: 'mixer', size: 3, craftingSpeed: 1, craftingCategories: ['mix'],
+    fluidBoxes: [{ role: 'input', face: 'N', offset: 1 }, { role: 'output', face: outFace, offset: 1 }],
+  });
+  const brew = {
+    name: 'brew', category: 'mix', energyRequired: 1,
+    ingredients: [{ name: 'water', amount: 10, type: 'fluid' as const }, { name: 'plate', amount: 1, type: 'item' as const }],
+    products: [{ name: 'juice', amount: 10, type: 'fluid' as const }],
+  };
+
+  it('3장 — 북쪽 1번 칸은 (0, −1), 남쪽 1번 칸은 (0, 1)', () => {
+    expect(fluidBoxPosition(3, 'N', 1)).toEqual({ x: 0, y: -1 });
+    expect(fluidBoxPosition(3, 'S', 1)).toEqual({ x: 0, y: 1 });
+  });
+
+  it('3.1 — 돌린 좌표 넷: (0,−1) → (1,0) → (0,1) → (−1,0)', () => {
+    expect(rot4({ x: 0, y: -1 })).toEqual([{ x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }]);
+  });
+
+  it('3.2 — 4×4 서쪽 면의 칸 0 ~ 3 은 반정수', () => {
+    expect([0, 1, 2, 3].map((k) => fluidBoxPosition(4, 'W', k))).toEqual([
+      { x: -1.5, y: -1.5 }, { x: -1.5, y: -0.5 }, { x: -1.5, y: 0.5 }, { x: -1.5, y: 1.5 },
+    ]);
+  });
+
+  it('5.1 — 결과물이 남쪽이면 90° 로 통과, 동 · 서 · 북이면 거절', () => {
+    const s = fitFluidLines(mixer('S'), brew);
+    expect(s.ok && s.direction).toBe(4);
+    for (const f of ['E', 'W', 'N'] as const) {
+      const r = fitFluidLines(mixer(f), brew);
+      expect(r.ok ? 'ok' : r.kind).toBe('fluid-no-rotation');
+    }
+    expect(validateCustomData({ machines: [mixer('S')], recipes: [brew] })).toEqual([]);
+    expect(validateCustomData({ machines: [mixer('E')], recipes: [brew] }).map((i) => i.kind)).toEqual(['fluid-no-rotation']);
   });
 });
