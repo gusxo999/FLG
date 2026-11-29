@@ -142,7 +142,7 @@ K 의 양옆에서 두 벨트가 들어오고 뒤에서 들어오는 벨트가 �
 | 레인 | 레인(lane) | `laneThroughput` |
 | 사이드로드 | side-load | |
 | 레인으로 두 품목을 갈라 실은 벨트 | MixedItemBelt(미구현) | |
-| 합류 칸의 오염 검사 | | `collectBeltFlow` · `beltFlowConflictCell` |
+| 합류 칸의 오염 검사(경로 탐색의 선택 입력. 지금 제품 경로는 이 입력을 넘기지 않아 돌지 않는다) | | `collectBeltFlow` · `beltFlowConflictCell` |
 | 레인마다 흐름을 세는 가동률 검사 | 흐름 모델 | `analysis/flow/` |
 
 ### 코드 위치
