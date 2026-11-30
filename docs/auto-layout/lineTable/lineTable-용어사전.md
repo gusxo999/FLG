@@ -683,7 +683,7 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 #### The Belt Line Table
 
 - **뜻.** 사람이 판단하는 화면. The Value Table · The Rule 마다 지운 수와 그 식 · The Board · 남은 The Split Belt Candidate 와 The Arrangement 에 넘길 하나를 보인다. 줄 표 초안 6: https://claude.ai/artifact/6Xc8kJpqLM7irmhh1uGSn6
-- **The Rule 마다 지운 수(2026-11-30).** The Remaining Count Table 의 행과 행의 차(그 The Rule 을 더했을 때 지워진 수)와, 접어 둔 Result Table : The Removed Count Table · The Overlap Table(임시)이다. 접은 표는 펼칠 때만 셈한다(`UI/components/lineTable/removed.worker.ts` — 혼자 켠 셈이 느린 판이 있다). 같은 내용을 보기 셋으로 보인 초안: 규칙이 지운 수 초안 1 https://claude.ai/artifact/HFgCoTDoMNohrVWDFuK77v
+- **The Rule 마다 지운 수(2026-11-30).** The Remaining Count Table 의 행과 행의 차(그 The Rule 을 더했을 때 지워진 수)와, 접어 둔 Result Table : The Removed Count Table · The Overlap Table(임시)이다. 접은 표는 펼칠 때만 셈한다(`UI/components/lineTable/removed.worker.ts` — 혼자 켠 셈이 느린 판이 있다). 같은 내용을 보기 셋으로 보인 초안: 규칙이 지운 수 초안 1 https://claude.ai/artifact/HFgCoTDoMNohrVWDFuK77v · 규칙마다 경우의 수 식이 어떤 꼴로 바뀌는지(식 표 · 설명 · 조합 그림): 초안 2 https://claude.ai/artifact/NS63YFCYKEq24G6whTUZWN
 - **어긋난 곳(§1.5 로 보면).** 화면인데 이름이 *Table* 이다. 줄 표는 지금 정규화 중이고, 이름은 가독성을 다룰 때 정한다(사용자 2026-11-17 — *가독성표* 라고 부르는 것도 후보).
 - **코드.** 화면 `src/UI/components/lineTable/` · 셈 `src/autoLayout/lineTable/` — 코드 이름 `lineTable` 은 그대로 둔다.
 - **옛 말.** 줄 표.
