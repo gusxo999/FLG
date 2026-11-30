@@ -21,7 +21,6 @@ import { allCandidates, makeItemLink } from "./build";
 import { DEFAULT_COUNT_SETTING, ruleTable } from "./rules";
 import { downCounts, machineCtx, widen, type MachineRules } from "./machine";
 import { canonical, feasibleOpen, keyOfIneqs, reduce } from "./region";
-import { removedOf } from "./removed";
 import type { ItemLinkInput, RuleId } from "./types";
 import { visitSequences } from "./visit";
 
@@ -358,21 +357,6 @@ describe("education/auto-layout/lineTable/The-Extracting-교육.md 의 보기 �
     const lines = [{ child: [1], parent: [1] }, { child: [2], parent: [1, 2] }];
     expect([rangesOf(s, lines, false) !== null, rangesOf(s, lines, true)]).toEqual([true, null]);
   });
-  it("2.3 · 2.4 — 줄과 줄의 차 · 혼자 켜면 · 앞 규칙이 먼저 지운 것 · 혼자로는 안 지워지는 것, 기계마다 지운 수", () => {
-    const r = removedOf(link("edu", s), 2);
-    const rows = counts(makeItemLink(link("edu", s)), 2);
-    const ord = ORDER.filter((id) => id in rows);
-    const table = r.overlap.filter((x) => ["lastParent", "sameOrder", "adjacent", "parentAll", "childCap", "lastChild"].includes(x.rule)).map((x) => {
-      const d = rows[ord[ord.indexOf(x.rule) - 1]] - rows[x.rule];
-      return [x.rule, d, x.aloneRemovedCount, x.aloneRemovedCount - (d - x.jointRemovedCount), x.jointRemovedCount];
-    });
-    expect(table).toEqual([
-      ["lastChild", 32, 32, 0, 0], ["lastParent", 28, 32, 4, 0], ["sameOrder", 147, 207, 60, 0],
-      ["adjacent", 0, 112, 112, 0], ["parentAll", 14, 32, 18, 0], ["childCap", 10, 0, 0, 10],
-    ]);
-    const unit = (id: RuleId) => r.removed.filter((x) => x.rule === id).map((x) => x.removedCount);
-    expect(["lastChild", "lastParent", "sameOrder", "parentAll", "childCap"].map((id) => unit(id as RuleId))).toEqual([[16, 16, 0, 0], [0, 0, 14, 14], [98, 0, 49, 0], [0, 0, 14, 0], [5, 5, 0, 0]]);
-  });
 });
 
 describe("education/auto-layout/lineTable/선형-계획-교육.md 의 보기 — 같은 보기 · 경우 하나의 범위", () => {
@@ -433,58 +417,5 @@ describe("education/auto-layout/lineTable/The-Forgetting-교육.md 의 보기 �
     const after = [...widen(s, 2, edu, 1e9).levels[3].values()];
     expect([after.every((n) => n.s.ineqs!.length === 0), new Set(after.map((n) => n.s.st.join(""))).size]).toEqual([true, 13]);
     expect([...widen(s, 2, { ...edu, shares: true }, 1e9).levels[3].values()].some((n) => n.s.ineqs!.length > 0)).toBe(true);
-  });
-});
-
-describe("규칙이 지운 수 — The Removed Count Table · The Overlap Table(낱말은 임시 · The-Extracting.md §1.1)", () => {
-  const edu = spec(2, 10, 2, 12);
-  const interimOff = { contiguous: false, sameOrder: false, adjacent: false };
-  /** The Rule 마다 Unit 차례로 지운 수 */
-  const perUnit = (r: ReturnType<typeof removedOf>) => {
-    const m: Record<string, number[]> = {};
-    for (const x of r.removed) (m[x.rule] ??= []).push(x.removedCount);
-    return m;
-  };
-  const alone = (r: ReturnType<typeof removedOf>) => Object.fromEntries(r.overlap.map((x) => [x.rule, x.aloneRemovedCount]));
-  const joint = (r: ReturnType<typeof removedOf>) => Object.fromEntries(r.overlap.map((x) => [x.rule, x.jointRemovedCount]));
-
-  it("교육 보기 · 앱의 기본 — Unit 마다 지운 수와 혼자 · 함께", () => {
-    const r = removedOf(link("edu", edu), 2);
-    expect(r.stopped).toBeNull();
-    expect(perUnit(r)).toEqual({
-      lastChild: [16, 16, 0, 0], lastParent: [0, 0, 14, 14], sameOrder: [98, 0, 49, 0], adjacent: [0, 0, 0, 0],
-      parentAll: [0, 0, 14, 0], childCap: [5, 5, 0, 0], lineCap: [0, 0, 0, 0],
-    });
-    expect(alone(r)).toEqual({ linesCap: 0, childSum: 0, contiguous: 0, lastChild: 32, lastParent: 32, sameOrder: 207, adjacent: 112, parentAll: 32, childCap: 0, lineCap: 0 });
-    expect(joint(r)).toEqual({ linesCap: 0, childSum: 0, contiguous: 0, lastChild: 0, lastParent: 0, sameOrder: 0, adjacent: 0, parentAll: 0, childCap: 10, lineCap: 0 });
-    expect(r.removed.map((x) => x.unit).slice(0, 4)).toEqual(["The child 1", "The child 2", "The parent 1", "The parent 2"]);
-  });
-  it("교육 보기 · The Interim Rule 끔 — *The child 한 대는 …* 의 24 는 모두 함께 지운 것 · The child 를 10/s 로 바꾸면 88", () => {
-    const r = removedOf(link("edu", edu), 2, ruleTable(interimOff));
-    expect(perUnit(r)).toEqual({ lastChild: [16, 16, 0, 0], lastParent: [0, 0, 14, 14], parentAll: [0, 0, 28, 0], childCap: [12, 12, 0, 0], lineCap: [0, 0, 0, 0] });
-    expect(joint(r).childCap).toBe(24);
-    expect(joint(removedOf(link("edu10", spec(2, 10, 2, 10)), 2, ruleTable(interimOff))).childCap).toBe(88);
-  });
-  it("원본 보기(The Interim Rule 끔 · 켬) — 한 The Rule 의 Unit 마다 합은 앞 행 − 이 행", () => {
-    const s = spec(2, 16, 3, 12);
-    for (const rules of [ruleTable(interimOff), ruleTable()]) {
-      const r = removedOf(link("x", s), 3, rules);
-      const before = counts(makeItemLink(link("x", s), rules, undefined, { maxBeltLineCount: 3 }), 3);
-      const ord = ORDER.filter((id) => id in before);
-      for (const [rule, xs] of Object.entries(perUnit(r))) {
-        const i = ord.indexOf(rule as RuleId);
-        expect(xs.reduce((a, b) => a + b, 0)).toBe(before[ord[i - 1]] - before[rule]);
-      }
-    }
-    expect(perUnit(removedOf(link("x", s), 3, ruleTable(interimOff))).lastChild).toEqual([15552, 21312, 11264, 0, 0]);
-  });
-  it("The-Extracting.md §1.1 의 표 — 원본 보기 · The Interim Rule 끔: Unit 마다 · 혼자 · 함께", () => {
-    const r = removedOf(link("x", spec(2, 16, 3, 12)), 3, ruleTable(interimOff));
-    expect(perUnit(r)).toEqual({
-      lastChild: [15552, 21312, 11264, 0, 0], lastParent: [0, 0, 0, 5790, 5790], parentAll: [0, 0, 0, 1158, 0],
-      childCap: [1848, 1806, 1764, 3852, 0], lineCap: [0, 192, 384, 4536, 0],
-    });
-    expect(alone(r)).toEqual({ linesCap: 0, childSum: 0, lastChild: 48128, lastParent: 26620, parentAll: 2662, childCap: 0, lineCap: 0 });
-    expect(joint(r)).toEqual({ linesCap: 0, childSum: 0, lastChild: 0, lastParent: 0, parentAll: 0, childCap: 9270, lineCap: 5112 });
   });
 });

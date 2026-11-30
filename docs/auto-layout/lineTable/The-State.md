@@ -415,7 +415,7 @@ Unit 하나를 보면 몫을 영역에 더하고(The child 쪽 — 실린 양 + 
 - **Unit 을 보는 차례를 *먼저 고르는 차례* 로 읽지 않는다.** 보는 동안 아무것도 고르지 않는다. 답을 꺼낼 때는 끝까지 가는 것만 적는다([[The-Extracting]] §3).
 - **The State 수는 경우 수가 아니다.** The State 수는 셈하는 양을, 든 수는 남은 경우를 말한다.
 - **The Rule 을 다 꺼도 The State 는 하나가 아니다** — `Visit Status` 는 경우의 꼴을 지키려고 늘 든다(§4.3).
-- **The Rule 을 켜는 차례마다 셈을 다시 돌린다.** Result Table : The Remaining Count Table 의 행 하나가 셈 한 번이다([[The-Extracting]] §1). 행마다 The State 의 뜻이 다르다 — 켠 The Rule 이 다르기 때문이다. 셈 한 번은 Unit 마다의 The Transition Table(*앞 The State · 그 Unit 의 값 · 뒤 The State* 의 행)을 이어 곱한 것이다([[lineTable-용어사전]] §3 · 2026-11-30).
+- **The Rule 을 켜는 차례마다 셈을 다시 돌린다.** Result Table : The Remaining Count Table 의 행 하나가 셈 한 번이다([[The-Extracting]] §1). 행마다 The State 의 뜻이 다르다 — 켠 The Rule 이 다르기 때문이다.
 - **2 판까지의 수와 섞지 않는다.** 남은 경우의 수는 같지만, The State 수 · *자리* · Field 여덟 · The Parent-Child Pair 는 The Belt Line 이 Unit 인 옛 셈의 말이다(커밋 `a520962`).
 - **마지막 Unit 바로 앞의 The State 는 영역이 비어 있다**(§7 · [[The-Forgetting]] §2). 그 Unit 의 The State 수는 들르는 상태의 가짓수다. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 켜면 영역을 든다 — 두 판의 수를 견주지 않는다.
 - **남은 합은 The Rule 이 아니다.** 받은 값에서 나오는 조건이라 Result Table 에 행이 없다. 남은 경우의 수를 바꾸지 않고 일찍 지우게만 한다.

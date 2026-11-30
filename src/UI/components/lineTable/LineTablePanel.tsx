@@ -10,8 +10,7 @@
  *   준비 상자     셋 가운데 무엇이 아직인가 · 어디서 고르나. 다 정해지면 *줄 표가 섰다* 와 가장 적은 줄 수
  *   값 표         수가 어떻게 만들어졌나 — 줄 표가 서면 기본으로 접는다
  *   멈춘 까닭     셋이 정해졌는데 자식이 모자랄 때만
- *   The Table 들  The Rule Table(접음) · The Remaining Count Table · The Removed Count Table 과 The Overlap Table(임시 · 접음 — 펼칠 때 셈) ·
- *                 The Remaining State Count Table(접음) · 고른 하나와 두 범위 표 — 머리의 단추로 축 · 배열 보기
+ *   The Table 들  The Rule Table(접음) · The Remaining Count Table · The Remaining State Count Table(접음) · 고른 하나와 두 범위 표 — 머리의 단추로 축 · 배열 보기
  * 옛 묶는 값 · 줄 수마다 split belt 후보를 다 늘어놓던 줄 표 · SQL 은 걷었다(2026-11-20 — 경우를 하나씩 늘어놓지 않는다).
  * 화면의 글에는 정의 문서의 번호(C4 등)를 쓰지 않는다 — 처음 보는 사람이 읽는 문장으로 쓴다(사용자 2026-11-01).
  */
@@ -25,9 +24,8 @@ import { fmt, sumRangeOf, tiesOf } from "../../../autoLayout/lineTable/query";
 import { lineRecord, orderText } from "../../../autoLayout/lineTable/record";
 import { DEV_TIME_LIMIT_MS } from "../../../autoLayout/lineTable/make/build";
 import { DEFAULT_COUNT_SETTING, ruleTable } from "../../../autoLayout/lineTable/make/rules";
-import type { ItemLinkInput, MakeResult, RemovedResult, RuleId } from "../../../autoLayout/lineTable/make/types";
+import type { ItemLinkInput, MakeResult, RuleId } from "../../../autoLayout/lineTable/make/types";
 import type { MakeRequest, MakeResponse } from "./make.worker";
-import type { RemovedRequest, RemovedResponse } from "./removed.worker";
 import { baseOf, type BaseState, type LinkValues, type Missing } from "../../../autoLayout/lineTable/base";
 import type { Bound, CandidateAmounts, CandidateRow, LinkSpec, NumberInfo, Piece, ValueRow } from "../../../autoLayout/lineTable/types";
 import { boundInfos, boundNumbers, boundPiece, DERIVED, type SeedIds } from "../../../autoLayout/lineTable/values";
@@ -304,7 +302,6 @@ function StopNote({ spec }: { spec: LinkSpec }) {
  * 줄 표가 선 뒤 — 품목 줄 하나의 The Split Belt Candidate 만들기(용어 사전 §4.2 · 2026-11-20). 셈은 화면 밖(worker)에서 한다.
  *   Parameter Table : The Rule Table · The Count Setting Table   접어 둔다
  *   Result Table : The Remaining Count Table                     The Rule 마다 남은 수 — 지우는 과정
- *   Result Table : The Removed Count Table · The Overlap Table   접어 둔다 — 펼칠 때만 셈한다(혼자 켠 셈이 느린 판이 있다 · 이름은 임시)
  *   Result Table : The Remaining State Count Table               접어 둔다
  *   Result Table : The Chosen Split Belt Candidate Table + 두 범위 표 — 고른 하나. 머리의 단추로 축 · 배열 보기 · 줄 기록 복사
  */
@@ -329,7 +326,6 @@ function ReadyBody({ spec, roles }: { spec: LinkSpec; roles: { parentKey: string
   const [arr, setArr] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [statesOpen, setStatesOpen] = useState(false);
-  const [removedOpen, setRemovedOpen] = useState(false);
   if (state.kind === "running") return <div className="text-[11px] text-gray-400">셈하는 중 — 머신 Unit 을 하나씩 보며 The State 마다 경우의 수를 센다…</div>;
   if (state.kind === "error") return <div className="rounded border border-red-800/60 bg-red-950/30 text-red-200 px-2 py-1">셈하지 못했다 — {state.error}</div>;
   const r = state.result;
@@ -340,11 +336,6 @@ function ReadyBody({ spec, roles }: { spec: LinkSpec; roles: { parentKey: string
         <RuleTableBlock result={r} />
       </Fold>
       <RemainingBlock result={r} />
-      {r.beltLineCount !== null && (
-        <Fold open={removedOpen} onToggle={() => setRemovedOpen(!removedOpen)} title="Result Table : The Removed Count Table · The Overlap Table(임시)" note="지워진 수를 Unit 마다 · 혼자 켜면 지우는 수 · 겹친 수 · 함께 지운 수 — 펼치면 셈한다">
-          <RemovedBlock result={r} />
-        </Fold>
-      )}
       <Fold open={statesOpen} onToggle={() => setStatesOpen(!statesOpen)} title="Result Table : The Remaining State Count Table" note="The State 로 센 The Rule 마다 The State 가 가장 많은 Unit 의 가짓수">
         <StateCountBlock result={r} />
       </Fold>
@@ -448,94 +439,9 @@ function RemainingBlock({ result }: { result: MakeResult }) {
         </table>
       </div>
       <div className="text-[10.5px] text-gray-400">
-        The Belt Line 수는 가장 적은 수부터 처음으로 남는 경우가 있는 수까지 셈한다. 지운 수는 앞 행과의 차다 — 그 The Rule 이 지운 수가 아니라 그 The Rule 을 더했을 때 지워진 수다(한 경우는 Apply Order 에서 처음 지우는 The Rule 의 몫이다).
-        Unit 마다 나눈 수와 혼자 · 겹침 · 함께는 아래 접은 표에 있다. 모든 행을 다 센다.
+        The Belt Line 수는 가장 적은 수부터 처음으로 남는 경우가 있는 수까지 셈한다. 지운 수는 앞 행과의 차다. 모든 행을 다 센다.
       </div>
     </section>
-  );
-}
-
-/**
- * Result Table : The Removed Count Table · The Overlap Table(임시 — 2026-11-30) — 고른 The Belt Line 수에서 The Rule 을 더했을 때 지워진 수를 Unit 마다 나누고,
- * 혼자 켜면 지우는 수 · 겹친 수(쿼리) · 함께 지운 수를 보인다. 펼칠 때만 worker 로 셈한다(docs/auto-layout/lineTable/The-Extracting.md §1.1).
- */
-function RemovedBlock({ result }: { result: MakeResult }) {
-  const L = result.beltLineCount!;
-  const [state, setState] = useState<{ kind: "running" } | { kind: "done"; r: RemovedResult } | { kind: "error"; error: string }>({ kind: "running" });
-  useEffect(() => {
-    setState({ kind: "running" });
-    const worker = new Worker(new URL("./removed.worker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = (e: MessageEvent<RemovedResponse>) => {
-      setState(e.data.ok ? { kind: "done", r: e.data.result } : { kind: "error", error: e.data.error });
-      worker.terminate();
-    };
-    worker.onerror = (e) => { setState({ kind: "error", error: e.message || "셈하다 멈췄다" }); worker.terminate(); };
-    const req: RemovedRequest = { input: result.input, beltLineCount: L, rules: result.rules, setting: result.setting, timeLimitMs: DEV_TIME_LIMIT_MS };
-    worker.postMessage(req);
-    return () => worker.terminate();
-  }, [result, L]);
-  if (state.kind === "running") return <div className="text-[11px] text-gray-400">셈하는 중 — 앞 행의 셈과 이 행의 셈을 짝으로 들고 머신 Unit 을 하나씩 본다…</div>;
-  if (state.kind === "error") return <div className="rounded border border-red-800/60 bg-red-950/30 text-red-200 px-2 py-1">셈하지 못했다 — {state.error}</div>;
-  const { removed, overlap, stopped } = state.r;
-  const big = (v: number) => v.toLocaleString("en-US");
-  const ruleOf = (id: RuleId) => result.rules.find((x) => x.id === id)!;
-  const diff = new Map<RuleId, number>();
-  let prev = (seqCount(result.input.spec.childCount) * seqCount(result.input.spec.parentCount)) ** L;
-  for (const x of result.remaining) if (x.beltLineCount === L) { diff.set(x.rule, prev - x.confirmedCount); prev = x.confirmedCount; }
-  const units = [...new Set(removed.map((x) => x.unit))];
-  const unitRules = [...new Set(removed.map((x) => x.rule))];
-  const name = (id: RuleId) => <><span className="text-gray-500">{ruleOf(id).applyOrder}. </span>{ruleOf(id).rule}</>;
-  return (
-    <div className="space-y-2">
-      <section className="space-y-1">
-        <TableHead name="Result Table : The Overlap Table(임시)" row={`The Belt Line ${L} 개에서 켠 The Rule 하나 — 혼자 켜면 지우는 수 · 함께 지운 수`} />
-        <div className="overflow-x-auto">
-          <table className="text-[10.5px] border-collapse">
-            <thead><tr>{["Rule", "앞 행 − 이 행(쿼리)", "Alone Removed Count", "겹친 수(쿼리)", "Joint Removed Count"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
-            <tbody>
-              {overlap.map((x) => {
-                const d = diff.get(x.rule) ?? 0, ov = x.aloneRemovedCount - (d - x.jointRemovedCount);
-                return (
-                  <tr key={x.rule} className="text-gray-200">
-                    <td className={`${td} whitespace-normal min-w-[18em]`}>{name(x.rule)}</td>
-                    <td className={`${td} text-right`}>{big(d)}</td>
-                    <td className={`${td} text-right`}>{big(x.aloneRemovedCount)}</td>
-                    <td className={`${td} text-right ${ov > 0 ? "text-amber-300" : ""}`}>{big(ov)}</td>
-                    <td className={`${td} text-right ${x.jointRemovedCount > 0 ? "text-rose-300" : ""}`}>{big(x.jointRemovedCount)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section className="space-y-1">
-        <TableHead name="Result Table : The Removed Count Table" row="켠 The Rule 하나 · 머신 Unit 하나 — 앞 The Rule 들은 지키고 그 Unit 에서 처음 이 The Rule 을 어겨 지워진 경우의 수" />
-        <div className="overflow-x-auto">
-          <table className="text-[10.5px] border-collapse">
-            <thead><tr>{["Rule", ...units, "합 = 앞 행 − 이 행"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
-            <tbody>
-              {unitRules.map((id) => {
-                const cells = units.map((u) => removed.find((x) => x.rule === id && x.unit === u)?.removedCount ?? 0);
-                return (
-                  <tr key={id} className="text-gray-200">
-                    <td className={`${td} whitespace-normal min-w-[18em]`}>{name(id)}</td>
-                    {cells.map((n, i) => <td key={units[i]} className={`${td} text-right ${n ? "" : "text-gray-600"}`}>{big(n)}</td>)}
-                    <td className={`${td} text-right`}>{big(cells.reduce((a, b) => a + b, 0))}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <div className="text-[10.5px] text-gray-400 leading-snug">
-        한 경우는 Apply Order 에서 처음 지우는 The Rule 의 몫이고, 그 안에서는 처음 지우는 Unit 의 몫이다 — 그래서 한 행의 Unit 마다의 합은 앞 행 − 이 행이다.
-        겹친 수(혼자면 지우는데 앞 The Rule 들이 먼저 지운 것) = Alone Removed Count − (앞 행 − 이 행 − Joint Removed Count). 함께 지운 수는 The Amount 를 읽는 The Rule 끼리만 생긴다.
-        식으로 셈인 The Rule 은 The Transition Table 밖이라 Unit 마다의 행이 없다. 이 표의 이름 · Field 이름은 임시다.
-      </div>
-      {stopped && <div className="rounded border border-amber-800/60 bg-amber-950/20 text-amber-200 px-2 py-1 text-[11px] leading-snug">{stopped}</div>}
-    </div>
   );
 }
 
