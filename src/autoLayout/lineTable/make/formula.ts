@@ -312,9 +312,31 @@ export function formulaSteps(spec: LinkSpec, L: number): FormulaStep[] {
   return [start, contiguousStep(start, spec, L)];
 }
 
-/** 식의 한 걸음을 데이터로 — 만드는 법의 함수를 뺀다(worker 가 화면으로 보낼 수 있게). 만든 경우는 함수를 쓰는 쪽([makeCase])이 먼저 만든다 */
-export type FormulaStepData = Omit<FormulaStep, "making"> & { making: Omit<Making, "child" | "parent"> };
+/** 만드는 법으로 만든 보기 하나 — 화면이 만드는 법을 보일 때(번호와 그 번호로 만든 경우) */
+export interface MadeExample {
+  label: string;
+  index: bigint;
+  lines: MadeLine[];
+}
+
+/**
+ * 만드는 법의 보기 — 만드는 쪽 인수가 항의 합이면 항마다 첫 번호, 아니면 번호 0 과 마지막 번호. 쓰는 쪽은 번호 0 이다.
+ * 남은 경우가 없으면 만들 것이 없다(빈 목록).
+ */
+export function makingExamples(s: FormulaStep): MadeExample[] {
+  const pv = valueOf(s.formula.parent, s.formula.numbers), total = formulaValue(s.formula);
+  if (total === 0n) return [];
+  if (s.making.childTerms) {
+    return s.making.childTerms.filter((t) => t.count > 0n).map((t) => ({ label: t.label, index: t.start * pv, lines: makeCase(s, t.start * pv) }));
+  }
+  return [{ label: "첫 경우", index: 0n, lines: makeCase(s, 0n) }, { label: "마지막 경우", index: total - 1n, lines: makeCase(s, total - 1n) }];
+}
+
+/**
+ * 식의 한 걸음을 데이터로 — 만드는 법의 함수를 뺀다(worker 가 화면으로 보낼 수 있게). 함수가 있어야 만드는 경우(만드는 법의 보기)는 여기서 먼저 만들어 싣는다.
+ */
+export type FormulaStepData = Omit<FormulaStep, "making"> & { making: Omit<Making, "child" | "parent"> & { examples: MadeExample[] } };
 export function stepData(s: FormulaStep): FormulaStepData {
   const { child: _c, parent: _p, ...making } = s.making;
-  return { ...s, making };
+  return { ...s, making: { ...making, examples: makingExamples(s) } };
 }

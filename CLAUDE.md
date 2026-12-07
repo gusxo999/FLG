@@ -29,6 +29,7 @@ copy(flg.report())   →   flg.flow.machines() · flg.flow.breaks() · flg.wizar
 
 목록은 `flg.help()`, 규약·괴리는 [docs/debug/ai-console.md](docs/debug/ai-console.md).
 **게임 프로토타입은 콘솔로 못 넣는다** — 파일 업로드뿐이고 localStorage 에 남는다(§정직한 괴리).
+**줄 표 화면은 게임 데이터 없이도 연다** — 위저드 아래 줄 표 머리의 *입력* 줄에서 **보기 판**(가상의 값 아홉 · `src/UI/components/lineTable/examples.ts`)을 고른다.
 다만 **커스텀 레시피·머신은 콘솔로 넣는다**(`flg.custom.add` · `flg.custom.map`) — 게임에 없는
 레시피나 유체 상자 배치를 실데이터 없이 시험하는 길이다([custom-recipe](docs/factorio/custom-recipe.md)).
 

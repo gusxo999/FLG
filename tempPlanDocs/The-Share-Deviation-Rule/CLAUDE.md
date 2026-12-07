@@ -21,7 +21,7 @@
 - [용어 사전](../../docs/auto-layout/lineTable/lineTable-용어사전.md) *The Share Deviation · The Share Deviation Rule* · *The Small Share Rule* 의 까닭 1 ~ 6.
 - 운반량: [valueTable.ts](../../src/autoLayout/lineTable/gamedata/valueTable.ts) 의 `armSourcesOf`(팔 길이마다 가장 빠른 것) · [inserter.ts](../../src/autoLayout/shared/arith/inserter.ts)(회전 속도로 어림 — 틈을 기다리는 시간은 안 넣었다).
 - 판을 짓고 재는 법: `../split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/지나가는-줄-둘-짓기.cjs` → `node factoriolayoutgen.mjs place <놓기 파일> --as <이름>` → `node factoriolayoutgen.mjs flow <이름> compare`. 가동률만으로는 판이 범위의 어디에 섰나를 모른다 — [팔마다-읽기.ts](팔마다-읽기.ts) 로 팔마다 옮긴 양을 함께 읽는다.
-- [경우의-수-식](../경우의-수-식/CLAUDE.md) — 초안의 *The Share Deviation Rule 1 · 2* 탭과 `초안/deviation.ts` 는 옛 꼴(좁은 범위 · 경우마다 판정)이다.
+- [경우의-수-식](../경우의-수-식/CLAUDE.md) — 초안의 *The Share Deviation Rule 1 · 2* 탭과 `초안/deviation.ts` 는 옛 꼴(좁은 범위 · 경우마다 판정)이다(초안 폴더는 2026-12-07 지웠다 — 커밋 58a3993 에 있고, 화면은 앱의 `FormulaView`).
 
 ## 하지 않는 것
 

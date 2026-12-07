@@ -668,7 +668,7 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 
 - **뜻.** 사람이 판단하는 화면. The Value Table · The Rule 마다 지운 수와 그 식 · The Board · 남은 The Split Belt Candidate 와 The Arrangement 에 넘길 하나를 보인다. 줄 표 초안 6: https://claude.ai/artifact/6Xc8kJpqLM7irmhh1uGSn6
 - **어긋난 곳(§1.5 로 보면).** 화면인데 이름이 *Table* 이다. 줄 표는 지금 정규화 중이고, 이름은 가독성을 다룰 때 정한다(사용자 2026-11-17 — *가독성표* 라고 부르는 것도 후보).
-- **코드.** 화면 `src/UI/components/lineTable/` · 셈 `src/autoLayout/lineTable/` — 코드 이름 `lineTable` 은 그대로 둔다.
+- **코드.** 화면 `src/UI/components/lineTable/` · 셈 `src/autoLayout/lineTable/` — 코드 이름 `lineTable` 은 그대로 둔다. 지금 화면(2026-12-07)은 경우의 수 식 초안 1 의 화면을 옮긴 `FormulaView.tsx` 다 — 받은 값 · 줄 수 · 원점 · The Rule 마다 지운 경우와 식 · 끝의 다섯 걸음이고, 입력은 위저드의 값 또는 게임 데이터 없이 여는 보기 판(`examples.ts`)이다. The Board · The Arrangement 에 넘길 하나는 아직 없다.
 - **옛 말.** 줄 표.
 - **상태.** 이름은 제안 2026-11-17 — 정하는 중.
 

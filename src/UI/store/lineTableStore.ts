@@ -15,9 +15,17 @@ interface LineTableState {
   /** 고른 부모 모듈 */
   moduleKey: string | null;
   select: (key: string | null) => void;
+  /**
+   * 고른 보기 판 — 게임 데이터 없이 가상의 값으로 줄 표의 다섯 걸음을 연다(`components/lineTable/examples.ts` 의 id · 2026-12-07).
+   * 고르면 줄 표가 위저드 대신 그 판의 값을 읽는다. null 이면 위저드의 값이다
+   */
+  example: string | null;
+  pickExample: (id: string | null) => void;
 }
 
 export const useLineTableStore = create<LineTableState>((set) => ({
   moduleKey: null,
-  select: (key) => set({ moduleKey: key }),
+  select: (key) => set({ moduleKey: key, example: null }),
+  example: null,
+  pickExample: (id) => set({ example: id }),
 }));

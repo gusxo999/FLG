@@ -4,13 +4,14 @@
  * (사용자 2026-11-02 · 옛 *관계마다*), 자식 모듈마다 품목 하나를 싣고 이 모듈이 받는다.
  * 지금 셈은 품목 줄마다 따로다 — 위의 품목 단추로 하나를 골라 보인다(2026-11-18 — 품목 둘 이상은 갈라 담기만).
  *
- * **줄 표는 레시피 · 머신 · 벨트가 다 정해져야 선다**(사용자 2026-11-11). 서면 품목 줄 하나를 *경우의 수 식 초안 1* 의 다섯 걸음으로 보인다(2026-12-07) —
- * ② 줄 수 · ③ 원점 · ④ The Rule 마다 지운 경우와 바뀐 식 · ⑤ 끝. 식 정의가 없는 The Rule 과 배열에 넘기는 하나는 미구현이라고 보인다(옛 셈 The State 는 앱에서 뺐다).
- * 화면은 데이터를 읽기만 한다. 위에서 아래로:
+ * **줄 표는 레시피 · 머신 · 벨트가 다 정해져야 선다**(사용자 2026-11-11). 서면 품목 줄 하나를 *경우의 수 식 초안 1* 의 화면 그대로 다섯 걸음으로 보인다
+ * ([FormulaView](./FormulaView.tsx) — 2026-12-07 사용자 결정 2 · 초안 화면을 앱으로 옮겼다). 식 정의가 없는 The Rule 과 배열에 넘기는 하나는 미구현이라고 보인다(옛 셈 The State 는 앱에서 뺐다).
+ * **입력은 둘이다** — 위저드의 값, 또는 보기 판(게임 데이터 없이 가상의 값 · [examples.ts](./examples.ts) · 머리의 *입력* 줄에서 고른다). 둘이 같은 화면을 쓴다.
+ * 화면은 데이터를 읽기만 한다. 위저드의 값이면 위에서 아래로:
  *   준비 상자     셋 가운데 무엇이 아직인가 · 어디서 고르나. 다 정해지면 *줄 표가 섰다* 와 가장 적은 줄 수
  *   값 표         수가 어떻게 만들어졌나 — 줄 표가 서면 기본으로 접는다
- *   멈춘 까닭     셋이 정해졌는데 자식이 모자랄 때만
- *   다섯 걸음     The Rule Table(접음) · ② 줄 수 · ③ 원점 · ④ The Rule 을 차례로 · ⑤ 끝 — 배열에 넘기는 하나가 생기면 고른 하나와 두 범위 표 · 축 · 배열 보기
+ *   다섯 걸음     받은 값 · 줄 수 · 원점 · The Rule 을 차례로 · 끝(자식이 모자라면 줄 수에서 멈춘다) — 배열에 넘기는 하나가 생기면 고른 하나와 두 범위 표 · 축 · 배열 보기
+ * 보기 판이면 다섯 걸음만 — 걸음 1 머리에 그 판이 무엇을 보이려고 있나를 적는다.
  * 옛 묶는 값 · 줄 수마다 split belt 후보를 다 늘어놓던 줄 표 · SQL 은 걷었다(2026-11-20 — 경우를 하나씩 늘어놓지 않는다).
  * 화면의 글에는 정의 문서의 번호(C4 등)를 쓰지 않는다 — 처음 보는 사람이 읽는 문장으로 쓴다(사용자 2026-11-01).
  */
@@ -22,9 +23,7 @@ import { useLineTableModules } from "./useLineTableModules";
 import type { LineLink, LineModule } from "../../../autoLayout/lineTable/gamedata/modules";
 import { fmt, sumRangeOf, tiesOf } from "../../../autoLayout/lineTable/query";
 import { lineRecord, orderText } from "../../../autoLayout/lineTable/record";
-import { LINE_COUNT_RULES } from "../../../autoLayout/lineTable/make/rules";
-import { formulaText, formulaValue } from "../../../autoLayout/lineTable/make/formula";
-import type { ChosenOne, ItemLinkInput, MakeResult, RuleId, RuleRow } from "../../../autoLayout/lineTable/make/types";
+import type { ChosenOne, ItemLinkInput, MakeResult } from "../../../autoLayout/lineTable/make/types";
 import type { MakeRequest, MakeResponse } from "./make.worker";
 import { baseOf, type BaseState, type LinkValues, type Missing } from "../../../autoLayout/lineTable/base";
 import type { Bound, CandidateAmounts, CandidateRow, LinkSpec, NumberInfo, Piece, ValueRow } from "../../../autoLayout/lineTable/types";
@@ -36,6 +35,8 @@ import { rowName, valueInfos } from "./valueInfo";
 import CandidateAxis from "./CandidateAxis";
 import ArrangeBlock from "./ArrangeBlock";
 import { NumberBook, NumberBookMore, Pieces } from "./pieces";
+import FormulaView, { type Arm } from "./FormulaView";
+import { EXAMPLES, exampleOf, type Example } from "./examples";
 
 /**
  * 이 품목 줄에서 줄 표가 바로 읽는 값 표 행의 id — 준비 상자 · 줄 표의 수를 그 행의 색으로 칠한다.
@@ -58,12 +59,18 @@ const td = "border border-gray-800 px-1 py-0.5 align-top";
 export default function LineTablePanel() {
   const moduleKey = useLineTableStore((s) => s.moduleKey);
   const select = useLineTableStore((s) => s.select);
+  const example = exampleOf(useLineTableStore((s) => s.example));
+  const pickExample = useLineTableStore((s) => s.pickExample);
   const targetRecipe = useWizardStore((s) => s.targetRecipe);
   const { modules, tables, globalRows, lineCap, lineBelt, beltCount, loaded, machineHow, beltHow } = useLineTableModules();
   const recipeMap = useGameDataStore((s) => s.recipeMap);
   const entityMap = useGameDataStore((s) => s.entityMap);
   // 모듈을 안 골랐을 때 — 머신 값은 모듈이 있어야 정해지고, 줄 상한은 벨트만 고르면 정해진다
   const rawValues = useMemo<LinkValues>(() => ({ parent: null, child: null, lineCap: lineCap > 0 ? lineCap : null }), [lineCap]);
+  // 팔 길이마다 운반량 — 값 표의 *투입기 — 팔 길이* 행(모듈 밖의 값)
+  const arms = useMemo<Arm[]>(() => globalRows
+    .filter((r) => r.id.startsWith("inserter:") && r.num !== null)
+    .map((r) => ({ reach: Number(r.id.slice("inserter:".length)), rate: r.num! })), [globalRows]);
 
   const table = moduleKey ? tables.find((t) => t.parentKey === moduleKey) : undefined;
   const moduleOf = (key: string | null | undefined) => modules.find((m) => m.key === key);
@@ -85,6 +92,19 @@ export default function LineTablePanel() {
       : tables.length === 0 ? "자식 모듈이 있는 부모 모듈이 아직 없다 — 1. 레시피의 재료 트리에서 재료를 자체 생산으로 바꾸면 생긴다."
         : "어느 부모 모듈의 줄 표인지 아직 안 골랐다 — 1. 레시피의 재료 트리에서 *줄 표* 단추로 고른다.";
 
+  if (example) {
+    return (
+      <section className="border-t border-gray-700 pt-3 space-y-3 text-xs">
+        <div className="min-w-0">
+          <h3 className="font-bold text-amber-300 truncate">줄 표 — 보기 판 · {example.title}</h3>
+          <div className="text-[10px] text-gray-400">게임 데이터 없이 가상의 값으로 연다 — 위저드에서 고른 값은 그대로 있다.</div>
+        </div>
+        <ExamplePicker example={example} onPick={pickExample} />
+        <ExampleBody key={example.id} example={example} />
+      </section>
+    );
+  }
+
   return (
     <section className="border-t border-gray-700 pt-3 space-y-3 text-xs">
       <div className="flex items-start justify-between">
@@ -102,13 +122,14 @@ export default function LineTablePanel() {
           <button onClick={() => select(null)} className="text-gray-500 hover:text-gray-200 text-lg leading-none ml-2" title="고른 모듈을 거둔다">×</button>
         )}
       </div>
+      <ExamplePicker example={null} onPick={pickExample} />
       {moduleKey && !table && (
         <div className="text-gray-500">위저드 설정이 바뀌어 고른 모듈의 줄 표가 없어졌다. 1. 레시피의 재료 트리에서 다시 고른다.</div>
       )}
       {table
         ? (
           <ModuleTables
-            key={table.parentKey} links={table.links} belt={belt} how={how}
+            key={table.parentKey} links={table.links} belt={belt} how={how} arms={arms}
             childOf={(l) => moduleOf(l.childKey)} nameOf={nameOf} moduleName={(key) => nameOf(moduleOf(key))}
           />
         )
@@ -117,9 +138,30 @@ export default function LineTablePanel() {
   );
 }
 
+/** 입력 — 위저드의 값 또는 보기 판(가상의 값). 판의 설명은 단추에 마우스를 올리면 보이고, 고르면 걸음 1 머리에 적는다 */
+function ExamplePicker({ example, onPick }: { example: Example | null; onPick: (id: string | null) => void }) {
+  const btn = (on: boolean) => `px-1.5 py-0.5 rounded border ${on ? "bg-orange-700 border-orange-500 text-white" : "border-gray-700 text-gray-300 hover:bg-gray-800"}`;
+  return (
+    <div className="flex flex-wrap items-center gap-1 text-[11px]">
+      <span className="text-gray-400 mr-0.5">입력</span>
+      <button onClick={() => onPick(null)} className={btn(example === null)} title="위저드에서 고른 레시피 · 머신 · 벨트의 값">위저드</button>
+      <span className="text-gray-500 ml-1 mr-0.5">보기 판</span>
+      {EXAMPLES.map((e) => (
+        <button key={e.id} onClick={() => onPick(e.id)} className={btn(example?.id === e.id)} title={e.note}>{e.title}</button>
+      ))}
+    </div>
+  );
+}
+
+/** 보기 판 하나 — 다섯 걸음만. 걸음 1 머리에 그 판이 무엇을 보이려고 있나 */
+function ExampleBody({ example }: { example: Example }) {
+  const note = <p className="note"><b>{example.title}</b> — {example.note}</p>;
+  return <MakeView spec={example.spec} roles={null} arms={example.arms} note={note} />;
+}
+
 /** 부모 모듈 하나의 줄 표 — 받는 품목마다 셈을 따로 한다(지금은 품목을 함께 보는 셈이 없다). 품목 단추로 하나를 골라 그 품목의 표를 보인다 */
-function ModuleTables({ links, belt, how, childOf, nameOf, moduleName }: {
-  links: LineLink[]; belt: BeltSource; how: DecidedHow;
+function ModuleTables({ links, belt, how, arms, childOf, nameOf, moduleName }: {
+  links: LineLink[]; belt: BeltSource; how: DecidedHow; arms: Arm[];
   childOf: (l: LineLink) => LineModule | undefined; nameOf: (m: LineModule | undefined) => string;
   moduleName: (key: string) => string;
 }) {
@@ -155,7 +197,7 @@ function ModuleTables({ links, belt, how, childOf, nameOf, moduleName }: {
         ? <div className="rounded border border-red-800/60 bg-red-950/30 text-red-200 px-2 py-1">{link.issue}</div>
         : (
           <LinkView
-            key={link.key} values={link.values} rows={link.rows} belt={belt} how={how}
+            key={link.key} values={link.values} rows={link.rows} belt={belt} how={how} arms={arms}
             roles={{ parentKey: link.parentKey, childKey: link.childKey }} moduleName={moduleName}
             ids={seedIds(link.parentKey, link.childKey, link.item)} item={link.item} parentName={moduleName(link.parentKey)}
           />
@@ -165,11 +207,11 @@ function ModuleTables({ links, belt, how, childOf, nameOf, moduleName }: {
 }
 
 /**
- * 품목 하나 — 준비 상자 · 값 표 · (줄 표가 서면) 묶는 값 · 줄 표 · SQL. `relation` — 어느 모듈 · 품목의 줄인지 정해졌나.
+ * 품목 하나 — 준비 상자 · 값 표 · (셋이 정해지면) 다섯 걸음. `relation` — 어느 모듈 · 품목의 줄인지 정해졌나.
  * `rows` — 이 품목 줄의 값 표(모듈을 안 골랐으면 모듈 밖의 행만), `roles` — 어느 모듈이 부모 · 자식인가
  */
-function LinkView({ values, rows, belt, how, relation = true, roles = null, moduleName, ids = null, item = null, parentName = null }: {
-  values: LinkValues; rows: ValueRow[]; belt: BeltSource; how: DecidedHow; relation?: boolean;
+function LinkView({ values, rows, belt, how, arms = [], relation = true, roles = null, moduleName, ids = null, item = null, parentName = null }: {
+  values: LinkValues; rows: ValueRow[]; belt: BeltSource; how: DecidedHow; arms?: Arm[]; relation?: boolean;
   roles?: { parentKey: string; childKey: string } | null; moduleName: (key: string) => string;
   /** 이 품목 줄에서 줄 표가 바로 읽는 값 표 행 — 모듈을 안 골랐으면 null */
   ids?: SeedIds | null;
@@ -194,8 +236,9 @@ function LinkView({ values, rows, belt, how, relation = true, roles = null, modu
           <Fold open={open} onToggle={() => setValuesOpen(!open)} title="값 표" note="수가 어떻게 만들어졌나">
             <ValueTable rows={rows} values={values} base={base} stage={stage} relation={relation} roles={roles} moduleName={moduleName} />
           </Fold>
-          {base.kind === "children-short" && <StopNote spec={base.spec} />}
-          {base.kind === "ready" && <ReadyBody key={specKey(base.spec)} spec={base.spec} roles={roles} />}
+          {base.kind !== "waiting" && (
+            <MakeView key={specKey(base.spec)} spec={base.spec} roles={roles} arms={arms} note={<p className="legend">위저드에서 정한 값입니다. 수가 어떻게 만들어졌나는 위의 값 표에 있습니다.</p>} />
+          )}
         </div>
       </NumberBook>
     </SeedIdsContext.Provider>
@@ -287,26 +330,13 @@ function ReadyBox({ base, values, belt, how, relation, item, parentName }: {
   );
 }
 
-/** 멈춘 까닭 — 셋이 정해졌는데 자식이 모자란다 */
-function StopNote({ spec }: { spec: LinkSpec }) {
-  const { parentCount: N, parentRate: d, childCount: M, childRate: p } = spec;
-  return (
-    <div className="rounded border border-amber-800/60 bg-amber-950/20 text-amber-200 px-2 py-1 text-[11px] leading-snug">
-      자식이 모자란다 — 자식 {M} 대 × {fmt(p)}/s = {fmt(M * p)}/s 가 부모 {N} 대 × {fmt(d)}/s = {fmt(N * d)}/s 보다 적어 부모가 다 받을 수 없다.
-      줄 수를 늘려도 서지 않는다 — split belt 후보가 하나도 없다.
-    </div>
-  );
-}
-
 /**
- * 줄 표가 선 뒤 — 품목 줄 하나를 *경우의 수 식 초안 1* 의 다섯 걸음으로 보인다(2026-12-07 — ① 받은 값은 위의 준비 상자 · 값 표). 셈은 화면 밖(worker)에서 한다.
- *   Parameter Table : The Rule Table   접어 둔다 — The Rule 마다 어느 걸음에서 일하나(② 줄 수 · ④ 식 · ④ 미구현 · 꺼 둠)
- *   ② 줄 수                           받은 값만 읽는 두 The Rule 이 지운 줄 수와 바닥
- *   ③ 원점 · ④ The Rule 을 차례로      식이 있는 걸음마다 지운 경우 · 식 · 값(설명 · 만드는 법은 접는다), 식 정의가 없는 The Rule 은 미구현
- *   ⑤ 끝                              식이 있는 The Rule 까지 남은 경우 하나 · 미구현인 것 — 배열에 넘기는 하나가 생기면 고른 하나 · 축 · 배열 보기
+ * 다섯 걸음 — 품목 줄 하나를 *경우의 수 식 초안 1* 의 화면으로 보인다([FormulaView] · 2026-12-07). 셈은 화면 밖(worker)에서 한다.
+ * 위저드의 값과 보기 판이 함께 쓴다 — `note` 는 걸음 1 머리의 글. 자식이 모자라면 셈이 줄 수에서 멈추고 화면도 걸음 2 에서 멈췄다고 보인다.
+ * 배열에 넘기는 하나(`chosen`)가 생기면 그 아래에 고른 하나 · 두 범위 표 · 축 · 배열 보기 — 지금은 미구현이라 늘 없다.
  * 미구현은 미구현으로 보인다 — 옛 셈(The State)의 수로 메우지 않는다(옛 셈은 시험 전용 잣대 autoLayout/lineTable/ruler/).
  */
-function ReadyBody({ spec, roles }: { spec: LinkSpec; roles: { parentKey: string; childKey: string } | null }) {
+function MakeView({ spec, roles, arms, note }: { spec: LinkSpec; roles: { parentKey: string; childKey: string } | null; arms: Arm[]; note: ReactNode }) {
   const input = useMemo<ItemLinkInput>(() => ({
     itemLink: roles?.childKey ?? "child", childModule: roles?.childKey ?? "child", parentModule: roles?.parentKey ?? "parent", spec,
   }), [spec, roles]);
@@ -325,7 +355,6 @@ function ReadyBody({ spec, roles }: { spec: LinkSpec; roles: { parentKey: string
   }, [input]);
   const [axis, setAxis] = useState(false);
   const [arr, setArr] = useState(false);
-  const [rulesOpen, setRulesOpen] = useState(false);
   if (state.kind === "running") return <div className="text-[11px] text-gray-400">셈하는 중 — The Rule 마다 식을 짓는다…</div>;
   if (state.kind === "error") return <div className="rounded border border-red-800/60 bg-red-950/30 text-red-200 px-2 py-1">셈하지 못했다 — {state.error}</div>;
   const r = state.result;
@@ -333,12 +362,7 @@ function ReadyBody({ spec, roles }: { spec: LinkSpec; roles: { parentKey: string
   const title = one ? `The Belt Line ${one.beltLineCount} 개` : "";
   return (
     <div className="space-y-3">
-      <Fold open={rulesOpen} onToggle={() => setRulesOpen(!rulesOpen)} title="Parameter Table : The Rule Table" note="어느 The Rule 을 몇째로 거나 · 어느 걸음에서 일하나">
-        <RuleTableBlock result={r} />
-      </Fold>
-      <LineCountBlock result={r} />
-      <StepsBlock result={r} />
-      <EndBlock result={r} />
+      <FormulaView result={r} arms={arms} note={note} />
       {one && (
         <>
           {arr && <ArrangeBlock name={title} spec={spec} cand={one.candidate} amounts={one.amounts} onClose={() => setArr(false)} />}
@@ -347,145 +371,6 @@ function ReadyBody({ spec, roles }: { spec: LinkSpec; roles: { parentKey: string
         </>
       )}
     </div>
-  );
-}
-
-/** 표 머리의 작은 글 — 이름과 행 하나가 무엇인가 */
-function TableHead({ name, row }: { name: string; row: string }) {
-  return (
-    <div className="text-[11px] text-gray-300">
-      <span className="font-semibold text-gray-100">{name}</span>
-      <span className="text-gray-400"> — {row}</span>
-    </div>
-  );
-}
-
-/** 미구현 표시 — 무엇이 · 왜. 빈 곳을 옛 셈으로 메우지 않고 그대로 보인다 */
-function PendingNote({ what, why }: { what: string; why: string }) {
-  return (
-    <div className="rounded border border-dashed border-amber-600/80 text-amber-200 px-2 py-0.5 text-[10.5px] leading-snug">
-      <span className="font-semibold">미구현</span> — {what}. <span className="text-amber-300/80">{why}</span>
-    </div>
-  );
-}
-
-/** The Rule 이 일하는 걸음 */
-function whereOf(r: MakeResult, x: RuleRow): string {
-  if (!x.enabled) return "꺼 둠 — 켜나는 따로 판단한다";
-  if (LINE_COUNT_RULES.includes(x.id)) return "② 줄 수";
-  if (r.pendingRules.includes(x.id)) return "④ 미구현 — 식 정의가 아직 없다";
-  return "④ 식";
-}
-
-function RuleTableBlock({ result }: { result: MakeResult }) {
-  return (
-    <div className="space-y-1">
-      <div className="overflow-x-auto">
-        <table className="text-[10.5px] border-collapse">
-          <thead>
-            <tr>{["Apply Order", "Rule", "Reads", "Interim", "걸음"].map((h) => <th key={h} className={th}>{h}</th>)}</tr>
-          </thead>
-          <tbody>
-            {result.rules.map((x) => (
-              <tr key={x.id} className={x.enabled ? "text-gray-200" : "text-gray-500"}>
-                <td className={td}>{x.applyOrder}</td>
-                <td className={`${td} whitespace-normal min-w-[18em]`}>{x.rule}</td>
-                <td className={`${td} whitespace-nowrap`}>{x.reads}</td>
-                <td className={td}>{x.interim ? "예" : "아니오"}</td>
-                <td className={`${td} whitespace-nowrap`}>{whereOf(result, x)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="text-[10.5px] text-gray-400">
-        The Interim Rule 은 늘 건다 — 켜고 끄는 단추가 없다. The Small Share Rule 3 은 꺼 두었다.
-      </div>
-    </div>
-  );
-}
-
-const big = (v: string) => BigInt(v).toLocaleString("en-US");
-
-/** ② 줄 수 — 받은 값만 읽는 두 The Rule 이 지운 줄 수(①)와 바닥(② 의 가장 작은 수) */
-function LineCountBlock({ result }: { result: MakeResult }) {
-  const { lines, input } = result;
-  const { spec } = input;
-  const T = spec.parentCount * spec.parentRate;
-  return (
-    <section className="space-y-1">
-      <TableHead name="② 줄 수" row="받은 값만 읽는 두 The Rule 이 경우를 만들기 전에 줄 수를 거른다" />
-      <div className="text-[10.5px] text-gray-200 space-y-0.5">
-        {lines.dropped.length > 0 && (
-          <div>
-            줄 {lines.dropped.join(" · ")} 개의 경우는 모두 지운다 — 나를 수 있는 양 {lines.dropped.map((L) => fmt(L * spec.lineCap)).join(" · ")}/s 가 받는 합 {fmt(T)}/s 보다 적다.
-          </div>
-        )}
-        <div>바닥은 줄 {lines.min} 개다. 여기부터 줄 수를 하나씩 올려 식을 짓고, 식이 있는 The Rule 까지 남은 경우가 처음 생기는 수에서 멈춘다.</div>
-        {lines.tried.map((t) => (
-          <div key={t.L} className="text-gray-400">
-            줄 {t.L} 개 — 걸음마다 남은 경우: {t.values.map(big).join(" → ")}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/** ③ 원점 · ④ The Rule 을 차례로 — 식이 있는 걸음마다 지운 경우 · 식 · 값, 식 정의가 없는 The Rule 은 미구현 */
-function StepsBlock({ result }: { result: MakeResult }) {
-  const { steps, rules, lines, pendingRules } = result;
-  const ruleOf = (id: RuleId) => rules.find((x) => x.id === id)!;
-  return (
-    <section className="space-y-1.5">
-      <TableHead name={`③ 원점 · ④ The Rule 을 차례로 — 줄 ${lines.at} 개`} row="걸음마다 지운 경우와 바뀐 식" />
-      {steps.map((s, i) => (
-        <div key={i} className="border-l-2 border-gray-700 pl-2 space-y-0.5 text-[10.5px]">
-          <div className="text-gray-100 font-semibold">
-            {s.rule ? <><span className="text-gray-500">{ruleOf(s.rule).applyOrder}. </span>{ruleOf(s.rule).rule}</> : "③ 원점 — 아무 The Rule 도 걸지 않은 경우의 공간"}
-          </div>
-          {s.removed && (
-            <div className="text-gray-300">
-              지운 경우: {s.removed.text}{s.removed.example && <span className="text-gray-400"> — 보기: {s.removed.example}</span>}
-            </div>
-          )}
-          {s.regrouped && <div className="text-gray-400 font-mono break-all">다시 묶으면 {formulaText(s.regrouped)}</div>}
-          <div className="text-gray-200 font-mono break-all">{formulaText(s.formula)} = {formulaValue(s.formula).toLocaleString("en-US")}</div>
-          <details className="text-gray-400">
-            <summary className="cursor-pointer hover:text-gray-200">설명 · 만드는 법(임시용어)</summary>
-            <div className="mt-0.5 space-y-0.5">
-              <div>{s.text}</div>
-              <div>만드는 법: {s.making.text}</div>
-            </div>
-          </details>
-        </div>
-      ))}
-      {pendingRules.map((id) => (
-        <PendingNote key={id} what={`${ruleOf(id).applyOrder}. ${ruleOf(id).rule}`} why="식 정의가 아직 없다 — 이 The Rule 이 지우는 경우를 모른다" />
-      ))}
-    </section>
-  );
-}
-
-/** ⑤ 끝 — 식이 있는 The Rule 까지 남은 경우 하나와 미구현인 것 */
-function EndBlock({ result }: { result: MakeResult }) {
-  const { steps, made, pending } = result;
-  const last = steps[steps.length - 1];
-  return (
-    <section className="space-y-1">
-      <TableHead name="⑤ 끝" row="남은 경우와 배열에 넘기는 하나" />
-      {last && made && (
-        <div className="text-[10.5px] text-gray-200 space-y-0.5">
-          <div>
-            식이 있는 The Rule 까지 남은 경우는 {formulaValue(last.formula).toLocaleString("en-US")} 개다. 그 가운데 번호 0 을 만든 것(뒤의 The Rule 은 아직 걸지 않았다):
-          </div>
-          {made.map((l, k) => (
-            <div key={k} className="font-mono text-gray-300">줄 {k + 1} — child {orderText(l.child)} · parent {orderText(l.parent)}</div>
-          ))}
-        </div>
-      )}
-      {pending.map((p) => <PendingNote key={p.what} what={p.what} why={p.why} />)}
-    </section>
   );
 }
 
