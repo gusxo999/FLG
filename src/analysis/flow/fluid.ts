@@ -9,7 +9,7 @@
  *  - 파이프 · 무한파이프는 네 면 전부, 지하 파이프는 지표 쪽 한 면(`direction`)으로 닿는다
  *  - 지하 파이프는 `direction` 의 반대쪽으로 `max_underground_distance` 안의 마주 보는 짝과 잇는다
  *  - 머신은 **유체 상자의 연결 칸**에서만 닿는다 — 면은 `PipeConnection.direction` 이 정하고
- *    (`fluid-box-semantics`), 그 읽기는 배치기와 같은 함수(`module/gamedata.resolveFluidConnection`)를
+ *    (`fluid-box-semantics`), 그 읽기는 `factorio/fluidBoxes.resolveFluidConnection` 을
  *    쓴다. 규칙이 두 벌이면 한쪽만 고쳐지고 다른 쪽이 조용히 틀린다.
  *
  * 레시피 유체가 어느 유체 상자로 가는지는 `fluidbox_index`(역할별 1-based)가 있으면 그 상자, 없으면
@@ -19,7 +19,7 @@
 import { EntityType, type Direction, type GridCell, type LayoutGrid } from '../../types/layout';
 import type { InfinityPipeSettings } from '../../types/blueprint';
 import type { Entity } from '../../types/gameData';
-import { resolveFluidConnection } from '../../autoLayout/module/gamedata';
+import { resolveFluidConnection } from '../../factorio/fluidBoxes';
 import { dirVec } from './gamedata';
 import type { FlowCtx } from './types';
 
@@ -153,7 +153,7 @@ export function machineFluidPorts(
     return ports;
   }
 
-  // 역할별 서수(1-based) — 레시피의 fluidbox_index 가 세는 방식(`module/gamedata.roleOrdinalOf`).
+  // 역할별 서수(1-based) — 레시피의 fluidbox_index 가 세는 방식(`factorio/fluidBoxes.roleOrdinalOf`).
   const ordinal = (role: 'input' | 'output') => {
     const m = new Map<number, number>();
     let n = 0;

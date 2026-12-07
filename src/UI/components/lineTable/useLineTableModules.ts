@@ -11,7 +11,7 @@ import { useWizardStore } from "../../store/wizardStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useWizardDecided, type WizardPick } from "../../store/wizardDecided";
 import { gameDataLookupOf } from "../../../types/gameData";
-import type { ContainerWizardInput } from "../../../autoLayout/shared/types";
+import type { WizardInput } from "../../../autoLayout/shared/types";
 import { lineTableModulesOf, type LineTableModules } from "../../../autoLayout/lineTable/gamedata/modules";
 
 /** 정한 값이 어디서 왔나 — 줄 표의 *정해지는 곳* 칸이 밝힌다 */
@@ -35,7 +35,7 @@ export function useLineTableModules(): LineTableModules & { loaded: boolean; mac
   })));
   return useMemo(() => {
     const machineHow = howOf(picks.machine), beltHow = howOf(picks.belt);
-    const input: ContainerWizardInput = {
+    const input: WizardInput = {
       targetRecipe: w.targetRecipe,
       countMode: w.countMode === "manual" ? { perTarget: w.perTarget } : "min",
       internalIngredients: new Set(w.internalIngredients),
@@ -46,7 +46,6 @@ export function useLineTableModules(): LineTableModules & { loaded: boolean; mac
       selectedUndergroundPipes: [...picks.pipe.picked],
       selectedUndergroundBelts: [...picks.undergroundBelt.picked],
       inserterOverrides: w.inserterOverrides,
-      externalPortsDefault: "top-left",
     };
     if (!loaded) return { modules: [], tables: [], globalRows: [], lineCap: 0, lineBelt: null, beltCount: 0, issue: "게임데이터를 먼저 불러온다", loaded, machineHow, beltHow };
     const auto = { machine: picks.machine.auto, belt: picks.belt.auto, inserter: picks.inserter.auto };

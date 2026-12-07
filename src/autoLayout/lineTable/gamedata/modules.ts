@@ -14,10 +14,10 @@
  * 스토어를 읽지 않는다 — 부르는 쪽이 입력과 게임데이터를 넘긴다.
  */
 import type { GameDataLookup } from "../../../types/gameData";
-import type { ContainerWizardInput } from "../../shared/types";
+import type { WizardInput } from "../../shared/types";
 import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { expandRecipeTree } from "../../tree/arith/recipe";
-import { makeMachinePicker } from "../../run/gamedata/picker";
+import { makeMachinePicker } from "../../tree/gamedata/picker";
 import type { LinkValues } from "../base";
 import { globalRows, lineCapOf, linkRows, seedIds, valueRowsOf, type PickedAuto } from "./valueTable";
 import { lineTableRows } from "../values";
@@ -77,7 +77,7 @@ export interface LineTableModules {
 
 /** `auto` — 후보가 하나라 정해진 머신 · 벨트인가(값 표의 *정한 곳* attribute 가 밝힌다). 모르면 사람이 고른 것으로 적는다 */
 export function lineTableModulesOf(
-  input: ContainerWizardInput, gameData: GameDataLookup, auto: PickedAuto = { machine: false, belt: false },
+  input: WizardInput, gameData: GameDataLookup, auto: PickedAuto = { machine: false, belt: false },
 ): LineTableModules {
   const { recipeMap, itemToRecipe } = gameData;
   const cap = lineCapOf(input, gameData);

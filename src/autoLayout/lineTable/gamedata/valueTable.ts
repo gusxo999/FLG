@@ -19,10 +19,10 @@
  * 행은 트리를 위에서부터 걸은 차례로 낸다. 품목 줄 하나의 값 표는 그 줄의 절이 읽는 행에서 *읽는 값* 을 끝까지 따라간 행들이다([linkRows]).
  */
 import { productYield, type GameDataLookup, type Recipe } from "../../../types/gameData";
-import type { ContainerWizardInput } from "../../shared/types";
+import type { WizardInput } from "../../shared/types";
 import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { clusterLineRate, perMachineItemsPerSec } from "../../tree/arith/recipe";
-import { makeMachineParamsLookup, makeMachinePicker } from "../../run/gamedata/picker";
+import { makeMachineParamsLookup, makeMachinePicker } from "../../tree/gamedata/picker";
 import { beltThroughput, laneThroughput } from "../../shared/arith/belt";
 import { inserterCycleTicks, inserterReach, inserterThroughput } from "../../shared/arith/inserter";
 import { fmt } from "../query";
@@ -43,7 +43,7 @@ export interface ArmSource { reach: number; inserter: string; throughput: number
  * 넘친 몫을 다른 줄로 돌릴 수 있나도 다른 팔의 운반량이 정한다. 아직 어느 The Rule 도 이 행을 읽지 않는다.
  * 어느 줄이 어느 팔 길이를 쓰나는 배열이 정하므로 여기서는 팔 길이마다 낸다.
  */
-export function armSourcesOf(input: ContainerWizardInput, gameData: GameDataLookup): ArmSource[] {
+export function armSourcesOf(input: WizardInput, gameData: GameDataLookup): ArmSource[] {
   const byReach = new Map<number, ArmSource>();
   const picked = new Map<number, number>();
   for (const name of input.selectedInserters) {
@@ -61,7 +61,7 @@ export function armSourcesOf(input: ContainerWizardInput, gameData: GameDataLook
 /** 줄 상한을 정한 벨트 — 고른 벨트 가운데 가장 빠른 것의 레인 하나(C2) */
 export interface LineCapSource { cap: number; belt: string | null; beltCount: number }
 
-export function lineCapOf(input: ContainerWizardInput, gameData: GameDataLookup): LineCapSource {
+export function lineCapOf(input: WizardInput, gameData: GameDataLookup): LineCapSource {
   let cap = 0, belt: string | null = null;
   for (const name of input.selectedBelts) {
     const c = laneThroughput(gameData.entityMap.get(name));
@@ -83,12 +83,12 @@ const recipeOutId = (key: string) => `${key}:recipe:out`;
  * 만들 레시피를 안 골랐으면 `tree` 가 null 이고 모듈 밖의 행만 낸다.
  */
 export function valueRowsOf(
-  input: ContainerWizardInput, gameData: GameDataLookup, tree: RecipeTreeNode | null, auto: PickedAuto,
+  input: WizardInput, gameData: GameDataLookup, tree: RecipeTreeNode | null, auto: PickedAuto,
 ): Map<string, ValueRow> {
   const { recipeMap, entityMap } = gameData;
   const rows = new Map<string, ValueRow>();
   const entityLabel = (name: string) => entityMap.get(name)?.localised_name || name;
-  const params = makeMachineParamsLookup(input.selectedMachines, undefined, gameData);
+  const params = makeMachineParamsLookup(input.selectedMachines, gameData);
   const pick = makeMachinePicker(input, gameData);
   const throughput = input.countMode !== "min";
   /** 이 행 자신의 수 — 수 attribute 의 굵은 글 */

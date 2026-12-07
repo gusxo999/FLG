@@ -75,8 +75,6 @@ export const en: Translations = {
       belt: 'Belt',
       undergroundBelt: 'Underground Belt',
       pipe: 'Underground Pipe',
-      review: 'Review & Run',
-      debug: 'Debug',
     },
 
     targetRecipe: 'Recipe to make',
@@ -118,15 +116,6 @@ export const en: Translations = {
     pipeHelp: 'Pick the underground pipes you want (required). Without one, recipes that use fluids are not laid out.',
 
     noCandidates: 'No candidates available for {what}',
-
-    summary: {
-      target: 'Target recipe',
-      machinesRequired: 'Machines required',
-      recipesInTree: 'Recipes in tree',
-      selectedMachines: 'Selected machine types',
-      selectedInserters: 'Selected inserter types',
-      selectedBelts: 'Selected belt types',
-    },
 
     prev: 'Back',
     next: 'Next',

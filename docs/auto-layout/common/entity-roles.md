@@ -6,7 +6,11 @@ education: education/auto-layout/common/entity-roles-교육.md
 # 자동완성 위저드 — 엔티티 역할 4분류
 
 > **독립 문서** — 위저드 밖(라우팅·블루프린트·유체)에서도 참조하므로 `auto-layout-wizard.` 접두어를 떼었다.
-> **주 소비처:** [auto-layout-wizard.md](../wizard.md) · [.placement-search](placement-search.md) · [.known-limits](known-limits.md) · [pipe-semantics](../../factorio/pipe-semantics.md)
+> **주 소비처:** [auto-layout-wizard.md](../wizard.md) · [pipe-semantics](../../factorio/pipe-semantics.md)
+
+> **2026-12-07 — 이 문서의 placer · router · occupancy · *남은 한계* 열과 문장은 걷은 배치 실행(흐름 1)을 설명한다**(태그 `flow1-last`).
+> 지금 맞는 것은 **역할 넷의 분류와 게임 사실**(벨트 두 레인 · 인서터 운반량 등)뿐이다 — 그 밖의 서술로 지금 코드를 판단하지 않는다.
+> 링크된 `known-limits` · `placement-search` · `cells/place.ts` 는 흐름 1 과 함께 없어졌다.
 
 자동완성 [[용어사전#위저드 (wizard)|위저드]]가 그리드에 깔아내는 엔티티는 작동 방식 측면에서 **[[용어사전#엔티티 4역할|4가지 역할]]**로 나뉜다.
 이 4가지는 placer / router 가 채워야 할 자리를 결정하는 골격이며,

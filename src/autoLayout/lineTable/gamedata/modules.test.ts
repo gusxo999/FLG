@@ -6,10 +6,10 @@
  */
 import { describe, expect, it } from "vitest";
 import type { Entity, GameDataLookup, Recipe } from "../../../types/gameData";
-import type { ContainerWizardInput } from "../../shared/types";
+import type { WizardInput } from "../../shared/types";
 import { assignThroughputCounts, clusterLineRate, expandRecipeTree, perMachineItemsPerSec } from "../../tree/arith/recipe";
 import type { RecipeTreeNode } from "../../tree/types/recipe";
-import { makeMachineParamsLookup } from "../../run/gamedata/picker";
+import { makeMachineParamsLookup } from "../../tree/gamedata/picker";
 import { lineTableModulesOf } from "./modules";
 import { boundInfos, boundPiece, byStage, CONSTANTS, DERIVED, boundNumbers, piecesText, stagesOf, type SeedIds } from "../values";
 import { minLineCount } from "../query";
@@ -30,12 +30,12 @@ function gameDataOf(recipes: Recipe[], extra: Entity[] = []): GameDataLookup {
   };
 }
 
-function inputOf(o: Partial<ContainerWizardInput>): ContainerWizardInput {
+function inputOf(o: Partial<WizardInput>): WizardInput {
   return {
     targetRecipe: null, countMode: { perTarget: 1 }, internalIngredients: new Set(), recipeOverrides: {},
     selectedMachines: ["plant"], selectedInserters: [], selectedBelts: ["belt"], selectedUndergroundPipes: [], selectedUndergroundBelts: [],
-    inserterOverrides: {}, externalPortsDefault: "top-left", ...o,
-  } as ContainerWizardInput;
+    inserterOverrides: {}, ...o,
+  } as WizardInput;
 }
 
 /** 값 표의 성질 — 단계로 묶은 차례에서 어느 행이든 그 행이 읽는 행(같은 값 표 안의 것)이 앞에 있다 */
@@ -55,7 +55,7 @@ function expectRefsKnown(rows: ValueRow[], more: NumberInfo[] = [], pieces: (Pie
 const text = (p: Piece[] | null) => piecesText(p);
 
 const u11 = gameDataOf((JSON.parse(u11Raw) as { recipes: Recipe[] }).recipes);
-const u11Input = (o: Partial<ContainerWizardInput> = {}) =>
+const u11Input = (o: Partial<WizardInput> = {}) =>
   inputOf({ targetRecipe: "u11-부모", countMode: { perTarget: 3 }, internalIngredients: new Set(["u11-품목"]), ...o });
 
 describe("U11 — 줄 표가 읽는 값은 값 표의 행에서 온다", () => {
@@ -194,7 +194,7 @@ describe("투입기 — 팔 길이마다 가장 빠른 것의 운반량(작은 �
   // 키트의 inserter 는 회전 속도 0.014(한 번 오가는 70 틱), long-handed-inserter 는 0.02(50 틱)
   const fast: Entity = { id: 90, name: "fast-inserter", localised_name: "fast-inserter", type: "inserter", tile_width: 1, tile_height: 1,
     inserter_pickup_position: { x: 0, y: -1 }, inserter_drop_position: { x: 0, y: 1.2 }, inserter_rotation_speed: 0.04 } as Entity;
-  const rowsOf = (o: Partial<ContainerWizardInput>, extra: Entity[] = []) => lineTableModulesOf(inputOf(o), gameDataOf([], extra)).globalRows;
+  const rowsOf = (o: Partial<WizardInput>, extra: Entity[] = []) => lineTableModulesOf(inputOf(o), gameDataOf([], extra)).globalRows;
 
   it("팔 길이 1 · 2 를 따로 — 운반량은 회전 속도로 어림한다", () => {
     const rows = rowsOf({ selectedInserters: ["inserter", "long-handed-inserter"] });
@@ -238,7 +238,7 @@ describe("세 층 트리 — 대수가 위저드 미리보기(assignThroughputCo
   const r = lineTableModulesOf(input, gd);
 
   it("대수 4 · 2 · 26 — 미리보기의 트리와 같다", () => {
-    const params = makeMachineParamsLookup(input.selectedMachines, undefined, gd);
+    const params = makeMachineParamsLookup(input.selectedMachines, gd);
     const tree = assignThroughputCounts(expandRecipeTree("r-a", gd.recipeMap, gd.itemToRecipe, new Set(["b", "c"])), 1.7, gd.recipeMap, params);
     const counts: number[] = [];
     const walk = (n: RecipeTreeNode) => { if (!n.external && n.recipeName) { counts.push(n.machineCount); n.children.forEach(walk); } };
@@ -248,7 +248,7 @@ describe("세 층 트리 — 대수가 위저드 미리보기(assignThroughputCo
   });
 
   it("줄 표가 읽는 값이 예전 셈(트리의 대수 · clusterLineRate · perMachineItemsPerSec)과 같다", () => {
-    const params = makeMachineParamsLookup(input.selectedMachines, undefined, gd);
+    const params = makeMachineParamsLookup(input.selectedMachines, gd);
     const [ab, bc] = r.tables.map((t) => t.links[0]);
     expect(ab.values.parent).toEqual({ count: 4, rate: clusterLineRate(gd.recipeMap.get("r-a")!, "input", "b", 1, params("r-a")!) });
     expect(ab.values.child).toEqual({ count: 2, rate: perMachineItemsPerSec(gd.recipeMap.get("r-b")!, "b", params("r-b")!) });

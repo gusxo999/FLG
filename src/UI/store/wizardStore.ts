@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type WizardStep = 'recipe' | 'machine' | 'inserter' | 'belt' | 'pipe' | 'review' | 'debug';
+/** 위저드 단계 — 검토(`review`) · 디버그(`debug`)는 배치 실행(흐름 1)과 함께 걷었다(2026-12-07) */
+export type WizardStep = 'recipe' | 'machine' | 'inserter' | 'belt' | 'pipe';
 
 export const WIZARD_STEPS: WizardStep[] = [
-  'recipe', 'machine', 'inserter', 'belt', 'pipe', 'review', 'debug',
+  'recipe', 'machine', 'inserter', 'belt', 'pipe',
 ];
 
 export interface InserterOverrideEntry {
@@ -88,12 +89,18 @@ export const useWizardStore = create<WizardState>()(
        * 끊을 품목", 새 `internalIngredients` 는 "여기서 펼칠 품목"이라 **값을 옮길 수 없다**
        * (뜻이 정반대다). 옛 키는 버리고 새 필드는 초기값 `[]` = 안 펼쳐진 트리로 시작한다.
        */
-      version: 1,
+      /**
+       * v2 — 검토 · 디버그 단계를 걷었다(2026-12-07). 저장된 단계가 그 둘이면 처음 단계로 돌린다.
+       */
+      version: 2,
       migrate: (persisted, version) => {
-        if (version >= 1) return persisted as WizardState;
-        const rest = { ...((persisted ?? {}) as Record<string, unknown>) };
-        delete rest.externalIngredients;
-        return { ...rest, internalIngredients: [] } as unknown as WizardState;
+        let rest = { ...((persisted ?? {}) as Record<string, unknown>) };
+        if (version < 1) {
+          delete rest.externalIngredients;
+          rest = { ...rest, internalIngredients: [] };
+        }
+        if (!WIZARD_STEPS.includes(rest.step as WizardStep)) rest.step = 'recipe';
+        return rest as unknown as WizardState;
       },
     },
   ),

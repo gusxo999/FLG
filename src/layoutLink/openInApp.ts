@@ -89,7 +89,6 @@ export function openLayoutLinkFromLocation(): void {
   });
   layout.fillGridFromCells(cells, w, h);
   layout.setExternalAreaBbox(payload.interiorBbox ?? null);
-  layout.setAutoLayoutCanvasBbox(null);
   layout.resetViewport();
 
   // ⑥ 칸 설명 — 링크의 글이 이 탭의 설명이 된다(사람이 정보 모달 아래에서 고친다).

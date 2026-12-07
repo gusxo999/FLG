@@ -1,13 +1,9 @@
 /**
- * fluidPorts — 머신의 **유체 입구가 어느 칸에 있나**를 답한다. 그리고 그 입구가 우리가
- * 원하는 면을 보도록 **머신을 몇 도 돌려야 하나**를 답한다.
+ * fluidBoxes — 머신의 **유체 연결이 어느 면 어느 칸에 있나**를 답한다(Factorio 데이터 시맨틱스).
  *
- * 단일 출처: docs/auto-layout-wizard.trunk-pipe.md §3 / §6.
- *
- * ## 왜 이게 따로 필요한가
- * 아이템은 인서터가 **머신 둘레 아무 칸에나** 앉는다 — 우리가 자리를 고른다. 유체는 아니다.
- * 파이프는 팔이 없어서 **프로토타입이 정한 칸**(`fluid_boxes`)에 직접 닿아야 한다. 즉 유체
- * 줄의 면은 **우리가 고르는 게 아니라 머신이 정한다**.
+ * 2026-12-07 `autoLayout/module/gamedata.ts` 에서 옮겼다 — 배치 실행(흐름 1)을 걷을 때 남는 호출자가
+ * 가동률 분석(`analysis/flow/fluid.ts`)과 커스텀 레시피 검증(`customRecipeValidate.ts`)뿐이었다.
+ * 게임 규칙은 [fluid-box-semantics](../../docs/factorio/fluid-box-semantics.md).
  *
  * ## 회전은 우리가 계산하지 않는다
  * `PipeConnection.positions` 는 게임데이터 추출 단계에서 이미 **N/E/S/W 네 방향으로 돌려 둔**
@@ -18,27 +14,26 @@
  * 한동안 우리는 좌표의 **부호와 크기**로 면을 역추정했다(`|y| ≥ |x|` 면 N/S, 아니면 E/W).
  * 이건 **틀린 방법**이다. 화학 공장의 유체 상자 좌표는 회전 0에서 `(-1,-1)`, 즉 3×3 의
  * **왼쪽 위 모서리 칸**이다. 모서리는 `|x| = |y|` 라서 그 연결이 **위로 나가는지 옆으로
- * 나가는지 좌표에 정보가 없다.** 회전 0에서 답이 맞아 보인 건 우연이었다(동점이면 N/S 로
- * 보내는데 마침 입력이 위, 출력이 아래였다). 머신을 돌리는 순간 우연이 깨져서 **E 면이
- * 영원히 안 나왔고**, 그래서 트렁크 파이프가 한 번도 못 섰다.
+ * 나가는지 좌표에 정보가 없다.** 회전 0에서 답이 맞아 보인 건 우연이었다.
  *
  * 진짜 답은 `PipeConnection.direction` 이다 — 그 연결이 **밖으로 뻗는 쪽**을 게임이 직접
  * 알려준다. 머신을 `d` 만큼 돌리면 면은 `(conn.direction + d) % 16` 이다. 추정 없음.
  *
  * ## 그럼 좌표는 어디에 쓰나
  * **면 위에서 몇 번째 칸이냐**(offset)에만 쓴다. 면에 **나란한** 성분만 보므로(N/S 면이면
- * x, E/W 면이면 y) 좌표가 안쪽 칸이든 바깥 연결점이든 답이 같다 — 모호한 건 수직 성분뿐인데
- * 그건 안 본다.
+ * x, E/W 면이면 y) 좌표가 안쪽 칸이든 바깥 연결점이든 답이 같다.
  *
- * ## 여기 없는 것
- * 유체 점프의 셈(예산 · 막힘 · 벨트 깊이 상한)과 유체 줄 조회는 `module/arith` 에 있다 — 답이 하나이고 게임데이터를
- * 안 본다(2026-09-15 계획 구조-2축 · 2 Step 5e 에서 옮겼다). 이 파일에 남는 것은 어댑터(유체 상자 칸 · 연결 해석) ·
- * 정책(`chooseFluidTrunkPlan`) · 그 둘이 함께 읽는 타입이고, factorio 가 부르는 넷은 전부 이쪽이다.
+ * ## 흐름 1 에서 남은 규약 — `chooseFluidTrunkPlan`
+ * 이 함수는 배치 실행(흐름 1)의 트렁크 파이프 모델이 정한 규약(**출력은 W 면 · 입력은 E 면**)으로 회전을 고른다.
+ * 게임 사실이 아니라 흐름 1 의 배치 모양에서 온 규약이다. 지금은 커스텀 레시피 편집기의 적합 판정
+ * (`fitFluidLines`)만 부른다 — 줄 표(흐름 2)는 이 규약을 읽지 않는다.
  */
 
-import type { Entity, PipeConnection } from "../../types/gameData";
-import type { Direction } from "../../types/layout";
-import type { PortFace } from "../shared/types";
+import type { Entity, PipeConnection } from "../types/gameData";
+import type { Direction } from "../types/layout";
+
+/** 머신의 네 면 */
+export type PortFace = "N" | "E" | "S" | "W";
 
 /** 유체 상자 하나가 노출하는 연결 칸 하나. */
 export interface FluidPortSlot {
@@ -159,50 +154,20 @@ export interface FluidLinePlan extends FluidLineSpec {
   boxIndex: number;
 }
 
-/**
- * [트렁크 파이프](../../../docs/auto-layout/module/trunk-pipe.md) 계획 — 유체 줄이 있을 때만.
- *
- * **회전은 하나, 줄은 여럿이다.** `direction` 이 `lines` 바깥에 있는 것이 설계다 — 회전은
- * **머신 속성**이라 줄마다 다를 수 없고, 자료형이 그 불가능을 표현하지 못하게 한다.
- * 프로토타입을 보는 계산은 [chooseFluidTrunkPlan], 운반체 선택(파이프 종류)은 호출자 몫이다.
- */
-export interface FluidTrunkInput {
-  /** 이 각도라야 모든 줄의 유체 상자가 자기 면을 본다. 머신 Container.direction 으로 내려간다. */
-  direction: Direction;
-  /** 파이프 prototype(예: "pipe"). */
-  pipeEntityName: string;
-  /** 지하파이프 prototype(예: "pipe-to-ground"). 미지정이면 점프 불가(옛 스파인 폴백). */
-  undergroundPipeEntityName?: string;
-  /** 지하파이프 입출구 좌표 차이 한계([BuildSpec] 동명 필드). 0/미지정 = 점프 불가. */
-  pipeMaxUndergroundDistance?: number;
-  /** 유체 줄마다 하나 — 면·행·같은 면 안 순번. */
-  lines: FluidLinePlan[];
-  /**
-   * **이 레시피가 안 쓰는 유체 상자 칸** — 면별 행(offset) 목록.
-   *
-   * 머신이 노출하는 유체 상자가 레시피가 쓰는 것보다 많을 수 있다(화학공장은 입력 상자가
-   * 둘인데 battery 는 하나만 쓴다). 트렁크 파이프가 좌석 줄을 **통째로** 지나가면 그 칸에
-   * 붙어 버리고, 합류 가드가 hard 위반으로 거절한다 — 화면에는 *"물러설 곳이 없었습니다"*
-   * 만 남는다.
-   *
-   * 그래서 이 목록이 비어 있지 않은 면은 [pipeJumpToClusterPipe] **를 켜야 한다**: 파이프가
-   * 자기 상자 행만 먹고 지하로 빠져나가면 스칠 것이 없다. 넘을 벨트가 없어도 점프하는
-   * 이유가 이것이다(옛 조건은 벨트만 봤다).
-   */
-  unusedFluidboxRows?: Partial<Record<PortFace, number[]>>;
-}
-
 export type FluidTrunkPlanResult =
   | {
       ok: true;
       direction: Direction;
       lines: FluidLinePlan[];
-      /** [FluidTrunkInput.unusedFluidboxRows] — 이 회전에서 안 쓰고 남는 유체 상자 칸. */
+      /**
+       * **이 레시피가 안 쓰는 유체 상자 칸** — 이 회전에서 면별 행(offset) 목록. 머신이 노출하는 유체 상자가
+       * 레시피가 쓰는 것보다 많을 수 있다(화학공장은 입력 상자가 둘인데 battery 는 하나만 쓴다).
+       */
       unusedFluidboxRows: Partial<Record<PortFace, number[]>>;
     }
   | { ok: false; reason: "no-rotation" | "stale-gamedata"; detail: string };
 
-/** 역할이 정하는 면 — 출력은 부모 쪽(W), 입력은 자식 쪽(E). 납품 경로·채널 장부가 이 규약에 기댄다. */
+/** 역할이 정하는 면 — 출력은 부모 쪽(W), 입력은 자식 쪽(E). 흐름 1 의 규약이다(머리말). */
 function wantFaceOf(role: "input" | "output"): PortFace {
   return role === "output" ? "W" : "E";
 }
@@ -230,7 +195,7 @@ function roleOrdinalOf(entity: Entity, role: "input" | "output"): Map<number, nu
  *
  * 회전은 머신 속성이라 **모듈당 하나**다 — 줄마다 다른 각도를 줄 수 없다. 그래서 네 방향을
  * 다 시험해 **모든 줄이 자기 역할 면**(출력 W · 입력 E)에 오는 첫 방향을 고른다. 각도를
- * 상수로 박지 않는 이유는 [[trunk-pipe]] §3 에 있다 — 프로토타입마다 유체 상자 자리가 다르고,
+ * 상수로 두지 않는 까닭: 프로토타입마다 유체 상자 자리가 다르고,
  * 실제로 `se-space-biochemical-laboratory` 는 입력이 W·N 이라 **180°** 라야 맞는다.
  *
  * 유체 상자 배정(결정적·배타):
@@ -240,9 +205,7 @@ function roleOrdinalOf(entity: Entity, role: "input" | "output"): Map<number, nu
  *
  * 3번이 순번(rank)과 **같은 규칙**이라 배정과 순번이 어긋날 수 없다.
  *
- * **면당 줄 수에 상한이 없다.** 한때 여기 상한이 있었는데(단계 A), 그건 기하의 사실이 아니라
- * 아직 안 만든 것에 붙인 임시 문턱이었다. 진짜 상한은 **지하파이프 사거리**가 정하고
- * ([arith.fluidJumpBlocker]), 그건 프로토타입을 다 본 뒤에야 답할 수 있어 여기 있을 수 없다.
+ * **면당 줄 수에 상한이 없다.**
  */
 export function chooseFluidTrunkPlan(
   entity: Entity,
@@ -295,7 +258,7 @@ export function chooseFluidTrunkPlan(
       continue;
     }
 
-    // 순번 — 같은 면 안 offset 오름차순(trunk-pipe §5.1). 배정과 같은 규칙이라 어긋날 수 없다.
+    // 순번 — 같은 면 안 offset 오름차순. 배정과 같은 규칙이라 어긋날 수 없다.
     for (const face of ["W", "E"] as const) {
       placed
         .filter((p) => p.side === face)
@@ -303,10 +266,6 @@ export function chooseFluidTrunkPlan(
         .forEach((p, i) => (p.rank = i));
     }
     // **안 쓰는 유체 상자 칸** — 이 레시피가 안 먹이는데 같은 면에 노출된 연결 칸.
-    // 트렁크 파이프가 좌석 줄을 통째로 지나가면 이 칸을 **스친다**(2026-08-05 실측: 화학공장
-    // battery — 입력 상자가 E 면에 둘인데 레시피는 하나만 쓴다. 스파인이 (3,0)과 (3,2)를 다
-    // 지나 안 쓰는 box2 에 붙어 합류 가드가 hard 위반으로 거절했다).
-    // 계산은 여기가 맞다 — 프로토타입을 보는 유일한 자리다. `module/` 은 게임데이터를 안 본다.
     const usedBoxes = new Set(placed.map((p) => p.boxIndex));
     const unusedFluidboxRows: Partial<Record<PortFace, number[]>> = {};
     for (const s of slots) {

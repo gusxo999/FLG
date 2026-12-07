@@ -32,25 +32,6 @@ export function centerAnchorOrigin(
 }
 
 
-/**
- * (x,y) 가 auto-layout 외부 영역에 속하는지 판단.
- * 외부 영역 = canvasBbox 안에 있으면서 internalBbox(Blueprint) 밖인 셀 전체.
- */
-export function isInExternalArea(
-  x: number,
-  y: number,
-  canvasBbox: { x: number; y: number; w: number; h: number },
-  internalBbox: { x: number; y: number; w: number; h: number },
-): boolean {
-  if (x < canvasBbox.x || x >= canvasBbox.x + canvasBbox.w) return false;
-  if (y < canvasBbox.y || y >= canvasBbox.y + canvasBbox.h) return false;
-  if (
-    x >= internalBbox.x && x < internalBbox.x + internalBbox.w &&
-    y >= internalBbox.y && y < internalBbox.y + internalBbox.h
-  ) return false;
-  return true;
-}
-
 // ---------------------------------------------------------------------------
 // 배치 가능성 판정
 // ---------------------------------------------------------------------------

@@ -10,12 +10,12 @@
  * | 무엇 | 어디 |
  * |---|---|
  * | 등록·로그·저널·사전조건 | [registry](registry.ts) |
- * | 실행 1회 (`flg.run`) | [runLayout](runLayout.ts) |
- * | 결과를 좌표로 묻기 | [layoutView](layoutView.ts) |
- * | 단면표 (`flg.face`) | [faceTable](module/ledger/face.ts) |
- * | 규칙 검사 (`flg.check`) | [checkRules](checkRules.ts) |
- * | 이름 붙여 저장·비교 | [snapshots](snapshots.ts) |
+ * | 가동률 표 (`flg.flow`) | [flowView](flowView.ts) |
+ * | 커스텀 레시피 (`flg.custom`) | [customData](customData.ts) |
  * | 한 덩어리 보고서 | [report](report.ts) |
+ *
+ * 배치 실행(흐름 1)의 명령(`run` · `face` · `check` · `snapshot` · `diff` · `cells` · 배치 플래그)은
+ * 흐름 1 과 함께 걷었다(2026-12-07).
  *
  * ## 규약
  *
@@ -24,34 +24,12 @@
  *  - 긴 산출물(단면표·보고서)은 **문자열을 반환**한다. `copy(flg.report())` 로 통째로 복사.
  */
 
-import {
-  AUTO_LAYOUT_COORD_DUMP,
-  AUTO_LAYOUT_PERIMETER_PASS,
-  setAutoLayoutLinkLadder,
-  AUTO_LAYOUT_LINK_LADDER,
-  setAutoLayoutLinkOppositeFace,
-  AUTO_LAYOUT_LINK_OPPOSITE_FACE,
-  setAutoLayoutLinkDirect,
-  AUTO_LAYOUT_LINK_DIRECT,
-  setAutoLayoutCoordDump,
-  setAutoLayoutPerimeterPass,
-  setAutoLayoutLaneMerge,
-  setAutoLayoutSeatPick,
-  AUTO_LAYOUT_SEAT_PICK,
-  setAutoLayoutLinkDive,
-  AUTO_LAYOUT_LINK_DIVE,
-  setAutoLayoutLinkOrder,
-  AUTO_LAYOUT_LINK_ORDER,
-} from '../autoLayout/shared/flags';
-import type { CandidateLeaf } from '../autoLayout/shared/types';
 import type { CustomDataSpec } from '../factorio/customRecipe';
 import { validateCustomData } from '../factorio/customRecipeValidate';
 import { gameDataContext, useCustomDataStore } from '../UI/store/customDataStore';
-import { useAutoLayoutRunStore } from '../UI/store/autoLayoutRunStore';
 import { useLayoutStore } from '../UI/store/layoutStore';
 import { useUiDebugStore } from '../UI/store/uiDebugStore';
 import { useWizardStore, WIZARD_STEPS, type WizardStep } from '../UI/store/wizardStore';
-import { checkLayout, formatViolations } from './checkRules';
 import {
   customTemplate,
   renderCustomMachine,
@@ -59,68 +37,15 @@ import {
   renderIssues,
   renderSummary,
 } from './customData';
-import { cellHistogram, listModules, renderFace, type FaceOptions } from './faceTable';
-import { currentView, type Face } from './layoutView';
 import { buildReport, screenState } from './report';
 import {
   clearJournal,
   defineGroup,
-  dynamicHandler,
-  hasScope,
   listCommands,
   readJournal,
-  registerCommands,
 } from './registry';
-import { runLayout, type RunOverrides } from './runLayout';
 import { renderAt, renderBreaks, renderCompare, renderMachines, renderTime } from './flowView';
 import { currentFlow, simulateCurrent, simUnit } from '../UI/store/flowStore';
-import {
-  clearSnapshots,
-  diffDigests,
-  digestOf,
-  getSnapshot,
-  listSnapshots,
-  putSnapshot,
-} from './snapshots';
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 6단계 패널 등록 — 컴포넌트 안에 사는 핸들러의 유일한 통로
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * 자동배치 결과 = **배치 하나**.
- *
- * 예전엔 `getCandidates(): CandidateLeaf[]` + `apply(index)` 였다. 위저드가 후보를 언제나
- * 한 개만 내므로(`layeredWizard`) 그 배열은 길이가 0 아니면 1 이었고, index 인자는 항상 0
- * 이었다. 화면에서 후보 선택을 없앨 때(2026-08-04) 콘솔 API 도 같이 접었다.
- */
-interface AutoLayoutRegistry {
-  getLayout: () => CandidateLeaf | null;
-  applyLayout: (leaf: CandidateLeaf) => void;
-}
-
-const PANEL = 'autoLayoutPanel';
-let disposePanel: (() => void) | null = null;
-
-/**
- * AutoLayoutContainerPanel 이 마운트 동안 현재 결과 + 적용 핸들러를 등록.
- *
- * **스코프 단위로 뗀다.** 예전엔 `null` 을 넘기면 등록이 통째로 지워졌다 — 두 컴포넌트가
- * 얽히거나 StrictMode 이중 마운트가 나면 살아 있는 등록이 날아간다.
- */
-export function registerAutoLayoutDebug(reg: AutoLayoutRegistry | null): void {
-  disposePanel?.();
-  disposePanel = null;
-  if (!reg) return;
-  disposePanel = registerCommands(PANEL, {
-    getLayout: reg.getLayout as (...a: never[]) => unknown,
-    applyLayout: reg.applyLayout as (...a: never[]) => unknown,
-  });
-}
-
-const panelClosed = (): string | null =>
-  hasScope(PANEL) ? null : '6단계(검토) 패널이 안 떠 있습니다 — flg.wizard.go("review") 를 먼저.';
-
 // ─────────────────────────────────────────────────────────────────────────────
 // 조회 헬퍼
 // ─────────────────────────────────────────────────────────────────────────────
@@ -150,16 +75,6 @@ function listEntities() {
     });
   }
   return out;
-}
-
-/** 배치가 있어야 하는 명령의 사전조건. */
-const noLayout = (): string | null =>
-  currentView() ? null : '배치 없음 — await flg.run() 을 먼저.';
-
-function needView() {
-  const v = currentView();
-  if (!v) throw new Error('배치 없음');
-  return v;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -215,7 +130,7 @@ const grid = defineGroup('grid', {
 
 const wizard = defineGroup('wizard', {
   go: {
-    label: '스테퍼 칸 클릭', usage: "('recipe'|'machine'|'inserter'|'belt'|'pipe'|'review'|'debug')",
+    label: '스테퍼 칸 클릭', usage: "('recipe'|'machine'|'inserter'|'belt'|'pipe')",
     desc: '스킵 로직 없이 그 단계로 — 화면의 스테퍼 칸 클릭과 같다',
     fn: (step: WizardStep) => {
       if (!WIZARD_STEPS.includes(step)) throw new Error(`단계 이름이 아니다: ${step} (${WIZARD_STEPS.join('|')})`);
@@ -223,51 +138,14 @@ const wizard = defineGroup('wizard', {
       return step;
     },
   },
-  layout: {
-    desc: '현재 결과 요약(패널 등록 기준)',
-    available: panelClosed,
-    fn: () => {
-      const leaf = (dynamicHandler(PANEL, 'getLayout') as (() => CandidateLeaf | null) | null)?.();
-      if (!leaf) return '배치 결과 없음 — await flg.run() 을 먼저';
-      return {
-        machines: leaf.internal.containers.filter((x) => x.kind === 'machine').length,
-        externals: leaf.external.containers.length,
-        routings: leaf.routings.length,
-      };
-    },
-  },
-  apply: {
-    label: '(결과 자동 적용의 수동 재실행)',
-    available: panelClosed,
-    fn: () => {
-      const leaf = (dynamicHandler(PANEL, 'getLayout') as (() => CandidateLeaf | null) | null)?.();
-      if (!leaf) return '배치 결과 없음';
-      (dynamicHandler(PANEL, 'applyLayout') as ((l: CandidateLeaf) => void))(leaf);
-      return '재적용';
-    },
-  },
-  abort: {
-    label: '중단',
-    fn: () => useAutoLayoutRunStore.getState().cancel(),
-  },
   reset: {
     label: '초기화',
-    desc: '위저드 설정 + 실행 결과를 함께 버린다(화면의 초기화와 같다)',
-    fn: () => {
-      useWizardStore.getState().reset();
-      useAutoLayoutRunStore.getState().clear();
-    },
+    desc: '위저드 설정을 버린다(화면의 초기화와 같다)',
+    fn: () => useWizardStore.getState().reset(),
   },
 });
 
 const flags = defineGroup('flags', {
-  coordDump: {
-    label: 'COORD DUMP', usage: '(true|false)',
-    fn: (v: boolean) => {
-      setAutoLayoutCoordDump(v);
-      return v ? 'ON' : 'OFF';
-    },
-  },
   entityIds: {
     label: 'ENTITY IDS', usage: '(true|false)',
     fn: (v: boolean) => {
@@ -275,84 +153,8 @@ const flags = defineGroup('flags', {
       return v ? 'ON' : 'OFF';
     },
   },
-  laneMerge: {
-    label: '레인 합류', usage: '(true|false)',
-    desc: '줄 둘을 한 벨트의 좌/우 레인으로 — **미완성이라 기본 꺼짐**. 짝 수는 report 의 `레인공유`',
-    fn: (v: boolean) => {
-      setAutoLayoutLaneMerge(v);
-      return v ? 'ON' : 'OFF';
-    },
-  },
-  perimeterPass: {
-    usage: '(true|false)', desc: '화면에 버튼이 없는 플래그',
-    fn: (v: boolean) => {
-      setAutoLayoutPerimeterPass(v);
-      return v ? 'ON' : 'OFF';
-    },
-  },
-  linkLadder: {
-    usage: '(true|false)',
-    desc: '화면에 버튼이 없는 플래그 — 사다리 1단(못을 피해 링크 토막내기). 기본 OFF',
-    fn: (v: boolean) => {
-      setAutoLayoutLinkLadder(v);
-      return v ? 'ON' : 'OFF';
-    },
-  },
-  linkOppositeFace: {
-    usage: '(true|false)',
-    desc: '화면에 버튼이 없는 플래그 — 링크 넘침이 **반대 옆면**을 본다(gap 앞에). 기본 OFF. '
-      + '대가는 납품 경로 우회 — report 의 `납품`·`링크눈금` 줄로 대조한다',
-    fn: (v: boolean) => {
-      setAutoLayoutLinkOppositeFace(v);
-      return v ? 'ON' : 'OFF';
-    },
-  },
-  linkDirect: {
-    usage: '(true|false)',
-    desc: '화면에 버튼이 없는 플래그 — 넘치는 부모의 링크 입력을 **g=1**(다이렉트)로. 기본 OFF. '
-      + '대가는 포트 c배 — report 의 `형태`(포트·이용률)로 대조한다',
-    fn: (v: boolean) => {
-      setAutoLayoutLinkDirect(v);
-      return v ? 'ON' : 'OFF';
-    },
-  },
-  seatPick: {
-    usage: '(true|false)',
-    desc: '화면에 버튼이 없는 플래그 — 인서터 행 고르기(포트 쪽 끝부터 · 막힌 행 거르기). 기본 ON. '
-      + '끄면 옛 규칙(앞에서부터)이다',
-    fn: (v: boolean) => {
-      setAutoLayoutSeatPick(v);
-      return v ? 'ON' : 'OFF';
-    },
-  },
-  linkDive: {
-    usage: '(true|false)',
-    desc: '화면에 버튼이 없는 플래그 — 지하 횡단(막힌 칸을 지하벨트로 건너기 · 먼저 앉은 줄이 그 행을 땅속으로 내주기 포함). 기본 ON. '
-      + '끄거나 지하벨트를 안 고르면 옛 동작이다',
-    fn: (v: boolean) => {
-      setAutoLayoutLinkDive(v);
-      return v ? 'ON' : 'OFF';
-    },
-  },
-  linkOrder: {
-    usage: '(true|false)',
-    desc: '화면에 버튼이 없는 플래그 — 링크 줄의 앉는 순서(트리의 모든 간선을 모아 부모 쪽 방문 수 → 합류 쌍). 기본 ON. '
-      + '끄면 간선마다 옛 순서다',
-    fn: (v: boolean) => {
-      setAutoLayoutLinkOrder(v);
-      return v ? 'ON' : 'OFF';
-    },
-  },
   show: {
     fn: () => ({
-      coordDump: AUTO_LAYOUT_COORD_DUMP,
-      perimeterPass: AUTO_LAYOUT_PERIMETER_PASS,
-      linkLadder: AUTO_LAYOUT_LINK_LADDER,
-      linkOppositeFace: AUTO_LAYOUT_LINK_OPPOSITE_FACE,
-      linkDirect: AUTO_LAYOUT_LINK_DIRECT,
-      seatPick: AUTO_LAYOUT_SEAT_PICK,
-      linkDive: AUTO_LAYOUT_LINK_DIVE,
-      linkOrder: AUTO_LAYOUT_LINK_ORDER,
       entityIds: useUiDebugStore.getState().showEntityDebugInfo,
     }),
   },
@@ -571,11 +373,6 @@ const top = defineGroup('', {
       return undefined;
     },
   },
-  run: {
-    label: '레이아웃 생성', usage: '({ target?, mode?, perTarget?, machines?, … })',
-    desc: '위저드 설정 그대로(또는 덮어써서) 생성. await 로 끝을 기다린다',
-    fn: (ov?: RunOverrides) => runLayout(ov ?? {}),
-  },
   report: {
     desc: '한 덩어리 보고서 — copy(flg.report()) 로 복사',
     fn: () => {
@@ -592,68 +389,13 @@ const top = defineGroup('', {
       return s;
     },
   },
-  face: {
-    usage: "(모듈, 'W'|'E'|'N'|'S', { depth?, margin? })",
-    desc: '모듈 한 면의 단면표. 인자 없이 부르면 모듈 목록',
-    available: noLayout,
-    fn: (mod?: string, face: Face = 'W', opts?: FaceOptions) => {
-      const view = needView();
-      const s = mod ? renderFace(view, mod, face, opts) : listModules(view);
-      console.log(s);
-      return s;
-    },
-  },
-  check: {
-    desc: '규칙 검사 — 위반만 낸다 (R-겹침·R-연속·R-도달·R-무우회)',
-    available: noLayout,
-    fn: () => {
-      const s = formatViolations(checkLayout(needView()));
-      console.log(s);
-      return s;
-    },
-  },
-  snapshot: {
-    usage: "('이름')", desc: '현재 배치를 이름 붙여 저장(새로고침을 견딘다)',
-    available: noLayout,
-    fn: (label = 'before') => {
-      const d = digestOf(needView(), label);
-      putSnapshot(d);
-      return `'${label}' 저장 — 셀 ${d.cells} · penalty ${d.penalty}`;
-    },
-  },
-  diff: {
-    usage: "('이름')", desc: '저장한 것과 현재의 **차이만**',
-    available: noLayout,
-    fn: (label = 'before') => {
-      const before = getSnapshot(label);
-      if (!before) {
-        const have = listSnapshots().map((d) => d.label);
-        throw new Error(`'${label}' 없음. 저장된 것: ${have.join(', ') || '(없음)'}`);
-      }
-      const s = diffDigests(before, digestOf(needView(), '현재'));
-      console.log(s);
-      return s;
-    },
-  },
-  snapshots: {
-    usage: '(clear?)',
-    fn: (clear = false) => {
-      if (clear) {
-        clearSnapshots();
-        return '비움';
-      }
-      return listSnapshots().map((d) => `${d.label} · 셀 ${d.cells} · ${new Date(d.at).toLocaleString('ko-KR')}`);
-    },
-  },
   state: {
     fn: () => {
       const s = useLayoutStore.getState();
       return {
         selected: [...s.selectedEntityIds],
         selectedEntityName: s.selectedEntityName,
-        selectedRoutingId: s.selectedRoutingId,
         externalAreaBbox: s.externalAreaBbox,
-        autoLayoutCanvasBbox: s.autoLayoutCanvasBbox,
         undo: s.undoStack.length,
         redo: s.redoStack.length,
         entityCount: listEntities().length,
@@ -666,11 +408,6 @@ const top = defineGroup('', {
       console.table?.(e.map((x) => ({ id: x.id, type: x.type, gx: x.grid.x, gy: x.grid.y, dir: x.dir })));
       return e;
     },
-  },
-  cells: {
-    desc: '결과 배치의 셀 종류 히스토그램',
-    available: noLayout,
-    fn: () => cellHistogram(needView()),
   },
   undo: { label: '되돌리기', fn: () => useLayoutStore.getState().undo() },
   redo: { label: '다시실행', fn: () => useLayoutStore.getState().redo() },
@@ -723,21 +460,15 @@ function renderHelp(only?: string): string {
   out.push(
     '',
     '자주 쓰는 흐름:',
-    "  await flg.run()                  현재 설정으로 생성 (덮어쓰기: { target:'concrete', machines:['assembling-machine-3'] })",
-    '  copy(flg.report())               카운터·이슈·위반·명령이력을 한 덩어리로',
-    "  flg.face('n0-concrete', 'W')     한 면의 단면표 (인자 없이 부르면 모듈 목록)",
-    '  flg.check()                      규칙 위반만',
+    '  copy(flg.report())               화면 상태·가동률·명령이력을 한 덩어리로',
     '  flg.flow.machines()              머신마다 가동률 — 캔버스의 빨간 테두리를 텍스트로',
     '  flg.flow.breaks()                미달의 뿌리 — 허공을 집는 팔 · 정면으로 마주 본 벨트',
-    "  flg.snapshot('before') … flg.diff('before')   같은 코드에서 입력만 바꾼 비교",
     '',
     '게임에 없는 레시피를 만들어 시험하려면:',
     '  flg.custom.add(flg.custom.template(3))   뼈대 그대로 넣어 본다',
     "  flg.custom.map()                         유체 상자가 어느 면 어느 행에 앉았나",
     "  flg.custom.check('my-thing')             회전이 성립하나 · 남는 칸은 어디인가",
     '  나머지 게임데이터는 여전히 파일 업로드뿐이다 — 커스텀만 콘솔로 들어간다.',
-    '',
-    '머신 **대수**는 직접 못 정한다 — 화면에 그런 입력이 없다. { perTarget: n } 이 처리량 기준으로 유도한다.',
   );
   return out.join('\n');
 }

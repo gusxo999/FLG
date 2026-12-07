@@ -33,16 +33,7 @@ import {
   renderHoverPreview,
   renderAll,
   clearHoverPreview,
-  hitTestRoutingLine,
-  hoveredRoutingId,
-  setHoveredRoutingId,
-  hitTestModuleLabel,
-  hoveredModuleKey,
-  setHoveredModuleKey,
 } from './pixi-renderer';
-import { useModuleInspectStore } from '../store/moduleInspectStore';
-import { moduleAtCell } from '../../autoLayout/module/inspect';
-import { overlayView, useAutoLayoutRunStore } from '../store/autoLayoutRunStore';
 import { isBeltLike } from '../../analysis/flow/graph';
 import { useFlowStore } from '../store/flowStore';
 import { useWizardStore } from '../store/wizardStore';
@@ -87,14 +78,6 @@ function handlePointerDown(e: PointerEvent) {
     const { x: gx, y: gy } = canvasToGrid(cx, cy, viewport, tileSize);
     const hitCell = getCell(grid, gx, gy);
 
-    // 모듈 이름표 클릭 → 모듈 정보 패널 (모드 무관·최우선). 라벨은 셀 바깥의
-    // 고유 히트 타깃이라 배치/선택/드래그와 충돌하지 않는다.
-    const labelKey = hitTestModuleLabel(cx, cy);
-    if (labelKey) {
-      useModuleInspectStore.getState().open(labelKey);
-      return;
-    }
-
     // 엔티티 선택 모드
     if (selectedEntityType !== EntityType.Empty) {
       const isOverwrite =
@@ -113,15 +96,6 @@ function handlePointerDown(e: PointerEvent) {
         placementDrag.active        = true;
         placementDrag.lastPlacedCell = { x: gx, y: gy };
       }
-      return;
-    }
-
-    // 연결선 클릭 → 연결 정보. **모드 무관**이며 셀 클릭보다 먼저 본다 —
-    // 실패 진단 선은 빈 그리드 위에 떠 있어 이 분기가 유일한 입구다. 성공 배치의 연결선은 벨트 칸
-    // 위에 그려져 아래 벨트 분기를 가로채므로, 누른 칸을 함께 넘겨 모달이 그 칸의 흐름도 보인다.
-    const hitLine = hitTestRoutingLine(cx, cy);
-    if (hitLine) {
-      store.setSelectedRouting(hitLine, { x: gx, y: gy });
       return;
     }
 
@@ -151,46 +125,6 @@ function handlePointerMove(e: PointerEvent) {
     hoverAt((cx - viewport.offsetX) / s, (cy - viewport.offsetY) / s);
   }
 
-  // 모듈 hover (모드 무관, 팬 중 제외) — 이름표 위든 모듈 본체 위든 같은 모듈 키를
-  // active 로 잡아 강조(테두리+포트)를 통일한다. 이름표 위에서만 커서 pointer + 다른
-  // hover 억제(클릭=정보 패널). 본체 위에서는 배치 미리보기와 공존하므로 억제 안 함.
-  if (!inputState.isDragging) {
-    const labelKey = hitTestModuleLabel(cx, cy);
-    if (labelKey) {
-      if (labelKey !== hoveredModuleKey) {
-        setHoveredModuleKey(labelKey);
-        if (hoveredRoutingId !== null) setHoveredRoutingId(null);
-        pixiObjects.appCanvas!.style.cursor = 'pointer';
-        renderGrid();
-      }
-      return;
-    }
-    // 이름표는 아니지만 모듈 본체 bbox 안이면 같은 강조 유지. 이름표에서 벗어나면
-    // 커서 pointer 도 해제(본체는 기본 커서). 아무 모듈도 아니면 강조 제거.
-    const { viewport, tileSize } = useLayoutStore.getState();
-    const { x: gx, y: gy } = canvasToGrid(cx, cy, viewport, tileSize);
-    // 성공·실패 공용 목록 — 실패 시엔 빈 그리드 위 스냅샷 사각형이 hover 대상이다.
-    const bodyKey = moduleAtCell(gx, gy, overlayView().modules)?.key ?? null;
-    if (bodyKey !== hoveredModuleKey) {
-      setHoveredModuleKey(bodyKey);
-      pixiObjects.appCanvas!.style.cursor = '';
-      renderGrid();
-    }
-  }
-
-  // 연결선 hover — **모드 무관**. 예전엔 `routingEditMode` 안에서만 봤는데 그 모드는
-  // 세션이 없어 켜지지 않는다(수동 편집 경로 삭제 — `docs/deferred/manual-edit.md`). 실패 진단 선도 같은 캐시를 쓰므로
-  // 여기서 함께 잡힌다.
-  if (!inputState.isDragging) {
-    const hitRoutingId = hitTestRoutingLine(cx, cy);
-    if (hitRoutingId !== hoveredRoutingId) {
-      setHoveredRoutingId(hitRoutingId);
-      pixiObjects.appCanvas!.style.cursor = hitRoutingId ? 'pointer' : '';
-      renderGrid();
-    }
-    if (hitRoutingId) return;
-  }
-
   // InfinityChest/InfinityPipe 이동 드래그 중
   if (infinityDrag.active) {
     renderHoverPreview(
@@ -200,13 +134,6 @@ function handlePointerMove(e: PointerEvent) {
       infinityDrag.entityDir,
     );
     return;
-  }
-
-  // 라우팅 편집 모드 해제 시 hover 잔상 정리
-  if (hoveredRoutingId !== null) {
-    setHoveredRoutingId(null);
-    pixiObjects.appCanvas!.style.cursor = '';
-    renderGrid();
   }
 
   renderHoverPreview(cx, cy);
@@ -410,8 +337,6 @@ export async function initPixi(
   // zustand store 직접 구독 — React useEffect/useCallback 없음
   unsubFns.push(useLayoutStore.subscribe(() => renderAll()));
   unsubFns.push(useSettingsStore.subscribe(() => renderAll()));
-  // 오버레이 운반체 — 배치가 적용/폐기될 때 모듈 테두리·연결선이 따라 갱신되도록.
-  unsubFns.push(useAutoLayoutRunStore.subscribe(() => renderAll()));
   // gameData 가 늦게 로드돼도 파이프 네트워크 색/터널이 정확히 그려지도록 재렌더 트리거
   unsubFns.push(useGameDataStore.subscribe(() => renderAll()));
   // 가동률 테두리 — 표시 토글과, 분석의 입력인 인서터 보정(위저드 3단계)이 바뀌면 다시 그린다.

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { Entity } from '../../../UI/store/gameDataStore';
-import { beltThroughput, laneThroughput, determineBeltCount } from './belt';
-import type { SpecBelt } from '../gamedata/spec';
+import { beltThroughput, laneThroughput } from './belt';
 
 const belt = (belt_speed?: number): Entity =>
   ({ id: 1, name: 'b', localised_name: 'b', type: 'transport-belt', tile_width: 1, tile_height: 1, belt_speed } as Entity);
@@ -41,11 +40,5 @@ describe('laneThroughput — 줄의 정확히 절반', () => {
   it('모르면 0 — 지어내지 않는다', () => {
     expect(laneThroughput(undefined)).toBe(0);
     expect(laneThroughput(belt(0))).toBe(0);
-  });
-
-  it('**줄 수가 이 값에서 나온다** — 40/s 는 익스프레스 두 줄이다', () => {
-    // 예전엔 45 로 세서 한 줄이었고, 게임에선 22.5 만 흘러 부모가 굶었다.
-    const tiers: SpecBelt[] = [{ entityName: 'express', throughput: 45 }];
-    expect(determineBeltCount(40, tiers)).toHaveLength(2);
   });
 });

@@ -7,14 +7,11 @@
 
 **작업 전 참조 규칙:**
 
-- **자동 레이아웃(auto-layout) 코드**(`src/autoLayout/**`, `AutoLayoutModal.tsx`, 배치·라우팅·트렁크·채널)를
-  수정·설계하기 전에 **[code-folders](docs/auto-layout/common/code-folders.md)** 를 먼저 읽는다 — **폴더는 관심사,
-  파일 이름은 일의 종류**이고, 어느 파일이 아직 그 축과 어긋나 있는지가 거기 있다.
-  그다음은 건드리는 폴더의 `CLAUDE.md` 가 안내한다(`autoLayout/` · `module/` · `shared/` ·
-  `channel/` 에 각각 있고, **그 폴더 파일을 열면 함께 들어온다**). **`planner/` · `execution/` ·
-  `manualEdit/` 는 없어졌다**(2026-09-16 — 폴더는 관심사만 말한다).
-  주제별 문서는 **`docs/auto-layout/` 가 코드 트리의 거울**이라 폴더로 찾는다
-  (`common` · `module` · `link` · `channel` · `perimeter`). 지도는 [docs/README.md](docs/README.md).
+- **자동 레이아웃(auto-layout) 코드**(`src/autoLayout/**`, `AutoLayoutModal.tsx`)는 **줄 표(흐름 2) 하나**다 —
+  `src/autoLayout/CLAUDE.md` 가 안내한다(그 폴더 파일을 열면 함께 들어온다). 문서는 `docs/auto-layout/lineTable/`,
+  계획 · 결정은 `tempPlanDocs/경우의-수-식/` · `tempPlanDocs/줄-표/`.
+  **배치 실행(흐름 1 — 모듈 · 링크 · 채널 · 외곽 · 「레이아웃 생성」 단추)은 2026-12-07 코드와 문서를 함께 걷었다.**
+  흐름 1 의 코드 · 문서로 판단하지 않는다 — 옛 모습은 git 태그 `flow1-last` 에만 있다(무엇이 있었나를 물을 때만 연다).
 - **Blueprint import/export, Factorio 데이터 시맨틱스**(방향 인코딩, MapPosition, 유체 상자, 메타데이터)를
   다룰 때는 [docs/README.md](docs/README.md) 의 "Factorio 데이터" / "Blueprint" 그룹에서 해당 문서를 찾아 읽는다.
 - **문서를 쓰거나 옮길 때**는 [docs/CLAUDE.md](docs/CLAUDE.md) 가 안내한다(그 폴더를 건드리면 자동 로딩).
@@ -22,12 +19,12 @@
   출처가 아니다.** 어긋남을 보면 어느 쪽이 어긋났는지 **먼저 판정한다** — 문서가 낡았으면 갱신하고,
   **코드가 개념에 미달한 것이면 문서를 고치지 않고 결함으로 적는다**(판정표는 [docs/CLAUDE.md](docs/CLAUDE.md)).
 
-**화면 동작을 확인해야 하면 스크린샷이 아니라 콘솔이다.** `window.flg` 로 실행·단면표·규칙
-검사를 명령으로 친다(`npm run dev` → `localhost:5173`). 브라우저를 몰 수 있으면 **직접**
+**화면 동작을 확인해야 하면 스크린샷이 아니라 콘솔이다.** `window.flg` 로 화면 상태 · 가동률을
+명령으로 읽는다(`npm run dev` → `localhost:5173`). 브라우저를 몰 수 있으면 **직접**
 치고, 아니면 사용자에게 `copy(flg.report())` 결과를 받는다.
 
 ```js
-await flg.run()   →   copy(flg.report())   →   flg.face(모듈,'W') · flg.check() · flg.flow.machines()
+copy(flg.report())   →   flg.flow.machines() · flg.flow.breaks() · flg.wizard.go('belt')
 ```
 
 목록은 `flg.help()`, 규약·괴리는 [docs/debug/ai-console.md](docs/debug/ai-console.md).
@@ -53,13 +50,8 @@ node factoriolayoutgen.mjs link --clipboard --as <이름>     # 사람이 화면
 캔버스는 칸 안의 번호와 자리가 나는 글만 그리고, 전문은 왼쪽 아래 목록 · 정보 모달 아래 창에 있다(목록 머리의 단추로 캔버스에 글 · 번호만 · 숨김). 사람도 고치고 새로 쓴다(「링크 복사」에 실린다).
 정한 것과 남은 일은 [tempPlanDocs/CLI-앱/CLAUDE.md](tempPlanDocs/CLI-앱/CLAUDE.md) 의 결정 기록.
 
-**실패는 삼키지 않는다.** 콘솔 `[autoLayout] 모듈 경로 포기 [<kind>]: <detail>` 이 사유의 단일 출처다.
-사유 카탈로그는 `src/autoLayout/shared/issue.ts` 의 `LayoutIssue` (2026-08-04 `moduleWizard.RejectReason` 을 흡수 —
-*어디가* 막혔는지와 *무엇을 고쳐야* 하는지가 문장에서 필드로 갈렸다),
-읽는 법은 [docs/변수명사전.md](docs/변수명사전.md).
-
 ```powershell
 npx tsc -p tsconfig.app.json --noEmit   # 반드시 -p. 인자 없는 tsc 는 0개 검사하고 조용히 성공한다
 npx tsc -p tsconfig.cli.json --noEmit   # CLI(cli/) — Node 타입을 켠 설정. 앱 빌드는 이것을 검사하지 않는다
-npx vitest run                          # 기준선: 타입 0 · 44파일 530테스트 (실패 0)
+npx vitest run                          # 기준선: 타입 0 · 29파일 350테스트 (실패 0 · 2026-12-07 흐름 1 시험을 걷은 뒤)
 ```

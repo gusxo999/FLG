@@ -5,41 +5,28 @@ education: education/auto-layout/wizard-교육.md
 
 # 레이아웃 자동완성 — 위저드 인터페이스 (parent)
 
-> ## ⚠️ 상태 정정 (2026-07-25)
+> ## 상태 (2026-12-07)
 >
-> **이 문서가 "현재 전략"이라 부르는 `S-LAYER` 는 코드에서 삭제됐다** (리팩토링 Phase 3).
-> tidy-tree 배치·left-edge 채널·BFS 1:1 라우팅은 더 이상 실행되지 않는다.
->
-> 지금 실제로 도는 것은 **모듈 파이프라인**이다:
-> `layeredWizard.runLayeredWizard`(진입점 — 트리 전개·머신 선정만) →
-> `run/build/module.tryRunModulePipeline`(배치 전부).
-> 흐름은 [[code-folders]], 링크 모델은 [[machine-link]],
-> 채널 예약은 [[channel-geometry-reservation]] 를 보라.
->
+> **위저드가 고른 값은 줄 표(흐름 2)만 읽는다.** 배치 실행(흐름 1 — 「레이아웃 생성」 단추 · 검토 · 디버그 단계 ·
+> 모듈 파이프라인)은 코드와 문서를 함께 걷었다(태그 `flow1-last`). 위저드는 다섯 단계(레시피 · 머신 · 인서터 · 벨트 · 지하파이프)이고,
+> 줄 표는 단계 화면 아래에 늘 있다.
 
+이 문서는 **자동완성 위저드의 부모 문서**다 — 위저드 UI 와 그 입력이 줄 표로 넘어가는 자리를 다룬다.
 
-이 문서는 **자동완성 위저드 기능의 부모 문서**다. 위저드는 여러 하위 기능(트리 펼침, 머신 수 산정,
-컨테이너 배치, 라우팅 등)이 단일 UI 흐름 안에 합쳐진 복합 기능이며, 각 하위 기능의 상세는 하위
-문서로 분리되어 있다.
-
-## 관련 문서 (이 위저드의 하위)
+## 관련 문서
 
 | 문서 | 주제 |
 |------|------|
-| [auto-layout-wizard.placement-search.md](common/placement-search.md) | ↳ **모델·전략 단일 출처** — 컨테이너 모델(불변) + 정합성 조건(C/O/M) + 전략 레이어(§5.5) |
-| [auto-layout-wizard.s-layer-channel-reservation.md](channel/s-layer-channel-reservation.md) | ↳ **[역사]** 전략 S-LAYER 의 레이어 간 라우팅 채널 예약 단계 — 본체는 코드에서 삭제됨 |
 | [entity-roles.md](common/entity-roles.md) | ↳ 위저드가 다루는 엔티티 4분류 (변환기 / 핸드오프 / 고체운반 / 액체운반) |
-| [auto-layout-wizard.known-limits.md](common/known-limits.md) | ↳ 알려진 한계 + 우선순위(P0~P3) |
-| [auto-layout-wizard.control-behavior-scope.md](../blueprint/control-behavior-scope.md) | ↳ 위저드가 추적하는 ControlBehavior 필드 범위 |
+| [lineTable-용어사전](lineTable/lineTable-용어사전.md) | ↳ 위저드 입력을 읽는 줄 표의 말 |
+| [control-behavior-scope.md](../blueprint/control-behavior-scope.md) | ↳ ControlBehavior 필드 범위 |
 
 ---
 
 ## 한 줄 요약
 
 사용자가 (1) 만들 레시피와 (2) 사용할 엔티티 군을 단일 흐름의 [[용어사전#위저드 (wizard)|위저드]]로 선택하면, 시스템이 필요한 [[용어사전#머신 (machine)|머신]] 수를
-자동 산출하고 그리드에 직접 배치한다.
-
-레시피 + 사용 엔티티들 → 필요한 조립기/투입기/벨트 카운트 산출 → 격자 packer 로 직접 배치.
+자동 산출하고, 줄 표가 그 값으로 품목 줄마다의 경우를 센다.
 
 ## 위저드 단계
 
@@ -97,11 +84,7 @@ education: education/auto-layout/wizard-교육.md
 
 **미구현, 보류.** UI 자리 표시만 두고 알고리즘 단계에서는 전혀 사용하지 않는다.
 
-## 알고리즘
-
-알고리즘 본문 (컨테이너 모델, 조건 등록부, 라우팅, 모듈 구성, **배치 전략 레이어**) 은
-[auto-layout-wizard.placement-search.md](common/placement-search.md) 가
-**단일 출처**다. 본 문서에서는 위저드 UI 와 알고리즘 입출력의 연결만 다룬다.
+## 입력이 줄 표로 넘어가는 자리
 
 ### 입력 — `WizardInput`
 
@@ -115,8 +98,8 @@ education: education/auto-layout/wizard-교육.md
   inserterOverrides:                       // 3단계 — 인서터별 처리량/묶음 갯수 override
     Record<string, { throughput?: number; stackSize?: number }>,
   selectedBelts: string[],                 // 4단계
-  selectedUndergroundPipes: string[],      // 5단계 (현재 라우팅에서 미사용)
-  region: { x, y, w, h },                  // 폼 입력
+  selectedUndergroundPipes: string[],      // 5단계
+  selectedUndergroundBelts: string[],      // 4단계(지하벨트)
 }
 ```
 
@@ -130,15 +113,14 @@ education: education/auto-layout/wizard-교육.md
 - ✅ 레시피 트리 펼치기 (`expandRecipeTree`)
 - ✅ 최소 / 처리량 모드 머신 수 계산
 - ✅ 인서터 처리량 사용자 override (`inserterThroughput`)
-- ✅ 배치·라우팅 — 모듈 파이프라인 (`tryRunModulePipeline`): 모듈 생성 + 채널 기하 예약 + 납품 경로 라우팅 + 외부 perimeter 반출
-- ✅ fluid 라우팅 (파이프/지하파이프, 1:1)
+- ✅ 줄 표 — 위저드 아래(`LineTablePanel`)
 
 ### 구현 위치
 
-- [shared/types.ts](../../src/autoLayout/shared/types.ts) — 위저드 입출력 타입(`ContainerWizardInput` · `ContainerWizardResult`) · 재료 트리 노드는 [tree/types/recipe.ts](../../src/autoLayout/tree/types/recipe.ts)(`RecipeTreeNode`)
+- [shared/types.ts](../../src/autoLayout/shared/types.ts) — 위저드 입력 타입(`WizardInput`) · 재료 트리 노드는 [tree/types/recipe.ts](../../src/autoLayout/tree/types/recipe.ts)(`RecipeTreeNode`)
 - [arith/recipe.ts](../../src/autoLayout/tree/arith/recipe.ts) — 1단계 (재료 트리 + 카운트)
 - [arith/inserter.ts](../../src/autoLayout/shared/arith/inserter.ts) — 투입기/벨트 처리량 모델 (사용자 override)
-- [build/layered.ts](../../src/autoLayout/run/build/layered.ts) — **진입점** (`runLayeredWizard` — 트리 전개·머신 선정 후 `tryRunModulePipeline` 에 위임)
+- [gamedata/picker.ts](../../src/autoLayout/tree/gamedata/picker.ts) — 레시피를 돌릴 머신(가장 빠른 것)
 - [components/AutoLayoutModal.tsx](../../src/UI/components/AutoLayoutModal.tsx) — 위저드 UI
 
 ## 제거된 것 — 선행 기술 자동 체크 (2026-08-03)

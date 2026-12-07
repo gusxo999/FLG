@@ -21,10 +21,10 @@
 
 ## 어느 폴더인가
 
-[auto-layout/common/code-folders.md](auto-layout/common/code-folders.md) 의 **두 축**으로 판정한다.
-문서가 코드 폴더에 대응하면 **그 거울**로 둔다 — `auto-layout/{common,module,link,channel,perimeter}/`
+문서가 코드 폴더에 대응하면 **그 거울**로 둔다 — `auto-layout/{common,lineTable}/`
 는 `src/autoLayout/` 의, `factorio/`·`blueprint/`·`UI/`·`debug/` 는 같은 이름의 `src/` 폴더의
-거울이다 (2026-08-02 `utils/` 해체, 2026-08-03 `UI/` 신설, 2026-08-17 `debug/` 신설).
+거울이다 (2026-08-02 `utils/` 해체, 2026-08-03 `UI/` 신설, 2026-08-17 `debug/` 신설,
+2026-12-07 배치 실행(흐름 1)의 `module` · `link` · `channel` · `perimeter` 를 코드와 함께 걷음 — 태그 `flow1-last`).
 대응이 없으면 주제로 둔다.
 사전·MOC 는 전역이라 최상위다.
 
@@ -55,7 +55,7 @@ Obsidian 의 자동 갱신은 **Obsidian 이 직접 옮길 때만** 작동한다
 ## 문서와 코드가 어긋나면
 
 **코드는 "지금 무엇이 일어나는가"의 단일 출처다.** 틀린 문서는 다음 세션을 **적극적으로 오도하고**
-(실제로 `code-folders` 의 옛 `planner/` 정의가 그랬다) "나중에" 는 오지 않으므로 그 자리에서 갱신한다.
+(실제로 옛 `code-folders` 의 `planner/` 정의가 그랬다) "나중에" 는 오지 않으므로 그 자리에서 갱신한다.
 
 **그러나 코드는 "무엇이 일어나야 하는가"의 출처가 아니다.** 어긋남의 원인은 둘이고 처방이 다르다 —
 원인을 묻지 않고 갱신부터 하면 **결함이 사양으로 세탁된다**.

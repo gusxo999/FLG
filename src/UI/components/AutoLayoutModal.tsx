@@ -4,10 +4,8 @@ import { useGameDataStore } from '../store/gameDataStore';
 import type { Entity, Recipe } from '../store/gameDataStore';
 import { useCustomEditorStore } from '../store/customEditorStore';
 import { useT } from '../i18n/index';
-import { flattenTree, collectInternalRecipes } from '../../autoLayout/tree/arith/recipe';
+import { flattenTree } from '../../autoLayout/tree/arith/recipe';
 import type { RecipeTreeNode } from '../../autoLayout/tree/types/recipe';
-import AutoLayoutContainerPanel from './AutoLayoutContainerPanel';
-import AutoLayoutDebugTab from './AutoLayoutDebugTab';
 import {
   inserterThroughput,
   defaultInserterThroughput,
@@ -22,7 +20,6 @@ import {
   type InserterOverrideEntry,
 } from '../store/wizardStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { useAutoLayoutRunStore } from '../store/autoLayoutRunStore';
 import { useLineTableStore } from '../store/lineTableStore';
 import { useWizardDecided } from '../store/wizardDecided';
 import LineTablePanel from './lineTable/LineTablePanel';
@@ -176,7 +173,6 @@ export default function AutoLayoutSidebar() {
     if (s === 'inserter') return inserterCandidates.length <= 1;
     if (s === 'belt') return beltCandidates.length <= 1;
     if (s === 'pipe') return undergroundPipeCandidates.length <= 1;
-    if (s === 'debug') return true; // next/prev 흐름에서는 건너뜀 — stepper 직접 클릭으로만 진입
     return false;
   }
 
@@ -205,8 +201,10 @@ export default function AutoLayoutSidebar() {
         return;
       }
     }
-    setStep('review');
   }
+
+  /** 건너뛰지 않는 다음 단계가 있나 — 없으면 「다음」 단추를 안 보인다(마지막 단계 · 2026-12-07 검토 단계를 걷음) */
+  const hasNext = STEPS.slice(STEPS.indexOf(step) + 1).some((s) => !shouldSkip(s));
 
   function prevStep() {
     const idx = STEPS.indexOf(step);
@@ -221,13 +219,7 @@ export default function AutoLayoutSidebar() {
 
   function handleReset() {
     useWizardStore.getState().reset();
-    // 결과는 이제 위저드 단계 밖(store)에 살아 있다 — 설정을 지우면서 결과만 남겨 두면
-    // 화면에 "어떤 설정으로 만든 건지 알 수 없는 배치"가 남는다.
-    useAutoLayoutRunStore.getState().clear();
   }
-
-  const internalRecipes = previewTree ? collectInternalRecipes(previewTree) : new Set<string>();
-  const totalMachines = previewTree ? sumMachineCounts(previewTree) : 0;
 
   // 숨겼으면 오른쪽 가장자리에 다시 여는 단추만 — 위저드 전체(줄 표 포함)가 숨는다
   if (collapsed) {
@@ -408,37 +400,8 @@ export default function AutoLayoutSidebar() {
             />
           )}
 
-          {step === 'review' && (
-            <>
-              <ReviewStep
-                targetRecipe={targetRecipe}
-                totalMachines={totalMachines}
-                internalRecipes={internalRecipes}
-                selectedMachines={effectiveMachines}
-                selectedInserters={effectiveInserters}
-                selectedBelts={effectiveBelts}
-                t={t}
-              />
-              <AutoLayoutContainerPanel
-                targetRecipe={targetRecipe}
-                countMode={countMode}
-                perTarget={perTarget}
-                internalIngredients={internalIngredients}
-                recipeOverrides={recipeOverrides}
-                selectedMachines={effectiveMachines}
-                selectedInserters={effectiveInserters}
-                selectedBelts={effectiveBelts}
-                selectedUndergroundPipes={effectivePipes}
-                selectedUndergroundBelts={effectiveUndergroundBelts}
-                onClose={handleReset}
-              />
-            </>
-          )}
-
-          {step === 'debug' && <AutoLayoutDebugTab />}
-
           {/* 줄 표 — 단계 화면 안에 늘 있다(사용자 2026-11-06 — 창 하나). 단계를 지나며 정한 값으로 절이 켜진다 */}
-          {step !== 'debug' && <LineTablePanel />}
+          <LineTablePanel />
         </div>
 
         {/* Footer */}
@@ -458,7 +421,7 @@ export default function AutoLayoutSidebar() {
                 {t('autoLayoutModal.prev')}
               </button>
             )}
-            {step !== 'review' && step !== 'debug' && (
+            {hasNext && (
               <button
                 onClick={nextStep}
                 disabled={step === 'recipe' && !targetRecipe}
@@ -1224,75 +1187,4 @@ function InserterThroughputOverrides({
       </div>
     </div>
   );
-}
-
-interface ReviewStepProps {
-  targetRecipe: string;
-  totalMachines: number;
-  internalRecipes: Set<string>;
-  selectedMachines: Set<string>;
-  selectedInserters: Set<string>;
-  selectedBelts: Set<string>;
-  t: (k: string, p?: Record<string, string | number>) => string;
-}
-
-function ReviewStep(props: ReviewStepProps) {
-  const {
-    targetRecipe,
-    totalMachines,
-    internalRecipes,
-    selectedMachines,
-    selectedInserters,
-    selectedBelts,
-    t,
-  } = props;
-
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 text-xs">
-        <SummaryRow label={t('autoLayoutModal.summary.target')} value={targetRecipe || '—'} />
-        <SummaryRow
-          label={t('autoLayoutModal.summary.machinesRequired')}
-          value={String(totalMachines)}
-        />
-        <SummaryRow
-          label={t('autoLayoutModal.summary.recipesInTree')}
-          value={String(internalRecipes.size)}
-        />
-        <SummaryRow
-          label={t('autoLayoutModal.summary.selectedMachines')}
-          value={String(selectedMachines.size)}
-        />
-        <SummaryRow
-          label={t('autoLayoutModal.summary.selectedInserters')}
-          value={String(selectedInserters.size)}
-        />
-        <SummaryRow
-          label={t('autoLayoutModal.summary.selectedBelts')}
-          value={String(selectedBelts.size)}
-        />
-      </div>
-    </div>
-  );
-}
-
-function SummaryRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between bg-gray-800/40 border border-gray-700 rounded px-2 py-1">
-      <span className="text-gray-500">{label}</span>
-      <span className="text-gray-100 font-mono">{value}</span>
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────────────────
-
-function sumMachineCounts(node: RecipeTreeNode): number {
-  let total = 0;
-  for (const n of flattenTree(node)) {
-    total += n.machineCount;
-  }
-  return total;
 }

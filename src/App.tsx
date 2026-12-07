@@ -5,11 +5,9 @@ import GridCanvas from './UI/components/GridCanvas';
 import Tutorial from './UI/components/Tutorial';
 import ToastContainer from './UI/components/ToastContainer';
 import EntityInfoModal from './UI/components/EntityInfoModal';
-import RoutingConnectionModal from './UI/components/RoutingConnectionModal';
 import CustomRecipeModal from './UI/components/CustomRecipeModal';
 import CustomRecipeList from './UI/components/CustomRecipeList';
 import AutoLayoutSidebar from './UI/components/AutoLayoutModal';
-import ModuleInfoPanel from './UI/components/ModuleInfoPanel';
 import FlowSummary from './UI/components/flow/FlowSummary';
 import SimPlayer from './UI/components/flow/SimPlayer';
 import SimRelationPanel from './UI/components/flow/SimRelationPanel';
@@ -26,9 +24,6 @@ import { useT } from './UI/i18n/index';
 export default function App() {
   const t = useT();
   const storageWarning = useGameDataStore((s) => s.storageWarning);
-  const autoLayoutRunning = useLayoutStore((s) => s.autoLayoutRunning);
-  const selectedRoutingId = useLayoutStore((s) => s.selectedRoutingId);
-  const setSelectedRouting = useLayoutStore((s) => s.setSelectedRouting);
   const inspectName = useInspectStore((s) => s.entityName);
   const inspectId = useInspectStore((s) => s.entityId);
   const closeInspect = useInspectStore((s) => s.close);
@@ -97,12 +92,11 @@ export default function App() {
         return;
       }
 
-      // Esc: 엔티티 선택 해제 + 다중 선택 해제 + inspect/routing 닫기
+      // Esc: 엔티티 선택 해제 + 다중 선택 해제 + inspect 닫기
       if (e.key === 'Escape') {
         store.setSelectedEntity(EntityType.Empty, '');
         store.clearMultiSelection();
         useInspectStore.getState().close();
-        store.setSelectedRouting(null);
         return;
       }
 
@@ -126,10 +120,6 @@ export default function App() {
         open={!!inspectName}
         onClose={closeInspect}
       />
-      <RoutingConnectionModal
-        open={!!selectedRoutingId}
-        onClose={() => setSelectedRouting(null)}
-      />
       <CellNoteModal />
       <CustomRecipeModal />
       <CustomRecipeList />
@@ -150,7 +140,6 @@ export default function App() {
           <SimPlayer />
           <SimRelationPanel />
           <CellNoteList />
-          <ModuleInfoPanel />
           <Tutorial />
 
           {storageWarning && (
@@ -170,14 +159,6 @@ export default function App() {
         {/* Right sidebar — 자동 레이아웃 패널(> 단추로 숨기고 < 단추로 다시 연다). 줄 표는 이 위저드의 단계 화면 안에 있다 */}
         <AutoLayoutSidebar />
       </div>
-
-      {/* 화면 하단 처리중 인디케이터 */}
-      {autoLayoutRunning && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 bg-gray-950/90 backdrop-blur border border-purple-700/60 text-purple-200 text-sm px-5 py-2.5 rounded-full shadow-2xl pointer-events-none">
-          <span className="w-3.5 h-3.5 rounded-full border-2 border-purple-400 border-t-transparent animate-spin shrink-0" />
-          처리중...
-        </div>
-      )}
     </div>
   );
 }

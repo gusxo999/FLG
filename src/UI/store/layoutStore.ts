@@ -74,19 +74,8 @@ interface LayoutState {
   undoStack: HistoryEntry[];
   /** Redo stack */
   redoStack: HistoryEntry[];
-  /** 자동 레이아웃 계산 실행 중 여부 (화면 하단 처리중 표시용) */
-  autoLayoutRunning: boolean;
   /** Blueprint(머신+라우팅) 영역 bbox. 렌더러의 내부/외부 경계선. */
   externalAreaBbox: { x: number; y: number; w: number; h: number } | null;
-  /** 전체 캔버스 bbox (ghost cell 포함). 렌더러가 이 범위의 외부 영역을 초록으로 칠한다. */
-  autoLayoutCanvasBbox: { x: number; y: number; w: number; h: number } | null;
-  /** 클릭한 연결선(오버레이) — `RoutingConnectionModal` 이 이걸로 열린다. 편집과 무관하다. */
-  selectedRoutingId: string | null;
-  /**
-   * 연결선을 **누른 칸**. 연결선은 벨트 칸 위에 그려져 벨트 클릭을 가로채므로, 그 칸의 흐름을
-   * 연결선 모달이 대신 보여 준다(`components/flow/FlowSection`). 콘솔·키보드로 열면 null.
-   */
-  selectedRoutingAt: { x: number; y: number } | null;
 
   // Grid actions
   resizeGrid: (width: number, height: number) => void;
@@ -103,10 +92,7 @@ interface LayoutState {
    * 하나의 undo entry 로 묶이며, 그리드 경계 밖 좌표는 무시한다.
    */
   applyPlacedCells: (placed: ReadonlyArray<{ x: number; y: number; cell: GridCell }>) => void;
-  setAutoLayoutRunning: (v: boolean) => void;
   setExternalAreaBbox: (bbox: { x: number; y: number; w: number; h: number } | null) => void;
-  setAutoLayoutCanvasBbox: (bbox: { x: number; y: number; w: number; h: number } | null) => void;
-  setSelectedRouting: (id: string | null, at?: { x: number; y: number } | null) => void;
   /** InfinityChest/InfinityPipe 를 새 위치로 이동. 성공 여부 반환. */
   moveEntityById: (entityId: string, toX: number, toY: number) => boolean;
 
@@ -160,7 +146,6 @@ type PersistedLayout = Pick<
   | 'grid'
   | 'viewport'
   | 'externalAreaBbox'
-  | 'autoLayoutCanvasBbox'
 >;
 
 const compressedGridStorage = {
@@ -225,11 +210,7 @@ export const useLayoutStore = create<LayoutState>()(
     selectedDirection: 0,
     undoStack: [],
     redoStack: [],
-    autoLayoutRunning: false,
     externalAreaBbox: null,
-    autoLayoutCanvasBbox: null,
-    selectedRoutingId: null,
-    selectedRoutingAt: null,
 
     resizeGrid: (width, height) => {
       get().pushHistory('resizeGrid');
@@ -242,9 +223,6 @@ export const useLayoutStore = create<LayoutState>()(
       set({
         grid: createEmptyGrid(grid.width, grid.height),
         externalAreaBbox: null,
-        autoLayoutCanvasBbox: null,
-        selectedRoutingId: null,
-        selectedRoutingAt: null,
       });
     },
 
@@ -408,12 +386,7 @@ export const useLayoutStore = create<LayoutState>()(
       set({ grid: { ...grid, cells: newCells } });
     },
 
-    setAutoLayoutRunning: (v) => set({ autoLayoutRunning: v }),
-
     setExternalAreaBbox: (bbox) => set({ externalAreaBbox: bbox }),
-    setAutoLayoutCanvasBbox: (bbox) => set({ autoLayoutCanvasBbox: bbox }),
-
-    setSelectedRouting: (id, at = null) => set({ selectedRoutingId: id, selectedRoutingAt: id ? at : null }),
 
     moveEntityById: (entityId, toX, toY) => {
       const { grid } = get();
@@ -681,7 +654,6 @@ export const useLayoutStore = create<LayoutState>()(
       grid: state.grid,
       viewport: state.viewport,
       externalAreaBbox: state.externalAreaBbox,
-      autoLayoutCanvasBbox: state.autoLayoutCanvasBbox,
     }),
     /**
      * v0 → v1: 내부 Direction 을 Factorio 1.x (0/2/4/6) 에서 2.0 (0/4/8/12) 로 ×2 마이그레이션.

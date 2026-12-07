@@ -73,8 +73,6 @@ export const ko = {
       belt: '벨트',
       undergroundBelt: '지하벨트',
       pipe: '지하파이프',
-      review: '검토 및 실행',
-      debug: '디버그',
     },
 
     targetRecipe: '만들 레시피',
@@ -117,15 +115,6 @@ export const ko = {
       '사용할 지하 파이프를 체크하세요 (필수). 고르지 않으면 유체를 쓰는 레시피로는 배치하지 않습니다.',
 
     noCandidates: '{what} 후보가 없습니다',
-
-    summary: {
-      target: '타깃 레시피',
-      machinesRequired: '필요 머신 수',
-      recipesInTree: '트리 안 레시피 수',
-      selectedMachines: '선택된 머신 종류',
-      selectedInserters: '선택된 투입기 종류',
-      selectedBelts: '선택된 벨트 종류',
-    },
 
     prev: '이전',
     next: '다음',

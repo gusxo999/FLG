@@ -17,7 +17,7 @@ import {
   collectInternalRecipes,
   expandRecipeTree,
 } from '../../autoLayout/tree/arith/recipe';
-import { makeMachineParamsLookup } from '../../autoLayout/run/gamedata/picker';
+import { makeMachineParamsLookup } from '../../autoLayout/tree/gamedata/picker';
 import type { RecipeTreeNode } from '../../autoLayout/tree/types/recipe';
 import { gameDataLookupOf, type Entity, type Recipe } from '../../types/gameData';
 import { useGameDataStore } from './gameDataStore';
@@ -106,7 +106,7 @@ export function wizardDecidedOf(w: WizardChoices, gd: WizardGameData): WizardDec
 
   const tree = !shape ? null
     : w.countMode === 'manual'
-      ? assignThroughputCounts(shape, w.perTarget, gd.recipeMap, makeMachineParamsLookup(Array.from(machine.picked), undefined, gameDataLookupOf(gd)))
+      ? assignThroughputCounts(shape, w.perTarget, gd.recipeMap, makeMachineParamsLookup(Array.from(machine.picked), gameDataLookupOf(gd)))
       : assignMinimumCounts(shape);
 
   return {
