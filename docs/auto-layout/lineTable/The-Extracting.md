@@ -45,16 +45,18 @@ The Rule 은 `Apply Order` 로 하나씩 더 켠다. 받은 값만 읽는 둘과
 | 1 *The Belt Line 수 × The Belt Line Cap 이 The parent 가 받는 The Amount 의 합 이상이다* | 85,184 / 85,184 | — |
 | 2 *The child 가 낼 수 있는 The Amount 의 합이 The parent 가 받는 The Amount 의 합 이상이다* | 85,184 / 85,184 | — |
 | 3 *이어진 번호* | (끔) / 46,656 | — |
-| 4 *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* | 37,056 / 20,928 | 64 / 64 |
-| 5 *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* | 25,476 / 14,388 | 63 / 54 |
-| 6 *두 끝에서 같은 차례* | (끔) / 490 | — / 10 |
-| 7 *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* | (끔) / 490 | — / 10 |
+| 4 *두 끝에서 같은 차례* | (끔) / 520 | — / 10 |
+| 5 *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* | (끔) / 520 | — / 10 |
+| 6 *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* | 37,056 / 490 | 64 / 10 |
+| 7 *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* | 25,476 / 490 | 63 / 10 |
 | 8 *The parent 는 모두 다 받는다* | 24,318 / 392 | 63 / 10 |
 | 9 *The child 한 대는 낼 수 있는 The Amount 까지* | 15,048 / 104 | 303 / 27 |
 | 10 *The Belt Line 하나는 The Belt Line Cap 까지* | 9,936 / 40 | 294 / 24 |
 | 11 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 4,368 / 18 | 692 / 32 |
 
-`Confirmed Count` 는 옛 셈과 같다 — 경우와 The Rule 은 그대로이고 보는 차례만 바뀌었다. 다만 11 행은 옛 셈이 앞 행이 4,000 을 넘으면 다 세지 못해 *1(하나 이상)* 로 적던 자리다. 행 7 이 행 6 과 같은 것은 *두 끝에서 같은 차례* 를 켜면 *한 머신을 나눠 갖는 …* 이 더 지우는 것이 없어서다([[The-State]] §6.2).
+`Confirmed Count` 는 옛 셈과 같다 — 경우와 The Rule 은 그대로이고 보는 차례만 바뀌었다. 다만 11 행은 옛 셈이 앞 행이 4,000 을 넘으면 다 세지 못해 *1(하나 이상)* 로 적던 자리다. 행 5 가 행 4 와 같은 것은 *두 끝에서 같은 차례* 를 켜면 *한 머신을 나눠 갖는 …* 이 더 지우는 것이 없어서다([[The-State]] §6.2).
+
+**차례(2026-12-07).** `Apply Order` 는 한 자리 안에서 The Interim Rule 을 앞에 둔다(그 전에는 뒤에 — 2026-11-18). 그래서 켬 칸의 4 ~ 7 행이 바뀌었다 — 옛 차례에서는 4 *The Small Share Rule 1* 20,928 · 5 *The Small Share Rule 2* 14,388 · 6 *두 끝에서 같은 차례* 490 · 7 490 이었고 `State Count` 는 64 · 54 · 10 · 10 이었다. 7 행부터는 옛 차례와 같다 — 그 행까지 켠 The Rule 이 같아서다. 끔 칸은 The Interim Rule 이 꺼져 차례가 바뀌어도 수가 그대로다. 까닭은 [rules.ts](../../../src/autoLayout/lineTable/make/rules.ts) 머리말.
 
 ## 2. 한 경우를 끝까지 — The Rule 을 다 켜고
 

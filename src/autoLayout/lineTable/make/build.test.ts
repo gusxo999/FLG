@@ -10,15 +10,15 @@ import { FORMULA_RULES } from "./formula";
 const run = (spec: LinkSpec) => makeItemLink({ itemLink: "x", childModule: "x", parentModule: "p", spec });
 
 describe("다섯 걸음", () => {
-  it("교육 보기 — ② 줄 1 개를 지우고 바닥 2 · ③ 처음 식 256 · ④ 이어진 번호 256 · 작은 몫 1 224 · ⑤ 배열에 넘기는 하나는 미구현", () => {
+  it("교육 보기 — ② 줄 1 개를 지우고 바닥 2 · ③ 처음 식 256 · ④ 이어진 번호 256 · 뒤의 The Rule 과 ⑤ 배열에 넘기는 하나는 미구현", () => {
     const r = run({ childCount: 2, childRate: 12, parentCount: 2, parentRate: 10, lineCap: 15 });
     expect(r.stopped).toBeNull();
     expect(r.lines.dropped).toEqual([1]);
     expect(r.lines.min).toBe(2);
     expect(r.lines.at).toBe(2);
-    expect(r.lines.tried).toEqual([{ L: 2, values: ["256", "256", "224"] }]);
+    expect(r.lines.tried).toEqual([{ L: 2, values: ["256", "256"] }]);
     expect(r.steps.map((s) => s.rule)).toEqual([null, ...FORMULA_RULES]);
-    expect(r.pendingRules).toEqual(["lastParent", "sameOrder", "adjacent", "parentAll", "childCap", "lineCap"]);
+    expect(r.pendingRules).toEqual(["sameOrder", "adjacent", "lastChild", "lastParent", "parentAll", "childCap", "lineCap"]);
     expect(r.chosen).toBeNull();
     expect(r.pending.length).toBeGreaterThan(0);
     expect(r.made).toHaveLength(2);

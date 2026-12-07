@@ -3,7 +3,7 @@
  *
  * 받은 값 — Parameter Table : The Rule Table 과 Parameter Table : The Count Setting Table 의 기본 행.
  *
- * `Apply Order` 는 `Reads` 의 자리 차례를 따르고, 한 자리 안에서는 The Interim Rule 을 뒤에 둔다(2026-11-18).
+ * `Apply Order` 는 앱의 차례와 같다 — `Reads` 의 자리 차례를 따르고, 한 자리 안에서는 The Interim Rule 을 앞에 둔다(2026-12-07 · 까닭은 ../make/rules.ts 머리말 · 옛 차례는 뒤에 · 2026-11-18).
  * `Counting Method` — 2026-11-27 부터 Parameter Table 만 · Visit Sequence 하나를 읽는 The Rule 이 식으로 셈, 나머지가 The State 로 셈이다.
  *   The Small Share Rule 3 도 머신을 Unit 으로 보면 그 머신을 볼 때 판정한다(옛 셈은 하나씩 확인 — 2026-11-20 · The-State.md 3판).
  * **The Interim Rule 이 아닌 The Rule 은 늘 켠다**(게임 사실 · 앱의 목적이라 끌 까닭이 없다) — 하나만 빼고: **The Small Share Rule 3 은 꺼 둔다**(2026-11-27).

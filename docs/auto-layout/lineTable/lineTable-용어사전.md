@@ -518,14 +518,14 @@ Result Table : The Remaining Count Table
 | `Reads` | 판정하려고 읽는 값이 처음 다 갖춰지는 자리 | Parameter Table 만 · Visit Sequence 하나 · The Belt Line 사이 · The Amount |
 | `Interim` | The Interim Rule 인가 | 예 · 아니오 |
 | `Enabled` | 켰나 | 켰다 · 껐다 |
-| `Apply Order` | 몇째로 거나 | 1 부터 센 수 — `Reads` 의 자리 차례를 따르고, 한 자리 안에서는 The Interim Rule 을 뒤에 둔다(2026-11-18) |
+| `Apply Order` | 몇째로 거나 | 1 부터 센 수 — `Reads` 의 자리 차례를 따르고, 한 자리 안에서는 The Interim Rule 을 앞에 둔다(2026-12-07 — 늘 켜는 셋은 작은 공간을 만드는 법이라 먼저 건다 · 옛 차례는 뒤에, 2026-11-18) |
 | `Counting Method` | 이 The Rule 까지 남은 경우를 어떻게 세나 | 식으로 셈 · The State 로 셈(옛 값 *하나씩 확인* 은 2026-11-27 에 걷었다) |
 
 `Counting Method` 는 그 The Rule 이 무엇을 읽는가와, 우리가 그것을 The State 로 읽을 줄 아는가로 정해진다. 2026-11-27 부터 Parameter Table 만 · Visit Sequence 하나를 읽는 The Rule 이 식으로 셈, 나머지가 The State 로 셈이다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도 머신을 Unit 으로 보면 The State 로 센다(옛 셈은 하나씩 확인 — 2026-11-20, §2). 끈 The Rule 은 Result Table 에 행이 없다.
 
 `Enabled` 를 바꿀 수 있는 것은 The Interim Rule 셋과 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 이다. 앱의 기본은 The Interim Rule 을 켜고 이 The Rule 을 끈다(2026-11-27 — 켜나는 따로 판단한다 · §2 *켜나*). 나머지 The Rule 은 게임 사실 · 앱의 목적이라 늘 켠다.
 
-**앱과 잣대(2026-12-07).** 앱의 The Rule Table(`make/rules.ts`)에는 `Counting Method` 가 없고 `Enabled` 도 바꾸지 않는다 — The Interim Rule 은 늘 켜고 *The Small Share Rule 3* 은 꺼 둔다. 앱은 식이 정의된 The Rule(*이어진 번호* · *The Small Share Rule 1* — `make/formula.ts`)까지 식으로 세고, 나머지는 미구현으로 드러낸다(옛 셈으로 메우지 않는다). `Counting Method` 와 켜고 끄기는 시험 전용 잣대(`ruler/rules.ts`)에만 있다.
+**앱과 잣대(2026-12-07).** 앱의 The Rule Table(`make/rules.ts`)에는 `Counting Method` 가 없고 `Enabled` 도 바꾸지 않는다 — The Interim Rule 은 늘 켜고 *The Small Share Rule 3* 은 꺼 둔다. 앱은 식이 정의된 The Rule(*이어진 번호* — `make/formula.ts`. *The Small Share Rule 1* 의 정의는 같은 날 `Apply Order` 를 바꿔 걷었다)까지 식으로 세고, 나머지는 미구현으로 드러낸다(옛 셈으로 메우지 않는다). `Counting Method` 와 켜고 끄기는 시험 전용 잣대(`ruler/rules.ts`)에만 있고, 차례는 잣대도 앱의 `Apply Order` 를 그대로 따른다.
 
 **Parameter Table : The Count Setting Table** (2026-11-20 · Field 를 바꿈 2026-11-27 · 2026-12-07 부터 시험 전용 잣대에만 있다 — 앱의 식에는 The State 가 없다)
 

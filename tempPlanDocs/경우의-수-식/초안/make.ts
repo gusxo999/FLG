@@ -4,14 +4,13 @@
  * 흐름은 계산 차례대로 — 넣는 값 → 줄 수(받은 값만 읽는 두 The Rule — 이 둘은 식 정의가 아직 없어 앱의 최소 줄 수 셈 `minLineCount` 로 판정한다)
  *   → 처음 식 → The Rule 을 `Apply Order` 대로(`ruleTable`) → 끝. 줄 수는 바닥에서 시작해 남는 경우가 처음 생기는 수다(사용자 2026-12-01).
  * 셈과 대조 — 같은 입력에서 보는 Unit 넓히기(시험 전용 잣대 ruler/machine.ts 의 widen)에 식이 있는 The Rule 들만 켜고 센 수. widen 은 number 라 2^53 을 넘으면 근사로 견준다.
- * 조합 그림 — The Belt Line 둘 · The child 3 대 이하일 때만, 줄마다 Visit Sequence 와 지나가는 머신을 넣는다(그림용 잣대 — 식은 늘어놓지 않는다).
  *
  * 돌리기:  npx vite-node tempPlanDocs/경우의-수-식/초안/make.ts <내보낼 html 경로>
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { formulaSteps, formulaValue, makeCase, passingMask, valueOf, type Expr, type FormulaStep } from "../../../src/autoLayout/lineTable/make/formula";
+import { FORMULA_RULES, formulaSteps, formulaValue, makeCase, valueOf, type Expr, type FormulaStep } from "../../../src/autoLayout/lineTable/make/formula";
 import { widen, type MachineRules } from "../../../src/autoLayout/lineTable/ruler/machine";
 import { ruleTable } from "../../../src/autoLayout/lineTable/make/rules";
 import { visitSequences } from "../../../src/autoLayout/lineTable/make/visit";
@@ -23,14 +22,16 @@ type Arm = { reach: number; rate: number };
 const out = process.argv[2];
 if (!out) throw new Error("내보낼 html 경로를 주세요");
 const here = dirname(fileURLToPath(import.meta.url));
-const rulesOf = (): MachineRules => ({ contiguous: true, lastChild: true, lastParent: false, sameOrder: false, adjacent: false, parentAll: false, childCap: false, lineCap: false, shares: false });
+// 셈과 대조할 때 켜는 The Rule — 식 정의가 있는 것만(FORMULA_RULES)
+const MACHINE_RULES = ["contiguous", "lastChild", "lastParent", "sameOrder", "adjacent", "parentAll", "childCap", "lineCap", "shares"] as const;
+const rulesOf = (): MachineRules => Object.fromEntries(MACHINE_RULES.map((id) => [id, FORMULA_RULES.includes(id)])) as unknown as MachineRules;
 
 // 팔 길이마다 운반량 — 받은 값으로만 보인다(식이 있는 규칙은 읽지 않는다 · 짓는 중인 받는 머신 100% 조건이 읽는다). 앞 보기 일곱은 한 대의 양보다 빠르게 둔다
 const FAST: Arm[] = [{ reach: 1, rate: 20 }, { reach: 2, rate: 15 }];
 const PRESETS: { id: string; title: string; note: string; spec: LinkSpec; arms: Arm[] }[] = [
   { id: "edu", title: "교육 보기", note: "앞 초안들과 같은 판입니다. 머신이 둘씩이라 Visit Sequence 가 모두 번호가 이어져, 이어진 번호가 아무것도 지우지 않습니다.", spec: { childCount: 2, childRate: 12, parentCount: 2, parentRate: 10, lineCap: 15 }, arms: FAST },
   { id: "orig", title: "원본 보기", note: "The child 가 셋이라 번호를 건너뛰는 Visit Sequence 가 생깁니다.", spec: { childCount: 3, childRate: 12, parentCount: 2, parentRate: 16, lineCap: 15 }, arms: FAST },
-  { id: "grid", title: "조합 그림이 큰 판", note: "줄이 둘이라 아래에 만드는 쪽 줄 조합을 그림으로 그립니다.", spec: { childCount: 3, childRate: 12, parentCount: 3, parentRate: 10, lineCap: 15 }, arms: FAST },
+  { id: "grid", title: "두 끝이 다 셋인 판", note: "The parent 도 셋이라 두 끝에서 다 번호를 건너뛰는 Visit Sequence 가 생깁니다.", spec: { childCount: 3, childRate: 12, parentCount: 3, parentRate: 10, lineCap: 15 }, arms: FAST },
   { id: "cap", title: "줄 상한이 작은 판", note: "원본 보기에서 줄 하나가 나르는 양만 반으로 줄였습니다. 줄 수의 바닥이 올라갑니다.", spec: { childCount: 3, childRate: 12, parentCount: 2, parentRate: 16, lineCap: 7.5 }, arms: FAST },
   { id: "six", title: "The child 6 대", note: "머신이 많아 Visit Sequence 가 많습니다.", spec: { childCount: 6, childRate: 12, parentCount: 3, parentRate: 15, lineCap: 15 }, arms: FAST },
   { id: "app", title: "앱의 기본 크기", note: "한 끝에 머신 12 대 · 줄 다섯. 경우를 늘어놓지 않고 식을 짓습니다.", spec: { childCount: 12, childRate: 6, parentCount: 12, parentRate: 6, lineCap: 15 }, arms: FAST },
@@ -50,7 +51,7 @@ const seqText = (seq: number[]) => `[${seq.join(", ")}]`;
 
 const combos: Record<string, unknown> = {};
 for (const p of PRESETS) {
-  const c = 1, contiguous = true, spec = p.spec;
+  const c = 1, spec = p.spec;
   const parentSum = spec.parentCount * spec.parentRate, childSum = spec.childCount * spec.childRate;
   const given = { parentSum, childSum, minLines: minLineCount(spec), childEnough: childSum + 1e-9 >= parentSum };
   const rules = ruleTable().map((r) => ({ id: r.id, rule: r.rule, reads: r.reads, interim: r.interim, enabled: r.enabled, applyOrder: r.applyOrder }));
@@ -83,21 +84,6 @@ for (const p of PRESETS) {
   } catch (e) {
     counted = { error: (e as Error).message };
   }
-  // The Small Share Rule 1 의 *왜 지우나* 보기 — 지운 보기는 식의 지운 보기와 같은 Visit Sequence 를 두 줄에(formula.ts 의 passing),
-  // 남는 보기는 두 줄이 다 지나가되 지나가는 머신이 겹치지 않는 첫 짝
-  let why: unknown = null;
-  if (L >= 2) {
-    const V = visitSequences(spec.childCount).filter((v) => !contiguous || v.contiguous), multi = V.filter((v) => v.seq.length >= 2);
-    const passing = multi[0];
-    let kept: number[][] | null = null;
-    for (const a of multi) { const b = multi.find((x) => (passingMask(a) & passingMask(x)) === 0); if (b) { kept = [a.seq, b.seq]; break; } }
-    if (passing) why = { removed: [passing.seq, passing.seq], kept };
-  }
-  let grid: unknown = null;
-  if (L === 2 && spec.childCount <= 3) {
-    const V = visitSequences(spec.childCount).filter((v) => !contiguous || v.contiguous);
-    grid = { seqs: V.map((v) => seqText(v.seq)), pass: V.map((v) => passingMask(v)) };
-  }
   // 만드는 법의 보기 — 항이 있으면 항마다 첫 번호, 없으면 번호 0 과 마지막 번호. 쓰는 쪽은 번호 0
   const examples = (s: FormulaStep) => {
     const pv = valueOf(s.formula.parent, s.formula.numbers), total = formulaValue(s.formula);
@@ -112,7 +98,7 @@ for (const p of PRESETS) {
     return { what: ch.what, options: ch.options.slice(0, LIMIT), total: ch.options.length, removed: removed ? removed.slice(0, LIMIT) : null, removedTotal: removed ? removed.length : null };
   });
   combos[`${p.id}-${c}`] = {
-    ...base, L, tried, nums, counted, grid, why,
+    ...base, L, tried, nums, counted,
     made: makeCase(steps[steps.length - 1], 0n),
     steps: steps.map((s, i) => ({
       rule: s.rule, reads: s.reads, place: s.place, form: s.form, removed: s.removed, text: s.text,

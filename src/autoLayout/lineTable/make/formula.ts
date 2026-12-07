@@ -8,9 +8,12 @@
  * 경우(The Belt Line 마다 Visit Sequence 를 고른 짝)를 하나씩 만들지 않는다 — 읽는 것은 변수와 Option Table 의 행(Visit Sequence)이다.
  * 수는 bigint 다 — 처음 식이 2^53 을 쉽게 넘는다(머신 12 대 · The Belt Line 다섯이면 만드는 쪽만 8,178^5).
  *
- * 지금 있는 정의는 The Interim Rule *이어진 번호* 와 The Small Share Rule 1 이다(2026-11-30 사용자 — 규칙을 하나씩). 다른 The Rule 은 미구현이다([FORMULA_RULES]).
+ * 지금 있는 정의는 The Interim Rule *이어진 번호* 하나다(2026-11-30 사용자 — 규칙을 하나씩). 다른 The Rule 은 미구현이다([FORMULA_RULES]).
  * **The Interim Rule 은 늘 켠다**(2026-12-07 — 방향 결정 평가를 초안 1 에 반영). 세 성질은 끄고 켜는 규칙이 아니라 작은 공간을 만드는 법이라,
- * 스위치로 두면 끈 꼴이 공간의 기본 뜻이 된다. 그래서 끈 꼴(The Small Share Rule 1 이 엇갈리는 지나가는 머신을 받는 꼴)은 정의하지 않는다.
+ * 스위치로 두면 끈 꼴이 공간의 기본 뜻이 된다. 그래서 끈 꼴은 정의하지 않는다.
+ * **같은 날 The Interim Rule 셋을 `Apply Order` 앞으로 옮겼다**(rules.ts 머리말) — The Small Share Rule 1 의 정의(이어진 번호 바로 뒤의 꼴을 받아
+ * 지나가는 줄 수로 펼치고 D_k 를 닫힌 식으로 세던 것)는 받는 꼴이 바뀌어 걷었다. 두 끝에서 같은 차례 · 나눠 갖는 번호 뒤의 작은 공간 위에서 다시 짓는다.
+ * 옛 정의는 커밋 58a3993 의 이 파일 `lastChildStep` 에 있다.
  */
 import type { LinkSpec } from "../types";
 import type { RuleId } from "./types";
@@ -122,27 +125,12 @@ function pickEach(V: readonly VisitSequence[], L: number, i: bigint): number[][]
   return out;
 }
 
-/** 0 ~ L − 1 에서 k 개를 고르는 길 가운데 번호 i 째(작은 것부터 사전 차례) */
-function combinationAt(L: number, k: number, i: bigint): number[] {
-  const out: number[] = [];
-  let x = i, from = 0;
-  for (let r = k; r > 0; r--) {
-    for (let a = from; a < L; a++) {
-      const c = binomValue(BigInt(L - a - 1), BigInt(r - 1));
-      if (x < c) { out.push(a); from = a + 1; break; }
-      x -= c;
-    }
-  }
-  return out;
-}
-
 const num = (id: string): Expr => ({ kind: "num", id });
 const minus = (first: Expr, ...rest: Expr[]): Expr => (rest.length ? { kind: "add", first, rest: rest.map((e) => ({ sign: -1 as const, e })) } : first);
 const plus = (first: Expr, ...rest: Expr[]): Expr => (rest.length ? { kind: "add", first, rest: rest.map((e) => ({ sign: 1 as const, e })) } : first);
 const mul = (...factors: Expr[]): Expr => (factors.length === 1 ? factors[0] : { kind: "mul", factors });
 const pow = (base: Expr, exp: Expr): Expr => ({ kind: "pow", base, exp });
 const binom = (top: Expr, bottom: Expr): Expr => ({ kind: "binom", top, bottom });
-const fact = (of: Expr): Expr => ({ kind: "fact", of });
 
 function binomValue(n: bigint, k: bigint): bigint {
   if (k < 0n || k > n) return 0n;
@@ -309,247 +297,19 @@ export function contiguousStep(prev: FormulaStep, spec: LinkSpec, L: number): Fo
   };
 }
 
-/** Visit Sequence 가 지나가는 머신 — 들르되 마지막으로 들르지 않는 머신. 비트 m − 1 이 머신 m */
-export const passingMask = (v: VisitSequence) => v.mask & ~(1 << (v.last - 1));
-
-/**
- * 지나가는 줄이 앞 줄들과 겹치지 않게 Visit Sequence 를 고르는 수 — 줄의 차례를 가린다.
- * `free[j][U]` = 이미 지나간 머신 모음이 U 일 때, U 와도 서로도 겹치지 않게 지나가는 줄 j 개를 더 고르는 수. `free[k][0]` 이 D_k 다.
- * 받은 행 `V` 가운데 지나가는 것(들르는 머신이 둘 이상)만 쓰고, 지나가는 머신 모음이 같은 Visit Sequence 는 묶어 센다 — 경우를 하나씩 만들지 않는다(3판 §2.1 의 1.5 — 상태 위의 셈).
- * 닫힌 식의 값을 대조하는 데 쓰고, 만드는 법이 ④ 에서 고를 거리를 셀 때 쓴다.
- */
-function freeCounts(V: readonly VisitSequence[], n: number, L: number) {
-  const full = (1 << n) - 1;
-  const groups = new Map<number, VisitSequence[]>(), maskOrder: number[] = [];
-  for (const v of V) {
-    if (v.seq.length < 2) continue;
-    const m = passingMask(v);
-    if (!groups.has(m)) { groups.set(m, []); maskOrder.push(m); }
-    groups.get(m)!.push(v);
-  }
-  const cnt = new Array<bigint>(full + 1).fill(0n);
-  for (const [m, g] of groups) cnt[m] = BigInt(g.length);
-  const free: bigint[][] = [new Array<bigint>(full + 1).fill(1n)];
-  for (let j = 1; j <= L; j++) {
-    const back = free[j - 1], cur = new Array<bigint>(full + 1).fill(0n);
-    for (let U = 0; U <= full; U++) {
-      const open = full & ~U;
-      let s = 0n;
-      for (let p = open; p > 0; p = (p - 1) & open) if (cnt[p] !== 0n) s += cnt[p] * back[U | p];
-      cur[U] = s;
-    }
-    free.push(cur);
-  }
-  /** 지나가는 줄 k 개의 Visit Sequence 를 번호 i 로 만든다 — 줄 차례로, 앞 줄들이 지나간 머신과 겹치지 않는 것 가운데 Option Table 차례로 */
-  const pick = (k: number, i: bigint): number[][] => {
-    const out: number[][] = [];
-    let U = 0, x = i;
-    for (let j = k; j >= 1; j--) {
-      let found = false;
-      for (const m of maskOrder) {
-        if (m & U) continue;
-        const rest = free[j - 1][U | m], block = cnt[m] * rest;
-        if (block === 0n) continue;
-        if (x < block) { out.push(groups.get(m)![Number(x / rest)].seq); x %= rest; U |= m; found = true; break; }
-        x -= block;
-      }
-      if (!found) throw new Error("만드는 법 — 번호가 수를 넘는다(정의의 결함)");
-    }
-    return out;
-  };
-  return { D: free.map((row) => row[0]), pick };
-}
-
-/**
- * The Small Share Rule 1 의 식 정의 — *The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다*.
- *
- * 읽는 것 — 줄마다 *지나가는 머신*(마지막이 아니게 들르는 머신). 지킨다 = 서로 다른 줄의 지나가는 머신이 겹치지 않는다.
- * 받는 꼴 — 만드는 쪽 인수가 The Belt Line 마다 같은 인수 s 의 곱. `V` 는 그 s 가지 Visit Sequence(Option Table 의 행)다.
- * 묶음 — s 를 머신 하나만 들르는 s_1 가지(지나가는 머신이 없어 누구와도 부딪치지 않는다)와 지나가는 P 가지로 갈라, s^L = (s_1 + P)^L 을 지나가는 줄 수 k 로 펼친다:
- *   Σ_k C(L, k) × s_1^(L − k) × P^k.
- * 바꾸는 꼴 — k ≥ 2 인 항의 P^k 만 D_k(지나가는 줄 k 개의 지나가는 머신이 서로 겹치지 않는 수)로 바꾼다. k = 0 · 1 은 겹칠 상대가 없다.
- * D_k — 이어진 번호가 남긴 행을 받으므로 지나가는 머신이 구간이라 엇갈리지 않아 닫힌 식이 있다:
- *   D_k = k! × (2^k × T_k − 2^(k−1) × A_k − 2^(k−1) × A_k + 2^(k−2) × B_k), T_k = C(n + k, 2k) · A_k = C(n + k − 1, 2k − 1) · B_k = C(n + k − 2, 2k − 2).
- *   다른 꼴(번호를 건너뛰는 행이 남은 꼴)은 받지 않는다 — The Interim Rule 을 늘 켜기 때문이다(2026-12-07 · 그 꼴의 D_k 는 닫힌 식을 찾지 못한 채 걷었다).
- * 만드는 법(임시용어) — ① 지나가는 줄의 수 k(항 하나) ② 지나가는 줄이 어느 줄인가 ③ 나머지 줄의 머신 하나만 들르는 Visit Sequence ④ 지나가는 줄을 차례로, 앞 줄들과 겹치지 않는 것.
- *   ④ 가 겹침을 막으니 만든 경우는 확인하지 않아도 규칙을 지킨다. 쓰는 쪽은 받은 만드는 법 그대로.
- * 쓰는 쪽 인수는 읽지 않아 그대로다.
- */
-export function lastChildStep(prev: FormulaStep, V: readonly VisitSequence[], n: number, L: number): FormulaStep {
-  const f = prev.formula;
-  const sExpr = sameFactor(f.child, L, "The Small Share Rule 1");
-  const { book, put } = ledger(f.numbers);
-  const s = valueOf(sExpr, book);
-  if (s !== BigInt(V.length)) throw new Error(`받은 인수 ${s} 가 Visit Sequence 수 ${V.length} 와 다르다`);
-  const Lx = num("L"), k1 = num("k.1"), k2 = num("k.2"), nX = num("n.c");
-  if (V.length !== n * n || !V.every((v) => v.contiguous))
-    throw new Error("The Small Share Rule 1 의 정의가 받는 꼴이 아니다 — 이어진 번호가 남긴 행이어야 한다(The Interim Rule 은 늘 켠다)");
-
-  const singles = V.filter((v) => v.seq.length === 1).length;
-  if (singles !== n) throw new Error(`머신 하나만 들르는 Visit Sequence 가 ${singles} — 머신마다 하나라 ${n} 이어야 한다`);
-  const s1 = put({
-    id: "ssr1.s1", name: "머신 하나만 들르는 Visit Sequence 수", sym: "s_1", value: BigInt(singles), from: "option",
-    how: "Option Table 에서 머신 하나만 들르는 Visit Sequence — 머신마다 하나라 대수와 같다. 지나가는 머신이 없어 누구와도 부딪치지 않는다",
-    def: nX,
-  });
-  const P = put({
-    id: "ssr1.P", name: "지나가는 Visit Sequence 수", sym: "P", value: s - BigInt(singles), from: "option",
-    how: "Option Table 에서 머신을 둘 이상 들르는 Visit Sequence — 마지막 머신이 아닌 머신을 지나간다. 받은 가짓수에서 머신 하나만 들르는 것을 뺐다",
-    def: minus(sExpr, s1),
-  });
-  const { D, pick } = freeCounts(V, n, L);
-  if (D[1] !== s - BigInt(singles)) throw new Error("지나가는 줄 하나의 수가 P 와 다르다(정의의 결함)");
-
-  /** 항 하나 — C(L, k) × s_1^(L − k) × X. 1 인 인수는 쓰지 않는다 */
-  const kNum: Expr[] = [], restNum: Expr[] = [], cNum: Expr[] = [];
-  for (let k = 0; k <= L; k++) {
-    kNum.push(put({ id: `ssr1.k.${k}`, name: `지나가는 줄 수 ${k}`, sym: "k", value: BigInt(k), from: "index", how: `지나가는 줄이 ${k} 개인 항`, def: null }));
-    restNum.push(put({
-      id: `ssr1.r.${k}`, name: `머신 하나만 들르는 줄 수 ${L - k}`, sym: "L−k", value: BigInt(L - k), from: "made",
-      how: `지나가는 줄 ${k} 개를 뺀 나머지 줄 — 저마다 머신 하나만 들른다`, def: minus(Lx, kNum[k]),
-    }));
-    cNum.push(put({
-      id: `ssr1.C.${k}`, name: `지나가는 줄 ${k} 개를 고르는 수`, sym: `C_${k}`, value: binomValue(BigInt(L), BigInt(k)), from: "made",
-      how: `The Belt Line ${L} 개 가운데 지나가는 줄 ${k} 개를 고른다`, def: binom(Lx, kNum[k]),
-    }));
-  }
-  const term = (k: number, X: Expr | null): Expr => {
-    const fs: Expr[] = [];
-    if (k > 0 && k < L) fs.push(cNum[k]);
-    if (L - k > 0) fs.push(L - k === 1 ? s1 : pow(s1, restNum[k]));
-    if (X) fs.push(X);
-    return fs.length ? mul(...fs) : k1;
-  };
-  const sum = (terms: Expr[]): Expr => plus(terms[0], ...terms.slice(1));
-
-  const Dx: (Expr | null)[] = [null, P];
-  for (let k = 2; k <= L; k++) {
-    const kX = kNum[k];
-    const T = put({
-      id: `ssr1.T.${k}`, name: `T${k} — 구간 ${k} 개를 겹치지 않게 놓는 수`, sym: `T_${k}`, value: binomValue(BigInt(n + k), BigInt(2 * k)), from: "made",
-      how: `지나가는 머신은 구간이다. 머신 ${n} 대에 구간 ${k} 개를 겹치지 않게 놓는 수는 구간의 양 끝 ${2 * k} 개를 고르는 수다 — 이웃한 구간이 붙어도 되게 자리를 ${k} 개 늘려 C(n + k, 2k)`,
-      def: binom(plus(nX, kX), mul(k2, kX)),
-    });
-    const A = put({
-      id: `ssr1.A.${k}`, name: `A${k} — 그 가운데 맨 왼쪽 구간이 머신 1 에 닿는 수`, sym: `A_${k}`, value: binomValue(BigInt(n + k - 1), BigInt(2 * k - 1)), from: "made",
-      how: `구간 ${k} 개를 놓되 맨 왼쪽 구간이 머신 1 에서 시작한다 — 왼쪽 끝 하나가 정해져 C(n + k − 1, 2k − 1). 맨 오른쪽 구간이 머신 ${n} 에 닿는 수도 거울이라 같다`,
-      def: binom(minus(plus(nX, kX), k1), minus(mul(k2, kX), k1)),
-    });
-    const B = put({
-      id: `ssr1.B.${k}`, name: `B${k} — 양 끝에 다 닿는 수`, sym: `B_${k}`, value: binomValue(BigInt(n + k - 2), BigInt(2 * k - 2)), from: "made",
-      how: `맨 왼쪽 구간이 머신 1 에, 맨 오른쪽 구간이 머신 ${n} 에 닿는다 — 양 끝이 정해져 C(n + k − 2, 2k − 2)`,
-      def: binom(minus(plus(nX, kX), k2), minus(mul(k2, kX), k2)),
-    });
-    const half = pow(k2, minus(kX, k1));
-    Dx.push(put({
-      id: `ssr1.D.${k}`, name: `D${k} — 지나가는 줄 ${k} 개가 겹치지 않는 수`, sym: `D_${k}`, value: D[k], from: "made",
-      how: `구간마다 마지막 머신을 왼쪽 바깥(작아지는 차례) 또는 오른쪽 바깥(커지는 차례)에서 골라 2 가지라 2^k × T. 머신 1 에 닿는 구간은 왼쪽이 없고 머신 ${n} 에 닿는 구간은 오른쪽이 없어 1 가지라, ` +
-        `그런 배치 A 개씩은 2^(k−1) 만큼 덜 고르고, 양 끝에 다 닿는 B 개는 두 번 뺐으니 2^(k−2) 을 되돌린다. 줄 ${k} 개가 구간 ${k} 개를 나눠 갖는 차례가 k! 가지`,
-      def: mul(fact(kX), { kind: "add", first: mul(pow(k2, kX), T), rest: [{ sign: -1, e: mul(half, A) }, { sign: -1, e: mul(half, A) }, { sign: 1, e: mul(pow(k2, minus(kX, k2)), B) }] }),
-    }));
-  }
-
-  // 바뀐 꼴 — 지나가는 줄이 있는 항마다 받은 수에서 겹치는 조합 수 Y_k 를 뺀다. 새 수(D_k)로 바꿔 쓰지 않고 뺄셈으로 남긴다 —
-  // 겹칠 상대가 없는 항(지나가는 줄 하나)도 − 0 이 남아 규칙이 식의 어느 자리를 바꿨는지 보인다(사용자 2026-12-01 *"-0 을 하는한 있더라도 식이 변했다는것을 보여주여야합니다"*).
-  const Pk = (k: number): Expr => (k === 1 ? P : pow(P, kNum[k]));
-  const Yx: (Expr | null)[] = [null];
-  for (let k = 1; k <= L; k++) {
-    const pk = (s - BigInt(singles)) ** BigInt(k);
-    Yx.push(put({
-      id: `ssr1.Y.${k}`, name: `Y${k} — 지나가는 줄 ${k} 개의 지나가는 머신이 겹치는 조합 수`, sym: `Y_${k}`, value: pk - D[k], from: "made",
-      how: k === 1
-        ? "지나가는 줄이 하나뿐이면 겹칠 상대가 없다 — 0"
-        : `지나가는 줄 ${k} 개가 저마다 지나가는 Visit Sequence 를 고르는 수(P^${k}) 가운데, 어느 둘이라도 지나가는 머신이 겹치는 것 — 겹치지 않는 수 D${k} 를 뺐다`,
-      def: k === 1 ? null : minus(pow(P, kNum[k]), Dx[k]!),
-    }));
-  }
-  const regroupedChild = sum(Array.from({ length: L + 1 }, (_, k) => term(k, k === 0 ? null : Pk(k))));
-  const child = sum(Array.from({ length: L + 1 }, (_, k) => term(k, k === 0 ? null : minus(Pk(k), Yx[k]!))));
-  if (valueOf(regroupedChild, book) !== valueOf(f.child, book)) throw new Error("다시 묶은 식의 값이 받은 식과 다르다(정의의 결함)");
-  const formula: CaseFormula = { child, parent: f.parent, numbers: book };
-  const removed = Array.from({ length: L + 1 }, (_, k) => k < 2 ? 0n : binomValue(BigInt(L), BigInt(k)) * BigInt(singles) ** BigInt(L - k) * ((s - BigInt(singles)) ** BigInt(k) - D[k]));
-  const parts = removed.map((r, k) => (k >= 2 ? `줄 ${k} 개가 지나가는 무리에서 ${fmt(r)}` : "")).filter(Boolean);
-  const passing = V.find((v) => v.seq.length >= 2);
-  const passed = passing ? passing.seq.slice(0, -1) : [];
-
-  // 만드는 법 — 항(지나가는 줄 k 개)을 고르고, 항 안의 번호를 [어느 줄이 지나가나] · [나머지 줄의 머신 하나] · [지나가는 줄의 Visit Sequence] 로 나눠 읽는다
-  const singlesV = V.filter((v) => v.seq.length === 1);
-  const termCount = Array.from({ length: L + 1 }, (_, k) => binomValue(BigInt(L), BigInt(k)) * BigInt(singles) ** BigInt(L - k) * D[k]);
-  const childMake = (i: bigint): number[][] => {
-    let x = i, k = 0;
-    for (; k <= L; k++) { if (x < termCount[k]) break; x -= termCount[k]; }
-    if (k > L) throw new Error("만드는 법 — 번호가 수를 넘는다");
-    const sPow = BigInt(singles) ** BigInt(L - k);
-    const dIdx = x % D[k]; x /= D[k];
-    const sIdx = x % sPow, cIdx = x / sPow;
-    const passLines = new Set(combinationAt(L, k, cIdx)), ones = pickEach(singlesV, L - k, sIdx), passes = pick(k, dIdx);
-    let a = 0, b = 0;
-    return Array.from({ length: L }, (_, line) => (passLines.has(line) ? passes[a++] : ones[b++]));
-  };
-  let start = 0n;
-  const childTerms = termCount.map((count, k) => {
-    const t = { label: k === 0 ? "모든 줄이 머신 하나만 들른다" : k === 1 ? "한 줄만 지나간다" : `줄 ${k} 개가 지나간다`, start, count };
-    start += count;
-    return t;
-  });
-  return {
-    rule: "lastChild",
-    reads: "줄마다 지나가는 머신(들르되 마지막으로 들르지 않는 머신) — 서로 다른 줄의 지나가는 머신이 겹치나",
-    place: "만드는 쪽 인수",
-    form: "줄 조합을 지나가는 줄의 수로 나누고, 지나가는 줄이 있는 무리마다 지나가는 머신이 겹치는 조합 수를 뺀다(겹칠 상대가 없으면 0 을 뺀다)",
-    removed: {
-      text: "어느 The child 를 지나가는 줄이 둘 이상인 경우 — 곧 지나가는 줄이 둘 이상이고, 그 줄들의 지나가는 머신이 겹친다",
-      example: L >= 2 && passing
-        ? `줄 1 과 줄 2 의 The child 쪽이 둘 다 [${passing.seq.join(", ")}] — 둘 다 머신 ${passed.join(" · ")} 을 지나간다(다른 줄과 The parent 쪽은 무엇이든)`
-        : null,
-    },
-    regrouped: { child: regroupedChild, parent: f.parent, numbers: book },
-    formula,
-    making: {
-      text: `만드는 쪽은 네 번 골라 만든다. ① 지나가는 줄의 수 — 식의 항 가운데 하나(수가 0 인 항은 고르지 않는다). ② The Belt Line ${L} 개 가운데 지나가는 줄이 어느 것인가. ` +
-        `③ 나머지 줄은 저마다 머신 하나만 들르는 Visit Sequence(${fmt(BigInt(singles))} 가지). ④ 지나가는 줄을 번호 차례로, 앞 줄들이 지나간 머신과 겹치지 않는 지나가는 Visit Sequence. ` +
-        `④ 가 겹침을 막으니, 만든 경우는 확인하지 않아도 이 규칙을 지킨다. ④ 에서 고를 수 있는 수는 앞 줄들이 지나간 머신 모음마다 센다. 쓰는 쪽은 받은 대로 고른다.`,
-      choices: [
-        { what: "① 지나가는 줄의 수", options: termCount.flatMap((c, k) => (c > 0n ? [`${k} 개`] : [])) },
-        {
-          what: "② 지나가는 줄이 어느 것인가",
-          options: termCount.flatMap((c, k) => (k >= 1 && c > 0n
-            ? Array.from({ length: Number(binomValue(BigInt(L), BigInt(k))) }, (_, j) => `줄 ${combinationAt(L, k, BigInt(j)).map((a) => a + 1).join(" · ")}`)
-            : [])),
-        },
-        { what: "③ 나머지 줄마다 — 머신 하나만 들르는 Visit Sequence", options: singlesV.map((v) => seqText(v.seq)) },
-        { what: "④ 지나가는 줄마다 — 앞 줄이 지나간 머신과 겹치지 않는 Visit Sequence", options: V.filter((v) => v.seq.length >= 2).map((v) => seqText(v.seq)) },
-        prev.making.choices[prev.making.choices.length - 1],
-      ],
-      child: childMake, parent: prev.making.parent, childTerms,
-    },
-    text:
-      `이 규칙이 읽는 것은 줄마다 지나가는 머신, 곧 들르되 마지막으로 들르지 않는 머신이다. 지킨다는 것은 서로 다른 줄의 지나가는 머신이 겹치지 않는다는 뜻이다. ` +
-      `줄 하나가 고를 수 있는 ${fmt(s)} 가지 가운데 머신 하나만 들르는 ${fmt(BigInt(singles))} 가지는 지나가는 머신이 없어 누구와도 부딪치지 않고, 나머지 ${fmt(s - BigInt(singles))} 가지가 머신을 지나간다. ` +
-      `그래서 줄 조합을 지나가는 줄이 몇 개인가로 나눈다. 같은 값을 그렇게 다시 쓴 것이 '지나가는 줄 수로 묶으면'의 식이다. ` +
-      `지나가는 줄이 있는 무리마다 받은 수에서 지나가는 머신이 겹치는 조합 수를 뺀다. 지나가는 줄이 하나인 무리는 겹칠 상대가 없어 0 을 빼고, 둘 이상인 무리에서 겹치는 것이 지워진다` +
-      (parts.length ? ` — ${parts.join(" · ")} 개. ` : ". ") +
-      (L < 2 ? "The Belt Line 이 하나라 지울 무리가 없다. "
-        : "앞의 이어진 번호가 Visit Sequence 를 구간으로 남겨 지나가는 머신도 구간이고, 구간끼리는 엇갈리지 않아 겹치지 않는 수를 구간 놓기로 센다. ") +
-      `쓰는 쪽(The parent)은 읽지 않아 그대로 곱한다.`,
-  };
-}
-
 /**
  * 식 정의가 있는 The Rule — `Apply Order` 차례로. 받은 값만 읽는 둘(`linesCap` · `childSum`)은 식 안이 아니라 줄 수에서 판정한다(흐름-판단.md §7 · [build.ts](./build.ts)).
  * 여기 없는 The Rule 은 미구현이다 — 화면 · 결과가 그렇다고 말하고, 옛 셈으로 메우지 않는다.
  */
-export const FORMULA_RULES: readonly RuleId[] = ["contiguous", "lastChild"];
+export const FORMULA_RULES: readonly RuleId[] = ["contiguous"];
 
 /**
  * 품목 줄 하나 · The Belt Line 수 L 의 식 — 처음 식과, 식 정의가 있는 The Rule 마다 한 걸음(`Apply Order` 대로).
- * 지금은 이어진 번호와 The Small Share Rule 1 만 있다 — 뒤의 The Rule 은 아직 걸지 않은 식이다.
+ * 지금은 이어진 번호만 있다 — 뒤의 The Rule 은 아직 걸지 않은 식이다.
  */
 export function formulaSteps(spec: LinkSpec, L: number): FormulaStep[] {
   const start = startStep(spec, L);
-  const ct = contiguousStep(start, spec, L);
-  const V = visitSequences(spec.childCount).filter((v) => v.contiguous);
-  return [start, ct, lastChildStep(ct, V, spec.childCount, L)];
+  return [start, contiguousStep(start, spec, L)];
 }
 
 /** 식의 한 걸음을 데이터로 — 만드는 법의 함수를 뺀다(worker 가 화면으로 보낼 수 있게). 만든 경우는 함수를 쓰는 쪽([makeCase])이 먼저 만든다 */
