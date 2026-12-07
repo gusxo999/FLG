@@ -4,13 +4,13 @@
  * (사용자 2026-11-02 · 옛 *관계마다*), 자식 모듈마다 품목 하나를 싣고 이 모듈이 받는다.
  * 지금 셈은 품목 줄마다 따로다 — 위의 품목 단추로 하나를 골라 보인다(2026-11-18 — 품목 둘 이상은 갈라 담기만).
  *
- * **줄 표는 레시피 · 머신 · 벨트가 다 정해져야 선다**(사용자 2026-11-11). 서면 품목 줄 하나의 The Split Belt Candidate 를 만든다(용어 사전 §4.2 · 2026-11-20) —
- * The State 위에서 어긴 것을 지우는 과정을 Result Table : The Remaining Count Table 로 보이고, 끝에는 되는 것 하나(Result Table : The Chosen Split Belt Candidate Table)다.
+ * **줄 표는 레시피 · 머신 · 벨트가 다 정해져야 선다**(사용자 2026-11-11). 서면 품목 줄 하나를 *경우의 수 식 초안 1* 의 다섯 걸음으로 보인다(2026-12-07) —
+ * ② 줄 수 · ③ 원점 · ④ The Rule 마다 지운 경우와 바뀐 식 · ⑤ 끝. 식 정의가 없는 The Rule 과 배열에 넘기는 하나는 미구현이라고 보인다(옛 셈 The State 는 앱에서 뺐다).
  * 화면은 데이터를 읽기만 한다. 위에서 아래로:
  *   준비 상자     셋 가운데 무엇이 아직인가 · 어디서 고르나. 다 정해지면 *줄 표가 섰다* 와 가장 적은 줄 수
  *   값 표         수가 어떻게 만들어졌나 — 줄 표가 서면 기본으로 접는다
  *   멈춘 까닭     셋이 정해졌는데 자식이 모자랄 때만
- *   The Table 들  The Rule Table(접음) · The Remaining Count Table · The Remaining State Count Table(접음) · 고른 하나와 두 범위 표 — 머리의 단추로 축 · 배열 보기
+ *   다섯 걸음     The Rule Table(접음) · ② 줄 수 · ③ 원점 · ④ The Rule 을 차례로 · ⑤ 끝 — 배열에 넘기는 하나가 생기면 고른 하나와 두 범위 표 · 축 · 배열 보기
  * 옛 묶는 값 · 줄 수마다 split belt 후보를 다 늘어놓던 줄 표 · SQL 은 걷었다(2026-11-20 — 경우를 하나씩 늘어놓지 않는다).
  * 화면의 글에는 정의 문서의 번호(C4 등)를 쓰지 않는다 — 처음 보는 사람이 읽는 문장으로 쓴다(사용자 2026-11-01).
  */
@@ -22,9 +22,9 @@ import { useLineTableModules } from "./useLineTableModules";
 import type { LineLink, LineModule } from "../../../autoLayout/lineTable/gamedata/modules";
 import { fmt, sumRangeOf, tiesOf } from "../../../autoLayout/lineTable/query";
 import { lineRecord, orderText } from "../../../autoLayout/lineTable/record";
-import { DEV_TIME_LIMIT_MS } from "../../../autoLayout/lineTable/make/build";
-import { DEFAULT_COUNT_SETTING, ruleTable } from "../../../autoLayout/lineTable/make/rules";
-import type { ItemLinkInput, MakeResult, RuleId } from "../../../autoLayout/lineTable/make/types";
+import { LINE_COUNT_RULES } from "../../../autoLayout/lineTable/make/rules";
+import { formulaText, formulaValue } from "../../../autoLayout/lineTable/make/formula";
+import type { ChosenOne, ItemLinkInput, MakeResult, RuleId, RuleRow } from "../../../autoLayout/lineTable/make/types";
 import type { MakeRequest, MakeResponse } from "./make.worker";
 import { baseOf, type BaseState, type LinkValues, type Missing } from "../../../autoLayout/lineTable/base";
 import type { Bound, CandidateAmounts, CandidateRow, LinkSpec, NumberInfo, Piece, ValueRow } from "../../../autoLayout/lineTable/types";
@@ -299,11 +299,12 @@ function StopNote({ spec }: { spec: LinkSpec }) {
 }
 
 /**
- * 줄 표가 선 뒤 — 품목 줄 하나의 The Split Belt Candidate 만들기(용어 사전 §4.2 · 2026-11-20). 셈은 화면 밖(worker)에서 한다.
- *   Parameter Table : The Rule Table · The Count Setting Table   접어 둔다
- *   Result Table : The Remaining Count Table                     The Rule 마다 남은 수 — 지우는 과정
- *   Result Table : The Remaining State Count Table               접어 둔다
- *   Result Table : The Chosen Split Belt Candidate Table + 두 범위 표 — 고른 하나. 머리의 단추로 축 · 배열 보기 · 줄 기록 복사
+ * 줄 표가 선 뒤 — 품목 줄 하나를 *경우의 수 식 초안 1* 의 다섯 걸음으로 보인다(2026-12-07 — ① 받은 값은 위의 준비 상자 · 값 표). 셈은 화면 밖(worker)에서 한다.
+ *   Parameter Table : The Rule Table   접어 둔다 — The Rule 마다 어느 걸음에서 일하나(② 줄 수 · ④ 식 · ④ 미구현 · 꺼 둠)
+ *   ② 줄 수                           받은 값만 읽는 두 The Rule 이 지운 줄 수와 바닥
+ *   ③ 원점 · ④ The Rule 을 차례로      식이 있는 걸음마다 지운 경우 · 식 · 값(설명 · 만드는 법은 접는다), 식 정의가 없는 The Rule 은 미구현
+ *   ⑤ 끝                              식이 있는 The Rule 까지 남은 경우 하나 · 미구현인 것 — 배열에 넘기는 하나가 생기면 고른 하나 · 축 · 배열 보기
+ * 미구현은 미구현으로 보인다 — 옛 셈(The State)의 수로 메우지 않는다(옛 셈은 시험 전용 잣대 autoLayout/lineTable/ruler/).
  */
 function ReadyBody({ spec, roles }: { spec: LinkSpec; roles: { parentKey: string; childKey: string } | null }) {
   const input = useMemo<ItemLinkInput>(() => ({
@@ -318,156 +319,173 @@ function ReadyBody({ spec, roles }: { spec: LinkSpec; roles: { parentKey: string
       worker.terminate();
     };
     worker.onerror = (e) => { setState({ kind: "error", error: e.message || "셈하다 멈췄다" }); worker.terminate(); };
-    const req: MakeRequest = { id: 0, input, rules: ruleTable(), setting: DEFAULT_COUNT_SETTING };
+    const req: MakeRequest = { id: 0, input };
     worker.postMessage(req);
     return () => worker.terminate();
   }, [input]);
   const [axis, setAxis] = useState(false);
   const [arr, setArr] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
-  const [statesOpen, setStatesOpen] = useState(false);
-  if (state.kind === "running") return <div className="text-[11px] text-gray-400">셈하는 중 — 머신 Unit 을 하나씩 보며 The State 마다 경우의 수를 센다…</div>;
+  if (state.kind === "running") return <div className="text-[11px] text-gray-400">셈하는 중 — The Rule 마다 식을 짓는다…</div>;
   if (state.kind === "error") return <div className="rounded border border-red-800/60 bg-red-950/30 text-red-200 px-2 py-1">셈하지 못했다 — {state.error}</div>;
   const r = state.result;
-  const title = r.beltLineCount ? `The Belt Line ${r.beltLineCount} 개` : "";
+  const one = r.chosen;
+  const title = one ? `The Belt Line ${one.beltLineCount} 개` : "";
   return (
     <div className="space-y-3">
-      <Fold open={rulesOpen} onToggle={() => setRulesOpen(!rulesOpen)} title="Parameter Table : The Rule Table" note="어느 The Rule 을 몇째로 거나 · 어떻게 세나">
+      <Fold open={rulesOpen} onToggle={() => setRulesOpen(!rulesOpen)} title="Parameter Table : The Rule Table" note="어느 The Rule 을 몇째로 거나 · 어느 걸음에서 일하나">
         <RuleTableBlock result={r} />
       </Fold>
-      <RemainingBlock result={r} />
-      <Fold open={statesOpen} onToggle={() => setStatesOpen(!statesOpen)} title="Result Table : The Remaining State Count Table" note="The State 로 센 The Rule 마다 The State 가 가장 많은 Unit 의 가짓수">
-        <StateCountBlock result={r} />
-      </Fold>
-      {r.candidate && r.amounts
-        ? (
-          <>
-            {arr && <ArrangeBlock name={title} spec={spec} cand={r.candidate} amounts={r.amounts} onClose={() => setArr(false)} />}
-            {axis && <AxisBlock name={title} spec={spec} cand={r.candidate} amounts={r.amounts} onClose={() => setAxis(false)} />}
-            <ChosenBlock result={r} axis={axis} onAxis={() => setAxis(!axis)} arranged={arr} onArrange={() => setArr(!arr)} />
-          </>
-        )
-        : <div className="rounded border border-amber-800/60 bg-amber-950/20 text-amber-200 px-2 py-1 text-[11px] leading-snug">고른 것이 없다 — {r.stopped}</div>}
+      <LineCountBlock result={r} />
+      <StepsBlock result={r} />
+      <EndBlock result={r} />
+      {one && (
+        <>
+          {arr && <ArrangeBlock name={title} spec={spec} cand={one.candidate} amounts={one.amounts} onClose={() => setArr(false)} />}
+          {axis && <AxisBlock name={title} spec={spec} cand={one.candidate} amounts={one.amounts} onClose={() => setAxis(false)} />}
+          <ChosenBlock input={r.input} one={one} axis={axis} onAxis={() => setAxis(!axis)} arranged={arr} onArrange={() => setArr(!arr)} />
+        </>
+      )}
     </div>
   );
 }
 
-/** 표 머리의 작은 글 — The Table 이름과 행 하나가 무엇인가 */
+/** 표 머리의 작은 글 — 이름과 행 하나가 무엇인가 */
 function TableHead({ name, row }: { name: string; row: string }) {
   return (
     <div className="text-[11px] text-gray-300">
       <span className="font-semibold text-gray-100">{name}</span>
-      <span className="text-gray-400"> — 행 하나는 {row}</span>
+      <span className="text-gray-400"> — {row}</span>
     </div>
   );
 }
 
+/** 미구현 표시 — 무엇이 · 왜. 빈 곳을 옛 셈으로 메우지 않고 그대로 보인다 */
+function PendingNote({ what, why }: { what: string; why: string }) {
+  return (
+    <div className="rounded border border-dashed border-amber-600/80 text-amber-200 px-2 py-0.5 text-[10.5px] leading-snug">
+      <span className="font-semibold">미구현</span> — {what}. <span className="text-amber-300/80">{why}</span>
+    </div>
+  );
+}
+
+/** The Rule 이 일하는 걸음 */
+function whereOf(r: MakeResult, x: RuleRow): string {
+  if (!x.enabled) return "꺼 둠 — 켜나는 따로 판단한다";
+  if (LINE_COUNT_RULES.includes(x.id)) return "② 줄 수";
+  if (r.pendingRules.includes(x.id)) return "④ 미구현 — 식 정의가 아직 없다";
+  return "④ 식";
+}
+
 function RuleTableBlock({ result }: { result: MakeResult }) {
-  const { rules, setting } = result;
   return (
     <div className="space-y-1">
       <div className="overflow-x-auto">
         <table className="text-[10.5px] border-collapse">
           <thead>
-            <tr>{["Apply Order", "Rule", "Reads", "Interim", "Enabled", "Counting Method"].map((h) => <th key={h} className={th}>{h}</th>)}</tr>
+            <tr>{["Apply Order", "Rule", "Reads", "Interim", "걸음"].map((h) => <th key={h} className={th}>{h}</th>)}</tr>
           </thead>
           <tbody>
-            {rules.map((x) => (
-              <tr key={x.id} className="text-gray-200">
+            {result.rules.map((x) => (
+              <tr key={x.id} className={x.enabled ? "text-gray-200" : "text-gray-500"}>
                 <td className={td}>{x.applyOrder}</td>
                 <td className={`${td} whitespace-normal min-w-[18em]`}>{x.rule}</td>
                 <td className={`${td} whitespace-nowrap`}>{x.reads}</td>
                 <td className={td}>{x.interim ? "예" : "아니오"}</td>
-                <td className={td}>{x.enabled ? "켰다" : "껐다"}</td>
-                <td className={`${td} whitespace-nowrap`}>{x.countingMethod}</td>
+                <td className={`${td} whitespace-nowrap`}>{whereOf(result, x)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <div className="text-[10.5px] text-gray-400">
-        Parameter Table : The Count Setting Table — State Count Limit {setting.stateCountLimit.toLocaleString("en-US")}(머신 Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 까닭을 낸다).
-        품목 줄 하나의 셈이 {DEV_TIME_LIMIT_MS / 1000} 초를 넘으면 멈추고 까닭을 낸다(개발용 한도 — Field 가 아니다).
-        The State 로 셈은 머신 하나를 Unit 으로 본다. The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다 은 꺼 두었다 — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때다(지금은 인서터를 늘 100/s 로 본다).
-        The Rule 을 켜고 끄는 단추는 아직 없다.
-        두 끝에서 같은 차례 를 켜면 한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다 는 더 지우는 것이 없어 Field 를 두지 않는다 — 그래서 두 행의 수가 같다.
+        The Interim Rule 은 늘 건다 — 켜고 끄는 단추가 없다. The Small Share Rule 3 은 꺼 두었다.
       </div>
     </div>
   );
 }
 
-/** 끝 하나의 Visit Sequence 가짓수(지우기 전) — 하나만 들르는 것 n 가지 + 둘 이상은 고르는 길마다 차례 둘 */
-const seqCount = (n: number) => n + 2 * (2 ** n - 1 - n);
+const big = (v: string) => BigInt(v).toLocaleString("en-US");
 
-function RemainingBlock({ result }: { result: MakeResult }) {
-  const { remaining, rules, input } = result;
-  const byL = [...new Set(remaining.map((x) => x.beltLineCount))];
-  const ruleOf = (id: RuleId) => rules.find((x) => x.id === id)!;
-  const all = (L: number) => (seqCount(input.spec.childCount) * seqCount(input.spec.parentCount)) ** L;
-  const big = (v: number) => v.toLocaleString("en-US");
+/** ② 줄 수 — 받은 값만 읽는 두 The Rule 이 지운 줄 수(①)와 바닥(② 의 가장 작은 수) */
+function LineCountBlock({ result }: { result: MakeResult }) {
+  const { lines, input } = result;
+  const { spec } = input;
+  const T = spec.parentCount * spec.parentRate;
   return (
     <section className="space-y-1">
-      <TableHead name="Result Table : The Remaining Count Table" row="품목 줄 하나 · The Belt Line 수 하나에서 켠 The Rule 하나 — Apply Order 로 그 The Rule 까지 다 지킨다고 확인한 경우의 수" />
-      <div className="overflow-x-auto">
-        <table className="text-[10.5px] border-collapse">
-          <thead>
-            <tr>
-              {["Belt Line Count", "Rule", "Counting Method", "Confirmed Count"].map((h) => <th key={h} className={th}>{h}</th>)}
-            </tr>
-          </thead>
-          {byL.map((L) => (
-            <tbody key={L} className="border-t-2 border-gray-600">
-              <tr className="text-gray-500 italic">
-                <td className={td}>{L}</td>
-                <td className={td} colSpan={2}>(모든 경우 — 끝마다 Visit Sequence 가짓수의 곱을 {L} 번 곱한 것 · 쿼리)</td>
-                <td className={`${td} text-right`}>{big(all(L))}</td>
-              </tr>
-              {remaining.map((x) => {
-                if (x.beltLineCount !== L) return null;
-                const rule = ruleOf(x.rule);
-                return (
-                  <tr key={x.rule} className={x.confirmedCount === 0 ? "text-amber-300" : "text-gray-200"}>
-                    <td className={td}>{L}</td>
-                    <td className={`${td} whitespace-normal min-w-[18em]`}><span className="text-gray-500">{rule.applyOrder}. </span>{rule.rule}</td>
-                    <td className={`${td} whitespace-nowrap`}>{rule.countingMethod}</td>
-                    <td className={`${td} text-right`}>{big(x.confirmedCount)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          ))}
-        </table>
-      </div>
-      <div className="text-[10.5px] text-gray-400">
-        The Belt Line 수는 가장 적은 수부터 처음으로 남는 경우가 있는 수까지 셈한다. 지운 수는 앞 행과의 차다. 모든 행을 다 센다.
+      <TableHead name="② 줄 수" row="받은 값만 읽는 두 The Rule 이 경우를 만들기 전에 줄 수를 거른다" />
+      <div className="text-[10.5px] text-gray-200 space-y-0.5">
+        {lines.dropped.length > 0 && (
+          <div>
+            줄 {lines.dropped.join(" · ")} 개의 경우는 모두 지운다 — 나를 수 있는 양 {lines.dropped.map((L) => fmt(L * spec.lineCap)).join(" · ")}/s 가 받는 합 {fmt(T)}/s 보다 적다.
+          </div>
+        )}
+        <div>바닥은 줄 {lines.min} 개다. 여기부터 줄 수를 하나씩 올려 식을 짓고, 식이 있는 The Rule 까지 남은 경우가 처음 생기는 수에서 멈춘다.</div>
+        {lines.tried.map((t) => (
+          <div key={t.L} className="text-gray-400">
+            줄 {t.L} 개 — 걸음마다 남은 경우: {t.values.map(big).join(" → ")}
+          </div>
+        ))}
       </div>
     </section>
   );
 }
 
-function StateCountBlock({ result }: { result: MakeResult }) {
-  const { states, rules } = result;
+/** ③ 원점 · ④ The Rule 을 차례로 — 식이 있는 걸음마다 지운 경우 · 식 · 값, 식 정의가 없는 The Rule 은 미구현 */
+function StepsBlock({ result }: { result: MakeResult }) {
+  const { steps, rules, lines, pendingRules } = result;
+  const ruleOf = (id: RuleId) => rules.find((x) => x.id === id)!;
   return (
-    <div className="overflow-x-auto">
-      <table className="text-[10.5px] border-collapse">
-        <thead><tr>{["Belt Line Count", "Rule", "State Count"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
-        <tbody>
-          {states.map((x) => {
-            const rule = rules.find((y) => y.id === x.rule)!;
-            return (
-              <tr key={`${x.beltLineCount}:${x.rule}`} className="text-gray-200">
-                <td className={td}>{x.beltLineCount}</td>
-                <td className={`${td} whitespace-normal min-w-[18em]`}><span className="text-gray-500">{rule.applyOrder}. </span>{rule.rule}</td>
-                <td className={`${td} text-right`}>{x.stateCount.toLocaleString("en-US")}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <div className="text-[10.5px] text-gray-400 mt-1">
-        State Count 는 그 The Rule 까지 켜고 머신 Unit 을 하나씩 볼 때 The State 가 가장 많은 Unit 의 가짓수다. The State 는 The Belt Line 마다 두 끝의 상태와 양의 영역이라, The Rule 이 늘면 가르는 것이 늘어 가짓수가 늘 수 있다.
-      </div>
-    </div>
+    <section className="space-y-1.5">
+      <TableHead name={`③ 원점 · ④ The Rule 을 차례로 — 줄 ${lines.at} 개`} row="걸음마다 지운 경우와 바뀐 식" />
+      {steps.map((s, i) => (
+        <div key={i} className="border-l-2 border-gray-700 pl-2 space-y-0.5 text-[10.5px]">
+          <div className="text-gray-100 font-semibold">
+            {s.rule ? <><span className="text-gray-500">{ruleOf(s.rule).applyOrder}. </span>{ruleOf(s.rule).rule}</> : "③ 원점 — 아무 The Rule 도 걸지 않은 경우의 공간"}
+          </div>
+          {s.removed && (
+            <div className="text-gray-300">
+              지운 경우: {s.removed.text}{s.removed.example && <span className="text-gray-400"> — 보기: {s.removed.example}</span>}
+            </div>
+          )}
+          {s.regrouped && <div className="text-gray-400 font-mono break-all">다시 묶으면 {formulaText(s.regrouped)}</div>}
+          <div className="text-gray-200 font-mono break-all">{formulaText(s.formula)} = {formulaValue(s.formula).toLocaleString("en-US")}</div>
+          <details className="text-gray-400">
+            <summary className="cursor-pointer hover:text-gray-200">설명 · 만드는 법(임시용어)</summary>
+            <div className="mt-0.5 space-y-0.5">
+              <div>{s.text}</div>
+              <div>만드는 법: {s.making.text}</div>
+            </div>
+          </details>
+        </div>
+      ))}
+      {pendingRules.map((id) => (
+        <PendingNote key={id} what={`${ruleOf(id).applyOrder}. ${ruleOf(id).rule}`} why="식 정의가 아직 없다 — 이 The Rule 이 지우는 경우를 모른다" />
+      ))}
+    </section>
+  );
+}
+
+/** ⑤ 끝 — 식이 있는 The Rule 까지 남은 경우 하나와 미구현인 것 */
+function EndBlock({ result }: { result: MakeResult }) {
+  const { steps, made, pending } = result;
+  const last = steps[steps.length - 1];
+  return (
+    <section className="space-y-1">
+      <TableHead name="⑤ 끝" row="남은 경우와 배열에 넘기는 하나" />
+      {last && made && (
+        <div className="text-[10.5px] text-gray-200 space-y-0.5">
+          <div>
+            식이 있는 The Rule 까지 남은 경우는 {formulaValue(last.formula).toLocaleString("en-US")} 개다. 그 가운데 번호 0 을 만든 것(뒤의 The Rule 은 아직 걸지 않았다):
+          </div>
+          {made.map((l, k) => (
+            <div key={k} className="font-mono text-gray-300">줄 {k + 1} — child {orderText(l.child)} · parent {orderText(l.parent)}</div>
+          ))}
+        </div>
+      )}
+      {pending.map((p) => <PendingNote key={p.what} what={p.what} why={p.why} />)}
+    </section>
   );
 }
 
@@ -478,13 +496,12 @@ function boundPieces(b: Bound, name: string, num: (v: number) => Piece): Piece[]
 }
 
 /** 고른 하나 — Result Table : The Chosen Split Belt Candidate Table 을 Option Table : The Visit Sequence Table 과 이어 The Belt Line 마다 한 행, 두 범위 표를 붙인다 */
-function ChosenBlock({ result, axis, onAxis, arranged, onArrange }: {
-  result: MakeResult; axis: boolean; onAxis: () => void; arranged: boolean; onArrange: () => void;
+function ChosenBlock({ input, one, axis, onAxis, arranged, onArrange }: {
+  input: ItemLinkInput; one: ChosenOne; axis: boolean; onAxis: () => void; arranged: boolean; onArrange: () => void;
 }) {
   const ids = useContext(SeedIdsContext);
-  const { input, chosen, amount, cumulative, candidate, amounts } = result;
+  const { chosen, amount, cumulative, candidate: cand, amounts } = one;
   const spec = input.spec;
-  const cand = candidate!;
   const ties = useMemo(() => tiesOf(amount, cumulative), [amount, cumulative]);
   const cumulativeFrom1 = useMemo(() => amount.map((x) => sumRangeOf(amount, cumulative, 1, x.line)), [amount, cumulative]);
   const record = useMemo(() => lineRecord(cand.lines, amounts), [cand, amounts]);
@@ -508,7 +525,7 @@ function ChosenBlock({ result, axis, onAxis, arranged, onArrange }: {
           </span>
         </div>
         <div className="flex flex-wrap items-center text-[10.5px] text-gray-300">
-          <b>{`The Belt Line ${result.beltLineCount} 개`}</b>
+          <b>{`The Belt Line ${one.beltLineCount} 개`}</b>
           {ties.length > 0 && <span className="ml-1 text-[9.5px] px-1 rounded bg-pink-950 text-pink-300">묶임</span>}
           <button onClick={onAxis} className={btn(axis)}>축</button>
           <button onClick={onArrange} className={btn(arranged)} title="고른 하나를 실제 칸에 지은 모양(도달 가능 영역 배열)">배열 보기</button>

@@ -24,12 +24,39 @@ import type { RecipeTreeNode } from "../../tree/types/recipe";
 import { clusterLineRate, perMachineItemsPerSec } from "../../tree/arith/recipe";
 import { makeMachineParamsLookup, makeMachinePicker } from "../../run/gamedata/picker";
 import { beltThroughput, laneThroughput } from "../../shared/arith/belt";
+import { inserterCycleTicks, inserterReach, inserterThroughput } from "../../shared/arith/inserter";
 import { fmt } from "../query";
 import { type SeedIds } from "../values";
 import type { NumberInfo, Piece, ValueRow } from "../types";
 
 /** 후보가 하나라 정해졌나 — 위저드가 건너뛴 단계(화면 쪽 스토어의 `wizardDecided.ts`) */
-export interface PickedAuto { machine: boolean; belt: boolean }
+export interface PickedAuto { machine: boolean; belt: boolean; inserter?: boolean }
+
+/** 팔 길이 하나의 투입기 — 고른 투입기 가운데 그 팔 길이에서 가장 빠른 것(배치 경로의 `shared/gamedata/spec.ts` 와 같은 규칙) */
+export interface ArmSource { reach: number; inserter: string; throughput: number; picked: number }
+
+/**
+ * 고른 투입기를 팔 길이마다 가장 빠른 것 하나로 — 팔 길이 차례.
+ * 운반량은 사용자가 정한 값(보정값)이 있으면 그 값 그대로, 없으면 회전 속도로 어림한다(`inserterThroughput`).
+ * 줄 표에 넣은 까닭은 작은 몫 규칙 1 의 어긋남이다(2026-12-03) — 두 줄에 싣는 머신이 한 줄에 싣는 몫은
+ * [max(0, 한 대의 양 − 다른 팔의 운반량), min(한 대의 양, 그 팔의 운반량)] 안에서만 움직이고(막힌 팔의 몫은 다른 팔로 간다 — 게임 사실),
+ * 넘친 몫을 다른 줄로 돌릴 수 있나도 다른 팔의 운반량이 정한다. 아직 어느 The Rule 도 이 행을 읽지 않는다.
+ * 어느 줄이 어느 팔 길이를 쓰나는 배열이 정하므로 여기서는 팔 길이마다 낸다.
+ */
+export function armSourcesOf(input: ContainerWizardInput, gameData: GameDataLookup): ArmSource[] {
+  const byReach = new Map<number, ArmSource>();
+  const picked = new Map<number, number>();
+  for (const name of input.selectedInserters) {
+    const entity = gameData.entityMap.get(name);
+    const reach = inserterReach(entity);
+    const throughput = inserterThroughput(entity, input.inserterOverrides?.[name]);
+    if (!entity || throughput <= 0) continue;
+    picked.set(reach, (picked.get(reach) ?? 0) + 1);
+    const cur = byReach.get(reach);
+    if (!cur || throughput > cur.throughput) byReach.set(reach, { reach, inserter: name, throughput, picked: 0 });
+  }
+  return [...byReach.values()].map((a) => ({ ...a, picked: picked.get(a.reach)! })).sort((a, b) => a.reach - b.reach);
+}
 
 /** 줄 상한을 정한 벨트 — 고른 벨트 가운데 가장 빠른 것의 레인 하나(C2) */
 export interface LineCapSource { cap: number; belt: string | null; beltCount: number }
@@ -105,6 +132,30 @@ export function valueRowsOf(
       text: [own("target", `${fmt(perTarget)}/s`), ...(tree ? [` — ${tree.itemName}`] : [])], formula: null,
       rule: "만들 레시피의 완성품이 1 초에 이만큼 나와야 한다",
       source: { kind: "wizard", stage: 1, auto: false }, reads: [],
+    });
+  }
+  const arms = armSourcesOf(input, gameData);
+  for (const a of arms) {
+    const id = `inserter:${a.reach}`;
+    const entity = entityMap.get(a.inserter);
+    const ov = input.inserterOverrides?.[a.inserter];
+    const userSet = ov?.throughput !== undefined && ov.throughput > 0;
+    const stack = Math.max(1, ov?.stackSize ?? 1);
+    add({
+      id, moduleKey: null, name: `투입기 — 팔 길이 ${a.reach}`, num: a.throughput,
+      text: [`${entityLabel(a.inserter)} · 운반량 `, own(id, `${fmt(a.throughput)}/s`)],
+      formula: userSet ? null : [`손 크기 ${stack}개 × 60틱 ÷ 한 번 오가는 ${inserterCycleTicks(entity)}틱`],
+      rule: [
+        a.picked > 1 ? "고른 투입기 가운데 팔 길이가 같은 것 중 가장 빠른 것" : null,
+        userSet ? "운반량은 사용자가 정한 값(보정값)" : "한 번 오가는 틱 = 2 × ⌊0.5 ÷ 회전 속도⌋ — 회전 속도만 셈한 어림이다(벨트에서 틈을 기다리는 시간은 안 넣었다)",
+      ].filter((x) => x !== null).join(" · "),
+      source: { kind: "wizard", stage: 3, auto: auto.inserter ?? false }, reads: [],
+    });
+  }
+  if (arms.length === 0) {
+    add({
+      id: "inserter", moduleKey: null, name: "투입기", num: null, text: null, formula: null,
+      rule: null, source: { kind: "wizard", stage: 3, auto: false }, reads: [], waiting: "3. 투입기에서 투입기를 고르면",
     });
   }
   const capSrc = lineCapOf(input, gameData);

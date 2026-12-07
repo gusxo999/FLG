@@ -13,8 +13,8 @@ import { makeMachineParamsLookup } from "../../run/gamedata/picker";
 import { lineTableModulesOf } from "./modules";
 import { boundInfos, boundPiece, byStage, CONSTANTS, DERIVED, boundNumbers, piecesText, stagesOf, type SeedIds } from "../values";
 import { minLineCount } from "../query";
-import { allCandidates } from "../make/build";
-import { ruleTable } from "../make/rules";
+import { allCandidates } from "../ruler/build"; // 시험 전용 잣대(2026-12-07)
+import { ruleTable } from "../ruler/rules";
 import { rangesOf } from "../make/amount";
 import type { NumberInfo, Piece, ValueRow } from "../types";
 import kitRaw from "../../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/놓기/kit.json?raw";
@@ -184,8 +184,37 @@ describe("머신을 안 골랐으면 — 대수와 한 대의 양은 아직이�
   });
   it("레시피를 안 골랐으면 모듈 밖의 행만", () => {
     const r = lineTableModulesOf(inputOf({}), u11);
-    expect(r.globalRows.map((x) => x.id)).toEqual(["mode", "target", "belt", "lineCap"]);
+    expect(r.globalRows.map((x) => x.id)).toEqual(["mode", "target", "inserter", "belt", "lineCap"]);
+    expect(r.globalRows.find((x) => x.id === "inserter")!.waiting).toContain("3. 투입기");
     expectRefsKnown(r.globalRows);
+  });
+});
+
+describe("투입기 — 팔 길이마다 가장 빠른 것의 운반량(작은 몫 규칙 1 의 어긋남이 읽는다 · 2026-12-03)", () => {
+  // 키트의 inserter 는 회전 속도 0.014(한 번 오가는 70 틱), long-handed-inserter 는 0.02(50 틱)
+  const fast: Entity = { id: 90, name: "fast-inserter", localised_name: "fast-inserter", type: "inserter", tile_width: 1, tile_height: 1,
+    inserter_pickup_position: { x: 0, y: -1 }, inserter_drop_position: { x: 0, y: 1.2 }, inserter_rotation_speed: 0.04 } as Entity;
+  const rowsOf = (o: Partial<ContainerWizardInput>, extra: Entity[] = []) => lineTableModulesOf(inputOf(o), gameDataOf([], extra)).globalRows;
+
+  it("팔 길이 1 · 2 를 따로 — 운반량은 회전 속도로 어림한다", () => {
+    const rows = rowsOf({ selectedInserters: ["inserter", "long-handed-inserter"] });
+    expect(rows.map((x) => x.id)).toEqual(["mode", "target", "inserter:1", "inserter:2", "belt", "lineCap"]);
+    const near = rows.find((x) => x.id === "inserter:1")!, far = rows.find((x) => x.id === "inserter:2")!;
+    expect([near.num, far.num]).toEqual([60 / 70, 60 / 50]);
+    expect(text(near.text)).toBe("inserter · 운반량 0.857/s");
+    expect(text(near.formula)).toBe("손 크기 1개 × 60틱 ÷ 한 번 오가는 70틱");
+    expect(near.source).toEqual({ kind: "wizard", stage: 3, auto: false });
+    expectRefsKnown(rows);
+  });
+
+  it("같은 팔 길이면 가장 빠른 것 · 사용자가 정한 운반량은 그대로", () => {
+    const rows = rowsOf({ selectedInserters: ["inserter", "fast-inserter"], inserterOverrides: { "fast-inserter": { throughput: 100 } } }, [fast]);
+    const near = rows.find((x) => x.id === "inserter:1")!;
+    expect([near.num, near.formula]).toEqual([100, null]);
+    expect(text(near.text)).toBe("fast-inserter · 운반량 100/s");
+    expect(near.rule).toContain("가장 빠른 것");
+    expect(near.rule).toContain("보정값");
+    expect(rows.some((x) => x.id === "inserter:2")).toBe(false);
   });
 });
 

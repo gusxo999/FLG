@@ -207,7 +207,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
   - **The Small Share Rule 3:** *머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다.* — The Amount 를 읽는다. 같으면 된다 — 정확히 반은 어느 쪽으로 읽어도 된다(정의 3판 U9).
 - **영어 이름(AI 권함 · 사용자 합의 2026-11-20).** *Small Share* — 한국어 *작은 몫* 을 그대로 옮겨 크기로 가리키는 것이 같고, 옛 문서를 그대로 바꿔 읽을 수 있다. 버린 후보 — Lesser Share(드문 말) · Leftover Share(생기는 까닭을 이름에 넣어 The Belt Line 위에 남은 물건과 헷갈린다) · Minor Share(*중요하지 않은 몫* 으로도 읽힌다).
 - **The State 위에서 지우나.** 셋 다 지운다(2026-11-27 — 머신 하나를 Unit 으로 보면 그 머신을 볼 때 3 이 읽는 몫이 다 있다 · §3 *Unit · 보는 Unit 넓히기*). The Belt Line 하나가 Unit 이던 옛 셈([[The-State]] §6.1 · [[The-Extracting]] §4)은 3 을 지우지 못해 답을 꺼낼 때 하나씩 확인했다 — 아래 두 문단은 그때의 기록이다.
-- **켜나(2026-11-27).** 앱의 기본은 3 을 꺼 둔다 — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때다(사용자 — 지금은 인서터를 늘 100/s 로 본다). 1 · 2 는 늘 켠다. 끄면 3 을 어기는 답이 남는다 — 품목 줄 U11(The parent 3 × 15/s · The child 5 × 9/s)은 The Belt Line 셋으로 답하고(켜면 셋에서 다 지웠다), 그 답은 The child 2 가 The Belt Line 1 에 6 이상 · The Belt Line 2 에 3 이하를 싣는다(`make.test.ts` 의 *앱의 기본* describe).
+- **켜나(2026-11-27).** 앱의 기본은 3 을 꺼 둔다. 켤 때를 처음에는 *인서터 운반량을 받아 다루기 시작할 때* 로 적었다(사용자 — 그때 인서터를 늘 100/s 로 봤다). 2026-12-03 사용자가 그 말은 지금 상황에 맞지 않는다고 했다(*"그 말은 지금상황에서 적용될 필요는없는것같네요"*). 같은 날 운반량이 값 표에 들어왔지만 까닭은 *The Small Share Rule 1* 의 어긋남이고 — 두 줄에 싣는 머신의 나눔이 팔 운반량 안에서만 움직인다 — 그것만으로 3 을 켜지 않는다. 켜나는 3 의 까닭으로 따로 판단한다. 1 · 2 는 늘 켠다. 끄면 3 을 어기는 답이 남는다 — 품목 줄 U11(The parent 3 × 15/s · The child 5 × 9/s)은 The Belt Line 셋으로 답하고(켜면 셋에서 다 지웠다), 그 답은 The child 2 가 The Belt Line 1 에 6 이상 · The Belt Line 2 에 3 이하를 싣는다(`ruler/ruler.test.ts` 의 *앱의 기본* describe).
 - **옛 말.** 작은 몫 · 작은 몫 Rule 의 첫째 · 둘째 · 셋째 문장.
 - **상태.** 합의 2026-11-20.
 
@@ -219,7 +219,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 3. 쉬지 않는 팔이 하나면 그 팔이 나머지를 맡아 모든 양이 차례로 정해진다. 둘이면 나머지를 두 팔이 어떻게 나누나를 벨트가 정하지 못하고 인서터끼리 정한다 — 인서터에게 양을 시킬 수 없고, 프로젝트는 인서터의 나눔에 기대지 않는다. 그래서 *많아야 하나를 빼고는* 이다(*The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다*).
 4. 한 머신의 같은 종류 인서터들은 쉬지 않는 것끼리 같은 양을 옮기고, 쉬는 팔은 덜 옮긴다 — 쉬는 팔이 못 옮긴 양은 다른 팔로 간다(게임 사실). 그래서 쉬지 않는 팔의 양이 가장 많다(*The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다*).
 5. 걸린 가정 — 그 머신이 The Belt Line 하나에 인서터를 하나만 둔다(정의 3판 R9). 팔의 양이 곧 그 The Belt Line 과 주고받는 The Amount 인 것은 이때뿐이다. 시험 키트의 인서터가 100/s 라 지금은 가려져 있다. 운반량이 다른 팔이 섞이면 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 는 운반량으로 나눈 값끼리 견주는 꼴이 되어야 한다.
-6. 셋 다 지켜도 게임이 계획한 범위 안에서 나눈다는 보장은 없다 — 필요한 조건이다.
+6. 셋 다 지켜도 게임이 계획한 범위 안에서 나눈다는 보장은 없다. 그리고 **필요한 조건도 아니다**(2026-12-03 고침 — 옛 문장은 *필요한 조건이다*). *The Small Share Rule 1* 이 지우는 경우 가운데 받는 머신이 모두 100% 인 판이 있다 — 두 The Belt Line 이 다 The child [1, 2, 3] 을 들러 The child 1 · 2 가 둘 다 지나가도, 두 The Belt Line 을 다 마지막으로 들르는 The child 3 이 나눔의 어긋남을 받아 낸다(정의 폴더 `놓기/지나가는-줄-둘-가-*` · 손 계산 · 가동률 검사 세 셈 · 게임 확인 안 함). 까닭 3 은 *인서터끼리 정한다* 에서 *지운다* 로 넘어가며 *그 몫이 하나의 값이어야 한다* 를 깔고 있고, 그 전제가 안 맞는 판에서는 서는 경우를 지운다. 그래서 세 문장은 받는 머신 100% 의 대리다(줄 표 결정 기록 2026-11-13 · 배치-2-문제 §5).
 
 **The State 위에서 지우지 못하는 것(2026-11-19 확인) — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다*.** *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* 와 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*)까지 지킨 경우를 지금의 The State 로 묶으면, 한 The State 안에서 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 의 판정이 갈린다 — The parent 2 × 12/s · The child 3 × 10/s · The Belt Line Cap 15/s · The Belt Line 셋에서 The State 31 가지 가운데 23 가지, 기본값에서 1,900 가지 가운데 498 가지. 무엇을 더하면 판정이 정해지는지는 모른다.
 
@@ -232,6 +232,18 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 | The Belt Line 마다 들르는 머신과 마지막 머신 (The Belt Line 의 차례는 무시) | 2,532 | 0 |
 
 판정이 갈리지 않게 하려면 The Belt Line 마다 무엇을 들르는지를 거의 다 기억해야 해서, 묶음이 거의 생기지 않는다 *(AI 판단, 보기 하나에서)*. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 를 The Parent-Child Pair 의 부등식(최대 흐름 · 최소 자르기)처럼 다시 쓸 수 있는지 조사하는 일은 **하나의 품목 기능을 다 지은 뒤, 하나씩 확인하는 셈이 느리다고 드러날 때** 다시 꺼낸다. *(2026-11-27 — 머신 하나를 Unit 으로 보는 셈이 풀었다. 부등식을 따로 세우지 않고, 그 머신을 볼 때 그 몫의 부등식을 양의 영역에 넣는다 — [[The-State]] §7 · §8.)*
+
+### The Share Deviation · The Share Deviation Rule
+
+- **뜻.** **The Share Deviation** — 두 The Belt Line 이상에 싣는 머신이 한 The Belt Line 에 계획한 The Amount 와, 그 머신의 팔들이 실제로 그 The Belt Line 에 싣는 양의 차이. 팔들은 반 근처로 나누고, 그 머신 자리에서 붐비는 The Belt Line 을 피해 치우친다(게임 사실에서 유도 — 계획 `tempPlanDocs/The-Share-Deviation-Rule/` 조건.md §2 · §3). 그래서 계획한 몫이 하나의 값이어도 실제 몫은 팔 운반량이 허락하는 범위 안 어디든 될 수 있다. **The Share Deviation Rule** 은 The Share Deviation 이 놓일 수 있는 범위를 계산하는 틀을 짜고, 나눔이 그 범위 어디에 있어도 모든 The parent 가 다 받는가를 The Rule 이 읽는 값에 대한 조건으로 적는 일반 규칙이다. 읽는 값이 다 갖춰지는 곳에서 어기는 범위를 지운다(2026-12-04 사용자 *"네, 다시 세우기"*). 옛 뜻은 *The Small Share Rule 1 을 어긴 경우 가운데 모든 The parent 가 다 받는 경우를 가려 남기는 The Rule 둘* 이었는데, 판에서 뽑은 조건이라 남는 몫 0 · 두 줄 · 받는 쪽 한 줄에서만 섰다. 일반 규칙은 짓는 중이다.
+- **부르는 꼴.** *The Small Share Rule* 과 같다 — 이름 뒤에 쌍점과 풀어 쓴 문장을 붙인다. 번호는 지우는 차례다(1 은 들르는 차례만 읽고, 2 는 The Amount 까지 읽는다).
+  - **옛 꼴(2026-12-03 · 다시 짓는다) — The Share Deviation Rule 1:** *The Small Share Rule 1 을 어긴 The child 가 마지막으로 들르지 않는 The Belt Line 마다, 그 The Belt Line 이 마지막으로 들르는 The child 가 다른 The Belt Line 에도 싣거나, 그 The Belt Line 이 들르는 The parent 가운데 다른 The Belt Line 에서도 집는 것이 있다.* — 들르는 차례만 읽는다. 2 를 갖춘 경우는 늘 1 을 갖춘다(The Share Deviation 이 빠져나갈 머신이 없으면 The Amount 와 상관없이 막힌다). 그래서 1 은 2 가 지울 경우의 일부를 Visit Sequence 를 고를 때 일찍 지운다.
+  - **옛 꼴(2026-12-03 · 다시 짓는다) — The Share Deviation Rule 2:** *The Small Share Rule 1 을 어긴 The child 의 팔들이 운반량이 허락하는 범위 어디로 나누어도, 그 The Share Deviation 은 다른 The Belt Line 으로 돌려져 지워지고 모든 The parent 가 다 받는다.* — Visit Sequence · The Amount · The Belt Line Cap · 팔 운반량을 읽는다. 판정하는 절차는 아직 계획 안에 있다(조건.md §5 · §16 — 두 줄이면 줄마다 *위 머신들이 가장 많이 실어도 꼭 실어야 하는 몫의 자리가 남는다* 는 부등식 하나 · 사용자 확인 전).
+- **함께 정한 The Rule — *팔 하나는 운반량까지*.** 머신이 The Belt Line 하나와 주고받는 The Amount 는 그 The Belt Line 을 맡는 팔 하나의 운반량을 넘지 않는다. *The child 한 대는 낼 수 있는 The Amount 까지* 와 같은 꼴의 양 규칙이라 풀어 쓴 문장으로 부른다(위 *The Rule 의 이름*). 줄마다 팔이 하나라는 것(정의 3판 C5)이 이름에 숨어 있다. 정의 3판의 범위 R9(줄 하나의 몫을 인서터 하나가 나른다)를 가정에서 The Rule 로 옮긴 것이다. *The Small Share Rule 1* 의 까닭 1 도 이것에 기댄다 — 마지막으로 들르는 The Belt Line 의 몫을 벨트가 정하려면 그 머신의 다른 팔이 나머지를 다 날라야 한다.
+- **영어 이름(AI 권함 · 사용자 합의 2026-12-03 *"네 이 이름으로 해주세요"*).** *Share Deviation* — 몫을 Share 로 부르는 *The Small Share* 와 낱말이 맞고, 무엇이 어긋나나(몫)가 이름에 든다. 버린 후보 — Gap(인서터가 기다리는 벨트의 틈과 겹친다) · Split Deviation(split belt 와 겹친다) · Drift(시간에 따라 흘러가는 것으로 읽힌다) · Deviation 하나만(무엇이 어긋나나가 빠진다) · *The Small Share Rule 4 · 5*(새 The Rule 로 따로 본다는 방향과 어긋난다 — 사용자 2026-12-03 *"인서터 운반량이 포함된 상황을 고려하는 규칙들은 다 새로운규칙으로 간주"*) · The Absorbing Rule(받아 내는 머신이라는 기전의 이름이라, 받는 쪽 기전이 더해지면 낡는다).
+- **아직 코드에 없다.** 계획 `The-Share-Deviation-Rule` 이 짓는다. 옛 꼴의 판단은 그 폴더의 조건.md §14(*The Small Share Rule 1* 과의 관계) · §15(The State 로 보면) · §16(두 줄 꼴의 부등식)에 있다.
+- **옛 말.** 어긴 것을 남기는 조건 · 어긋남이 닫힌다(→ The Share Deviation Rule 2) · 출구가 있다(→ The Share Deviation Rule 1) · 팔이 나른다(→ 팔 하나는 운반량까지) · 어긋남(→ The Share Deviation). 모두 2026-12-03 의 임시 이름이다.
+- **상태.** 이름 합의 2026-12-03. 뜻을 일반 규칙으로 다시 세움 2026-12-04. 틀 · 조건은 계획 안.
 
 ## 3. 셈 — 경우를 세고 지우는 것
 
@@ -252,7 +264,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 ### Unit · 보는 Unit 넓히기(The Viewed Unit Widening)
 
 - **뜻.** **Unit** 은 셈이 한 번에 보는 것이다. 경우를 Unit 들로 나누고, Unit 하나를 볼 때 그 Unit 에 올 수 있는 값을 모두 놓고 The Rule 을 어긴 것을 지운다. 경우는 모든 Unit 에 값을 하나씩 둔 것이다. 이 일을 Unit 하나씩 되풀이하는 셈의 과정이 **보는 Unit 넓히기(The Viewed Unit Widening)** 다. 도중에는 *본 Unit 들* 과 *아직 보지 않은 Unit 들* 이 있다.
-- **보기.** 지금 셈(`make/machine.ts` · [[The-State]] 3판)은 머신 하나가 Unit 이다 — 값은 The Belt Line 마다 그 머신에서 하는 일(들르지 않는다 · 하나만 들른다 · 처음 만나고 더 들른다 등). 옛 셈(2026-11-26 까지 · 옛 `make/state.ts` — 걷었다)은 The Belt Line 하나가 Unit 이었다 — 값은 그 The Belt Line 의 The Child Visit Sequence 하나와 The Parent Visit Sequence 하나.
+- **보기.** 잣대의 셈(`ruler/machine.ts` · [[The-State]] 3판 — 2026-12-07 앱에서 빠져 시험 전용)은 머신 하나가 Unit 이다 — 값은 The Belt Line 마다 그 머신에서 하는 일(들르지 않는다 · 하나만 들른다 · 처음 만나고 더 들른다 등). 옛 셈(2026-11-26 까지 · 옛 `make/state.ts` — 걷었다)은 The Belt Line 하나가 Unit 이었다 — 값은 그 The Belt Line 의 The Child Visit Sequence 하나와 The Parent Visit Sequence 하나.
 - **정의에 든 고른 것.** 경우를 무엇으로 나누나 — 같은 경우의 수를 세도 Unit 이 다르면 The State 가 기억해야 하는 것이 다르다.
 - **영어 · 한국어.** 한국어 *자리* 는 팩토리오를 아는 사람이 판 위의 머신 자리로 읽어 영어로 뒀다. Unit 은 종류를 가리키는 말이라 The 를 붙이지 않는다(§1.2 — Field 와 같다). 버린 이름 — Slot(배치 코드의 `slotIndex` 와 겹친다) · Stage(위저드 단계 `ValueStage` · 계획서의 Step 과 겹친다). 과정의 이름은 하나뿐인 일이라 The 를 붙인다(The Extracting 과 같다).
 - **옛 말.** 자리 · *The Belt Line k 자리* · *자리를 하나씩 붙인다* · *k 자리까지 채운 것*. 2026-11-27 에 [[The-State]](3판) · [[The-Extracting]] 을 새 말로 고쳐 썼다.
@@ -287,10 +299,10 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 
 ### The Interim Rule
 
-- **뜻.** 게임 사실도 앱의 목적도 아닌데, 지금 아는 셈 가운데 가장 나아간 것이라 임시로 거는 The Rule. 지금은 셋이다 — *이어진 번호* · *두 끝에서 같은 차례* · *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다*. 화면에서 켜고 끈다.
+- **뜻.** 게임 사실도 앱의 목적도 아닌데, 지금 아는 셈 가운데 가장 나아간 것이라 임시로 거는 The Rule. 지금은 셋이다 — *이어진 번호* · *두 끝에서 같은 차례* · *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다*. 앱은 늘 켠다(2026-12-07 — 세 성질은 작은 공간을 만드는 법이라, 스위치로 두면 끈 꼴이 공간의 기본 뜻이 된다. 끈 꼴은 정의하지 않고, 시험 전용 잣대 `ruler/rules.ts` 에서만 끈다).
 - **빈 곳.** 무엇이 되면 거두는지가 아직 정해지지 않았다.
 - **옛 말.** 과도기 규칙.
-- **상태.** 제안 2026-11-17.
+- **상태.** 제안 2026-11-17 · 늘 켠다 2026-12-07(경우의 수 식 초안 1 에 반영).
 
 ### The State
 
@@ -511,9 +523,11 @@ Result Table : The Remaining Count Table
 
 `Counting Method` 는 그 The Rule 이 무엇을 읽는가와, 우리가 그것을 The State 로 읽을 줄 아는가로 정해진다. 2026-11-27 부터 Parameter Table 만 · Visit Sequence 하나를 읽는 The Rule 이 식으로 셈, 나머지가 The State 로 셈이다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도 머신을 Unit 으로 보면 The State 로 센다(옛 셈은 하나씩 확인 — 2026-11-20, §2). 끈 The Rule 은 Result Table 에 행이 없다.
 
-`Enabled` 를 바꿀 수 있는 것은 The Interim Rule 셋과 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 이다. 앱의 기본은 The Interim Rule 을 켜고 이 The Rule 을 끈다(2026-11-27 — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때). 나머지 The Rule 은 게임 사실 · 앱의 목적이라 늘 켠다.
+`Enabled` 를 바꿀 수 있는 것은 The Interim Rule 셋과 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 이다. 앱의 기본은 The Interim Rule 을 켜고 이 The Rule 을 끈다(2026-11-27 — 켜나는 따로 판단한다 · §2 *켜나*). 나머지 The Rule 은 게임 사실 · 앱의 목적이라 늘 켠다.
 
-**Parameter Table : The Count Setting Table** (2026-11-20 · Field 를 바꿈 2026-11-27)
+**앱과 잣대(2026-12-07).** 앱의 The Rule Table(`make/rules.ts`)에는 `Counting Method` 가 없고 `Enabled` 도 바꾸지 않는다 — The Interim Rule 은 늘 켜고 *The Small Share Rule 3* 은 꺼 둔다. 앱은 식이 정의된 The Rule(*이어진 번호* · *The Small Share Rule 1* — `make/formula.ts`)까지 식으로 세고, 나머지는 미구현으로 드러낸다(옛 셈으로 메우지 않는다). `Counting Method` 와 켜고 끄기는 시험 전용 잣대(`ruler/rules.ts`)에만 있다.
+
+**Parameter Table : The Count Setting Table** (2026-11-20 · Field 를 바꿈 2026-11-27 · 2026-12-07 부터 시험 전용 잣대에만 있다 — 앱의 식에는 The State 가 없다)
 
 | Field | 묻는 것 | 값 |
 |---|---|---|
@@ -521,7 +535,7 @@ Result Table : The Remaining Count Table
 
 AI 가 정한 수다(2026-11-27 — 정할 때 잰 판에서 가장 많은 것은 The Interim Rule 을 끈 4 × 9 / 4 × 9 · The Belt Line 셋의 2,932 가지였다. 같은 날 뒤에 잰 앱의 기본 12 × 6 / 12 × 6 · The Belt Line 다섯은 30,495 가지로 한도의 6 할이다 — [[The-State]] §5.3). 이름은 임시다 — 용어 선정이 필요하다. 옛 Field `Full Count Limit`(4,000 · 하나씩 확인하는 The Rule 을 다 세는 한도) · `Build Try Limit`(3,000 · 다 세지 않을 때 지어 보는 수의 끝)은 하나씩 확인과 함께 걷었다.
 
-개발용 시간 한도(300 초 — 품목 줄 하나의 셈이 이보다 오래 걸리면 멈추고 까닭을 낸다)는 Field 가 아니다 — 코드 안의 수(`build.ts` 의 `DEV_TIME_LIMIT_MS`)다. 목표는 오래 걸려도 답을 내는 것이고, 셈을 빠르게 해 가며 이 한도는 걷는다(2026-11-27 사용자). 수는 AI 가 정했다 — 끝까지 센 판 가운데 가장 오래 걸린 것(95 초)의 세 배쯤. 헛일을 덜어 낸 뒤 가장 오래 걸리는 것은 앱의 기본 12 × 6 / 12 × 6 의 138 초다([[The-State]] §5.3).
+개발용 시간 한도(300 초 — 품목 줄 하나의 셈이 이보다 오래 걸리면 멈추고 까닭을 낸다)는 Field 가 아니다 — 코드 안의 수(`ruler/build.ts` 의 `DEV_TIME_LIMIT_MS` — 잣대에만 있다)다. 목표는 오래 걸려도 답을 내는 것이고, 셈을 빠르게 해 가며 이 한도는 걷는다(2026-11-27 사용자). 수는 AI 가 정했다 — 끝까지 센 판 가운데 가장 오래 걸린 것(95 초)의 세 배쯤. 헛일을 덜어 낸 뒤 가장 오래 걸리는 것은 앱의 기본 12 × 6 / 12 × 6 의 138 초다([[The-State]] §5.3).
 
 #### view 들 — 쿼리로 낸 것 (The Table 이 아니다)
 
@@ -548,7 +562,7 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 - **읽는 것 · 셈하는 법.** Module View 의 `Machine Count` 만 읽는다. 들르는 머신을 하나 이상 고르는 길을 모두 내고, 둘 이상이면 차례를 둘(번호가 커지는 쪽 · 작아지는 쪽) 둔다. Visit Sequence `[1, 2]` 는 행 둘이다(`Visit Order` 1 · `Machine Number` 1, `Visit Order` 2 · `Machine Number` 2). 번호는 들르는 머신 수가 적은 것부터.
 - **행을 지우는 The Rule.** Visit Sequence 하나만 읽는 The Rule 은 이 표의 행을 지운다 — 지금은 The Interim Rule *이어진 번호* 하나다(머신이 셋이면 `[1, 3]` · `[3, 1]` 을 지워 9 가지가 남는다).
 - **모듈로 가르는 까닭(2026-11-18).** 품목 줄 여럿이 같은 부모 모듈의 행을 함께 읽는다 — 같은 머신이라는 것이 표에 나온다. 옛 `끝`(child · parent)은 품목 줄과 모듈에서 나온다.
-- **만드는 곳 · 읽는 곳.** `visitSequences` · `visitRows`(`make/visit.ts`) — 코드 `VisitSequenceRow`. The State 위의 셈(`make/machine.ts` — 2026-11-27)이 끝마다 남긴 Visit Sequence 를 고를 수 있는 것으로 읽는다(2026-11-20 — 옛 `listCandidates` 를 갈음했다).
+- **만드는 곳 · 읽는 곳.** `visitSequences` · `visitRows`(`make/visit.ts`) — 코드 `VisitSequenceRow`. The State 위의 셈(`ruler/machine.ts` — 2026-11-27)이 끝마다 남긴 Visit Sequence 를 고를 수 있는 것으로 읽는다(2026-11-20 — 옛 `listCandidates` 를 갈음했다). 앱의 식(`make/formula.ts` — 2026-12-07)은 *이어진 번호* 가 남긴 행을 읽는다.
 - **옛 말.** split belt 후보 목록 · The Split Belt Candidate List(행 하나가 The Split Belt Candidate 하나 · Field 가 `Belt Line k child` …) · `id` 를 둔 꼴.
 - **상태.** 이름 · `id` 를 두지 않는 꼴 · 단위는 합의 2026-11-17. 모듈로 가르는 것은 2026-11-18.
 
@@ -570,14 +584,14 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
   - *남는 경우가 있다* = `Confirmed Count` ≥ 1. 모르면 다음 The Belt Line 수로 간다 *(AI — 정한 규칙에서 따라 나옴)*.
   - 지운 수는 앞 행과의 차다. 맨 앞의 *모든 경우* 는 The Rule 이 아니라 행이 아니다.
 - **행의 수(2026-11-18).** `Belt Line Count` 는 가장 적은 줄 수부터 처음으로 남는 경우가 있는 수까지 — 사이의 수는 *왜 이 수로는 안 되나* 를 보인다.
-- **만드는 곳 · 읽는 곳.** `makeItemLink`(`make/build.ts`) — 코드 `RemainingCountRow`. 줄 표 화면이 읽는다(옛 `remainingRange` 는 2026-11-27 에 걷었다). 수는 Table 초안 6 과 같다(`make/make.test.ts` — 2026-11-20).
+- **만드는 곳 · 읽는 곳.** 앱(2026-12-07 — 경우의 수 식 초안 1 의 뼈대 `makeItemLink`(`make/build.ts`))은 식이 정의된 The Rule 까지의 행만 낸다(`MakeResult` 의 `lines.tried` · `steps`) — 나머지 The Rule 의 행은 미구현으로 드러낸다. 표 전체(코드 `RemainingCountRow`)는 시험 전용 잣대 `countItemLink`(`ruler/build.ts`)가 내고, 식의 값을 이것과 대조한다(`make/formula.test.ts`). 수는 Table 초안 6 과 같다(`ruler/ruler.test.ts` — 2026-11-20). 옛 `remainingRange` 는 2026-11-27 에 걷었다.
 - **옛 꼴.** Result Table : The Rule 마다 남은 수(2026-11-18 ~ 11-20) — `남은 경우의 수` · `남은 The State 수` · `센 법`(식으로 셈 · The State 로 셈 · 하나씩 확인 · 세지 않음). `센 법` 의 값 셋은 The Rule 이 정해 규칙 1 에 걸렸고, *세지 않음* 은 *하나 이상 있다* 와 *모른다* 를 섞었으며, 비는 칸이 생겼다(§4.1 의 거둔 첫 사례).
 - **상태.** 꼴 · 이름 합의 2026-11-20.
 
 #### Result Table : The Remaining State Count Table
 
 - **행 하나.** 품목 줄 하나 · The Belt Line 수 하나에서 `Counting Method` 가 The State 로 셈인 켠 The Rule 하나.
-- **Field.** **`Item Link`** · **`Belt Line Count`** · **`Rule`** (Result Table : The Remaining Count Table 과 같다) · `State Count` — 그 The Rule 까지 켜고 머신 Unit 을 하나씩 볼 때 The State 가 가장 많은 Unit 의 가짓수(0 이상 — 앞에서 남는 경우가 다 지워졌으면 0 · 2026-11-27. 옛 셈은 마지막 자리까지 지키는 The State 의 가짓수). 코드 `RemainingStateCountRow`(`make/build.ts` 가 낸다).
+- **Field.** **`Item Link`** · **`Belt Line Count`** · **`Rule`** (Result Table : The Remaining Count Table 과 같다) · `State Count` — 그 The Rule 까지 켜고 머신 Unit 을 하나씩 볼 때 The State 가 가장 많은 Unit 의 가짓수(0 이상 — 앞에서 남는 경우가 다 지워졌으면 0 · 2026-11-27. 옛 셈은 마지막 자리까지 지키는 The State 의 가짓수). 코드 `RemainingStateCountRow` — 시험 전용 잣대(`ruler/build.ts`)만 낸다. 앱의 식에는 The State 가 없어 이 표가 없다(2026-12-07).
 - **읽는 것 · 셈하는 법.** Result Table : The Remaining Count Table 과 같은 셈에서 나온다. The State 는 그 자리까지 켠 The Rule 이 읽는 Field 로 된 행이라, The Rule 이 늘면 Field 가 늘어 가짓수가 늘 수 있다(정의대로다).
 - **떼어 낸 까닭(2026-11-20).** 이 Field 는 The State 로 세는 The Rule 의 행에만 값이 있다. 일부 행에만 해당하는 Field 를 떼는 것이 정규화의 보통 꼴이고, 그러면 비는 칸이 없다.
 - **상태.** 꼴 · 이름 합의 2026-11-20.
@@ -596,7 +610,7 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 
 - **잇는 것.** `Module` · `Visit Sequence` 로 Option Table : The Visit Sequence Table 과 이으면 The Belt Line 마다 들르는 머신이 나온다. `Item Link` · `Belt Line` 으로 두 범위 표와 잇는다.
 - **읽는 것 · 셈하는 법.** Result Table : The Remaining Count Table 과 같은 셈(The Rule 을 다 켠 것)에서, 뒤에서부터 센 수로 끝까지 가는 Unit 값만 따라 꺼낸다 — 머신 Unit 차례로, Unit 마다 The Belt Line 1 부터 *이것 하나만 → 들르지 않는다 → 커지는 쪽으로 시작 → 작아지는 쪽으로 시작*, 들르는 중이면 *여기서 끝 → 건너뛴다 → 가운데* 를 먼저 본다(Visit Sequence 번호의 차례를 머신마다 따른다 · The Goal 이 아직 없다 · 2026-11-27). *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도 그 셈 안에서 판정한다. 옛 셈은 Visit Sequence 번호가 작은 값부터 고르고 이 The Rule 을 다 고른 뒤 하나씩 확인했다 — 꺼낸 하나가 품목 줄 c(U11)에서 달라졌다.
-- **만드는 곳 · 읽는 곳.** `makeItemLink`(`make/build.ts`) — 코드 `ChosenRow`. 같은 셈이 이 표를 The Visit Sequence Table 과 이은 옛 꼴 `CandidateRow`(The Belt Line 마다 머신 번호의 목록)도 함께 내고, The Arrangement 가 그것을 받는다.
+- **만드는 곳 · 읽는 곳.** 시험 전용 잣대 `countItemLink`(`ruler/build.ts`) — 코드 `ChosenRow`. 같은 셈이 이 표를 The Visit Sequence Table 과 이은 옛 꼴 `CandidateRow`(The Belt Line 마다 머신 번호의 목록)도 함께 내고, The Arrangement 가 그것을 받는다. 앱(2026-12-07 — `make/build.ts`)은 아직 고르지 않는다 — 끝에서 무엇을 고르나(초안 1 의 ③-가 · ③-나)가 열린 결정이라 미구현으로 드러낸다.
 - **옛 말 · 옛 꼴.** 고른 The Split Belt Candidate 하나(이름 미정 — 2026-11-17 ~ 11-20). 행 하나가 The Belt Line 하나이고 Field 가 `Belt Line` · `child` · `parent` 였다가, 같은 물음을 끝마다 한 번씩 물은 것이라 `끝` 을 올렸고(2026-11-17), 품목 줄을 갈라 담으며 `끝` 대신 `Module` 을 썼다(2026-11-18).
 - **상태.** 꼴 2026-11-18 · 이름 합의 2026-11-20.
 

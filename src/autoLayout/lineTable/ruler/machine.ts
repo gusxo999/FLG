@@ -1,4 +1,6 @@
 /**
+ * **시험 전용 잣대(2026-12-07)** — 앱은 이 셈을 부르지 않는다(경우의 수 식 초안 1 의 뼈대 `../make/build.ts` 로 바꿨다). 식의 값을 대조하는 시험과 배열 시험만 부른다 — [types.ts](./types.ts) 머리말.
+ *
  * 보는 Unit 넓히기(The Viewed Unit Widening) — 머신 하나를 Unit 으로 본다(용어 사전 §3 · docs/auto-layout/lineTable/The-State.md).
  *
  * 경우(모든 The Belt Line 의 두 Visit Sequence)를 머신 Unit 들로 나눈다 — The child 1 … M, 그다음 The parent 1 … N(The child 먼저가 두 끝을

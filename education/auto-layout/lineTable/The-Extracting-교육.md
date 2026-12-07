@@ -1,13 +1,14 @@
 ---
 tags: [education]
 source: docs/auto-layout/lineTable/The-Extracting.md
-synced: 2026-11-27
+synced: 2026-12-07
 ---
 
 # 답 하나 꺼내기 쉽게 이해하기
 
 프로그램은 규칙을 모두 지키는 경우가 몇 개인지 센 다음, 그 가운데 하나를 실제 배치에 쓸 답으로 꺼냅니다.
 이 글은 규칙마다 경우를 몇 개 지우는지 보여 주는 표와, 하나씩 지어 보지 않고 답을 꺼내는 방법을 설명합니다.
+지금 앱은 같은 수를 식으로 세는 방법으로 옮겨 가는 중이고, 이 글의 방법은 식이 낸 수가 맞는지 확인하는 데 씁니다.
 
 ## 이 글을 읽기 전에
 
@@ -40,7 +41,7 @@ synced: 2026-11-27
 - 지금까지 본 것은 앞으로 필요한 것(줄마다 진행 상황과 양의 범위)만 남긴 The State 로 묶고, The State 마다 *여기까지 오는 방법의 수*를 적습니다.
 - 마지막 기계까지 본 뒤 그 수를 모두 더하면 규칙을 지키는 경우의 수입니다.
 
-이 글에서는 앞 글에서 꺼 두었던 임시 규칙도 켭니다. 앱의 기본 설정이 그렇기 때문입니다(작은 몫 규칙 3만 꺼 둡니다).
+이 글에서는 앞 글에서 꺼 두었던 임시 규칙도 켭니다. 앱이 늘 그렇게 하기 때문입니다(작은 몫 규칙 3만 꺼 둡니다).
 
 ## 2. 규칙을 하나씩 켜 가며 센다
 
@@ -75,7 +76,7 @@ synced: 2026-11-27
 - **10번은 이 보기에서 아무것도 지우지 않습니다.** 남은 경우들은 모두 줄마다 15/s 이하로 나를 수 있는 방법이 있습니다. 보기가 바뀌면 이 줄도 경우를 지울 수 있습니다.
 - **한 규칙이 지우는 수는 차례에 따라 다릅니다.** 8번 규칙은 임시 규칙을 끄면 28개, 켜면 14개를 지웁니다. 앞에서 켠 규칙이 이미 지운 경우는 다시 셀 수 없기 때문입니다.
 
-앱 화면에는 같은 줄마다 *The State 가 가장 많았을 때의 수*도 함께 나옵니다. 셈이 얼마나 많은 것을 기억해야 했는지 보여 주는 수입니다.
+이 셈은 같은 줄마다 *The State 가 가장 많았을 때의 수*도 함께 냅니다. 셈이 얼마나 많은 것을 기억해야 했는지 보여 주는 수입니다.
 
 벨트 줄 수가 모자라 마지막 줄이 0이 되면, 프로그램은 벨트 줄을 하나 늘려 같은 표를 다시 만듭니다. 보기에서는 벨트 줄 2개에서 25개가 남으므로 여기서 멈춥니다.
 
@@ -222,7 +223,7 @@ synced: 2026-11-27
 
 | 하는 일 | 파일 |
 |---|---|
-| 규칙을 차례로 켜 가며 세기, 벨트 줄 수 늘리기, 답 하나와 범위 | [build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink` · `countAt` |
-| 앞에서부터 세기 | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) 의 `widen` |
-| 뒤에서부터 세기, 답 하나 꺼내기, 표시 한 줄을 들르는 순서로 바꾸기 | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) 의 `downCounts` · `extractOne` · `linesOf` |
+| 규칙을 차례로 켜 가며 세기, 벨트 줄 수 늘리기, 답 하나와 범위 | [build.ts](../../../src/autoLayout/lineTable/ruler/build.ts) 의 `countItemLink` · `countAt` |
+| 앞에서부터 세기 | [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) 의 `widen` |
+| 뒤에서부터 세기, 답 하나 꺼내기, 표시 한 줄을 들르는 순서로 바꾸기 | [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) 의 `downCounts` · `extractOne` · `linesOf` |
 | 꺼낸 답의 양의 범위 | [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts) 의 `rangesOf` |

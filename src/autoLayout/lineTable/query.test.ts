@@ -1,11 +1,11 @@
 /**
  * 줄 표의 작은 셈 — 가장 적은 줄 수 · 두 범위 표에서 이어진 The Belt Line 들의 합 읽기 · 묶임 · 줄 기록.
- * The Split Belt Candidate 를 만드는 셈의 수는 [make/make.test.ts](./make/make.test.ts) 가 잰다.
+ * The Split Belt Candidate 를 만드는 셈의 수는 [ruler/ruler.test.ts](./ruler/ruler.test.ts)(시험 전용 잣대)가 재고, 식의 수는 [make/formula.test.ts](./make/formula.test.ts) 가 잰다.
  */
 import { describe, expect, it } from "vitest";
-import { allCandidates } from "./make/build";
+import { allCandidates } from "./ruler/build"; // 시험 전용 잣대(2026-12-07)
 import { rangesOf } from "./make/amount";
-import { ruleTable } from "./make/rules";
+import { ruleTable } from "./ruler/rules";
 import { minLineCount, sumRangeOf, tiesOf } from "./query";
 import { lineRecord, orderText } from "./record";
 import type { AmountRangeRow, CumulativeRow, LinkSpec } from "./types";

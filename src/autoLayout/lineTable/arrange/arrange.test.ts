@@ -3,8 +3,8 @@
  * 다시 읽기는 짓는 코드를 쓰지 않는다 — 벨트가 놓인 방향을 따라가며 어느 머신이 싣고 받나 · 싣는 팔이 한 레인에 놓나를 읽는다.
  */
 import { describe, expect, it } from "vitest";
-import { allCandidates, makeItemLink } from "../make/build";
-import { ruleTable } from "../make/rules";
+import { allCandidates, countItemLink } from "../ruler/build"; // 넣을 후보는 시험 전용 잣대로 짓는다 — 앱의 뼈대는 아직 배열에 넘기는 하나를 내지 않는다(2026-12-07)
+import { ruleTable } from "../ruler/rules";
 import { linesTouching } from "../query";
 import type { LinkSpec } from "../types";
 import { arrange } from "./build";
@@ -65,7 +65,7 @@ describe("짓고 다시 읽으면 받은 split belt 후보와 같다 — 줄마�
 describe("지은 꼴", () => {
   it("인서터 — 줄 하나와만 주고받는 머신은 가운데 행 · 걸친 머신은 위 줄이 맨 위 행, 아래 줄이 맨 아래 행", () => {
     const s = spec(6, 4, 11);
-    const c = makeItemLink({ itemLink: "x", childModule: "x", parentModule: "p", spec: s }).candidate!;
+    const c = countItemLink({ itemLink: "x", childModule: "x", parentModule: "p", spec: s }).candidate!;
     const r = arrange(s, c);
     if (!r.ok) throw new Error(r.reason);
     const rowsOf = (m: number) => {

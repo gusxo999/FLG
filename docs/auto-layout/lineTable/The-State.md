@@ -7,7 +7,8 @@ education: education/auto-layout/lineTable/The-State-교육.md
 > **관련 문서:** [[선형-계획]] — The Amount 를 모르는 수로 놓은 1 차식 부등식. §8 의 양의 영역은 그 부등식을 머신 하나씩 넣었다 지운 것이다.
 > **다음 문서:** [[The-Extracting]] — The Rule 을 차례로 켜 가며 센 수(Result Table 들)와, 뒤에서부터 센 수로 답 하나를 꺼내는 일.
 > **곁 문서:** [[The-Region-Building]] — 양의 영역을 헛일 없이 짓고 같은 영역은 한 가지로 적는다(§8 의 자세한 것) · [[The-Forgetting]] — 뒤의 판정이 가르지 않는 차이를 The State 에서 잊는다(§7 의 *마지막 Unit 바로 앞* · 지은 The State 와 가장 작은 기억).
-> **코드:** [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) · [region.ts](../../../src/autoLayout/lineTable/make/region.ts) · [rules.ts](../../../src/autoLayout/lineTable/make/rules.ts) · [visit.ts](../../../src/autoLayout/lineTable/make/visit.ts)
+> **코드:** [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) · [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) · [rules.ts](../../../src/autoLayout/lineTable/ruler/rules.ts) · [visit.ts](../../../src/autoLayout/lineTable/make/visit.ts)
+> **상태(2026-12-07):** 앱은 이 문서의 셈을 부르지 않는다 — 경우의 수 식 초안 1 의 뼈대([make/build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink`)로 바꿨고, 이 셈은 시험 전용 잣대 `lineTable/ruler/` 로 옮겼다(식의 값을 대조하는 시험 · 배열 시험만 부른다). 셈과 수는 그대로라 이 문서는 잣대의 설명으로 읽는다. 왜 바꿨나는 `tempPlanDocs/경우의-수-식/CLAUDE.md` 의 2026-12-07 결정.
 
 # The State — 머신을 하나씩 보며, The Belt Line 마다 기억하는 것만 남겨 어긴 것을 지운다
 
@@ -22,7 +23,7 @@ education: education/auto-layout/lineTable/The-State-교육.md
 
 **판.** 3판(2026-11-27). 2판(The Belt Line 하나가 Unit 이던 옛 셈 · Field 여덟 · The Parent-Child Pair 마다 센 수)은 커밋 `a520962` 의 이 문서에 있다 — 옛 셈은 머신 여섯 대씩에서 메모리가 모자라 멈췄고, *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 를 The State 위에서 지우지 못했다. 둘 다 무엇을 Unit 으로 두나에서 왔다(§5).
 
-**앱의 기본은 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼 둔다**(2026-11-27 — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때다. 지금은 인서터를 늘 100/s 로 본다). 셈과 시험은 남아 있어 켜면 그대로 센다([rules.ts](../../../src/autoLayout/lineTable/make/rules.ts)). 이 문서가 그 The Rule 을 켠 판으로 적은 수는 켠 셈의 수다.
+**앱의 기본은 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼 둔다**(2026-11-27 — 켜나는 따로 판단한다 · [[lineTable-용어사전]] *The Small Share Rule* 의 *켜나*). 셈과 시험은 남아 있어 켜면 그대로 센다([rules.ts](../../../src/autoLayout/lineTable/ruler/rules.ts)). 이 문서가 그 The Rule 을 켠 판으로 적은 수는 켠 셈의 수다.
 
 ## 0. 출발점과 도착점
 
@@ -85,7 +86,7 @@ Belt Line 3: { child: [3, 1], parent: [1] }
 - **앞에서 받는 것.** §1 의 말.
 - **다음에 넘기는 것.** 보기의 값 · The Belt Line 수 3 · The Belt Line 하나가 될 수 있는 것 44 가지 · 경우 85,184 개.
 
-**보기 — 이 문서 전체가 쓴다.** The parent 2 대(한 대마다 16/s 를 받는다) · The child 3 대(한 대마다 12/s 까지 낸다) · The Belt Line Cap 15/s. 임시로 거는 The Rule(The Interim Rule — §3.1)은 따로 말하지 않으면 끈다 — 다 켜는 것은 [[The-Extracting]] 이다. 수는 모두 이 보기에서 `machine.ts` · `build.ts` 를 그대로 돌려 얻었고 `make.test.ts` 가 잰다.
+**보기 — 이 문서 전체가 쓴다.** The parent 2 대(한 대마다 16/s 를 받는다) · The child 3 대(한 대마다 12/s 까지 낸다) · The Belt Line Cap 15/s. 임시로 거는 The Rule(The Interim Rule — §3.1)은 따로 말하지 않으면 끈다 — 다 켜는 것은 [[The-Extracting]] 이다. 수는 모두 이 보기에서 `ruler/machine.ts` · `ruler/build.ts` 를 그대로 돌려 얻었고 `ruler/ruler.test.ts` 가 잰다.
 
 **The Belt Line 수 — 식으로 나오는 가장 작은 수에서 시작한다.** The Belt Line 하나는 15 까지 나르고, The parent 는 모두 2 × 16 = 32 를 받아야 한다. 그래서 The Belt Line 수 × 15 ≥ 32 여야 하고, 이것을 지키는 가장 작은 수는 올림(32 ÷ 15) = 3 이다. 앱은 이 수를 식으로 바로 얻는다(Item Link View 의 `Min Belt Line Count`).
 
@@ -93,7 +94,7 @@ Belt Line 3: { child: [3, 1], parent: [1] }
 |---|---|
 | 1 · 2 | Unit 을 보지 않는다 — 2 × 15 = 30 < 32 라 어떤 경우에서도 The parent 가 다 받지 못한다. 하나씩 따져 버리는 것이 아니라 식이 처음부터 막는다 |
 | **3 = 올림(32 ÷ 15)** | 여기서 시작한다. 남는 경우가 있어 여기서 멈춘다 — The Interim Rule 을 끄면 4,368 개, The Rule 을 다 켜면 18 개(앱의 기본은 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼 40 개) |
-| 4 | 3 에서 남는 경우가 하나도 없을 때만 간다(`build.ts` 의 `makeItemLink`) |
+| 4 | 3 에서 남는 경우가 하나도 없을 때만 간다(`build.ts` 의 `countItemLink`) |
 
 **경우의 수.** The Belt Line 하나가 될 수 있는 것은 The child 쪽 Visit Sequence 하나와 The parent 쪽 하나 — 11 × 4 = 44 가지다. 셋이면 44 × 44 × 44 = 85,184 개. 이 문서의 셈은 The Belt Line 수가 3 일 때다 — The Belt Line 수가 바뀌는 것은 위 표뿐이다.
 
@@ -251,7 +252,7 @@ The Interim Rule 을 켜면 어느 차례든 한두 자릿수다. 끄면 The Bel
 | 12 × 3 / 12 × 3 · 셋 | 켬 | 셈하지 않음 | 729 | 3.2 초 |
 | 4 × 9 / 4 × 9 · 셋 | 끔 | 셈하지 않음 | 2,932 | 22 초 |
 
-**헛일을 덜어 낸 뒤**(2026-11-27 — [[The-Forgetting]] §2 의 *마지막 Unit 바로 앞* · [[The-Region-Building]] 의 몫 지우기 · 군더더기 · 한 가지로 적기). 앱의 기본(The Interim Rule 켬 · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 끔)과 The Interim Rule 을 끈 판에서 `makeItemLink` 하나의 시간(node · 같은 컴퓨터 · 앞은 덜어 내기 전). 남은 경우의 수와 꺼낸 답은 모두 같다. The State 가 가장 많은 것은 판마다 9 행 *The child 한 대는 낼 수 있는 The Amount 까지* 다.
+**헛일을 덜어 낸 뒤**(2026-11-27 — [[The-Forgetting]] §2 의 *마지막 Unit 바로 앞* · [[The-Region-Building]] 의 몫 지우기 · 군더더기 · 한 가지로 적기). 앱의 기본(The Interim Rule 켬 · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 끔)과 The Interim Rule 을 끈 판에서 `countItemLink` 하나의 시간(node · 같은 컴퓨터 · 앞은 덜어 내기 전). 남은 경우의 수와 꺼낸 답은 모두 같다. The State 가 가장 많은 것은 판마다 9 행 *The child 한 대는 낼 수 있는 The Amount 까지* 다.
 
 | 판(The parent / The child) | The Interim Rule | 답의 The Belt Line 수 | 가장 많은 The State | 덜어 내기 전 | 덜어 낸 뒤 |
 |---|---|---|---|---|---|
@@ -397,17 +398,17 @@ Unit 하나를 보면 몫을 영역에 더하고(The child 쪽 — 실린 양 + 
 2. **머신 하나를 두고 읽으면** 그 머신 Unit 을 볼 때 판정한다(`machine.ts` 의 `view`) — 기억이 필요 없거나 `Visit Status` 로 된다. 양을 읽으면 그 머신의 몫 위의 부등식으로 쓴다 — `Amount Region` 이 받는다.
 3. **머신 둘 이상을 함께 읽으면**(바로 앞 머신 등) 그 머신들이 The Frontier 에 무엇을 남기나를 새 Field 로 둔다 — 근거를 §6 에 적는다. 다른 켠 The Rule 이 판정을 함의하면 함께 켠 판에서는 두지 않는다(`Previous Machine Visitors` 처럼).
 4. **코드** — `rules.ts` 의 `ruleTable` · `machine.ts` 의 `MachineRules` · `view` · `keyOf` · `build.ts` 의 `BY_STATE`.
-5. **시험** — `make.test.ts` 에 그 The Rule 만 켠 남은 경우의 수(경우마다 판정한 수와 같은지).
+5. **시험** — `ruler/ruler.test.ts` 에 그 The Rule 만 켠 남은 경우의 수(경우마다 판정한 수와 같은지).
 
 ### 9.3 구현 위치
 
 | 하는 일 | 파일 | 심볼 |
 |---|---|---|
-| The Rule 목록 · 세는 법 | [rules.ts](../../../src/autoLayout/lineTable/make/rules.ts) | `ruleTable` |
+| The Rule 목록 · 세는 법 | [rules.ts](../../../src/autoLayout/lineTable/ruler/rules.ts) | `ruleTable` |
 | Visit Sequence | [visit.ts](../../../src/autoLayout/lineTable/make/visit.ts) | `visitSequences` |
-| Unit · Unit 의 값 · Unit 하나를 본다 · 열쇠 | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `machineCtx` · `view` · `valuesAt` · `keyOf` |
-| 앞에서부터 센다 · The State Count Limit | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `widen` |
-| 양의 영역 — 몫 지우기 · 군더더기 · 한 가지로 적기 · 열쇠([[The-Region-Building]] §7) | [region.ts](../../../src/autoLayout/lineTable/make/region.ts) | `eliminateAll` · `reduce` · `canonical` · `keyOfIneqs` |
+| Unit · Unit 의 값 · Unit 하나를 본다 · 열쇠 | [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) | `machineCtx` · `view` · `valuesAt` · `keyOf` |
+| 앞에서부터 센다 · The State Count Limit | [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) | `widen` |
+| 양의 영역 — 몫 지우기 · 군더더기 · 한 가지로 적기 · 열쇠([[The-Region-Building]] §7) | [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) | `eliminateAll` · `reduce` · `canonical` · `keyOfIneqs` |
 | 뒤에서부터 센다 · 답 하나를 꺼낸다 | [[The-Extracting]] §5 | |
 
 ## 10. 함정

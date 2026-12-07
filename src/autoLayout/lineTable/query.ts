@@ -1,7 +1,7 @@
 /**
  * 줄 표의 작은 셈 — 가장 적은 줄 수 · 머신 하나가 주고받는 The Belt Line · 두 범위 표에서 이어진 The Belt Line 들의 합 읽기 · 묶임.
  *
- * The Split Belt Candidate 를 만드는 셈은 [make/](./make/build.ts) 다(2026-11-20 — The State 위에서 세고 고른 하나에만 두 범위 표를 셈한다).
+ * 품목 줄 하나의 셈은 [make/](./make/build.ts) 다(2026-12-07 — 경우의 수 식 초안 1 의 뼈대 · 옛 The State 셈은 시험 전용 잣대 [ruler/](./ruler/build.ts)).
  * 옛 `listCandidates`(줄 수 하나의 split belt 후보를 나뉘는 곳으로 하나씩 늘어놓던 옛 방식)와 그 부등식(나뉘는 곳의 누적 양 x · 덜 낸 몫 z)은 걷었다.
  */
 import type { AmountRangeRow, Bound, CandidateRow, CumulativeRow, LinkSpec, Tie } from "./types";

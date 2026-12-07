@@ -1,4 +1,6 @@
 /**
+ * **시험 전용 잣대(2026-12-07)** — 앱은 이 셈을 부르지 않는다(경우의 수 식 초안 1 의 뼈대 `../make/build.ts` 로 바꿨다). 식의 값을 대조하는 시험과 배열 시험만 부른다 — [types.ts](./types.ts) 머리말.
+ *
  * The State 의 양의 영역 — The Belt Line 마다의 양이 함께 될 수 있는 곳을 정확한 부등식으로 적는다(docs/auto-layout/lineTable/The-State.md §8).
  *
  * 축은 The Belt Line 마다 하나다(The child 쪽을 보는 동안은 실린 양, The parent 쪽을 보는 동안은 아직 집히지 않은 양). 머신 하나를 볼 때

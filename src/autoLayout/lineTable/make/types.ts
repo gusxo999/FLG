@@ -1,20 +1,19 @@
 /**
- * The Split Belt Candidate 만들기 — 품목 줄 하나의 The Table 들의 행(용어 사전 §4.2 · 2026-11-20 확정한 꼴).
+ * The Split Belt Candidate 만들기 — 품목 줄 하나의 The Table 들의 행과 결과(용어 사전 §4.2).
  *
- *   Parameter Table : The Rule Table          [RuleRow]          — 어느 The Rule 을 켰고 몇째로 거나 · 어떻게 세나
- *   Parameter Table : The Count Setting Table  [CountSettingRow]  — 셈의 한도(The State 의 가짓수)
+ * **2026-12-07 부터 앱은 *경우의 수 식 초안 1* 의 다섯 걸음을 그대로 따른다**(계획 tempPlanDocs/경우의-수-식/ · 흐름-판단.md §7):
+ *   ① 받은 값 → ② 줄 수(받은 값만 읽는 두 The Rule) → ③ 원점(처음 식) → ④ The Rule 을 `Apply Order` 대로 → ⑤ 끝
+ * 식 정의가 아직 없는 The Rule 과 그것에 기대는 끝의 값은 미구현이다 — [Pending] 이 무엇이 왜 없는지 말한다. 옛 셈으로 메우지 않는다.
+ * 옛 셈(The State 로 세는 보는 Unit 넓히기)은 앱에서 뺐다 — 식을 대조하는 시험 전용 잣대로 `../ruler/` 에 있다.
+ *
+ *   Parameter Table : The Rule Table          [RuleRow]          — 어느 The Rule 을 몇째로 거나
  *   Option Table    : The Visit Sequence Table [VisitSequenceRow] — 모듈 하나에서 될 수 있는 Visit Sequence 하나가 들르는 머신 하나
- *   Result Table    : The Remaining Count Table       [RemainingCountRow]
- *   Result Table    : The Remaining State Count Table [RemainingStateCountRow]
- *   Result Table    : The Chosen Split Belt Candidate Table [ChosenRow]
+ *   Result Table    : The Chosen Split Belt Candidate Table [ChosenRow] — 배열에 넘기는 하나(미구현 — [ChosenOne])
  *   Result Table    : The range of Amount Table · The Cumulative Table — 행 타입은 `../types` 의 `AmountRangeRow` · `CumulativeRow`
- *                     (`Item Link` 는 아직 없다 — 품목 줄 하나를 셈한 결과 [MakeResult] 가 든다)
- *
- * 경우를 하나씩 만들지 않는다 — 머신 Unit 을 하나씩 보며 어긴 것을 지우고, The State 마다 든 경우의 수만 든다(보는 Unit 넓히기 — [machine.ts](./machine.ts)).
- * The Small Share Rule 3 도 그 머신을 볼 때 판정한다(2026-11-27 — 옛 셈은 고를 때 하나씩 확인했다).
- * Field 이름은 영어다(2026-11-20) — 코드의 field 는 그 이름을 camelCase 로 쓴다(`Confirmed Count` → `confirmedCount`).
+ * Field 이름은 영어다(2026-11-20) — 코드의 field 는 그 이름을 camelCase 로 쓴다.
  */
 import type { AmountRangeRow, CandidateAmounts, CandidateRow, CumulativeRow, LinkSpec } from "../types";
+import type { FormulaStepData, MadeLine } from "./formula";
 
 /** The Rule 의 코드 이름 — 화면 · 문서의 이름은 [RuleRow.rule] 의 문장이다 */
 export type RuleId =
@@ -25,9 +24,6 @@ export type RuleId =
 /** 판정하려고 읽는 값이 처음 다 갖춰지는 자리 */
 export type Reads = "Parameter Table 만" | "Visit Sequence 하나" | "The Belt Line 사이" | "The Amount";
 
-/** 이 The Rule 까지 남은 경우를 어떻게 세나 — 받은 값 · Visit Sequence 하나만 읽으면 식으로, 나머지는 The State 로(2026-11-27 — 옛 값 *하나씩 확인* 은 걷었다) */
-export type CountingMethod = "식으로 셈" | "The State 로 셈";
-
 /** Parameter Table : The Rule Table 의 행 하나 */
 export interface RuleRow {
   id: RuleId;
@@ -35,15 +31,9 @@ export interface RuleRow {
   rule: string;
   reads: Reads;
   interim: boolean;
+  /** 거나 — The Small Share Rule 3 만 꺼 둔다(켜나는 열린 물음 · [ruleTable](./rules.ts)) */
   enabled: boolean;
   applyOrder: number;
-  countingMethod: CountingMethod;
-}
-
-/** Parameter Table : The Count Setting Table 의 행(늘 하나) */
-export interface CountSettingRow {
-  /** `State Count Limit` — Unit 하나를 본 뒤 The State 가 이보다 많으면 멈추고 까닭을 낸다(이름은 임시 — 용어 선정 대기) */
-  stateCountLimit: number;
 }
 
 /** Option Table : The Visit Sequence Table 의 행 하나 */
@@ -57,24 +47,6 @@ export interface VisitSequenceRow {
   machineNumber: number;
 }
 
-/** Result Table : The Remaining Count Table 의 행 하나 — 늘 다 센 수다 */
-export interface RemainingCountRow {
-  itemLink: string;
-  beltLineCount: number;
-  rule: RuleId;
-  /** `Apply Order` 로 그 The Rule 까지 다 지킨다고 확인한 경우의 수 */
-  confirmedCount: number;
-}
-
-/** Result Table : The Remaining State Count Table 의 행 하나 — `Counting Method` 가 The State 로 셈인 켠 The Rule 만 */
-export interface RemainingStateCountRow {
-  itemLink: string;
-  beltLineCount: number;
-  rule: RuleId;
-  /** 그 The Rule 까지 켜고 머신 Unit 을 볼 때 The State 가 가장 많은 Unit 의 가짓수(2026-11-27 — 옛 셈은 마지막 자리의 가짓수) */
-  stateCount: number;
-}
-
 /** Result Table : The Chosen Split Belt Candidate Table 의 행 하나 — 고른 The Belt Line 하나의 한 끝 */
 export interface ChosenRow {
   itemLink: string;
@@ -84,7 +56,7 @@ export interface ChosenRow {
   visitSequence: number;
 }
 
-/** 품목 줄 하나 — Item Link View 의 행에서 셈이 읽는 것 */
+/** 품목 줄 하나 — Item Link View 의 행에서 셈이 읽는 것(① 받은 값은 `spec`) */
 export interface ItemLinkInput {
   /** `Item Link` — 자식 모듈로 가린다 */
   itemLink: string;
@@ -93,25 +65,54 @@ export interface ItemLinkInput {
   spec: LinkSpec;
 }
 
-/** 품목 줄 하나를 셈한 것 — Result Table 들의 행과, 멈췄으면 까닭 */
+/** 미구현 — 무엇이 아직 없나와 왜(무엇을 기다리나). 화면이 그대로 보인다 */
+export interface Pending {
+  what: string;
+  why: string;
+}
+
+/** ② 줄 수 — 받은 값만 읽는 두 The Rule 이 줄 수의 축에서 일한다(흐름-판단.md §4 · §7). 줄 수의 번호 ① · ② 는 그 문서의 넷 정의다 */
+export interface LineCountStep {
+  /** 줄 수 ① — The Belt Line 수 × The Belt Line Cap 이 The parent 가 받는 합에 못 미쳐 모든 경우를 지우는 줄 수 */
+  dropped: number[];
+  /** 줄 수 ② 의 바닥 — `Min Belt Line Count` */
+  min: number;
+  /** The child 가 낼 수 있는 합이 The parent 가 받는 합 이상인가 — 아니면 모든 줄 수의 경우를 지운다 */
+  childEnough: boolean;
+  /** 바닥부터 올려 가며 식을 지은 줄 수와, 걸음(③ 원점 · ④ 식이 있는 The Rule)마다 남은 경우의 수(10 진 글 — bigint) */
+  tried: { L: number; values: string[] }[];
+  /** ③ · ④ 를 보이는 줄 수 — 식이 있는 The Rule 까지 남은 경우가 처음 생기는 수. 자식이 모자라면 null */
+  at: number | null;
+}
+
+/** 배열에 넘기는 하나와 그 두 범위 표 — ⑤ 의 The Chosen Split Belt Candidate. 모든 The Rule 의 식이 있어야 서므로 지금은 만들지 않는다 */
+export interface ChosenOne {
+  beltLineCount: number;
+  chosen: ChosenRow[];
+  amount: AmountRangeRow[];
+  cumulative: CumulativeRow[];
+  /** 옛 꼴(The Belt Line 마다 머신 번호의 목록) — The Arrangement 가 받는다 */
+  candidate: CandidateRow;
+  /** 닫힌 범위 — 화면(축 · 줄 기록)이 쓴다 */
+  amounts: CandidateAmounts;
+}
+
+/** 품목 줄 하나를 다섯 걸음으로 셈한 것 */
 export interface MakeResult {
   input: ItemLinkInput;
   rules: RuleRow[];
-  setting: CountSettingRow;
-  /** 그 품목 줄의 두 모듈 행 */
-  visit: VisitSequenceRow[];
-  remaining: RemainingCountRow[];
-  states: RemainingStateCountRow[];
-  /** 고른 하나 — 없으면 빈 목록 */
-  chosen: ChosenRow[];
-  /** 고른 하나의 The Belt Line 수 — 고른 것이 없으면 null */
-  beltLineCount: number | null;
-  amount: AmountRangeRow[];
-  cumulative: CumulativeRow[];
-  /** 고른 하나를 옛 꼴(The Belt Line 마다 머신 번호의 목록)로 — The Arrangement 가 받는다. 없으면 null */
-  candidate: CandidateRow | null;
-  /** 고른 하나의 닫힌 범위 — 화면(축 · 줄 기록)이 쓴다. 없으면 null */
-  amounts: CandidateAmounts | null;
-  /** 고른 것이 없을 때 — 왜인가(사람이 읽는 글). 고른 것이 있으면 null */
+  /** ② */
+  lines: LineCountStep;
+  /** ③ 원점과 ④ 식 정의가 있는 The Rule 마다 한 걸음 — `lines.at` 의 줄 수에서. 자식이 모자라면 빈 목록 */
+  steps: FormulaStepData[];
+  /** ④ 걸지만 식 정의가 아직 없는 The Rule — `Apply Order` 차례로 */
+  pendingRules: RuleId[];
+  /** ⑤ 식이 있는 The Rule 까지 남은 경우 가운데 번호 0 을 만든 것 — 뒤의 The Rule 은 아직 걸지 않았다. 남은 경우가 없거나 자식이 모자라면 null */
+  made: MadeLine[] | null;
+  /** ⑤ 배열에 넘기는 하나 — 미구현이라 지금은 늘 null([pending] 이 까닭을 말한다) */
+  chosen: ChosenOne | null;
+  /** ⑤ 미구현인 것 — 무엇이 · 왜 */
+  pending: Pending[];
+  /** 줄 표가 서지 않을 때 — 왜인가. 서면 null */
   stopped: string | null;
 }

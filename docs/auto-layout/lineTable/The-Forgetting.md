@@ -6,7 +6,8 @@ education: education/auto-layout/lineTable/The-Forgetting-교육.md
 > **부모 문서:** [[lineTable-용어사전]] — 이 문서가 쓰는 말의 정의.
 > **앞 문서:** [[The-State]] — The State 는 앞으로 판정하려고 알아야 하는 것만 든다(§4.3 · §6) · 가장 작은 기억(§5.2) · Unit 을 볼 때 판정하는 것 · 남은 합(§7). 이 문서는 그것을 안다고 놓는다.
 > **짝 문서:** [[The-Region-Building]] — 영역을 어떻게 짓고 적나에서 헛일을 덜어 낸다. 이 문서는 The State 가 무엇을 기억하나에서 덜어 낸다.
-> **코드:** [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) 의 `machineCtx` · `view`(`feasOnlyAt`)
+> **코드:** [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) 의 `machineCtx` · `view`(`feasOnlyAt`)
+> **상태(2026-12-07):** 앱은 이 문서의 셈을 부르지 않는다 — 경우의 수 식 초안 1 의 뼈대([make/build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink`)로 바꿨고, 이 셈은 시험 전용 잣대 `lineTable/ruler/` 로 옮겼다(식의 값을 대조하는 시험 · 배열 시험만 부른다). 셈과 수는 그대로라 이 문서는 잣대의 설명으로 읽는다. 왜 바꿨나는 `tempPlanDocs/경우의-수-식/CLAUDE.md` 의 2026-12-07 결정.
 
 # The Forgetting(임시제목) — 뒤의 판정이 가르지 않는 차이를 The State 에서 잊는다
 
@@ -60,7 +61,7 @@ education: education/auto-layout/lineTable/The-Forgetting-교육.md
 5. 그러니 영역이 비어 있지만 않으면 마지막 Unit 의 판정은 들르는 상태만으로 정해진다. *The parent 는 모두 다 받는다* 를 끈 행에서는 합의 조건이 없어 더 쉽다.
 6. 그래서 그 앞 Unit(The parent N − 1 — The parent 가 하나면 마지막 The child)을 볼 때는 몫을 넣은 채로 *해가 있나* 만 보고(선형 계획 한 번), 영역은 비운다. 몫을 지우고 군더더기를 지우고 한 가지로 적는 일([[The-Region-Building]])이 그 Unit 에서 없어진다.
 
-**하지 않는 때.** *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 를 켜면 마지막 The parent 가 몫끼리 견주어 영역의 모양을 읽는다 — 4 가 모자라 하지 않는다. 지금 앱의 기본은 이 The Rule 을 끈다(인서터 운반량을 받아 다루기 시작할 때 다시 켠다).
+**하지 않는 때.** *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 를 켜면 마지막 The parent 가 몫끼리 견주어 영역의 모양을 읽는다 — 4 가 모자라 하지 않는다. 지금 앱의 기본은 이 The Rule 을 끈다(켜나는 따로 판단한다 · [[lineTable-용어사전]] *켜나*).
 
 **잰 것.**
 - **결과가 같다.** 무작위 판 40 개 × The Interim Rule 끔 · 켬 × 이 The Rule 끔 · 켬 × 양을 읽는 행 — 556 셈에서 끝까지 지키는 경우의 수와 꺼낸 답이 들이기 전 셈과 같았다. The State 수가 다른 자리는 *끝에서 첫째 Unit 뒤 · 이 The Rule 을 끈 셈* 뿐이었다(96 셈) — 이 걸음이 바꾸는 곳 그대로다.
@@ -94,7 +95,7 @@ education: education/auto-layout/lineTable/The-Forgetting-교육.md
 The State 가 가장 많은 행은 판마다 9 행 *The child 한 대는 낼 수 있는 The Amount 까지* 다. Result Table : The Remaining Count Table 은 행마다 셈을 다시 돌리고, 9 행은 The Belt Line Cap 을 넣기 전이라 영역이 크다.
 - **앱의 기본 10 × 6 / 10 × 6 · The Belt Line 넷** — 9 행의 가장 많은 Unit 이 지은 2,988 대 가장 작은 기억 1,159(2.6 배). 마지막 행(Cap 까지)은 372 대 2 지만 이미 빠르다. 남은 시간은 대부분 헛일이 아니라 9 행이 묻는 것 자체의 크기다.
 - **앱의 기본 12 × 6 / 12 × 6 · The Belt Line 다섯** — 138 초 가운데 9 행이 128 초, The State 30,495 가지(State Count Limit 50,000 의 6 할).
-- **U11(The parent 3 × 15/s · The child 5 × 9/s) · The Belt Line 넷 · The Interim Rule 끔** — 9 행이 217 초 · 가장 많은 Unit 69,327 가지로 State Count Limit 을 넘는다. `makeItemLink` 는 이 판에서 The Belt Line 셋에서 답해 넷까지 가지 않는다.
+- **U11(The parent 3 × 15/s · The child 5 × 9/s) · The Belt Line 넷 · The Interim Rule 끔** — 9 행이 217 초 · 가장 많은 Unit 69,327 가지로 State Count Limit 을 넘는다. `countItemLink` 는 이 판에서 The Belt Line 셋에서 답해 넷까지 가지 않는다.
 
 **피하는 길 — `Apply Order` 바꾸기(A · 보류).** 양을 읽는 셋 가운데 *The Belt Line 하나는 The Belt Line Cap 까지* 를 *The child 한 대는 낼 수 있는 The Amount 까지* 앞에 두면 9 행이 Cap 안에서 센다. 앱의 기본 12 × 6 / 12 × 6 에서 양을 읽는 세 행이 132.6 초 → **4.1 초**(가장 많은 The State 30,495 → 2,028 · 마지막 수 1,296 같음). 대가 — 9 · 10 행이 다른 물음이 되고, The Belt Line Cap 이 넉넉한 판에서는 Cap 이 영역을 줄여 주지 못해 덜 준다. 사용자가 보류했다(줄 표 결정 기록 2026-11-27).
 
@@ -102,8 +103,8 @@ The State 가 가장 많은 행은 판마다 9 행 *The child 한 대는 낼 수
 
 | 하는 일 | 파일 | 심볼 |
 |---|---|---|
-| 마지막 Unit 바로 앞의 Unit — 몫을 넣은 채로 해가 있나만, 영역은 비운다(§2) | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `machineCtx` 의 `feasOnlyAt` · `view` |
-| 시험 — 마지막 Unit 앞의 The State 는 영역이 비고 들르는 상태마다 하나 · The Small Share Rule 3 을 켜면 영역을 든다 | [make.test.ts](../../../src/autoLayout/lineTable/make/make.test.ts) | *§7 마지막 Unit 바로 앞* |
+| 마지막 Unit 바로 앞의 Unit — 몫을 넣은 채로 해가 있나만, 영역은 비운다(§2) | [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) | `machineCtx` 의 `feasOnlyAt` · `view` |
+| 시험 — 마지막 Unit 앞의 The State 는 영역이 비고 들르는 상태마다 하나 · The Small Share Rule 3 을 켜면 영역을 든다 | [ruler.test.ts](../../../src/autoLayout/lineTable/ruler/ruler.test.ts) | *§7 마지막 Unit 바로 앞* |
 
 조사 스크립트(가장 작은 기억 · 문턱 표지는 그 뒤의 시험)는 커밋 `6fe3dcf` 의 `tempPlanDocs/헛일-덜기-기억/` · `헛일-덜기-영역-짓기/` 에 있다.
 

@@ -1,13 +1,14 @@
 ---
 tags: [education]
 source: docs/auto-layout/lineTable/The-Region-Building.md
-synced: 2026-11-27
+synced: 2026-12-07
 ---
 
 # 양의 범위 짓기 쉽게 이해하기
 
 The State 는 벨트 줄마다 나르는 양이 함께 가질 수 있는 범위를 부등식 몇 개로 기억합니다.
 이 글은 기계를 하나 볼 때마다 그 범위를 헛일 없이 다시 짓고, 같은 범위는 언제나 같은 글로 적는 방법을 설명합니다.
+지금 앱은 같은 수를 식으로 세는 방법으로 옮겨 가는 중이고, The State 로 세는 셈은 식이 낸 수가 맞는지 확인하는 데 씁니다.
 
 ## 이 글을 읽기 전에
 
@@ -160,7 +161,7 @@ a + b = 20 위에서는 a 가 정해지면 b 도 정해지므로, 두 글은 같
 
 | 하는 일 | 파일 |
 |---|---|
-| 몫 여럿을 한꺼번에 없애기(체르니코프 규칙) | [region.ts](../../../src/autoLayout/lineTable/make/region.ts) 의 `eliminateAll` |
-| 군더더기 지우기 | [region.ts](../../../src/autoLayout/lineTable/make/region.ts) 의 `reduce` · `lpWithout` |
-| 정해진 꼴로 적기와 열쇠 | [region.ts](../../../src/autoLayout/lineTable/make/region.ts) 의 `canonical` · `keyOfIneqs` |
-| 기계 하나를 볼 때 이 걸음들을 부르는 곳 | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) 의 `view` |
+| 몫 여럿을 한꺼번에 없애기(체르니코프 규칙) | [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) 의 `eliminateAll` |
+| 군더더기 지우기 | [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) 의 `reduce` · `lpWithout` |
+| 정해진 꼴로 적기와 열쇠 | [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) 의 `canonical` · `keyOfIneqs` |
+| 기계 하나를 볼 때 이 걸음들을 부르는 곳 | [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) 의 `view` |

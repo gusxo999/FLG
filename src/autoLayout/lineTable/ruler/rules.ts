@@ -1,29 +1,29 @@
 /**
+ * **시험 전용 잣대(2026-12-07)** — 앱은 이 셈을 부르지 않는다(경우의 수 식 초안 1 의 뼈대 `../make/build.ts` 로 바꿨다). 식의 값을 대조하는 시험과 배열 시험만 부른다 — [types.ts](./types.ts) 머리말.
+ *
  * 받은 값 — Parameter Table : The Rule Table 과 Parameter Table : The Count Setting Table 의 기본 행.
  *
  * `Apply Order` 는 `Reads` 의 자리 차례를 따르고, 한 자리 안에서는 The Interim Rule 을 뒤에 둔다(2026-11-18).
  * `Counting Method` — 2026-11-27 부터 Parameter Table 만 · Visit Sequence 하나를 읽는 The Rule 이 식으로 셈, 나머지가 The State 로 셈이다.
  *   The Small Share Rule 3 도 머신을 Unit 으로 보면 그 머신을 볼 때 판정한다(옛 셈은 하나씩 확인 — 2026-11-20 · The-State.md 3판).
  * **The Interim Rule 이 아닌 The Rule 은 늘 켠다**(게임 사실 · 앱의 목적이라 끌 까닭이 없다) — 하나만 빼고: **The Small Share Rule 3 은 꺼 둔다**(2026-11-27).
- *   다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때다 — 지금은 인서터를 늘 100/s 로 본다. 셈(machine.ts)과 시험은 남아 켜면 그대로 센다.
+ *   켜나는 이 The Rule 의 까닭으로 따로 판단한다. 2026-11-27 에는 *인서터 운반량을 받아 다루기 시작할 때* 켠다고 적었으나, 2026-12-03 사용자가
+ *   지금 상황에 맞지 않는다고 했다 — 같은 날 운반량이 값 표에 들어왔지만(작은 몫 규칙 1 의 어긋남 때문) 그것만으로 켜지 않는다.
+ *   셈(machine.ts)과 시험은 남아 켜면 그대로 센다.
  *   `Enabled` 를 바꿀 수 있는 것은 The Interim Rule 셋과 The Small Share Rule 3 이다.
  * 한도는 AI 가 정한 수다(2026-11-27 — 옛 한도 둘 `Full Count Limit` · `Build Try Limit` 은 하나씩 확인과 함께 걷었다).
  */
-import type { CountSettingRow, RuleId, RuleRow } from "./types";
+import { ruleTable as appRuleTable } from "../make/rules";
+import type { CountingMethod, CountSettingRow, RuleId, RuleRow } from "./types";
 
-const ROWS: readonly Omit<RuleRow, "enabled" | "applyOrder">[] = [
-  { id: "linesCap", rule: "The Belt Line 수 × The Belt Line Cap 이 The parent 가 받는 The Amount 의 합 이상이다", reads: "Parameter Table 만", interim: false, countingMethod: "식으로 셈" },
-  { id: "childSum", rule: "The child 가 낼 수 있는 The Amount 의 합이 The parent 가 받는 The Amount 의 합 이상이다", reads: "Parameter Table 만", interim: false, countingMethod: "식으로 셈" },
-  { id: "contiguous", rule: "이어진 번호 — 한 Visit Sequence 가 들르는 머신은 번호가 이어진다", reads: "Visit Sequence 하나", interim: true, countingMethod: "식으로 셈" },
-  { id: "lastChild", rule: "The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다", reads: "The Belt Line 사이", interim: false, countingMethod: "The State 로 셈" },
-  { id: "lastParent", rule: "The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다", reads: "The Belt Line 사이", interim: false, countingMethod: "The State 로 셈" },
-  { id: "sameOrder", rule: "두 끝에서 같은 차례 — The Belt Line k 는 두 끝에서 다 위에서 k 째다", reads: "The Belt Line 사이", interim: true, countingMethod: "The State 로 셈" },
-  { id: "adjacent", rule: "한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다", reads: "The Belt Line 사이", interim: true, countingMethod: "The State 로 셈" },
-  { id: "parentAll", rule: "The parent 는 모두 다 받는다", reads: "The Amount", interim: false, countingMethod: "The State 로 셈" },
-  { id: "childCap", rule: "The child 한 대는 낼 수 있는 The Amount 까지", reads: "The Amount", interim: false, countingMethod: "The State 로 셈" },
-  { id: "lineCap", rule: "The Belt Line 하나는 The Belt Line Cap 까지", reads: "The Amount", interim: false, countingMethod: "The State 로 셈" },
-  { id: "shares", rule: "The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다", reads: "The Amount", interim: false, countingMethod: "The State 로 셈" },
-];
+/** 잣대가 어떻게 세나 — 받은 값 · Visit Sequence 하나만 읽으면 식으로, 나머지는 The State 로 */
+const METHOD: Record<RuleId, CountingMethod> = {
+  linesCap: "식으로 셈", childSum: "식으로 셈", contiguous: "식으로 셈",
+  lastChild: "The State 로 셈", lastParent: "The State 로 셈", sameOrder: "The State 로 셈", adjacent: "The State 로 셈",
+  parentAll: "The State 로 셈", childCap: "The State 로 셈", lineCap: "The State 로 셈", shares: "The State 로 셈",
+};
+/** 행의 문장 · 자리 · 차례는 앱의 The Rule Table(../make/rules.ts)과 같다 — 잣대는 켜고 끌 수 있고 어떻게 세나를 더한다 */
+const ROWS: readonly Omit<RuleRow, "enabled" | "applyOrder">[] = appRuleTable().map(({ enabled: _e, applyOrder: _a, ...r }) => ({ ...r, countingMethod: METHOD[r.id] }));
 
 /** 켜고 끌 수 있는 The Rule — The Interim Rule 셋 · The Small Share Rule 3 */
 type Switchable = "contiguous" | "sameOrder" | "adjacent" | "shares";

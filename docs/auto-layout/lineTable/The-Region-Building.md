@@ -6,7 +6,8 @@ education: education/auto-layout/lineTable/The-Region-Building-교육.md
 > **부모 문서:** [[lineTable-용어사전]] — 이 문서가 쓰는 말의 정의.
 > **앞 문서:** [[The-State]] — 보는 Unit 넓히기 · The State · `Amount Region`(양의 영역) · 몫 · 남은 합(§6.3 · §7 · §8). 이 문서는 그것을 안다고 놓는다.
 > **짝 문서:** [[The-Forgetting]] — The State 가 무엇을 기억하나에서 헛일을 덜어 낸다. 이 문서는 영역을 어떻게 짓고 적나에서 덜어 낸다.
-> **코드:** [region.ts](../../../src/autoLayout/lineTable/make/region.ts) · [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) 의 `view`
+> **코드:** [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) · [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) 의 `view`
+> **상태(2026-12-07):** 앱은 이 문서의 셈을 부르지 않는다 — 경우의 수 식 초안 1 의 뼈대([make/build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink`)로 바꿨고, 이 셈은 시험 전용 잣대 `lineTable/ruler/` 로 옮겼다(식의 값을 대조하는 시험 · 배열 시험만 부른다). 셈과 수는 그대로라 이 문서는 잣대의 설명으로 읽는다. 왜 바꿨나는 `tempPlanDocs/경우의-수-식/CLAUDE.md` 의 2026-12-07 결정.
 
 # The Region Building(임시제목) — 양의 영역을 헛일 없이 짓고, 같은 영역은 한 가지로 적는다
 
@@ -117,10 +118,10 @@ education: education/auto-layout/lineTable/The-Region-Building-교육.md
 
 | 하는 일 | 파일 | 심볼 |
 |---|---|---|
-| 몫 여럿을 한꺼번에 지운다 — 처음 부등식의 수를 들고 다닌다(§2) | [region.ts](../../../src/autoLayout/lineTable/make/region.ts) | `eliminateAll` |
-| 군더더기 — 방향마다 좁은 끝 · 선형 계획(§3) | [region.ts](../../../src/autoLayout/lineTable/make/region.ts) | `reduce` · `lpWithout` |
-| 같은 영역을 한 가지로(§4) | [region.ts](../../../src/autoLayout/lineTable/make/region.ts) | `canonical` |
-| 부르는 곳 — 몫을 넣고 지우고, 남은 합의 평면을 넣고, 한 가지로 적는다 | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `view` |
+| 몫 여럿을 한꺼번에 지운다 — 처음 부등식의 수를 들고 다닌다(§2) | [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) | `eliminateAll` |
+| 군더더기 — 방향마다 좁은 끝 · 선형 계획(§3) | [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) | `reduce` · `lpWithout` |
+| 같은 영역을 한 가지로(§4) | [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) | `canonical` |
+| 부르는 곳 — 몫을 넣고 지우고, 남은 합의 평면을 넣고, 한 가지로 적는다 | [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) | `view` |
 
 조사 스크립트(걸음마다 켜고 끄는 사본 · 같은가 · 시간 · 같은 영역)는 커밋 `6fe3dcf` 의 `tempPlanDocs/헛일-덜기-영역-짓기/` 에 있다. 하나씩 지우던 `eliminate` 는 2026-11-27 에 걷었다(커밋 `29be1ce` 앞).
 

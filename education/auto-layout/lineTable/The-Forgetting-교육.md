@@ -1,13 +1,14 @@
 ---
 tags: [education]
 source: docs/auto-layout/lineTable/The-Forgetting.md
-synced: 2026-11-27
+synced: 2026-12-07
 ---
 
 # 잊어도 되는 것 쉽게 이해하기
 
 The State 는 앞으로의 판정에 필요한 것만 기억하려고 만든 요약입니다. 그런데 실제로는 꼭 필요한 것보다 조금 더 기억합니다.
 이 글은 *꼭 필요한 만큼의 기억*을 어떻게 재는지, 어디서는 기억을 확실히 버려도 되는지, 그리고 아직 풀리지 않은 문제는 무엇인지 설명합니다.
+지금 앱은 같은 수를 식으로 세는 방법으로 옮겨 가는 중이고, The State 로 세는 셈은 식이 낸 수가 맞는지 확인하는 데 씁니다.
 
 ## 이 글을 읽기 전에
 
@@ -106,7 +107,7 @@ The State 를 만든 목적은 *앞으로의 판정이 같은 것끼리 하나�
 
 작은 몫 규칙 3을 켜면 이 방법을 쓰지 않습니다. 작은 몫 규칙 3은 한 기계가 여러 줄과 주고받는 양을 서로 견줍니다. 그러면 마지막 기계도 *줄 A 에서 받는 양이 줄 B 에서 받는 양보다 작지 않은가* 같은 것을 따져야 하고, 그 판정은 범위의 모양에 달려 있습니다. 3.1 의 *마지막 기계는 범위가 비어 있지 않은지만 읽는다*가 더는 참이 아닙니다.
 
-지금 앱은 작은 몫 규칙 3을 꺼 두었으므로, 앱의 기본 설정에서는 이 방법을 씁니다.
+지금 앱은 작은 몫 규칙 3을 꺼 두었으므로, 앱과 같은 규칙으로 셀 때는 이 방법을 씁니다.
 
 ## 5. 아직 풀리지 않은 문제
 
@@ -146,5 +147,5 @@ The State 를 만든 목적은 *앞으로의 판정이 같은 것끼리 하나�
 
 | 하는 일 | 파일 |
 |---|---|
-| 마지막 기계 바로 앞에서 해가 있는지만 보고 범위를 비우기 | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) 의 `machineCtx` · `view` |
-| 해가 있는지 확인하기 | [region.ts](../../../src/autoLayout/lineTable/make/region.ts) 의 `feasibleOpen` |
+| 마지막 기계 바로 앞에서 해가 있는지만 보고 범위를 비우기 | [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) 의 `machineCtx` · `view` |
+| 해가 있는지 확인하기 | [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) 의 `feasibleOpen` |

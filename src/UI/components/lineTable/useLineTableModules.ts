@@ -49,7 +49,7 @@ export function useLineTableModules(): LineTableModules & { loaded: boolean; mac
       externalPortsDefault: "top-left",
     };
     if (!loaded) return { modules: [], tables: [], globalRows: [], lineCap: 0, lineBelt: null, beltCount: 0, issue: "게임데이터를 먼저 불러온다", loaded, machineHow, beltHow };
-    const auto = { machine: picks.machine.auto, belt: picks.belt.auto };
+    const auto = { machine: picks.machine.auto, belt: picks.belt.auto, inserter: picks.inserter.auto };
     return { ...lineTableModulesOf(input, gameDataLookupOf({ recipeMap, entityMap, itemToRecipe }), auto), loaded, machineHow, beltHow };
   }, [w, picks, loaded, recipeMap, entityMap, itemToRecipe]);
 }

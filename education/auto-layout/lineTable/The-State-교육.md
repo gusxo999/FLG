@@ -1,13 +1,14 @@
 ---
 tags: [education]
 source: docs/auto-layout/lineTable/The-State.md
-synced: 2026-11-27
+synced: 2026-12-07
 ---
 
 # The State 쉽게 이해하기
 
 공장 자동 배치 프로그램은 엄청나게 많은 경우를 하나하나 늘어놓지 않고 셉니다.
 이 글은 그 방법의 중심 개념인 **The State** 를 처음부터 설명합니다.
+지금 앱은 같은 수를 식으로 세는 방법으로 옮겨 가는 중이고, 이 글의 방법은 식이 낸 수가 맞는지 확인하는 데 씁니다.
 
 ## 이 글을 읽기 전에
 
@@ -116,7 +117,7 @@ synced: 2026-11-27
 
 ### 3.3 임시 규칙
 
-게임의 사실도 프로그램의 목적도 아니지만, 지금까지 찾은 방법 가운데 가장 나아서 임시로 거는 규칙이 셋 있습니다(**The Interim Rule**). 앱에서는 켜 두고, 화면에서 끌 수 있습니다.
+게임의 사실도 프로그램의 목적도 아니지만, 지금까지 찾은 방법 가운데 가장 나아서 임시로 거는 규칙이 셋 있습니다(**The Interim Rule**). 앱에서는 늘 켜 둡니다.
 
 - 한 줄이 들르는 기계 번호는 이어져야 합니다. `[1, 3]` 은 안 됩니다.
 - k번째 벨트 줄은 양쪽 끝에서 모두 위에서부터 k번째 자리를 맡습니다. 뒤 줄이 들르는 가장 위 기계는 앞 줄이 들르는 가장 아래 기계보다 위에 있지 않습니다. 같은 기계라면 두 줄이 함께 쓸 수 있습니다.
@@ -330,8 +331,8 @@ The State 에는 이 글에서 다루지 않은 기억이 하나 더 있습니�
 
 | 하는 일 | 파일 |
 |---|---|
-| 규칙 목록 | [rules.ts](../../../src/autoLayout/lineTable/make/rules.ts) |
+| 규칙 목록 | [rules.ts](../../../src/autoLayout/lineTable/ruler/rules.ts) |
 | 들르는 순서 만들기 | [visit.ts](../../../src/autoLayout/lineTable/make/visit.ts) |
-| 기계 하나를 보는 셈, The State 와 열쇠, 단계마다 세기 | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) 의 `view` · `keyOf` · `widen` |
-| 양의 범위: 몫 없애기, 군더더기 지우기, 같은 꼴로 적기 | [region.ts](../../../src/autoLayout/lineTable/make/region.ts) 의 `eliminateAll` · `reduce` · `canonical` |
-| 벨트 줄 수를 늘려 가며 세고 경우 하나를 고르기 | [build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink` |
+| 기계 하나를 보는 셈, The State 와 열쇠, 단계마다 세기 | [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) 의 `view` · `keyOf` · `widen` |
+| 양의 범위: 몫 없애기, 군더더기 지우기, 같은 꼴로 적기 | [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) 의 `eliminateAll` · `reduce` · `canonical` |
+| 벨트 줄 수를 늘려 가며 세고 경우 하나를 고르기 | [build.ts](../../../src/autoLayout/lineTable/ruler/build.ts) 의 `countItemLink` |

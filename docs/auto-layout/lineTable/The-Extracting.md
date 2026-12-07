@@ -6,7 +6,8 @@ education: education/auto-layout/lineTable/The-Extracting-교육.md
 > **부모 문서:** [[lineTable-용어사전]] — 이 문서가 쓰는 말의 정의.
 > **앞 문서:** [[The-State]] — 경우 · The Rule · 보는 Unit 넓히기(머신 하나가 Unit) · The Frontier · The State 와 Field 셋 · 양의 영역. 이 문서는 그것을 안다고 놓는다.
 > **관련 문서:** [[선형-계획]] — The Amount 를 모르는 수로 놓은 1 차식 부등식. 꺼낸 하나의 두 범위 표를 이것으로 셈한다.
-> **코드:** [build.ts](../../../src/autoLayout/lineTable/make/build.ts) · [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) · [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts)
+> **코드:** [build.ts](../../../src/autoLayout/lineTable/ruler/build.ts) · [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) · [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts)
+> **상태(2026-12-07):** 앱은 이 문서의 셈을 부르지 않는다 — 경우의 수 식 초안 1 의 뼈대([make/build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink`)로 바꿨고, 이 셈은 시험 전용 잣대 `lineTable/ruler/` 로 옮겼다(식의 값을 대조하는 시험 · 배열 시험만 부른다). 셈과 수는 그대로라 이 문서는 잣대의 설명으로 읽는다. 왜 바꿨나는 `tempPlanDocs/경우의-수-식/CLAUDE.md` 의 2026-12-07 결정.
 
 # The Extracting(임시제목) — The Rule 을 차례로 켜 가며 세고, 답 하나를 꺼낸다
 
@@ -16,11 +17,11 @@ education: education/auto-layout/lineTable/The-Extracting-교육.md
 > - The Rule 을 다 켜면 한 경우가 Unit 마다 어떻게 움직이나 → §2
 > - 다 지키는 경우 하나가 어떻게 나오나 · 왜 먼저 고르지 않나 → §3
 > - *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 어디서 판정하나 · 옛 셈은 왜 못 했나 → §4
-> - `build.ts` 의 `makeItemLink` · `allCandidates`, `machine.ts` 의 `downCounts` · `extractOne` 을 고칠 때 → §3 · §5
+> - `build.ts` 의 `countItemLink` · `allCandidates`, `machine.ts` 의 `downCounts` · `extractOne` 을 고칠 때 → §3 · §5
 
 **판.** 2026-11-27 고쳐 씀 — 머신 하나가 Unit 인 셈(The-State 3판)으로. 옛 글(The Belt Line 하나가 Unit · Field 를 합치기 · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼낸 하나에 확인)은 커밋 `a520962` 의 이 문서에 있다.
 
-**앱의 기본은 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼 둔다**(2026-11-27 — 다시 켜는 때는 인서터 운반량을 받아 다루기 시작할 때다. 지금은 인서터를 늘 100/s 로 본다). 셈과 시험은 남아 있어 켜면 그대로 센다([rules.ts](../../../src/autoLayout/lineTable/make/rules.ts)). §1 의 표와 §2 ~ §4 의 보기는 그 The Rule 까지 켠 수다. 끈 앱의 기본은 §1 표의 10 행(40)에서 끝나고, 꺼낸 답은 같지만 The Amount 가 셋 다 8 ~ 12 로 움직인다(`make.test.ts` 의 *앱의 기본* describe).
+**앱의 기본은 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼 둔다**(2026-11-27 — 켜나는 따로 판단한다 · [[lineTable-용어사전]] *The Small Share Rule* 의 *켜나*). 셈과 시험은 남아 있어 켜면 그대로 센다([rules.ts](../../../src/autoLayout/lineTable/ruler/rules.ts)). §1 의 표와 §2 ~ §4 의 보기는 그 The Rule 까지 켠 수다. 끈 앱의 기본은 §1 표의 10 행(40)에서 끝나고, 꺼낸 답은 같지만 The Amount 가 셋 다 8 ~ 12 로 움직인다(`ruler/ruler.test.ts` 의 *앱의 기본* describe).
 
 ## 0. 출발점과 도착점
 
@@ -146,10 +147,10 @@ Belt Line 3: { child: [3], parent: [2] }
 
 | 하는 일 | 파일 | 심볼 |
 |---|---|---|
-| The Rule 을 차례로 켜 가며 센다 · 답 하나 · 두 범위 표 | [build.ts](../../../src/autoLayout/lineTable/make/build.ts) | `makeItemLink` · `countAt` |
-| 다 지키는 것을 모두 늘어놓는다(시험 · 진단) | [build.ts](../../../src/autoLayout/lineTable/make/build.ts) | `allCandidates` |
-| 앞에서부터 센다 · 개발용 시간 한도를 넘으면 멈춘다(한도의 수는 build.ts 의 `DEV_TIME_LIMIT_MS`) | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `widen` |
-| 뒤에서부터 센다 · 답 하나를 꺼낸다 · Unit 값 한 줄 → Visit Sequence | [machine.ts](../../../src/autoLayout/lineTable/make/machine.ts) | `downCounts` · `extractOne` · `extractAll` · `linesOf` |
+| The Rule 을 차례로 켜 가며 센다 · 답 하나 · 두 범위 표 | [build.ts](../../../src/autoLayout/lineTable/ruler/build.ts) | `countItemLink` · `countAt` |
+| 다 지키는 것을 모두 늘어놓는다(시험 · 진단) | [build.ts](../../../src/autoLayout/lineTable/ruler/build.ts) | `allCandidates` |
+| 앞에서부터 센다 · 개발용 시간 한도를 넘으면 멈춘다(한도의 수는 build.ts 의 `DEV_TIME_LIMIT_MS`) | [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) | `widen` |
+| 뒤에서부터 센다 · 답 하나를 꺼낸다 · Unit 값 한 줄 → Visit Sequence | [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) | `downCounts` · `extractOne` · `extractAll` · `linesOf` |
 | 꺼낸 하나의 두 범위 표(The range of Amount Table · The Cumulative Table) — 셈에서 켠 The Rule 만 식에 넣는다 | [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts) | `rangesOf` |
 | 경우 하나에 선형 계획법 — 시험의 잣대 | [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts) | `sharesHold` |
 

@@ -28,7 +28,7 @@
 - 교육용 문서의 frontmatter 에 `source`(원본 경로. 합친 글이면 목록)와 `synced`(이 날짜에 원본과 맞는지 확인했다)를 둔다.
 - 원본의 frontmatter 에는 `education: <교육용 경로>` 를 둔다. 원본을 고칠 때 `docs/CLAUDE.md` 가 이 칸을 보고 교육용 문서를 확인하게 한다.
 - 밀린 것을 찾을 때: `git log --oneline --since=<synced> -- <source>`.
-- **수 시험.** 글의 수가 코드로 계산한 것이면, 원본의 수를 재는 시험 옆에 교육용 보기를 재는 `describe` 를 둔다(예: `src/autoLayout/lineTable/make/make.test.ts`). 코드가 바뀌어 수가 달라지면 시험이 깨져 고칠 때를 알려 준다. 게임 사실만 다루는 글에는 시험이 없다.
+- **수 시험.** 글의 수가 코드로 계산한 것이면, 원본의 수를 재는 시험 옆에 교육용 보기를 재는 `describe` 를 둔다(예: `src/autoLayout/lineTable/ruler/ruler.test.ts`). 코드가 바뀌어 수가 달라지면 시험이 깨져 고칠 때를 알려 준다. 게임 사실만 다루는 글에는 시험이 없다.
 - 문서 검사 스크립트는 만들지 않는다(`docs/CLAUDE.md` 가 철회한 안이다).
 
 ## 문서의 골격

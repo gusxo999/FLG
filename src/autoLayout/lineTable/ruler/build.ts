@@ -1,4 +1,6 @@
 /**
+ * **시험 전용 잣대(2026-12-07)** — 앱은 이 셈을 부르지 않는다(경우의 수 식 초안 1 의 뼈대 `../make/build.ts` 로 바꿨다). 식의 값을 대조하는 시험과 배열 시험만 부른다 — [types.ts](./types.ts) 머리말.
+ *
  * 조율 — 품목 줄 하나에서 The Split Belt Candidate 하나를 만들고, 지우는 과정을 Result Table 들로 낸다(용어 사전 §4.2).
  *
  * The Belt Line 수마다(`Min Belt Line Count` 부터 처음으로 남는 경우가 있는 수까지) The Rule 을 `Apply Order` 로 켜 가며 센다 —
@@ -11,11 +13,11 @@
  */
 import { minLineCount } from "../query";
 import type { CandidateRow } from "../types";
-import { rangesOf, type ChosenLine } from "./amount";
+import { rangesOf, type ChosenLine } from "../make/amount";
 import { downCounts, extractAll, extractOne, linesOf, widen, type MachineRules, type TimeLimit, type Widened } from "./machine";
 import { DEFAULT_COUNT_SETTING, enabledIn, ruleTable } from "./rules";
 import type { ChosenRow, CountSettingRow, ItemLinkInput, MakeResult, RemainingCountRow, RemainingStateCountRow, RuleId, RuleRow } from "./types";
-import { visitRows, visitSequences, type VisitSequence } from "./visit";
+import { visitRows, visitSequences, type VisitSequence } from "../make/visit";
 
 /** 남는 경우가 없으면 몇 개 더 큰 The Belt Line 수까지 셈해 보나 — 넘으면 멈추고 까닭을 낸다 */
 export const EXTRA_BELT_LINES = 2;
@@ -91,7 +93,7 @@ function rowsOf(w: Widened, paths: readonly number[][][], L: number): CandidateR
  * `maxBeltLineCount` — 이 수까지만 셈한다(기본 `Min Belt Line Count` + [EXTRA_BELT_LINES]).
  * `timeLimitMs` — 개발용 시간 한도(기본 [DEV_TIME_LIMIT_MS]). 셈한 The Belt Line 수 모두를 합친 시간이다.
  */
-export function makeItemLink(
+export function countItemLink(
   input: ItemLinkInput,
   rules: readonly RuleRow[] = ruleTable(),
   setting: CountSettingRow = DEFAULT_COUNT_SETTING,

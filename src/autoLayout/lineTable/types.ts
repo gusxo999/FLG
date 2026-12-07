@@ -26,7 +26,7 @@ export interface LinkSpec {
 
 /**
  * 고른 하나를 The Arrangement 가 받는 옛 꼴 — The Belt Line 마다 두 끝의 머신 번호를 벨트가 들르는 차례대로. Result Table : The Chosen Split Belt Candidate Table 을
- * Option Table : The Visit Sequence Table 과 이은 것이다([makeItemLink](./make/build.ts) 가 함께 낸다).
+ * Option Table : The Visit Sequence Table 과 이은 것이다(시험 전용 잣대 [countItemLink](./ruler/build.ts) 가 함께 낸다 — 앱의 뼈대는 아직 고르지 않는다).
  */
 export interface CandidateRow {
   /** 번호(0 부터) — 표의 Field 가 아니다. 고른 하나는 0 */
@@ -110,8 +110,8 @@ export interface Tie {
 // 줄 표가 읽는 값(대수 · 한 대의 양 · 줄 상한)과 그 값을 만드는 값 · 줄 표가 그 값으로 셈한 값을 행 하나에 하나씩(사용자 2026-11-07 ·
 // 2026-11-08). 행은 `gamedata/valueTable.ts` 가 위저드 입력에서 내고, 줄 표가 셈한 행과 *줄 표에서* 는 [lineTableRows](./values.ts) 가 더한다.
 
-/** 값이 정해지는 위저드 단계 — 1 레시피 · 2 조립기계 · 4 벨트(줄 표가 읽는 값을 정하는 단계만) */
-export type ValueStage = 1 | 2 | 4;
+/** 값이 정해지는 위저드 단계 — 1 레시피 · 2 조립기계 · 3 투입기(2026-12-03 — 작은 몫 규칙 1 의 어긋남이 읽을 운반량) · 4 벨트(줄 표가 읽는 값을 정하는 단계만) */
+export type ValueStage = 1 | 2 | 3 | 4;
 
 /** 값이 어디서 왔나 */
 export type ValueSource =

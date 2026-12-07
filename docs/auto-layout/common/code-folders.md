@@ -182,9 +182,11 @@ autoLayout/
 ├ lineTable/                   줄 표 — 흐름 2(배치 실행 밖 · 화면만 부른다)
 │   ├ types.ts                   타입 — 입력 · 고른 하나의 옛 꼴(The Arrangement 가 받는다) · 두 범위 표의 행 · 값 표의 행 · 글의 조각
 │   ├ base.ts                    줄 표가 서나 — 레시피 · 머신 · 벨트가 다 정해졌나 · 자식이 모자라나 · 가장 적은 줄 수
-│   ├ make/                      The Split Belt Candidate 만들기(2026-11-20 · 용어 사전 §4.2) — types(The Table 들의 행) · rules(The Rule Table ·
-│   │                                  The Count Setting Table 의 기본 행) · visit(The Visit Sequence Table) · state(The State 위의 셈 — 앞에서 · 뒤에서)
-│   │                                  · amount(The Amount 의 부등식 — The Small Share Rule 3 확인 · 두 범위 표) · build(조율 — Result Table 들)
+│   ├ make/                      품목 줄 하나의 셈 — 경우의 수 식 초안 1 의 뼈대(2026-12-07) — types(입력 · 결과 · 미구현) · rules(The Rule Table — The Interim Rule 늘 켬)
+│   │                                  · visit(The Visit Sequence Table) · formula(식이 정의된 The Rule 의 식) · amount(The Amount 의 부등식 — 두 범위 표)
+│   │                                  · build(조율 — 다섯 걸음 · 식이 없는 The Rule 과 끝은 미구현으로 드러낸다)
+│   ├ ruler/                     시험 전용 잣대(2026-12-07) — 옛 셈(The State 위의 보는 Unit 넓히기): machine · region · rules(켜고 끄기 · Counting Method)
+│   │                                  · build(countItemLink · allCandidates) · types. 앱은 부르지 않는다 — 식의 값을 대조하는 시험 · 배열 시험만
 │   ├ query.ts · lp.ts           작은 셈(가장 적은 줄 수 · 두 범위 표에서 합 읽기 · 묶임) · 선형 계획 한 번. 옛 listCandidates(하나씩 늘어놓던 옛 방식)는 걷었다
 │   ├ values.ts · record.ts      값 표에서 줄 표가 맡는 것(줄 표가 셈한 행 · 부등식의 끝 수의 출처) · 줄 기록
 │   ├ arrange/                   도달 가능 영역 배열 Step 1 — split belt 후보 하나를 두 면에 짓는다(types · shape 도형 · emit 놓기 파일 · readBack 다시 읽기 · build 조율)
