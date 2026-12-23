@@ -1,7 +1,7 @@
 ---
 tags: [education]
 source: docs/auto-layout/lineTable/The-Region-Building.md
-synced: 2026-12-07
+synced: 2026-12-20
 ---
 
 # 양의 범위 짓기 쉽게 이해하기

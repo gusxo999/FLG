@@ -1,0 +1,16 @@
+/* The Rule Book 의 모든 쪽이 함께 쓴다(2026-12-11 규칙마다 파일로 나눔). */
+body { font: 15px/1.7 system-ui, "Malgun Gothic", sans-serif; color: #222; background: #fafafa; margin: 0; }
+main { max-width: 900px; margin: 0 auto; padding: 28px 24px 80px; background: #fff; }
+h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 21px; margin: 40px 0 8px; border-bottom: 2px solid #ddd; padding-bottom: 4px; }
+h3 { font-size: 17px; margin: 28px 0 6px; }
+.sub { color: #666; margin: 0 0 18px; }
+code { font: 13.5px/1.4 Consolas, "D2Coding", monospace; background: #f1f1f1; padding: 1px 4px; border-radius: 3px; }
+figure { margin: 12px 0 18px; } figcaption { font-size: 13.5px; color: #555; margin-top: 2px; }
+svg { max-width: 100%; height: auto; } svg .lab { font-size: 12px; fill: #444; } svg .num { font-size: 13px; fill: #222; } svg .seg { font-size: 12px; fill: #1d1d1d; }
+table { border-collapse: collapse; margin: 10px 0 16px; font-size: 14px; } th, td { border: 1px solid #ddd; padding: 4px 9px; text-align: left; vertical-align: top; } th { background: #f4f4f4; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+.box { border-left: 4px solid #2f6fb2; background: #f3f7fc; padding: 8px 14px; margin: 12px 0; }
+.known { border-left-color: #3a8f5c; background: #f2f9f4; } .unknown { border-left-color: #c62828; background: #fcf3f3; }
+.f { font-family: Consolas, "D2Coding", monospace; font-size: 14px; } .muted { color: #666; }
+nav ol { margin: 4px 0; }
+.crumb { margin: 0 0 6px; font-size: 13.5px; } .crumb a { color: #2f6fb2; text-decoration: none; }

@@ -1,7 +1,7 @@
 ---
 tags: [education]
 source: docs/auto-layout/lineTable/The-Forgetting.md
-synced: 2026-12-07
+synced: 2026-12-20
 ---
 
 # 잊어도 되는 것 쉽게 이해하기

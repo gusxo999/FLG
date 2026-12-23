@@ -10,7 +10,7 @@
  * Visit Sequence 는 들르는 머신의 모음과 들르는 쪽으로 정해져(The-State §1.3) 경우 하나는 Unit 값 한 줄과 하나씩 맞는다.
  *
  * 머신 하나를 들르는 The Belt Line 은 모두 그 머신 Unit 에서 정해진다 — 그래서 머신을 두고 읽는 The Rule 은 그 머신을 볼 때 판정이 끝난다:
- *   The Small Share Rule 1 · 2(그 머신을 마지막으로 들르지 않는 The Belt Line 이 많아야 하나) · 두 끝에서 같은 차례 · 한 머신을 나눠 갖는 … ·
+ *   The Small Share Rule 1 · 2(그 머신을 마지막으로 들르지 않는 The Belt Line 이 많아야 하나) · 두 끝에서 같은 차례 ·
  *   The parent 는 모두 다 받는다 · The child 한 대는 낼 수 있는 The Amount 까지 · The Small Share Rule 3(그 머신에서의 몫).
  * 그 머신이 뒤에 남기는 것은 The Belt Line 마다 얼마를 실었나(집었나)뿐이라, The State 는 The Belt Line 마다 두 끝의 상태와 양의 영역([region.ts](./region.ts))을 든다.
  * *The Belt Line 하나는 The Belt Line Cap 까지* 와 *The Belt Line 은 실은 만큼 내준다*(게임 사실)는 영역에 든다.
@@ -25,7 +25,6 @@ export interface MachineRules {
   lastChild: boolean;
   lastParent: boolean;
   sameOrder: boolean;
-  adjacent: boolean;
   parentAll: boolean;
   childCap: boolean;
   lineCap: boolean;
@@ -35,8 +34,8 @@ export interface MachineRules {
 /** 머신 Unit 하나 — 끝 · 위에서부터 센 번호 · 그 끝의 마지막 머신인가 · 뒤에 남은 The child · The parent 수 */
 export interface Unit { end: "c" | "p"; m: number; lastOfEnd: boolean; childLeft: number; parentLeft: number }
 
-/** The State — 끝마다 상태(0 아직 들르지 않았다 · 1 들르는 중(커지는 쪽) · 2 들르는 중(작아지는 쪽) · 3 끝났다), 바로 앞 머신을 들른 The Belt Line(한 머신을 나눠 갖는 … 만), 양의 영역 */
-export interface MState { st: number[]; prev: number; ineqs: Ineq[] | null }
+/** The State — 끝마다 상태(0 아직 들르지 않았다 · 1 들르는 중(커지는 쪽) · 2 들르는 중(작아지는 쪽) · 3 끝났다), 양의 영역 */
+export interface MState { st: number[]; ineqs: Ineq[] | null }
 interface Edge { codes: number[]; next: string }
 /** Unit 하나를 본 뒤의 The State 들 — 열쇠마다 든 수 · The State · 다음 Unit 으로 가는 값들 */
 export type MachineLevel = Map<string, { count: number; s: MState; edges: Edge[] }>;
@@ -93,7 +92,6 @@ export function machineCtx(spec: LinkSpec, L: number, rules: MachineRules): Mach
     ...Array.from({ length: N }, (_, i): Unit => ({ end: "p", m: i + 1, lastOfEnd: i === N - 1, childLeft: 0, parentLeft: N - i - 1 })),
   ];
   const amount = rules.parentAll || rules.childCap || rules.lineCap || rules.shares;
-  const adjacent = rules.adjacent && !rules.sameOrder; // 두 끝에서 같은 차례 를 켜면 더 지우는 것이 없다(The-State §6.2 곁 사실)
   /**
    * 마지막 Unit 바로 앞에서는 영역을 남기지 않는다 — 마지막 Unit 은 끝나지 않은 The Belt Line 을 모두 들러 남은 양을 다 집을 뿐이고, 그 앞 영역의 점은 모두
    * 남은 합(합 = 한 대분)과 *남은 양 > 0* 을 이미 지켜, 그 판정은 들르는 상태와 *영역이 비어 있지 않음* 만 읽는다(docs/auto-layout/lineTable/The-Forgetting.md §2).
@@ -116,15 +114,9 @@ export function machineCtx(spec: LinkSpec, L: number, rules: MachineRules): Mach
       const ps = S.st[2 * (b - 1) + e], pk = codes[b - 1];
       if (!(ps === 3 || pk === 1 || pk === 5)) return null;
     }
-    // 한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다 — 이 머신을 들르는 The Belt Line 번호가 이어지고, 바로 앞 머신과 이 머신을 둘 다 들르는 것은 많아야 하나
-    if (adjacent && vis.length) {
-      if (vis[vis.length - 1] - vis[0] + 1 !== vis.length) return null;
-      if (vis.filter((b) => S.prev & (1 << b)).length > 1) return null;
-    }
     const st = statusAfter(S.st, e, codes);
     if (u.lastOfEnd && st.some((x, i) => i % 2 === e && x !== 3)) return null; // 끝마다 모든 The Belt Line 이 들렀고 끝났다
-    const prev = adjacent && !u.lastOfEnd ? vis.reduce((m, b) => m | (1 << b), 0) : 0;
-    if (!amount) return { st, prev, ineqs: null };
+    if (!amount) return { st, ineqs: null };
     if (u.end === "p" && !vis.length && rules.parentAll) return null; // 아무도 들르지 않은 The parent 는 다 받지 못한다
     if (rules.shares && nl.length > 1) return null;
 
@@ -165,7 +157,7 @@ export function machineCtx(spec: LinkSpec, L: number, rules: MachineRules): Mach
         else ineqs.push({ a, b: 0, strict: true }); // 들르는 중 — 남은 양 0 보다 많이
       }
     }
-    if (t === feasOnlyAt) return feasibleOpen(ineqs, NV) ? { st, prev, ineqs: [] } : null; // 몫을 넣은 채로 해가 있나만
+    if (t === feasOnlyAt) return feasibleOpen(ineqs, NV) ? { st, ineqs: [] } : null; // 몫을 넣은 채로 해가 있나만
     ineqs = eliminateAll(ineqs, vis.map(sv));
     if (!constOk(ineqs)) return null;
     // 쓰지 않는 축은 0 — The child 쪽에서 아직 들르지 않은 The Belt Line · The parent 쪽에서 끝난 The Belt Line. 다른 부등식의 그 축 계수도 0 으로 맞춘다
@@ -183,13 +175,13 @@ export function machineCtx(spec: LinkSpec, L: number, rules: MachineRules): Mach
       if (act.length) { const one = zeros(); act.forEach((b) => (one[b] = 1)); live.push({ a: one, b: T, strict: false }, { a: one.map((x) => -x), b: -T, strict: false }); }
     }
     if (!feasibleOpen(live, L)) return null;
-    return { st, prev, ineqs: canonical(live, L) };
+    return { st, ineqs: canonical(live, L) };
   };
 
-  const keyOf = (S: MState) => `${S.st.join("")}|${S.prev}|${S.ineqs ? keyOfIneqs(S.ineqs, L) : ""}`;
+  const keyOf = (S: MState) => `${S.st.join("")}|${S.ineqs ? keyOfIneqs(S.ineqs, L) : ""}`;
   // 처음에는 아무 The Belt Line 도 싣지 않았다 — 축이 모두 0
   const rootIneqs = amount ? [...Array(L).keys()].map((b): Ineq => { const a = zeros(); a[b] = 1; return { a, b: 0, strict: false }; }) : null;
-  const root: MState = { st: new Array(2 * L).fill(0), prev: 0, ineqs: rootIneqs };
+  const root: MState = { st: new Array(2 * L).fill(0), ineqs: rootIneqs };
   const valuesAt = (S: MState, t: number) => {
     const unit = units[t], e = unit.end === "c" ? 0 : 1;
     let combos: number[][] = [[]];

@@ -1,0 +1,10 @@
+import { design } from '../src/layout/design';
+import { loadsOf, sum } from '../src/layout/work';
+import { placeOf } from '../src/recipe/catalog';
+import { toJob } from '../src/recipe/job';
+import { kitOf, makeOf, modCatalog, type Kit } from './modset';
+const [rn, kit, depth, size] = process.argv.slice(2), c = modCatalog(), r = c.recipes.get(rn)!, name = (r.out.find((x) => !r.in.some((y) => y.name === x.name)) ?? r.out[0]).name;
+const make = makeOf(c, r, name, Number(depth)), s = { ...kitOf(c, kit as Kit, placeOf(c, r), make), make }, l = loadsOf(toJob(c, { ...s, target: [{ name, rate: 1 }] }).work)!, job = toJob(c, { ...s, target: [{ name, rate: Number(size) / sum(l) }] });
+const d = design(job.work, { how: 'given', wiring: 'rule' });
+console.log(JSON.stringify(job.work.tools), d.w, d.h, '폭', d.channel.w);
+for (const s of d.seats) console.log(s.side ? '오른쪽' : '왼쪽', `y ${s.y}`, `깊이 ${s.block.depth} 높이 ${s.block.h}`, s.block.open ? '따로' : '', job.tasks[s.part.task].recipe.name, `핀 ${s.block.pins.length}`);

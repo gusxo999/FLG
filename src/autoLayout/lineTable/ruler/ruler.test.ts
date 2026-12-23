@@ -4,8 +4,7 @@
  * The Split Belt Candidate 만들기 — Table 초안 6(https://claude.ai/artifact/CRwPrEVpArvDDT33hFXnMW)의 수와 같다.
  * 다만 2026-11-25 에 `Forced Zero Pick` 의 정의를 고쳐(The-State §6.3 단계 5) 품목 줄 c 의 세 The Rule 행과 The State 수가 초안 6 과 달라졌다 —
  * 고친 수는 경우마다 1 차식 부등식을 선형 계획법으로 직접 푼 수와 같다(줄 셋 23,961 개 · 줄 넷 100,440 개를 모두 견줬다).
- * 2026-11-26 부터 *두 끝에서 같은 차례* 를 켜면 *한 머신을 나눠 갖는 …* 의 Field 를 두지 않아(The-State §6.2 곁 사실) The State 수도 초안 6 과 다르다 —
- * 남은 경우의 수(Result Table : The Remaining Count Table)는 그대로다.
+ * 초안 6 의 *한 머신을 나눠 갖는 …* 행은 앞 행(*두 끝에서 같은 차례*)과 늘 같아, 2026-12-20 에 그 The Rule 을 걷으며 함께 걷었다. 다른 행의 남은 경우의 수는 그대로다.
  * 2026-11-27 부터 머신 하나를 Unit 으로 본다(보는 Unit 넓히기 — machine.ts). 남은 경우의 수는 그대로이고(The Small Share Rule 3 은 이제 늘 다 센다),
  * The State 수는 뜻이 바뀌었고(가장 많은 Unit 의 가짓수), 꺼낸 하나는 품목 줄 c 에서 달라졌다. 옛 셈(state.ts — The Belt Line 하나가 Unit)은 걷었다(커밋 a520962 까지).
  * 같은 날 앱의 기본은 The Small Share Rule 3 을 껐다(rules.ts — 켜나는 따로 판단한다). 초안 6 과 두 문서의 수는 이 The Rule 을
@@ -50,29 +49,28 @@ describe("Option Table : The Visit Sequence Table", () => {
 });
 
 describe("Result Table : The Remaining Count Table · The Remaining State Count Table — 마지막 행은 초안 6 과 같다(중간 행은 2026-12-07 Apply Order 를 바꿔 달라졌다)", () => {
-  // *한 머신을 나눠 갖는 …* 의 행은 앞 행(*두 끝에서 같은 차례*)과 남은 경우의 수도 The State 수도 같다 — Field 를 두지 않는다(2026-11-26)
   it("품목 줄 a — The Belt Line 셋", () => {
     const r = countItemLink(link("0.0", spec(3, 12, 3, 12)), SR3);
     expect(r.beltLineCount).toBe(3);
-    expect(counts(r, 3)).toEqual(row([1771561, 1771561, 531441, 2704, 2704, 2548, 2401, 1372, 64, 48, 14]));
-    expect(stateCounts(r, 3)).toEqual({ sameOrder: 10, adjacent: 10, lastChild: 10, lastParent: 10, parentAll: 10, childCap: 27, lineCap: 24, shares: 24 });
+    expect(counts(r, 3)).toEqual(row([1771561, 1771561, 531441, 2704, 2548, 2401, 1372, 64, 48, 14]));
+    expect(stateCounts(r, 3)).toEqual({ sameOrder: 10, lastChild: 10, lastParent: 10, parentAll: 10, childCap: 27, lineCap: 24, shares: 24 });
   });
   it("품목 줄 b — The Belt Line 둘", () => {
     const r = countItemLink(link("0.1", spec(3, 6, 2, 9)), SR3);
     expect(r.beltLineCount).toBe(2);
-    expect(counts(r, 2)).toEqual(row([1936, 1936, 1296, 182, 182, 182, 175, 77, 31, 31, 19]));
-    expect(stateCounts(r, 2)).toEqual({ sameOrder: 7, adjacent: 7, lastChild: 7, lastParent: 7, parentAll: 7, childCap: 9, lineCap: 9, shares: 11 });
+    expect(counts(r, 2)).toEqual(row([1936, 1936, 1296, 182, 182, 175, 77, 31, 31, 19]));
+    expect(stateCounts(r, 2)).toEqual({ sameOrder: 7, lastChild: 7, lastParent: 7, parentAll: 7, childCap: 9, lineCap: 9, shares: 11 });
   });
   it("품목 줄 c(U11) — The Belt Line 셋에는 The Small Share Rule 3 이 다 지우고, 넷에서 처음 남는다(행은 둘 다)", () => {
     const r = countItemLink(link("0.2", spec(3, 15, 5, 9)), SR3);
     expect(r.beltLineCount).toBe(4);
     // 세 The Rule 행 — 고치기 전에는 80 · 1,209(해가 없는 76 · 711 개를 남겼다)
-    expect(counts(r, 3)).toEqual(row([246491883, 246491883, 11390625, 28756, 28756, 25428, 23961, 13692, 727, 4, 0]));
-    expect(counts(r, 4)).toEqual(row([154550410641, 154550410641, 2562890625, 127194, 127194, 107880, 100440, 65720, 3458, 498, 74]));
-    expect(stateCounts(r, 4)).toEqual({ sameOrder: 13, adjacent: 13, lastChild: 13, lastParent: 13, parentAll: 13, childCap: 288, lineCap: 108, shares: 242 });
+    expect(counts(r, 3)).toEqual(row([246491883, 246491883, 11390625, 28756, 25428, 23961, 13692, 727, 4, 0]));
+    expect(counts(r, 4)).toEqual(row([154550410641, 154550410641, 2562890625, 127194, 107880, 100440, 65720, 3458, 498, 74]));
+    expect(stateCounts(r, 4)).toEqual({ sameOrder: 13, lastChild: 13, lastParent: 13, parentAll: 13, childCap: 288, lineCap: 108, shares: 242 });
   });
   it("The Small Share Rule 3 도 The State 로 세어 모든 행이 다 센 수다(옛 셈은 앞 행이 4,000 을 넘으면 하나를 찾고 멈췄다)", () => {
-    const rules = ruleTable({ contiguous: false, sameOrder: false, adjacent: false, shares: true });
+    const rules = ruleTable({ contiguous: false, sameOrder: false, shares: true });
     const s = spec(2, 12, 3, 10);
     const r = countItemLink(link("x", s), rules, DEFAULT_COUNT_SETTING, { maxBeltLineCount: 3 });
     expect(r.beltLineCount).toBe(2);
@@ -112,8 +110,8 @@ describe("Result Table : The Chosen Split Belt Candidate Table · 두 범위 표
 
 describe("The-State.md 의 보기 — The parent 2 × 16/s · The child 3 × 12/s · The Belt Line Cap 15/s · 따로 말하지 않으면 The Interim Rule 을 끈다", () => {
   const s = spec(2, 16, 3, 12);
-  const rules = ruleTable({ contiguous: false, sameOrder: false, adjacent: false, shares: true });
-  const off: MachineRules = { contiguous: false, lastChild: false, lastParent: false, sameOrder: false, adjacent: false, parentAll: false, childCap: false, lineCap: false, shares: false };
+  const rules = ruleTable({ contiguous: false, sameOrder: false, shares: true });
+  const off: MachineRules = { contiguous: false, lastChild: false, lastParent: false, sameOrder: false, parentAll: false, childCap: false, lineCap: false, shares: false };
   const amount: Partial<MachineRules> = { parentAll: true, childCap: true, lineCap: true };
   const run = (r: Partial<MachineRules>) => widen(s, 3, { ...off, ...r }, 1e9);
   const sizes = (w: ReturnType<typeof run>) => w.levels.slice(1).map((l) => l.size);
@@ -145,11 +143,10 @@ describe("The-State.md 의 보기 — The parent 2 × 16/s · The child 3 × 12/
     const at = (r: Partial<MachineRules>) => { const w = run(r); return [w.total, sizes(w)]; };
     expect(at({ lastChild: true })).toEqual([37056, [54, 63, 1, 64, 1]]);
     expect(at({ sameOrder: true })).toEqual([580, [10, 10, 1, 10, 1]]);
-    expect(at({ adjacent: true })).toEqual([8954, [55, 298, 1, 55, 1]]);
     expect(at(amount)).toEqual([48664, [63, 459, 29, 44, 1]]);
     expect(at({ ...amount, lastChild: true, lastParent: true })).toEqual([9936, [53, 294, 29, 34, 1]]);
     expect(at({ ...amount, lastChild: true, lastParent: true, shares: true })).toEqual([4368, [53, 384, 65, 692, 1]]);
-    const all: MachineRules = { contiguous: true, lastChild: true, lastParent: true, sameOrder: true, adjacent: true, parentAll: true, childCap: true, lineCap: true, shares: true };
+    const all: MachineRules = { contiguous: true, lastChild: true, lastParent: true, sameOrder: true, parentAll: true, childCap: true, lineCap: true, shares: true };
     const w = widen(s, 3, all, 1e9);
     expect([w.total, sizes(w), filled(w)]).toEqual([18, [9, 32, 20, 22, 1], [9, 32, 20, 29, 18]]);
   });
@@ -157,13 +154,13 @@ describe("The-State.md 의 보기 — The parent 2 × 16/s · The child 3 × 12/
     const lastButOne = (r: Partial<MachineRules>) => { const w = run(r); return [...w.levels[w.units.length - 1].values()].map((x) => x.s); };
     const sr3Off = lastButOne({ ...amount, lastChild: true, lastParent: true });
     expect(sr3Off.every((x) => x.ineqs!.length === 0)).toBe(true);
-    expect(new Set(sr3Off.map((x) => x.st.join("") + "|" + x.prev)).size).toBe(sr3Off.length);
+    expect(new Set(sr3Off.map((x) => x.st.join(""))).size).toBe(sr3Off.length);
     expect(lastButOne({ ...amount, lastChild: true, lastParent: true, shares: true }).some((x) => x.ineqs!.length > 0)).toBe(true);
   });
   it("§7 — 양을 읽는 셋을 하나씩 더하면 2,662 · 17,226 · 16,632 를 지운다(옛 셈의 마지막 판정과 같다)", () => {
     expect([run({ parentAll: true }).total, run({ parentAll: true, childCap: true }).total]).toEqual([85184 - 2662, 85184 - 2662 - 17226]);
   });
-  it("§6.3 — 머신이 달라도 같은 The State(나 · 나′ 를 The child 2 까지) · 가 는 남은 합으로 The child 2 에서 지운다", () => {
+  it("§6.2 — 머신이 달라도 같은 The State(나 · 나′ 를 The child 2 까지) · 가 는 남은 합으로 The child 2 에서 지운다", () => {
     const ctx = machineCtx(s, 3, { ...off, ...amount, lastChild: true, lastParent: true, shares: true });
     const go = (codes: number[][]) => codes.reduce<ReturnType<typeof ctx.view>>((S, c, t) => (S ? ctx.view(S, t, c) : null), ctx.root);
     const na = go([[0, 1, 0], [1, 0, 0]]), na2 = go([[1, 0, 0], [0, 1, 0]]);
@@ -189,12 +186,12 @@ describe("The-State.md 의 보기 — The parent 2 × 16/s · The child 3 × 12/
 
 describe("The-Extracting.md 의 보기 — The Rule 을 다 켬(The Small Share Rule 3 까지 — 앱의 기본은 2026-11-27 부터 이것을 끈다)", () => {
   const s = spec(2, 16, 3, 12);
-  const all: MachineRules = { contiguous: true, lastChild: true, lastParent: true, sameOrder: true, adjacent: true, parentAll: true, childCap: true, lineCap: true, shares: true };
+  const all: MachineRules = { contiguous: true, lastChild: true, lastParent: true, sameOrder: true, parentAll: true, childCap: true, lineCap: true, shares: true };
 
   it("§1 — The Rule 을 차례로 켜 가며 센 수", () => {
     const r = countItemLink(link("x", s), SR3);
-    expect(counts(r, 3)).toEqual(row([85184, 85184, 46656, 520, 520, 490, 490, 392, 104, 40, 18]));
-    expect(stateCounts(r, 3)).toEqual({ sameOrder: 10, adjacent: 10, lastChild: 10, lastParent: 10, parentAll: 10, childCap: 27, lineCap: 24, shares: 32 });
+    expect(counts(r, 3)).toEqual(row([85184, 85184, 46656, 520, 490, 490, 392, 104, 40, 18]));
+    expect(stateCounts(r, 3)).toEqual({ sameOrder: 10, lastChild: 10, lastParent: 10, parentAll: 10, childCap: 27, lineCap: 24, shares: 32 });
   });
   it("§2 · §3 — 뒤에서부터 센 수가 0 이 아닌 The State 1 · 5 · 15 · 15 · 15 · 1 · 꺼낸 하나는 The Amount 8 · 12 · 12", () => {
     const w = widen(s, 3, all, 1e9), down = downCounts(w);
@@ -244,7 +241,7 @@ describe("앱의 기본 — The Small Share Rule 3 을 꺼 둔다(2026-11-27 · 
   });
   it("문서의 보기 판 — 행은 *The Belt Line 하나는 The Belt Line Cap 까지* 의 40 에서 끝난다 · 꺼낸 답은 켠 때와 같고 The Amount 는 8 ~ 12 로 움직인다", () => {
     const r = countItemLink(link("x", doc));
-    expect(counts(r, 3)).toEqual(Object.fromEntries(Object.entries(row([85184, 85184, 46656, 520, 520, 490, 490, 392, 104, 40, 0])).filter(([id]) => id !== "shares")));
+    expect(counts(r, 3)).toEqual(Object.fromEntries(Object.entries(row([85184, 85184, 46656, 520, 490, 490, 392, 104, 40, 0])).filter(([id]) => id !== "shares")));
     expect(r.candidate!.lines.map((l) => [l.child, l.parent])).toEqual([[[1], [1]], [[2], [1, 2]], [[3], [2]]]);
     expect(r.amount.map((b) => [b.lo, b.hi])).toEqual([[8, 12], [8, 12], [8, 12]]);
   });
@@ -272,7 +269,7 @@ describe("앱의 기본 — The Small Share Rule 3 을 꺼 둔다(2026-11-27 · 
 
 describe("education/auto-layout/lineTable/The-State-교육.md 의 보기 — 만드는 기계 2 대 × 12/s · 쓰는 기계 2 대 × 10/s · 벨트 줄 한도 15/s · 벨트 줄 둘", () => {
   const s = spec(2, 10, 2, 12);
-  const off: MachineRules = { contiguous: false, lastChild: false, lastParent: false, sameOrder: false, adjacent: false, parentAll: false, childCap: false, lineCap: false, shares: false };
+  const off: MachineRules = { contiguous: false, lastChild: false, lastParent: false, sameOrder: false, parentAll: false, childCap: false, lineCap: false, shares: false };
   /** 6 장의 셈 — 양 규칙 셋과 작은 몫 규칙 1 · 2 */
   const edu: MachineRules = { ...off, lastChild: true, lastParent: true, parentAll: true, childCap: true, lineCap: true };
   const steps = (r: MachineRules) => {
@@ -323,13 +320,13 @@ describe("education/auto-layout/lineTable/The-State-교육.md 의 보기 — 만
 
 describe("education/auto-layout/lineTable/The-Extracting-교육.md 의 보기 — The-State-교육 과 같은 보기 · 앱의 기본(임시 규칙 켬 · 작은 몫 규칙 3 끔)", () => {
   const s = spec(2, 10, 2, 12);
-  const app: MachineRules = { contiguous: true, lastChild: true, lastParent: true, sameOrder: true, adjacent: true, parentAll: true, childCap: true, lineCap: true, shares: false };
-  const interimOff = { contiguous: false, sameOrder: false, adjacent: false };
+  const app: MachineRules = { contiguous: true, lastChild: true, lastParent: true, sameOrder: true, parentAll: true, childCap: true, lineCap: true, shares: false };
+  const interimOff = { contiguous: false, sameOrder: false };
 
   it("2.2 — 규칙을 하나씩 켜 가며 센 표: 임시 규칙 끔 · 켬, 작은 몫 규칙 3 을 켜면 104 · 15", () => {
     const pick = (r: ReturnType<typeof countItemLink>) => counts(r, 2);
     expect(pick(countItemLink(link("edu", s), ruleTable(interimOff)))).toEqual({ linesCap: 256, childSum: 256, lastChild: 224, lastParent: 196, parentAll: 168, childCap: 144, lineCap: 144 });
-    expect(pick(countItemLink(link("edu", s)))).toEqual({ linesCap: 256, childSum: 256, contiguous: 256, sameOrder: 49, adjacent: 49, lastChild: 49, lastParent: 49, parentAll: 35, childCap: 25, lineCap: 25 });
+    expect(pick(countItemLink(link("edu", s)))).toEqual({ linesCap: 256, childSum: 256, contiguous: 256, sameOrder: 49, lastChild: 49, lastParent: 49, parentAll: 35, childCap: 25, lineCap: 25 });
     expect(pick(countItemLink(link("edu", s), ruleTable({ ...interimOff, shares: true }))).shares).toBe(104);
     expect(pick(countItemLink(link("edu", s), ruleTable({ shares: true }))).shares).toBe(15);
   });
@@ -378,7 +375,7 @@ describe("education/auto-layout/lineTable/선형-계획-교육.md 의 보기 —
 describe("education/auto-layout/lineTable/The-Region-Building-교육.md 의 보기 — 범위를 짓고 적는 걸음", () => {
   const q = (a: number[], b: number, strict = false) => ({ a, b, strict });
   it("2 — 만드는 기계 1 이 줄 A 에만 실으면 8 ≤ a ≤ 12 · b = 0", () => {
-    const ctx = machineCtx(spec(2, 10, 2, 12), 2, { contiguous: false, lastChild: false, lastParent: false, sameOrder: false, adjacent: false, parentAll: true, childCap: true, lineCap: true, shares: false });
+    const ctx = machineCtx(spec(2, 10, 2, 12), 2, { contiguous: false, lastChild: false, lastParent: false, sameOrder: false, parentAll: true, childCap: true, lineCap: true, shares: false });
     const S = ctx.view(ctx.root, 0, [1, 0])!;
     const can = (a: number, b: number) => feasibleOpen([...S.ineqs!, q([1, 0], a), q([-1, 0], -a), q([0, 1], b), q([0, -1], -b)], 2);
     expect([can(7.9, 0), can(8, 0), can(12, 0), can(12.1, 0), can(10, 0.1)]).toEqual([false, true, true, false, false]);
@@ -398,7 +395,7 @@ describe("education/auto-layout/lineTable/The-Region-Building-교육.md 의 보�
 
 describe("education/auto-layout/lineTable/The-Forgetting-교육.md 의 보기 — 양 규칙 셋과 작은 몫 규칙 1 · 2(임시 규칙 끔)", () => {
   const s = spec(2, 10, 2, 12);
-  const edu: MachineRules = { contiguous: false, lastChild: true, lastParent: true, sameOrder: false, adjacent: false, parentAll: true, childCap: true, lineCap: true, shares: false };
+  const edu: MachineRules = { contiguous: false, lastChild: true, lastParent: true, sameOrder: false, parentAll: true, childCap: true, lineCap: true, shares: false };
   /** 가장 작은 기억 — 뒤에서부터, 다음 Unit 의 값마다 닿는 묶음이 같은 The State 를 하나로(Unit 마다 묶음 수) */
   const minimalMemory = (w: ReturnType<typeof widen>) => {
     const U = w.units.length;

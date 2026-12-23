@@ -74,6 +74,7 @@ export default function SimPlayer() {
         </form>
         <button
           className={`${btn} ${showDiff ? 'bg-amber-900/40 border-amber-600/70 text-amber-100' : 'border-amber-700/60 text-amber-200'}`}
+          aria-expanded={showDiff}
           onClick={() => setShowDiff(!showDiff)}
         >
           {t('flow.play.diff')} {showDiff ? '▴' : '▾'}

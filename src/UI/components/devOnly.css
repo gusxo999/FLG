@@ -1,0 +1,6 @@
+/* 개발용 글의 표지(DevOnly.tsx) — 초록(이번 판) · 빨강(지움) · 노랑(바뀐 항)과 겹치지 않게 보라 점선. 위저드(Tailwind)와 줄 표(.cf) 두 쪽에서 쓰므로 .cf 의 변수에 기대지 않는다 */
+.dev-only { border: 1px dashed #9d85d6; border-radius: 4px; background: rgb(157 133 214 / 0.08); padding: 8px 10px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
+.dev-only > .dev-only-tag { align-self: flex-start; }
+.dev-only-tag { display: inline-block; border-radius: 3px; background: #46366f; color: #ddd0ff; font-size: 10.5px; font-weight: 600; line-height: 1.5; padding: 0 6px; white-space: nowrap; }
+.dev-only-in { text-decoration: underline dashed #9d85d6; text-underline-offset: 3px; }
+.dev-only-in > .dev-only-tag { margin-right: 4px; font-size: 9.5px; padding: 0 4px; }

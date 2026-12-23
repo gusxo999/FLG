@@ -19,6 +19,10 @@
   출처가 아니다.** 어긋남을 보면 어느 쪽이 어긋났는지 **먼저 판정한다** — 문서가 낡았으면 갱신하고,
   **코드가 개념에 미달한 것이면 문서를 고치지 않고 결함으로 적는다**(판정표는 [docs/CLAUDE.md](docs/CLAUDE.md)).
 
+**앱 화면에 나가는 글을 넣거나 고칠 때는, 넣기 전에 완성된 앱의 사용자가 볼 글인지 개발이 끝나면 지울 글인지 정한다**(2026-12-19 사용자).
+지울 글에만 표지를 단다 — 화면 코드는 `<DevOnly>`, 셈 쪽 문자열(`src/autoLayout/**` 의 `rule` · `why` 처럼 화면에 나가는 것)은 `[개발용 — 완성 뒤 삭제: …]`.
+까닭 · 출처 · 날짜 · 미구현 알림 · 임시 상자 · 보기 판은 지울 글이다. 가르는 기준과 다는 법은 [src/UI/CLAUDE.md](src/UI/CLAUDE.md) 「개발용 글에는 표지를 단다」.
+
 **화면 동작을 확인해야 하면 스크린샷이 아니라 콘솔이다.** `window.flg` 로 화면 상태 · 가동률을
 명령으로 읽는다(`npm run dev` → `localhost:5173`). 브라우저를 몰 수 있으면 **직접**
 치고, 아니면 사용자에게 `copy(flg.report())` 결과를 받는다.
@@ -54,5 +58,5 @@ node factoriolayoutgen.mjs link --clipboard --as <이름>     # 사람이 화면
 ```powershell
 npx tsc -p tsconfig.app.json --noEmit   # 반드시 -p. 인자 없는 tsc 는 0개 검사하고 조용히 성공한다
 npx tsc -p tsconfig.cli.json --noEmit   # CLI(cli/) — Node 타입을 켠 설정. 앱 빌드는 이것을 검사하지 않는다
-npx vitest run                          # 기준선: 타입 0 · 29파일 350테스트 (실패 0 · 2026-12-07 흐름 1 시험을 걷은 뒤)
+npx vitest run                          # 기준선: 타입 0 · 31파일 380테스트 (실패 0 · 2026-12-20 규칙을 만드는 기준의 시험 둘을 endState.test.ts 에 더한 뒤)
 ```

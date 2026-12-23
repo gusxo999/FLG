@@ -134,6 +134,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
   - `[1, 3]` — 1 다음에 3. 2 는 들르지 않는다.
   - `[1, 2, 3]` — 셋을 차례로.
   - `[2]` — 하나만.
+- **후보 안의 자리를 부르는 법(합의 2026-12-16 — 사용자 *"사전 이름으로"*).** The Split Belt Candidate 하나에는 The Belt Line 마다 The Child Visit Sequence · The Parent Visit Sequence 가 하나씩 있다(줄 L 개면 2L 개). 그 하나를 가리킬 때는 *줄 2 의 The Child Visit Sequence* 처럼 줄 번호와 이 이름으로 부른다. 표에서는 행 *줄 2* · 열 *The child 쪽* 이 그것이다. *칸* 이라고 줄여 부르지 않는다 — 칸은 이미 땅의 타일(*인서터가 설 수 있는 칸*) · 문서 속 표의 열(§1.5) · 행의 값 자리(§4.1 *칸이 비어도 되나*)를 뜻하고, 팩토리오를 아는 사람은 먼저 타일로 읽는다. 2026-12-16 하루 *칸* 으로 부른 글(걸음 3 의 화면 주석 · The Rule Book §3 · 계획 *후보 집합으로 보이기*)은 이 이름으로 고쳤다.
   - **까닭** *(AI 권함 · 사용자 2026-11-24 *"네 … 진행바랍니다"*)*. 1 부터 센다 — 숫자는 배열의 자리가 아니라 머신의 이름이다(The child 2 = 위에서 둘째 · The Machine Column). 대괄호 한 쌍 — Visit Sequence 하나가 목록 하나이고, The Rule 은 그 목록을 통째로 읽는다(마지막 머신 = 목록의 끝). 대괄호가 없으면 The Belt Line Record(YAML)에서 쉼표가 항목을 갈라 깨진다 — `{ child: [1, 3], parent: [2] }` 는 YAML 이 목록으로 읽는다. 차례가 없는 모음(The State 의 Field 값)은 `{1, 3}` 으로 써서 가른다. 코드의 값(`LineRow.child`)과 같은 꼴이다.
   - **옛 꼴 `2 to 1` · `1 to 3`(2026-11-12 ~ 11-24).** `to` 가 2026-11-12 줄 표 결정 기록에서는 *처음과 끝 — 사이의 머신까지 정해진다*, 2026-11-20 부터 이 사전에서는 *들르는 머신을 다 적는다* 였고, 화면의 줄 기록(`record.ts` 의 `orderText`)은 2026-11-24 까지 `[1, 2, 3]` 과 `[1, 3]` 을 둘 다 `1 to 3` 으로 적었다. 옛 기록의 `X to Y` 는 앞뒤 글로 어느 뜻인지 가린다.
 - **가짓수.** 머신이 셋이면 한 끝에 11 가지다. 하나만 들르는 것이 3 가지, 둘 이상을 들르는 무리 4 가지마다 차례가 2 가지(번호가 커지는 쪽 · 작아지는 쪽)라 3 + 4 × 2 = 11. 머신이 넷이면 4 + 11 × 2 = 26.
@@ -168,7 +169,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 
 ### The range of Amount
 
-- **뜻.** The Split Belt Candidate 하나가 허락하는, The Belt Line 마다의 The Amount 가 될 수 있는 범위. **배치 전에 셈한 것이다** — 게임에서 그 안의 어느 값이 되는지, 머신이 다 도는지는 배치한 뒤 가동률 검사가 잰다.
+- **뜻.** The Split Belt Candidate 하나가 허락하는, The Belt Line 마다의 The Amount 가 될 수 있는 범위. 비어 있을 수 있다 — 빈 것은 양을 읽는 세 The Rule 이 지운다(2026-12-16 The Split Belt Candidate 를 넓힌 뒤). **배치 전에 셈한 것이다** — 게임에서 그 안의 어느 값이 되는지, 머신이 다 도는지는 배치한 뒤 가동률 검사가 잰다.
 - **쓰는 법.** 이 뜻의 범위를 말할 때는 꼭 Amount 를 함께 쓴다.
 - **셈하는 법.** [[선형-계획]] — 머신마다 The Belt Line 마다 주고받는 The Amount 를 모르는 수로 놓은 1 차식 부등식에서 가장 작은 값 · 가장 큰 값을 내고, 끝 값 자체가 되나를 따로 본다.
 - **상태.** 합의 2026-11-15.
@@ -247,7 +248,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 
 ## 3. 셈 — 경우를 세고 지우는 것
 
-줄 표는 경우를 하나씩 늘어놓아 세지 않는다. 모든 경우가 어떻게 만들어지는지 알고, The Rule 마다 지우는 범위를 식으로 알아 지운다. 셈은 경우가 아니라 The State 위에서 한다. 셀 수 있는 것은 지어 보고서 알지 않는다. 끝에는 되는 것 하나를 The Arrangement 에 넘긴다(**제약 전파** — 사용자 2026-11-15 · 11-16 · 이름은 2026-11-20, 옛 이름 *SQL 쿼리 철학*). 지금은 과도기라 해 보고 나서야 아는 찾기(골라 지어 보고 못 되면 다음)를 두지 않는다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 의 하나씩 확인(§2)은 알고 둔 예외였다 — 2026-11-27 부터 머신 하나를 Unit 으로 보는 셈이 The State 위에서 지워 예외가 닫혔다(정의 3판 §2.1 의 4 도 닫았다). 정의 전문(늘 지향하는 것 · 과도기 · 나중 · 예외)과 이름을 바꾼 까닭은 [정의 3판](../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/split-belt-문제와-도달-가능-영역-배열-문제-정리-3판.md) §2.1 · §2.3 에 있다.
+줄 표는 경우를 하나씩 늘어놓아 세지 않는다. 모든 경우가 어떻게 만들어지는지 알고, The Rule 마다 지우는 범위를 식으로 알아 지운다. 셈은 경우가 아니라 The State 위에서 한다. 셀 수 있는 것은 지어 보고서 알지 않는다. 끝에는 사용자가 정한 기준에 가장 맞는 것 하나를 The Arrangement 에 넘긴다(**제약 전파** — 사용자 2026-11-15 · 11-16 · 이름은 2026-11-20, 옛 이름 *SQL 쿼리 철학*). 이 끝 문장은 2026-12-23 에 *되는 것 하나* 에서 바꿨고, 여기서 사용자는 앱을 쓰는 사람이다. 지금은 과도기라 해 보고 나서야 아는 찾기(골라 지어 보고 못 되면 다음)를 두지 않는다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 의 하나씩 확인(§2)은 알고 둔 예외였다 — 2026-11-27 부터 머신 하나를 Unit 으로 보는 셈이 The State 위에서 지워 예외가 닫혔다(정의 3판 §2.1 의 4 도 닫았다). 정의 전문(늘 지향하는 것 · 과도기 · 나중 · 예외)과 이름을 바꾼 까닭은 [정의 3판](../../../tempPlanDocs/split-belt-문제와-도달-가능-영역-배열-문제-정리/split-belt-문제와-도달-가능-영역-배열-문제-정리-3판.md) §2.1 · §2.3 에 있다.
 
 - **제약 전파 — 철학의 이름**(합의 2026-11-20 — 사용자 *제약 전파 좋습니다*). 제약 풀이의 두 일 가운데 *제약 전파*(제약마다 그 제약을 어기게 되는 값을 범위에서 한꺼번에 지운다)를 가리킨다. 다른 하나인 *탐색*(값을 하나 넣어 보고 막히면 되돌아간다)은 과도기에 두지 않는다. 버린 이름 — SQL 쿼리 철학(행을 다 늘어놓고 행마다 따지는 것으로 읽혔다) · 제약 프로그래밍(탐색을 당연한 일로 들여온다) · 스도쿠 원칙(빗댄 말). SQL 의 말은 표를 담는 데(§4) 그대로 쓴다.
 
@@ -259,6 +260,8 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
   - *모든 경우* (옛 원점).
   - *차례를 뺀 경우* (옛 머신 묶음 — 셈의 단위) — 경우에서 들르는 차례를 빼고, The Belt Line 마다 두 끝이 들르는 머신들만 남긴 것. 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*)은 차례를 읽지 않아 차례를 뺀 경우가 같으면 판정이 같다. 그래서 셈의 단위가 된다. 줄 표 초안 6 화면의 *따진 머신 묶음 784 개* 가 이것이다.
   - *The Belt Line 한 끝이 들르는 머신들* (옛 머신 묶음 — 한 끝).
+  - *경우들* — 경우 여럿을 함께 가리킬 때(옛 *공간* · 철학 1.3 의 옛 *경우의 공간*). *경우의 수* 는 센 수에만 쓴다(사용자 2026-12-15 *"공간 경우들 좋습니다"* — *경우의 수들* 은 센 수 여럿으로 읽힌다).
+- **The Split Belt Candidate 와(2026-12-16).** 경우 하나는 The Split Belt Candidate 하나와 같다(§3 *The Split Belt Candidate* — 그날 넓혔다). 하나 · 여럿을 가리킬 때는 그 이름을 쓰고, *경우* 는 *경우의 수* 안에서 쓴다. 그 전의 글에 있는 *모든 경우* · *경우들* 은 *모든 The Split Belt Candidate* · *The Split Belt Candidate 들* 로 읽는다.
 - **상태.** 합의 2026-11-17(풀어 쓴 말).
 
 ### Unit · 보는 Unit 넓히기(The Viewed Unit Widening)
@@ -299,18 +302,18 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 
 ### The Interim Rule
 
-- **뜻.** 게임 사실도 앱의 목적도 아닌데, 지금 아는 셈 가운데 가장 나아간 것이라 임시로 거는 The Rule. 지금은 셋이다 — *이어진 번호* · *두 끝에서 같은 차례* · *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다*. 앱은 늘 켠다(2026-12-07 — 세 성질은 작은 공간을 만드는 법이라, 스위치로 두면 끈 꼴이 공간의 기본 뜻이 된다. 끈 꼴은 정의하지 않고, 시험 전용 잣대 `ruler/rules.ts` 에서만 끈다).
+- **뜻.** 게임 사실도 앱의 목적도 아닌데, 지금 아는 셈 가운데 가장 나아간 것이라 임시로 거는 The Rule. 지금은 둘이다 — *이어진 번호* · *두 끝에서 같은 차례*(앱은 뜻마다 *한 끝에서 겹치지 않는다* · *두 끝 사이에서 교차하지 않는다* · *번호만 다른 것은 하나로* 세 걸음으로 건다). 셋째이던 *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* 는 둘째를 지키면 늘 지켜 지우는 것이 없어 2026-12-20 에 걷었다(유도 — [The Rule Book](The-Rule-Book/lineNumber.html) 6.5). 앱은 늘 켠다(2026-12-07 — 이 성질들은 작은 공간을 만드는 법이라, 스위치로 두면 끈 꼴이 공간의 기본 뜻이 된다. 끈 꼴은 정의하지 않고, 시험 전용 잣대 `ruler/rules.ts` 에서만 끈다).
 - **빈 곳.** 무엇이 되면 거두는지가 아직 정해지지 않았다.
 - **옛 말.** 과도기 규칙.
-- **상태.** 제안 2026-11-17 · 늘 켠다 2026-12-07(경우의 수 식 초안 1 에 반영).
+- **상태.** 제안 2026-11-17 · 늘 켠다 2026-12-07(경우의 수 식에 반영).
 
 ### The State
 
 - **뜻(2026-11-27 — 머신이 Unit 인 셈으로).** 보는 Unit 넓히기에서 *k 째 Unit 까지 본 것* 하나를, 켠 The Rule 들이 앞으로 판정하려고 알아야 하는 것만 남겨 줄인 **행 하나**. 남긴 것 하나하나가 Field 이고, 모든 Field 가 같으면 같은 The State 다. 넷으로 정한다.
   1. **무엇의 The State 인가.** 경우가 아니라 *k 째 Unit 까지 본 것* 의 것이다. Unit 을 보는 차례는 보는 차례일 뿐이다 — 경우는 모든 Unit 을 한꺼번에 정한 것이고, 보는 동안 아무것도 고르지 않고 The Rule 을 어긴 것만 지운다(사용자 2026-11-20 *"여러 The Belt Line 들은 이론적으로 한번에 정해져야"*).
-  2. **무엇을 기억하나.** The Frontier(본 Unit 들과 아직 보지 않은 Unit 들이 둘 다 닿는 것)에 대해 아직 보지 않은 Unit 들이 읽는 것만. 머신이 Unit 이면 The Frontier 는 The Belt Line 이라, Field 는 셋이다 — `Visit Status` · `Previous Machine Visitors` · `Amount Region`(이름은 임시 — 용어 선정 대기 · [[The-State]] §6 · §9.1).
+  2. **무엇을 기억하나.** The Frontier(본 Unit 들과 아직 보지 않은 Unit 들이 둘 다 닿는 것)에 대해 아직 보지 않은 Unit 들이 읽는 것만. 머신이 Unit 이면 The Frontier 는 The Belt Line 이라, Field 는 둘이다 — `Visit Status` · `Amount Region`(이름은 임시 — 용어 선정 대기 · [[The-State]] §6 · §9.1).
   3. **지킬 것 — 같은 The State 면 앞으로의 판정이 같다.** 같은 The State 에 든 둘은 뒤 Unit 에 무엇을 보든 켠 The Rule 의 판정이 모두 같아야 한다. Field 마다 그 근거를 [[The-State]] §6 에 적는다.
-  4. **판정을 바꾸지 않는 차이는 버린다.** 3 을 지키는 안에서 기억하는 값을 줄인다 — 다른 켠 The Rule 이 판정을 함의하는 Field 는 두지 않는다(`Previous Machine Visitors`).
+  4. **판정을 바꾸지 않는 차이는 버린다.** 3 을 지키는 안에서 기억하는 값을 줄인다 — 다른 켠 The Rule 이 판정을 함의하는 Field 는 두지 않는다.
 - **예시로 따라가기 — [[The-State]](3판) · [[The-Extracting]].** 팩토리오만 아는 사람이 읽게, 보기 하나(The parent 2 대 × 16/s · The child 3 대 × 12/s · The Belt Line Cap 15/s)로 처음부터 따라간다.
 - **The State 에 다는 수(The State 가 아니다).** 앞에서부터 센 수 — 이 The State 에 든 *k 째 Unit 까지 본 것* 의 가짓수. 뒤에서부터 센 수 — 이 The State 에서 끝까지 가서 The Rule 을 다 지키는 뒤 Unit 값의 가짓수.
 - **The State 위에서 지우는 The Rule.** 받은 값만 읽는 둘과 *이어진 번호* 를 뺀 모든 The Rule — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도(2026-11-27). 옛 셈은 이 The Rule 을 지우지 못해 답을 꺼낸 뒤 하나씩 확인했다.
@@ -337,7 +340,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 ### The Forgetting(임시제목)
 
 - **뜻(2026-11-27).** The State 가 뒤에 남은 Unit 들의 판정이 가르지 않는 차이를 기억하지 않게 하는 것. 지금 하는 것은 하나 — 마지막 Unit 바로 앞에서는 영역 대신 *해가 있다* 만 남긴다(마지막 Unit 의 판정은 들르는 상태와 영역이 비어 있지 않음만 읽는다 · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 켜면 하지 않는다). 그 밖에서 잊는 길은 아직 모른다. 문서 [[The-Forgetting]].
-- **가장 작은 기억과.** 가장 작은 기억(The-State §5.2)은 잊을 수 있는 끝이다 — 지은 The State 가 그 몇 배인가가 The Forgetting 이 줄일 몫이다(The Interim Rule 을 끈 느린 판 9 행 8.5 배 · 앱의 기본 10 × 6 9 행 2.6 배).
+- **가장 작은 기억과.** 가장 작은 기억(The-State §5.2)은 잊을 수 있는 끝이다 — 지은 The State 가 그 몇 배인가가 The Forgetting 이 줄일 몫이다(The Interim Rule 을 끈 느린 판 8 행 8.5 배 · 앱의 기본 10 × 6 8 행 2.6 배).
 - **이름.** 임시제목 — 용어 선정이 필요하다(*Forgetting* 은 AI 권함 — The State 문서가 쓰는 *뒤가 가르지 않는 차이를 잊는다* 에서). 대화에서는 *C* · *기억 덜기* 로 불렀다.
 - **상태.** 임시제목 2026-11-27.
 
@@ -352,11 +355,78 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
 
 ### The Split Belt Candidate
 
-- **뜻.** 모든 The Rule 을 지나 남은 경우. 그 경우가 허락하는 The range of Amount 를 함께 담는다. The Interim Rule 이 켜져 있으면 그것도 지나야 한다.
-- **정의 3판과.** 정의 3판은 *줄을 짓는 데 필요한 정보가 같고 The Small Share Rule 이 허락하는 할당 표 전부* 로 정의한다. 짓는 정보가 곧 경우이고, 머신마다 The Belt Line 마다 주고받는 The Amount 를 하나라도 나눌 수 있으면 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*)을 지난 것이라 같은 것을 가리킨다 *(AI)*.
+- **뜻.** 모든 The Belt Line 마다 The Child Visit Sequence 와 The Parent Visit Sequence 를 하나씩 고른 것. The Belt Line 수는 셈마다 정해 둔다. The Rule 은 The Split Belt Candidate 들을 받아 그 가운데 일부를 낸다 — 입력도 출력도 The Split Belt Candidate 들이다(2026-12-16 넓힘 · 그 전의 뜻은 아래 *옛 뜻*).
+- **풀어 쓰는 말** (이름을 두지 않는다 — §1.3).
+  - *모든 The Split Belt Candidate* — 처음 늘어놓은 전부(옛 *모든 경우* · 원점).
+  - *걸음 k 까지 남은 The Split Belt Candidate 들* — `Apply Order` 의 k 째 The Rule 까지 지난 것.
+  - *모든 The Rule 을 지나 남은 The Split Belt Candidate 들* — The Interim Rule 이 켜져 있으면 그것도 지난 것이다. The Arrangement 에 넘기는 하나는 이 가운데서 고르고, 고른 것은 Result Table : The Chosen Split Belt Candidate Table 에 적는다(§4.2).
+- **The range of Amount 와.** The Split Belt Candidate 마다 셈하는 값이다. 비어 있는 것도 있는데, 양을 읽는 세 The Rule(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*)이 지우는 것이 바로 그것이다. 무엇이 The Split Belt Candidate 인가는 Visit Sequence 만으로 정해진다.
+- **경우와.** 같은 것을 가리킨다. 하나 · 여럿을 가리킬 때는 이 이름을 쓰고, *경우* 는 *경우의 수* (센 수) 안에서 쓴다(§3 *경우*).
+- **넓힌 까닭** *(2026-12-16)*. 사람들은 The Rule 을 *큰 집합의 후보들을 받아 그 부분 집합의 후보들을 내는 것* 으로 안다. 규칙 사이를 오가는 것을 다른 말(*경우들*)로 부르면, 화면이 사람이 아는 단위에서 멀어진다 — 걸음 4 의 화면이 두 줄이 같이 맡는 머신으로 값을 나누자, 그것이 후보의 어느 칸인지 보이지 않아 이해시키기 어려워진 데서 드러났다. 사전도 이미 두 뜻으로 쓰고 있었다: 이 항목은 *모든 The Rule 을 지나 남은 경우*, §4.2 의 2026-11-17 결정 기록은 *The Belt Line 을 The Belt Line 수만큼 고른 것* 이었다. 넓히면 뒤의 뜻 하나로 모인다.
+- **대가.** 일상어 *후보*(아직 뽑힐 수 있는 것)와 조금 어긋난다 — 모든 The Split Belt Candidate 에는 처음부터 될 수 없는 것도 섞여 있다. *뽑을 대상으로 늘어놓은 것* 으로 읽는다(2026-10-30 철학 — 후보를 줄로 늘어놓고 요구로 뽑는다). 그리고 2026-12-16 전의 글은 이 이름을 옛 뜻으로 쓴다.
+- **옛 뜻(2026-11-17 ~ 12-16).** 모든 The Rule 을 지나 남은 경우. 그 경우가 허락하는 The range of Amount 를 함께 담는다 — 지금 말로 *모든 The Rule 을 지나 남은 The Split Belt Candidate* 와 그 The range of Amount 다.
+- **정의 3판과.** 정의 3판은 *줄을 짓는 데 필요한 정보가 같고 The Small Share Rule 이 허락하는 할당 표 전부* 로 정의한다. 짓는 정보가 곧 The Split Belt Candidate 이고, 머신마다 The Belt Line 마다 주고받는 The Amount 를 하나라도 나눌 수 있으면 위의 세 The Rule 을 지난 것이다. 그래서 정의 3판의 것은 *세 The Rule 과 The Small Share Rule 을 지나 남은 The Split Belt Candidate* 다 *(AI)*.
 - **쓰는 법.** 줄여서 *Candidate* · *후보* 라고 쓰지 않는다 — 도달 가능 영역 배열도 *후보* 라는 낱말을 쓴다.
 - **옛 말.** split belt 후보. *후보 = 할당 표 하나* 라는 정의 3판의 뜻은 버렸다.
-- **상태.** 제안 2026-11-17.
+- **상태.** 제안 2026-11-17 · 넓힘 합의 2026-12-16(사용자 *"넓힌다"*).
+
+### 함께 들르는 머신 — 풀어 쓰는 말
+
+- **뜻.** 한 끝에서 The Belt Line 둘 이상의 Visit Sequence 에 든 머신이다. The child 쪽과 The parent 쪽은 따로 본다. 들르는 차례와 The Amount 는 보지 않는다. 줄 둘만 놓고 볼 때는 *두 The Belt Line 이 함께 들르는 머신* 이라고 쓴다.
+- **생기는 곳.** 모든 The Split Belt Candidate 를 만드는 법이다 — The Belt Line 마다 Visit Sequence 를 따로 고르므로 두 줄이 같은 머신을 고를 수 있다. The Rule 은 지우기만 하므로 이것을 새로 만들지 않는다. 그래서 정의를 어느 The Rule 이 아니라 여기에 둔다.
+  - The Belt Line 이 그 끝의 머신보다 많으면 모든 The Split Belt Candidate 에 하나는 있다. 아니면 줄들이 고른 것에 따라 있거나 없다.
+  - The parent 한 대가 받는 The Amount 가 The Belt Line Cap 보다 크면, 그 The parent 를 줄 하나만 들르는 The Split Belt Candidate 도 만들어지지만 The Amount 를 읽는 The Rule 들이 지운다.
+- **대상으로 삼는 The Rule.** *한 끝에서 겹치지 않는다*(`Apply Order` 4)와 The Small Share Rule 1 · 2 · 3 이다. 이 머신이 없으면 넷은 아무것도 지우지 않는다. 네 The Rule 은 이 머신이 고른 나눔인지 어쩔 수 없는 나눔인지 가리지 않는다.
+- **The Straddling Machine 과.** The Straddling Machine(§2)은 함께 들르는 머신 가운데 꼭 쓰는 The Belt Line 수보다 많은 줄과 주고받는 것만이다. 그것은 The Amount 를 읽어야 알 수 있고, 함께 들르는 머신은 Visit Sequence 만으로 안다.
+- **이름을 두지 않는 까닭.** 이미 정한 이름(Visit Sequence)의 셈뿐이라 풀어 쓴다(§1.3). *나눠 갖는 머신* 으로 부르지 않는다 — 나누는 것은 The Amount 인데 이 말은 The Amount 를 보지 않는다.
+- **같은 뜻의 말.** *The Belt Line 둘 이상과 주고받는 머신*(§2 The Straddling Machine · §6 split belt). 들른다는 것이 싣거나 집는다는 뜻이라 같은 머신을 가리킨다.
+- **상태.** 합의 2026-12-20(사용자 *"이 정의로 두기"*).
+
+### 입력 집합 · Filtered In Set · Filtered Out Set
+
+- **뜻.** The Rule 하나가 받는 The Split Belt Candidate 들이 **입력 집합** 이다. 그 가운데 남기는 것들이 **Filtered In Set**, 지우는 것들이 **Filtered Out Set** 이다. 입력 집합 = Filtered In Set + Filtered Out Set 이고, 둘은 겹치지 않는다. `Apply Order` 의 k 째 The Rule 의 입력 집합은 k − 1 째의 Filtered In Set 이고, 식이 있는 첫 The Rule(`Apply Order` 3)의 입력 집합은 *모든 The Split Belt Candidate* 다. 그래서 `Apply Order` k 까지 건 뒤 남은 것은 k 째의 Filtered In Set 이고, 걸음 k 의 Filtered Out Set 은 `Apply Order` k 째 The Rule 이 지운 것이다.
+- **원소 하나.** 두 집합의 원소 하나는 **Filtered In Split Belt Candidate** · **Filtered Out Split Belt Candidate** 다(줄 표 화면의 오른쪽 곁에 따라오는 두 후보).
+- **원소 수.** 집합이 나타내는 The Split Belt Candidate 의 수다. 화면은 집합 곁에 이 수를 식으로 적는다(값은 마우스를 올리면 뜬다).
+- **판정을 두는 자리.** *왜 지웠나* 는 Filtered Out Set 에만 붙인다. 입력 집합의 원소에 *지워진다* 를 붙이지 않는다 — 입력 집합에서 Filtered In Set 으로 가며 내린 판정이기 때문이다(2026-12-16 사용자 지적 · 계획 *후보 집합으로 보이기* 고침 5).
+- **이름의 까닭.**
+  - *입력 집합* *(2026-12-16)*. 사람들은 The Rule 을 *큰 집합을 받아 그 부분집합을 내는 것* 으로 안다(사용자 *"입력 : 큰집합의 'Split belt 후보들' … 출력 : 큰집합의 부분집합"*). 수학 말을 그대로 쓰면 사람이 아는 단위에서 멀어지지 않는다(§1.1 — 정의 없이 읽어도 같은 뜻이라 한국어다).
+  - *Filtered Out* *(2026-12-17)*. 사용자가 *Filtered* 를 제안했다. 영어에서 *filtered list* · *filtered rows* 는 보통 거른 **뒤 남은 것** 으로 읽혀 반대 뜻이 되기 쉬워, 걸러져 나간 것을 뜻하는 *Filtered Out* 으로 했다 *(AI 판단 · 사용자 고름)*.
+  - *Filtered In* *(2026-12-18)*. 남은 것도 같은 짝으로 지었다(사용자 안 · *Selected In* 과 견줌). *filter in* · *filter out* 은 영어에 있는 짝이라 하나를 알면 다른 하나가 읽힌다. *Selected* 는 고르기(The Goal · 고른 줄 수 · 고른 하나)와 겹쳐 버렸다 *(AI 판단 · 사용자 받음)*.
+  - *Set* · *Split Belt Candidate* *(2026-12-18)*. 짝 뒤의 낱말이 단위(집합 · 원소 하나)를 말한다. 같은 짝을 Visit Sequence 단위에도 쓰므로(아래) 단위 낱말을 빼지 않는다.
+- **옛 말.** *출력 집합*(2026-12-16 ~ 12-18 — 지금 Filtered In Set) · *Filtered Out*(집합 · 2026-12-17 ~ 12-18 — 지금 Filtered Out Set) · *지운 것*(화면 · 2026-12-16 ~ 12-17) · 화면의 *남은 후보 · 지운 후보 · 남은 후보 하나 · 지운 후보 하나*(2026-12-18 — 계획 *후보 집합으로 보이기* 고침 39 · 40).
+- **상태.** 입력 집합 합의 2026-12-16(사용자 *"권한 말로 바꾼다"*) · Filtered Out 합의 2026-12-17(사용자 *"Filtered Out"*) · Filtered In Set · Filtered Out Set · 원소 하나의 이름 합의 2026-12-18(사용자 *"고친 안으로 넣기"*).
+
+### Filtered In Visit Sequence · Filtered Out Visit Sequence
+
+- **뜻.** 한 끝의 칸 하나(The Belt Line 하나의 한 끝)에 들 수 있는 Visit Sequence 가운데, 그 칸에서 Filtered In Set 의 후보가 하나라도 쓰는 것이 **Filtered In Visit Sequence**, 하나도 쓰지 않는 것이 **Filtered Out Visit Sequence** 다.
+- **판정은 후보에 남는다.** The Rule 은 The Split Belt Candidate 를 거르지 Visit Sequence 를 거르지 않는다 — 이 둘은 Filtered In Set 을 칸 하나에 비춘 결과다. 이어진 번호(`Apply Order` 3)는 칸 하나만 읽어, 둘이 그 규칙의 판정과 같이 갈린다(번호가 이어진 것 · 번호 사이가 빈 것). 줄 둘 이상을 함께 읽는 The Rule(4 부터)에서는 Visit Sequence 하나가 Filtered Out Set 의 후보에도, Filtered In Set 의 후보에도 쓰일 수 있다 — 그때 그것은 Filtered In Visit Sequence 다.
+- **보기(The child 6 대 · `Apply Order` 3).** 칸 하나가 고르는 Visit Sequence 120 가지 가운데 Filtered In Visit Sequence 가 36 가지(`[1, 2]` 처럼 번호가 이어진 것), Filtered Out Visit Sequence 가 84 가지(`[1, 3]` 처럼 번호 사이가 빈 것)다.
+- **이름의 까닭** *(2026-12-18)*. 후보 단위의 짝을 그대로 쓰고 뒤의 낱말로 단위를 가른다 — 화면이 *Filtered Out* 을 후보와 Visit Sequence 둘에 같이 쓰던 겹침을 푼다. 규칙이 Visit Sequence 를 판정한 것처럼 읽힐 수 있는 대가는 위 *판정은 후보에 남는다* 의 정의로 막는다 *(AI 판단 · 사용자 받음)*.
+- **옛 말.** 화면의 *남는 것* · 칸 안의 *Filtered Out*(2026-12-18 — 계획 *후보 집합으로 보이기* 고침 34 ~ 43).
+- **상태.** 합의 2026-12-18(사용자 *"고친 안으로 넣기"*).
+
+### Visit Sequence 의 형태 — 일상어
+
+- **뜻.** 한 끝의 Visit Sequence 를, 벨트가 그 끝의 The Machine Column 을 어떻게 지나가나로 나눈 무리. 나누는 물음은 지금까지 지난 걸음이 묻는 것만 쓰고, 그 물음들의 답이 모두 같은 두 Visit Sequence 는 같은 형태다.
+  - ① 머신 몇 대에서 싣나(집나) — *하나* · 둘 이상. 원점을 만드는 법에서 온다(§2 *가짓수*).
+  - ② 둘 이상이면 벨트가 위에서 아래로 지나나, 아래에서 위로 지나나 — *↓* · *↑*. 같은 곳에서 온다(Visit Sequence 는 번호가 커지는 쪽이나 작아지는 쪽으로만 들른다 — [[The-State]] §1.3).
+  - ③ 둘 이상이면 처음 머신과 마지막 머신 사이의 머신에서 모두 싣나 — *빠짐없이* · *건너뜀*. `Apply Order` 3 의 문장 *"한 Visit Sequence 가 들르는 머신은 번호가 이어진다"* 에서 온다. *건너뛴다* 는 벨트가 그 머신 앞을 지나기만 하고 싣지 않는다는 뜻이다([[The-State]] 와 같은 말).
+- **보기(The parent 3 대).** 원점의 형태는 셋이다 — 하나 `[1]` · `[2]` · `[3]`, ↓ `[1, 2]` · `[1, 3]` · `[2, 3]` · `[1, 2, 3]`, ↑ `[2, 1]` · `[3, 1]` · `[3, 2]` · `[3, 2, 1]`. `Apply Order` 3 을 지나면 ③ 이 ↓ 와 ↑ 를 둘씩 갈라 다섯이 된다 — ↓ 빠짐없이 `[1, 2]` · `[2, 3]` · `[1, 2, 3]` 과 ↓ 건너뜀 `[1, 3]`(↑ 도 같은 꼴). 건너뜀의 둘이 그 걸음의 Filtered Out Visit Sequence 다.
+- **형태 이름에 판정을 넣지 않는다.** 이름은 모양만 말한다(*↓ 건너뜀*). Filtered In 인지 Filtered Out 인지는 따로 적는다 — 판정은 Filtered Out Set 에만 붙인다(위 항목).
+- **고른 까닭** *(AI · 사용자 2026-12-17 합의)*. 물음을 지어내지 않는다 — 원점을 만드는 법과 The Rule 의 문장에서만 온다(2026-12-14 판정 나무의 물음과 같은 잣대). 형태 하나가 가짓수 식의 항 하나다 — 원점은 n + (2ⁿ − 1 − n) + (2ⁿ − 1 − n), `Apply Order` 3 의 Filtered In Visit Sequence 는 n + C(n, 2) + C(n, 2), Filtered Out Visit Sequence 는 g + g. 하나 · ↓ · ↑ · 건너뜀은 벨트가 머신 앞을 지나는 실제 모양이라, The Split Belt Candidate 의 데이터 구조만 아는 사람도 `[1, 3]` 을 *1 다음 3, 2 는 지나치기만 한다* 로 읽는다. 버린 나눔은 가장 위 머신마다(어느 걸음도 묻지 않는다) · 원소마다(일반화가 없다) · 조건 하나(글자 · 부등식을 알아야 읽는다).
+- **대가.** 걸음마다 물음이 늘면 형태도 는다. 원점과 `Apply Order` 3 은 물음 ① · ② 가 같아 형태 이름이 겹치고, 차이는 ③ 으로 갈린 형태에서만 보인다.
+- **이름.** 이 저장소의 *형태* 는 배치 모양을 뜻해 왔다(배선 형태 · 클러스터 형태 — [[용어사전]]). 이것도 벨트가 지나는 모양이라 뜻은 같은 쪽이고 범위만 Visit Sequence 하나로 좁아, *Visit Sequence 의 형태* 로 붙여 부른다. Visit Sequence 를 다루는 것이 분명한 자리에서는 *형태* 로 줄인다.
+- **범위.** `Apply Order` 3 까지다 — 이 형태는 이어진 번호가 The Split Belt Candidate 에서 읽는 부분(칸 하나 = Visit Sequence 하나)을 가른 것이다. 같은 날 사용자가 *단위는 Visit Sequence 하나* 라던 말을 고쳐, 모든 The Rule 에서 The Split Belt Candidate 들이 보이고 The Rule 마다 제가 읽는 부분으로 부분형태를 짓는다고 했다(*"모든 규칙에서 모두 'Split belt 후보들' 을 볼수있어야하고, 각 규칙이 모듈처럼, 그 'Split belt 후보들' 을 부분형태를 구성해야된다"*). The Belt Line 둘 이상을 함께 읽는 걸음(4 부터)의 부분형태는 그 걸음을 지을 때 정한다.
+- **화면.** 지금 화면에는 형태를 칸에 적는 자리가 없다. 원점 걸음의 형태 표(`FormRows`)와 원점표(`CandFrame` — 칸마다 형태와 수)는 2026-12-18 후보 모듈 표(옛 이름 끝 상태 표 · `FormulaView.tsx` 의 `EndStateTable`)로 바꾸며 걷었다 — 형태는 Apply Order 3 까지의 물음으로 가른 무리라, 줄 사이를 읽는 The Rule 이 더해지면 칸마다의 형태와 수로는 남은 것을 적을 수 없었다. 후보 모듈 표의 칸에는 *Visit Sequence 하나* 라는 칩이 들고, 실제 Visit Sequence 는 칩을 누르면 열리는 출처 창과 오른쪽 곁의 후보 하나에 있다.
+- **상태.** 합의 2026-12-17(사용자 *"합의하고 바꾸기"* — 초안 `tempPlanDocs/후보-집합으로-보이기/형태-정의-초안.md`).
+
+### 조건제시법 · 원소나열법 — 일상어
+
+- **뜻.** 집합을 적는 두 법이다(중학교 수학의 말 그대로). **조건제시법** 은 원소를 글자로 두고 글자의 범위와 조건을 적는다 — 번호가 이어진 The Child Visit Sequence 는 `[t, t+1, …, b]` · 1 ≤ t ≤ b ≤ n, 아무 머신이나 들르는 것은 `[m₁, m₂, …, m_k]` · 1 ≤ m₁ < m₂ < … < m_k ≤ n. **식만으로 집합이 갈려야 한다** — 두 집합을 같은 `[t, …, b]` 로 적고 차이를 덧말(*사이의 머신은 아무것이나* · *빠짐없이*)에 미루면 `…` 이 *빠짐없이* 로 읽혀 두 집합이 같아 보인다(2026-12-16 사용자 지적). **원소나열법** 은 원소를 늘어놓는다 — `[1]` · `[1, 2]` · `[2, 1]` ….
+- **값을 보이는 차례와.** 화면은 집합을 조건제시법으로 먼저 보이고(접힌 꼴), 펼치면 글자 값마다 한 행, 다시 펼치면 원소나열법이다. 원소 수는 *이 조건제시법이 원소 몇 개를 나타내나* 로만 곁에 둔다. 철학의 *경우를 늘어놓아 세지 않는다* 는 *원소나열법으로 세지 않는다* 와 같은 말이다.
+- **나눠 적은 집합.** 한 집합을 조건제시법 여럿으로 나눠 적을 수 있다. 걸음 4(*한 끝에서 겹치지 않는다*)는 두 줄이 맡는 구간 둘의 놓임을 관계마다 하나씩 다섯으로 나눠 적는다. 나눈 것도 집합이라 따로 이름을 두지 않는다(§1.3).
+- **옛 말.** *틀* (2026-12-09 ~ 12-16 — 조건제시법으로 적은 것 하나). *The Template Unfolding* (값을 보이는 차례의 이름으로 권했다가 합의 전에 걷었다 — template 이 틀이다).
+- **상태.** 합의 2026-12-16(사용자 *"권한 말로 바꾼다"*).
 
 ## 4. 표와 화면
 
@@ -385,7 +455,7 @@ aliases: [The Belt Line Table 용어 사전, 줄 표 용어, 흐름 2 용어]
   - ~~**셈해서 나오는 값은 The Table 들에 두지 않는다**~~ — **둘로 고쳐 합의했다**(2026-11-17 사용자 *"제안해주신대로 하겠습니다"*). 처음 이 규칙을 권한 까닭은 셋이었다 — 같은 사실이 두 곳에 있으면 고칠 때 어긋난다 · 읽는 사람이 행마다 새로 무엇을 말하나를 따져야 한다 · 함께 보여야 읽기 좋은 값은 가독성을 다룰 때 셈해서 보이면 된다. 셋이 받치는 것은 *같은 사실을 두 번 두지 않는다* 까지였고, 문장 그대로 걸면 받은 값 말고는 남는 표가 없었다 — 경계가 정해지지 않던 까닭이다. 계산 구조를 적을 자리도 필요했다(사용자 *"계산 구조를 파악하기 위해선 어디에다가는 적어둬야"*).
     1. **~~다른 Field 나 다른 The Table 에서 쿼리로 나오는 Field 를 두지 않는다.~~(2026-11-24 거둠 — 셈한 값도 둔다, 2 대로 읽는 것과 셈하는 법을 적으면) 행들 사이에 늘 성립하는 식은 그 The Table 의 정의에 적는다.** 행은 지우지 않는다 — 행을 지우면 정의에 예외가 들고(*마지막 The Belt Line 은 빼고*) 어느 것을 빼는지가 임의이며, Result Table 은 손으로 고치지 않고 통째로 다시 셈해 어긋날 일이 없다. 일반 SQL 의 정규형도 Field 사이의 관계를 다루고, 행들 사이의 식은 표에 붙이는 조건(제약)으로 적는다.
     2. **셈해서 만드는 The Table 은, 무엇을 읽어 어떻게 셈하는지를 정의에 적는다.** 셈한 값을 두는 것을 막지 않고, 셈하는 법이 빠지는 것을 막는다. 일반 SQL 이 셈하는 법을 view 의 정의에 적는 것과 같은 자리다. §4.2 의 정의마다 *읽는 것 · 셈하는 법* 이 이것이다.
-    - **걸어서 바뀐 것** — Parameter Table : The Value Table 의 `정해지는 단계` · `정해졌나` 가 빠졌고(코드에서도 걷었다 — 단계는 `stagesOf` 가 쿼리로 낸다), 두 범위 표의 `id` 가 빠졌다. 모두 보인 것: https://claude.ai/artifact/5q86YLZW4Wcpk4fkKDvQoH (Table 다섯 초안 3).
+    - **걸어서 바뀐 것** — Parameter Table : The Value Table 의 `정해지는 단계` · `정해졌나` 가 빠졌고(코드에서도 걷었다 — 단계는 `stagesOf` 가 쿼리로 낸다), 두 범위 표의 `id` 가 빠졌다.
 - **보기 — 정규화 전, 같은 데이터가 행 하나에 따라 두 모양을 가진 것.** 기본값에서 남는 The Split Belt Candidate 14 개 가운데 둘이다.
 
   행 하나 = The Split Belt Candidate 하나(지금 The Split Belt Candidate List 의 모양):
@@ -433,7 +503,7 @@ The Table 은 행 하나가 무엇을 말하나로 세 종류로 가른다(합�
 - **이름을 둔 까닭.** 종류마다 거는 규칙이 다르다(아래 표) — 정의에 고른 것이 든다(§1.3).
 - **종류의 이름에는 The 를 붙이지 않는다**(사용자 2026-11-17 *"The Parameter Table 에서 The 는 뺍시다 Option Table, Result Table 도 빼주세요"*). §1.2 의 마지막 규칙이 이것을 일반으로 올렸다(2026-11-18 — Field 도 같다) — 표 하나의 이름(The Value Table)에는 그대로 붙인다. 까닭은 사용자가 적지 않았다. AI 가 읽은 것: The 가 붙은 이름은 표 하나를 가리키고, 종류는 여러 표에 붙는 말이라 `Parameter Table : The Value Table` 에서 어느 쪽이 표의 이름인지가 The 로 보인다.
 - **버린 이름.** Given(사용자가 Parameter 를 골랐다 — SQL 의 말과 맞는다) · Input · Output(어느 단계의 입력인가에 따라 뒤집힌다) · Fact(데이터 웨어하우스의 다른 뜻) · Choice(고를 수 있는 것과 고른 것 양쪽으로 읽힌다) · Domain(정의를 찾아 읽어야 한다) · Candidate(The Split Belt Candidate 가 쓴다).
-- **섞지 않는다.** Option Table 의 행은 고를 수 있는 것 하나이고, The Split Belt Candidate 는 그것을 여럿 고른 것 가운데 The Rule 을 다 지킨 것이다.
+- **섞지 않는다.** Option Table 의 행은 고를 수 있는 것 하나이고, The Split Belt Candidate 는 그것을 The Belt Line 마다 고른 것이다. The Rule 을 다 지킨 것은 *모든 The Rule 을 지나 남은 The Split Belt Candidate* 다(2026-12-16 — 그 전에는 이 이름이 그것만 가리켰다).
 
 #### 부르는 꼴 — 종류를 앞에 붙인다 (과도기 규칙)
 
@@ -476,11 +546,11 @@ Result Table : The Remaining Count Table
 | 레시피 · 머신 · 벨트가 다 정해져야 선다 (줄 표 전체) | 모든 행이 정해진 값이다. `정해졌나` · `기다리는 것` 은 위저드의 진행을 보이는 것이라 이 쿼리의 Parameter Table 의 것이 아니다 | Parameter Table 이 다 선 뒤에만 있다 | 같다 |
 | 칸이 비어도 되나 — 정하는 중 (The Value Table) | 지금 빈 칸이 다 여기 있다. 여러 종류의 값이 한 표에 있어서라 표를 가르면 없어진다 | 빈 칸이 없다 | 빈 칸이 없다 |
 | The Rule 은 읽는 값이 처음 다 갖춰지는 자리에 건다 (철학) | 이 표만 읽는 The Rule 은 Option Table 을 만들기 전에 건다 | 한 Visit Sequence 만 읽는 The Rule 은 이 표의 행을 지운다. 여럿을 읽는 The Rule 은 고르는 자리에서 The State 로 건다 | 여기에 The Rule 을 걸지 않는 것이 목표다. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 만 지은 것에 건다 — 모르는 곳 |
-| 두 범위 표는 고른 하나에만 셈한다 · 끝에는 되는 것 하나 | 걸 것이 없다 | 걸 것이 없다 | 이 종류의 정의다 |
+| 두 범위 표는 고른 하나에만 셈한다 · 끝에는 사용자가 정한 기준에 가장 맞는 것 하나 | 걸 것이 없다 | 걸 것이 없다 | 이 종류의 정의다 |
 
 ### 4.2 The Table 들 — 정의의 꼴로
 
-품목 줄 하나의 셈이 읽고 내는 The Table 전부다 — Parameter Table 열셋 · Option Table 하나 · Result Table 다섯, 그리고 The Table 이 아닌 view 셋. 행마다 Field 마다 값이 하나이고, Field 수가 The Belt Line 수를 따라 늘지 않는다. 품목 줄이 여럿이면 갈라 담기만 한다(2026-11-18 — 함께 쓰는 것은 하나의 품목 기능을 다 지은 뒤). 실제 값으로 모든 행을 보인 것: https://claude.ai/artifact/CRwPrEVpArvDDT33hFXnMW (Table 초안 6).
+품목 줄 하나의 셈이 읽고 내는 The Table 전부다 — Parameter Table 열셋 · Option Table 하나 · Result Table 다섯, 그리고 The Table 이 아닌 view 셋. 행마다 Field 마다 값이 하나이고, Field 수가 The Belt Line 수를 따라 늘지 않는다. 품목 줄이 여럿이면 갈라 담기만 한다(2026-11-18 — 함께 쓰는 것은 하나의 품목 기능을 다 지은 뒤).
 
 - **이름(2026-11-20).** Field 이름은 모두 영어다(사용자 *"영어로 맞춰주세요"*). Field 이름은 이름표라(§1.2) 팩토리오 낱말(레시피 · 머신 · 품목)도 영어로 쓴다 — §1.1 의 물음은 문장 속 낱말에 건다. 문장에서는 지금처럼 한국어로 쓴다. Field 이름에는 The 를 붙이지 않는다(`Rule` · `Belt Line`). Result Table : The Chosen Split Belt Candidate Table · The Remaining Count Table · The Remaining State Count Table, Parameter Table : The Count Setting Table, Field `Confirmed Count` · `Counting Method` · `Full Count Limit` · `Build Try Limit` 은 합의(사용자 *"다른 영어 이름 전부 좋습니다"*). 그 밖의 표 이름(Parameter Table 들 · view 들 · Parameter Table : The Rule 을 The Rule Table 로)과 Field 이름은 같은 꼴로 AI 가 지은 제안이다.
 - **같은 이름 = 같은 물음이라 갈라 지은 것** *(AI 2026-11-20)*. 옛 `차례` 둘 → `Visit Order`(벨트가 몇째로 들르나) · `Apply Order`(The Rule 을 몇째로 거나). 옛 `머신` 둘 → `Machine`(머신 이름) · `Machine Number`(The Machine Column 의 몇째 머신). 옛 `한 대가 내는 양` · `한 대가 받는 양` → `Output Per Machine` · `Input Per Machine`. 재료 · 산출의 개수는 The Amount(/s)와 갈라 `Quantity`.
@@ -518,14 +588,25 @@ Result Table : The Remaining Count Table
 | `Reads` | 판정하려고 읽는 값이 처음 다 갖춰지는 자리 | Parameter Table 만 · Visit Sequence 하나 · The Belt Line 사이 · The Amount |
 | `Interim` | The Interim Rule 인가 | 예 · 아니오 |
 | `Enabled` | 켰나 | 켰다 · 껐다 |
-| `Apply Order` | 몇째로 거나 | 1 부터 센 수 — `Reads` 의 자리 차례를 따르고, 한 자리 안에서는 The Interim Rule 을 앞에 둔다(2026-12-07 — 늘 켜는 셋은 작은 공간을 만드는 법이라 먼저 건다 · 옛 차례는 뒤에, 2026-11-18) |
+| `Apply Order` | 몇째로 거나 | 1 부터 센 수 — `Reads` 의 자리 차례를 따르고, 한 자리 안에서는 The Interim Rule 을 앞에 둔다(2026-12-07 — 늘 켜는 The Interim Rule 은 작은 공간을 만드는 법이라 먼저 건다 · 옛 차례는 뒤에, 2026-11-18) |
 | `Counting Method` | 이 The Rule 까지 남은 경우를 어떻게 세나 | 식으로 셈 · The State 로 셈(옛 값 *하나씩 확인* 은 2026-11-27 에 걷었다) |
 
 `Counting Method` 는 그 The Rule 이 무엇을 읽는가와, 우리가 그것을 The State 로 읽을 줄 아는가로 정해진다. 2026-11-27 부터 Parameter Table 만 · Visit Sequence 하나를 읽는 The Rule 이 식으로 셈, 나머지가 The State 로 셈이다 — *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 도 머신을 Unit 으로 보면 The State 로 센다(옛 셈은 하나씩 확인 — 2026-11-20, §2). 끈 The Rule 은 Result Table 에 행이 없다.
 
-`Enabled` 를 바꿀 수 있는 것은 The Interim Rule 셋과 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 이다. 앱의 기본은 The Interim Rule 을 켜고 이 The Rule 을 끈다(2026-11-27 — 켜나는 따로 판단한다 · §2 *켜나*). 나머지 The Rule 은 게임 사실 · 앱의 목적이라 늘 켠다.
+`Enabled` 를 바꿀 수 있는 것은 The Interim Rule 둘과 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 이다. 앱의 기본은 The Interim Rule 을 켜고 이 The Rule 을 끈다(2026-11-27 — 켜나는 따로 판단한다 · §2 *켜나*). 나머지 The Rule 은 게임 사실 · 앱의 목적이라 늘 켠다.
 
 **앱과 잣대(2026-12-07).** 앱의 The Rule Table(`make/rules.ts`)에는 `Counting Method` 가 없고 `Enabled` 도 바꾸지 않는다 — The Interim Rule 은 늘 켜고 *The Small Share Rule 3* 은 꺼 둔다. 앱은 식이 정의된 The Rule(*이어진 번호* — `make/formula.ts`. *The Small Share Rule 1* 의 정의는 같은 날 `Apply Order` 를 바꿔 걷었다)까지 식으로 세고, 나머지는 미구현으로 드러낸다(옛 셈으로 메우지 않는다). `Counting Method` 와 켜고 끄기는 시험 전용 잣대(`ruler/rules.ts`)에만 있고, 차례는 잣대도 앱의 `Apply Order` 를 그대로 따른다.
+
+**다른 The Rule 에 들어 있는 The Rule(2026-12-20).** 어떤 The Rule 을 지키면 늘 함께 지켜지는 The Rule 이다. 따로 하는 일이 있을 때만 두고, 그 일을 여기 적는다(기준은 [The Rule Book](The-Rule-Book/index.html#criteria)).
+
+| 들어 있는 The Rule | 이것을 지키면 늘 지킨다 | 까닭 | 그래도 두는 일 |
+|---|---|---|---|
+| The Belt Line 수 × The Belt Line Cap 이 The parent 가 받는 The Amount 의 합 이상이다 | *The parent 는 모두 다 받는다* 와 *The Belt Line 하나는 The Belt Line Cap 까지* | 줄마다 Cap 까지만 나르므로, 다 받은 양의 합은 줄 수 × Cap 을 넘지 못한다 | 경우를 만들기 전에 안 되는 줄 수를 지운다 — 가장 적은 줄 수가 여기서 나온다 |
+| The child 가 낼 수 있는 The Amount 의 합이 The parent 가 받는 The Amount 의 합 이상이다 | *The parent 는 모두 다 받는다* 와 *The child 한 대는 낼 수 있는 The Amount 까지* | 다 받은 양의 합은 The child 들이 낼 수 있는 합을 넘지 못한다 | 경우를 만들기 전에 안 되는 품목 줄을 멈춘다 |
+
+*한 끝에서 겹치지 않는다* · *두 끝 사이에서 교차하지 않는다* · *번호만 다른 것은 하나로* 는 서로 들어 있지 않다(2026-12-20 에 둘째 · 셋째의 문장을 바꾼 뒤 — 그 전에는 셋째가 앞의 둘을 품었다 · [The Rule Book](The-Rule-Book/lineNumber.html) 6.7). *The Belt Line k 는 두 끝에서 다 위에서 k 째다* 는 셋을 다 건 결과다.
+
+The Small Share Rule 3 의 문장은 1 · 2 를 담지 않는다 — 마지막이 아닌 줄이 둘일 때를 말하지 않는다. 시험의 잣대(`make/amount.ts` 의 `sharesHold`)만 그때도 어긴 것으로 센다. 켤지 정할 때 문장과 셈 가운데 어느 쪽이 맞나를 함께 정한다.
 
 **Parameter Table : The Count Setting Table** (2026-11-20 · Field 를 바꿈 2026-11-27 · 2026-12-07 부터 시험 전용 잣대에만 있다 — 앱의 식에는 The State 가 없다)
 
@@ -584,7 +665,7 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
   - *남는 경우가 있다* = `Confirmed Count` ≥ 1. 모르면 다음 The Belt Line 수로 간다 *(AI — 정한 규칙에서 따라 나옴)*.
   - 지운 수는 앞 행과의 차다. 맨 앞의 *모든 경우* 는 The Rule 이 아니라 행이 아니다.
 - **행의 수(2026-11-18).** `Belt Line Count` 는 가장 적은 줄 수부터 처음으로 남는 경우가 있는 수까지 — 사이의 수는 *왜 이 수로는 안 되나* 를 보인다.
-- **만드는 곳 · 읽는 곳.** 앱(2026-12-07 — 경우의 수 식 초안 1 의 뼈대 `makeItemLink`(`make/build.ts`))은 식이 정의된 The Rule 까지의 행만 낸다(`MakeResult` 의 `lines.tried` · `steps`) — 나머지 The Rule 의 행은 미구현으로 드러낸다. 표 전체(코드 `RemainingCountRow`)는 시험 전용 잣대 `countItemLink`(`ruler/build.ts`)가 내고, 식의 값을 이것과 대조한다(`make/formula.test.ts`). 수는 Table 초안 6 과 같다(`ruler/ruler.test.ts` — 2026-11-20). 옛 `remainingRange` 는 2026-11-27 에 걷었다.
+- **만드는 곳 · 읽는 곳.** 앱(2026-12-07 — 경우의 수 식의 뼈대 `makeItemLink`(`make/build.ts`))은 식이 정의된 The Rule 까지의 행만 낸다(`MakeResult` 의 `lines.tried` · `steps`) — 나머지 The Rule 의 행은 미구현으로 드러낸다. 앱의 줄 수는 2026-12-18 부터 화면이 고른다(`LinePick`) — 가장 적은 줄 수 하나에서 시작해 원점 띠의 「한 줄 추가하기」 로 늘린 데까지 행을 내고, 고른 줄 수로 뒤 걸음을 센다(사용자 *"그 줄 5개가 추가됨과 동시에, 선택된 상태입니다. 그러면 이제 모든 이후 단계는 줄수 5개 기준으로 계산되는것입니다"*). 위 *행의 수*(처음으로 남는 경우가 있는 수까지)와 앱의 행은 그날부터 다르다 — 어느 쪽으로 맞출지는 정하지 않았다. 표 전체(코드 `RemainingCountRow`)는 시험 전용 잣대 `countItemLink`(`ruler/build.ts`)가 내고, 식의 값을 이것과 대조한다(`make/formula.test.ts`). 수는 Table 초안 6 과 같다(`ruler/ruler.test.ts` — 2026-11-20). 옛 `remainingRange` 는 2026-11-27 에 걷었다.
 - **옛 꼴.** Result Table : The Rule 마다 남은 수(2026-11-18 ~ 11-20) — `남은 경우의 수` · `남은 The State 수` · `센 법`(식으로 셈 · The State 로 셈 · 하나씩 확인 · 세지 않음). `센 법` 의 값 셋은 The Rule 이 정해 규칙 1 에 걸렸고, *세지 않음* 은 *하나 이상 있다* 와 *모른다* 를 섞었으며, 비는 칸이 생겼다(§4.1 의 거둔 첫 사례).
 - **상태.** 꼴 · 이름 합의 2026-11-20.
 
@@ -666,18 +747,18 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 
 #### The Belt Line Table
 
-- **뜻.** 사람이 판단하는 화면. The Value Table · The Rule 마다 지운 수와 그 식 · The Board · 남은 The Split Belt Candidate 와 The Arrangement 에 넘길 하나를 보인다. 줄 표 초안 6: https://claude.ai/artifact/6Xc8kJpqLM7irmhh1uGSn6
+- **뜻.** 사람이 판단하는 화면. The Value Table · The Rule 마다 지운 수와 그 식 · The Board · 남은 The Split Belt Candidate 와 The Arrangement 에 넘길 하나를 보인다.
 - **어긋난 곳(§1.5 로 보면).** 화면인데 이름이 *Table* 이다. 줄 표는 지금 정규화 중이고, 이름은 가독성을 다룰 때 정한다(사용자 2026-11-17 — *가독성표* 라고 부르는 것도 후보).
-- **코드.** 화면 `src/UI/components/lineTable/` · 셈 `src/autoLayout/lineTable/` — 코드 이름 `lineTable` 은 그대로 둔다. 지금 화면(2026-12-07)은 경우의 수 식 초안 1 의 화면을 옮긴 `FormulaView.tsx` 다 — 받은 값 · 줄 수 · 원점 · The Rule 마다 지운 경우와 식 · 끝의 다섯 걸음이고, 입력은 위저드의 값 또는 게임 데이터 없이 여는 보기 판(`examples.ts`)이다. The Board · The Arrangement 에 넘길 하나는 아직 없다.
+- **코드.** 화면 `src/UI/components/lineTable/` · 셈 `src/autoLayout/lineTable/` — 코드 이름 `lineTable` 은 그대로 둔다. 지금 화면(2026-12-07)은 `FormulaView.tsx` 다(The Rule 을 보이는 곳은 이것 하나 — 따로 초안 페이지를 두지 않는다) — 받은 값 · 줄 수 · 원점 · The Rule 마다 지운 경우와 식 · 끝의 다섯 걸음이고, 입력은 위저드의 값 또는 게임 데이터 없이 여는 보기 판(`examples.ts`)이다. The Board · The Arrangement 에 넘길 하나는 아직 없다.
 - **옛 말.** 줄 표.
 - **상태.** 이름은 제안 2026-11-17 — 정하는 중.
 
 #### The Board — 거두기를 제안(2026-11-17 · 사용자 판단 대기)
 
 - **어디서 왔나.** 줄 표 초안 6 의 화면(옛 판). 경우가 백만 개가 넘어 하나씩 보일 수 없어서, 자리(The Belt Line 마다 끝마다)마다 값마다 *그 값을 가진 경우가 남았나 · 어느 The Rule 이 지웠나* 를 보이고, 보는 사람이 값을 눌러 고르면 그 값을 가진 경우만 두고 다시 셌다. 초안 6 의 꼴은 The Table 이 아니었다 — 자리 하나에 될 수 있는 값이 여럿 들었다.
-- **지금 초안에는 없다.** *Split Belt Candidate 만들기 초안 1* 은 The State 위에서 세어 하나를 짓는다(사용자 2026-11-17 *"The Board 라는 것은 지금 초안에 존재하지 않습니다 · 무슨 역할을 하는지부터 다시 정해야"*).
+- **지금 화면에는 없다.** 앱의 `FormulaView` 에 The Board 는 없다. 2026-11-17 에도 그때의 화면에 없었다(사용자 *"The Board 라는 것은 지금 초안에 존재하지 않습니다 · 무슨 역할을 하는지부터 다시 정해야"*).
 - **하던 일 셋** *(AI 정리)*.
-  1. *자리마다 값마다 끝까지 갈 수 있는 경우의 수* — 어느 The Table 에도 없는 셈 결과다. 만들기 초안 1 의 걸음 4(뒤에서부터 센 수)가 The State 마다 이것을 내고, 걸음 5 는 그 수가 0 이 아닌 값만 골라 하나를 짓는다. 기능의 일부다.
+  1. *자리마다 값마다 끝까지 갈 수 있는 경우의 수* — 어느 The Table 에도 없는 셈 결과다. 그때의 셈(지금 시험 전용 잣대 `ruler/` 의 `downCounts` — 뒤에서부터 센 수)이 The State 마다 이것을 내고, 걸음 5 는 그 수가 0 이 아닌 값만 골라 하나를 짓는다. 기능의 일부다.
   2. *사람이 값을 골라 좁히기* — 걸음 5 가 무엇을 고를지의 입력이다. 지금은 번호가 작은 값부터 고른다(The Goal 이 없다).
   3. *어느 The Rule 이 무엇을 지웠나 보이기* — 판정하는 사람이 본다. 가독성의 일이다.
 - **가독성표와 다른 점.** 가독성표는 The Table 들에 이미 있는 것을 사람이 읽기 좋은 꼴로 다시 보인다(`[1, 2]` 처럼 목록으로 · 셈한 값을 함께). 새 정보를 만들지도, 셈의 결과를 바꾸지도 않는다. 위의 1 은 The Table 에 없는 셈 결과이고, 2 는 셈의 결과를 바꾸는 입력이다. 3 만 가독성표와 겹친다.
@@ -716,6 +797,11 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 | 옛 말 | 지금 말 | 절 |
 |---|---|---|
 | 기둥 | The Machine Column | §2 |
+| 틀(2026-12-09 ~ 12-16 — 값 표 · 화면 · The Rule Book) | 조건제시법으로 적은 집합 · 입력 집합 · Filtered In Set | §3 |
+| 출력 집합(2026-12-16 ~ 12-18) | Filtered In Set | §3 |
+| Filtered Out(집합 · 2026-12-17 ~ 12-18) · 지운 것 | Filtered Out Set | §3 |
+| 남은 후보 · 지운 후보 · 남은 후보 하나 · 지운 후보 하나(줄 표 화면 · 2026-12-18) | Filtered In Set · Filtered Out Set · Filtered In Split Belt Candidate · Filtered Out Split Belt Candidate | §3 |
+| 남는 것 · 칸 안의 Filtered Out(줄 표 화면 · 2026-12-18) | Filtered In Visit Sequence · Filtered Out Visit Sequence | §3 |
 | 자식 · 부모 | The child · The parent | §2 |
 | 면 · 받는 면 · 주는 면 | The Face | §2 |
 | 줄 | The Belt Line | §2 |
@@ -740,13 +826,14 @@ view 는 이름 붙인 쿼리이고, 그 정의가 읽는 것과 셈하는 법�
 | 단계 0 · 1 · 2 · 3(초안의 규칙 묶음) | The Value Table 만 읽는 The Rule · The Belt Line 하나를 읽는 The Rule · The Belt Line 사이를 읽는 The Rule · The Amount 를 읽는 The Rule | §3 |
 | 과도기 규칙 | The Interim Rule | §3 |
 | 상태 | The State | §3 |
-| Field 여덟(`Non-Last Visited Machines` · `Visited Machines` · `Both-Visited Neighbors` · `Previous Bottom Machine` · `Previous Machines` · `Parent-Child Pair Line Count` · `Forced Zero Pick` · `Forced Zero Load`) · The Parent-Child Pair | 옛 셈(The Belt Line 이 Unit)의 말 — 지금 Field 는 `Visit Status` · `Previous Machine Visitors` · `Amount Region`(이름 임시 · 2026-11-27) | §3 |
+| Field 여덟(`Non-Last Visited Machines` · `Visited Machines` · `Both-Visited Neighbors` · `Previous Bottom Machine` · `Previous Machines` · `Parent-Child Pair Line Count` · `Forced Zero Pick` · `Forced Zero Load`) · The Parent-Child Pair | 옛 셈(The Belt Line 이 Unit)의 말 — 지금 Field 는 `Visit Status` · `Amount Region`(이름 임시 · 2026-11-27). `Previous Machine Visitors` 는 읽는 The Rule 과 함께 2026-12-20 에 걷었다 | §3 |
 | 하나씩 확인 · `Full Count Limit` · `Build Try Limit` · *다 셌나 · 아래 끝 · 위 끝* | 걷었다 — 모든 The Rule 을 The State 로 센다 · 한도는 `State Count Limit`(2026-11-27) | §4.2 |
 | 자리 · The Belt Line k 자리 · 자리를 하나씩 붙인다 · k 자리까지 채운 것 | Unit · The Belt Line k 의 Unit · 보는 Unit 넓히기(The Viewed Unit Widening) · k 째 Unit 까지 본 것(2026-11-27) | §3 |
 | Visit Sequence 의 `to` 꼴(`2 to 1` · `1 to 3` · `1 to 2 to 3`) | 대괄호 목록 `[2, 1]` · `[1, 3]` · `[1, 2, 3]` · 하나도 `[2]`(2026-11-24) — 옛 `X to Y` 는 두 뜻이었다(*처음과 끝* · *다 적기*) | §2 |
 | 무리 짝 · 짝(임시용어) | The Parent-Child Pair(2026-11-24) | §3 |
 | 읽는 값 | The Rule 이 판정하려고 읽는 값 — 풀어 쓴다 | §3 |
 | split belt 후보 | The Split Belt Candidate | §3 |
+| The Split Belt Candidate(2026-11-17 ~ 12-16 의 뜻 — 모든 The Rule 을 지나 남은 경우) | 모든 The Rule 을 지나 남은 The Split Belt Candidate | §3 |
 | 표(데이터) | The Table(사전에 정의가 있는 것만 — 꼴은 목적이 정한다 · 2026-11-24) | §4.1 |
 | attribute · The attribute · The Field | Field | §4.1 |
 | split belt 후보 목록 · The Split Belt Candidate List | The Visit Sequence Table — 꼴이 바뀌었다(행 하나가 들르는 머신 하나) | §4.2 |

@@ -67,7 +67,7 @@ function countAt(input: ItemLinkInput, rules: readonly RuleRow[], setting: Count
   if (on("contiguous")) n = (allC.filter(keep).length * allP.filter(keep).length) ** L, push("contiguous", n);
   // The State 로 셈 — 켠 The Rule 을 `Apply Order` 차례로 더해 가며 보는 Unit 넓히기를 다시 돌린다
   // (차례는 받은 The Rule Table 에서만 읽는다 — 2026-12-07 까지 따로 적어 둔 차례가 있어, Apply Order 를 바꿔도 옛 차례로 셌다)
-  const sw: MachineRules = { contiguous: on("contiguous"), lastChild: false, lastParent: false, sameOrder: false, adjacent: false, parentAll: false, childCap: false, lineCap: false, shares: false };
+  const sw: MachineRules = { contiguous: on("contiguous"), lastChild: false, lastParent: false, sameOrder: false, parentAll: false, childCap: false, lineCap: false, shares: false };
   let last: Widened | null = null;
   for (const id of order) {
     if (rules.find((r) => r.id === id)!.countingMethod !== "The State 로 셈") continue;

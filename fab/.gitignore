@@ -1,0 +1,4 @@
+dist/
+# 모드의 내용이 든 파일 — 다시 나눠 주지 않는다
+data/local/
+lab/out/braid*.json

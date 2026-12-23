@@ -1,0 +1,7 @@
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mF:/CodeStep/factorio-LayoutGenerator/fab[39m
+ [32m✓[39m lab/tmp-old2/layout/shapes.test.ts [2m([22m[2m12 tests[22m[2m | [22m[33m11 skipped[39m[2m)[22m[33m 1677[2mms[22m[39m
+   [33m[2m✓[22m[39m 모드 레시피에서 필요해진 꼴[2m > [22m빠른 벨트에서 한 레인에만 실린 재료를 두 팔이 집으면, 두 팔을 붙여 세우지 않는다 [33m1674[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m11 skipped[39m[90m (12)[39m
+[2m   Start at [22m 21:04:46
+[2m   Duration [22m 7.27s[2m (transform 793ms, setup 0ms, collect 1.76s, tests 1.68s, environment 0ms, prepare 2.08s)[22m

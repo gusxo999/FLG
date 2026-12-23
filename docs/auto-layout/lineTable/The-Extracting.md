@@ -4,10 +4,10 @@ education: education/auto-layout/lineTable/The-Extracting-교육.md
 ---
 
 > **부모 문서:** [[lineTable-용어사전]] — 이 문서가 쓰는 말의 정의.
-> **앞 문서:** [[The-State]] — 경우 · The Rule · 보는 Unit 넓히기(머신 하나가 Unit) · The Frontier · The State 와 Field 셋 · 양의 영역. 이 문서는 그것을 안다고 놓는다.
+> **앞 문서:** [[The-State]] — 경우 · The Rule · 보는 Unit 넓히기(머신 하나가 Unit) · The Frontier · The State 와 Field 둘 · 양의 영역. 이 문서는 그것을 안다고 놓는다.
 > **관련 문서:** [[선형-계획]] — The Amount 를 모르는 수로 놓은 1 차식 부등식. 꺼낸 하나의 두 범위 표를 이것으로 셈한다.
 > **코드:** [build.ts](../../../src/autoLayout/lineTable/ruler/build.ts) · [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) · [amount.ts](../../../src/autoLayout/lineTable/make/amount.ts)
-> **상태(2026-12-07):** 앱은 이 문서의 셈을 부르지 않는다 — 경우의 수 식 초안 1 의 뼈대([make/build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink`)로 바꿨고, 이 셈은 시험 전용 잣대 `lineTable/ruler/` 로 옮겼다(식의 값을 대조하는 시험 · 배열 시험만 부른다). 셈과 수는 그대로라 이 문서는 잣대의 설명으로 읽는다. 왜 바꿨나는 `tempPlanDocs/경우의-수-식/CLAUDE.md` 의 2026-12-07 결정.
+> **상태(2026-12-07):** 앱은 이 문서의 셈을 부르지 않는다 — 경우의 수 식의 뼈대([make/build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink`)로 바꿨고, 이 셈은 시험 전용 잣대 `lineTable/ruler/` 로 옮겼다(식의 값을 대조하는 시험 · 배열 시험만 부른다). 셈과 수는 그대로라 이 문서는 잣대의 설명으로 읽는다. 왜 바꿨나는 `tempPlanDocs/경우의-수-식/CLAUDE.md` 의 2026-12-07 결정.
 
 # The Extracting(임시제목) — The Rule 을 차례로 켜 가며 세고, 답 하나를 꺼낸다
 
@@ -21,7 +21,7 @@ education: education/auto-layout/lineTable/The-Extracting-교육.md
 
 **판.** 2026-11-27 고쳐 씀 — 머신 하나가 Unit 인 셈(The-State 3판)으로. 옛 글(The Belt Line 하나가 Unit · Field 를 합치기 · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼낸 하나에 확인)은 커밋 `a520962` 의 이 문서에 있다.
 
-**앱의 기본은 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼 둔다**(2026-11-27 — 켜나는 따로 판단한다 · [[lineTable-용어사전]] *The Small Share Rule* 의 *켜나*). 셈과 시험은 남아 있어 켜면 그대로 센다([rules.ts](../../../src/autoLayout/lineTable/ruler/rules.ts)). §1 의 표와 §2 ~ §4 의 보기는 그 The Rule 까지 켠 수다. 끈 앱의 기본은 §1 표의 10 행(40)에서 끝나고, 꺼낸 답은 같지만 The Amount 가 셋 다 8 ~ 12 로 움직인다(`ruler/ruler.test.ts` 의 *앱의 기본* describe).
+**앱의 기본은 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 을 꺼 둔다**(2026-11-27 — 켜나는 따로 판단한다 · [[lineTable-용어사전]] *The Small Share Rule* 의 *켜나*). 셈과 시험은 남아 있어 켜면 그대로 센다([rules.ts](../../../src/autoLayout/lineTable/ruler/rules.ts)). §1 의 표와 §2 ~ §4 의 보기는 그 The Rule 까지 켠 수다. 끈 앱의 기본은 §1 표의 9 행(40)에서 끝나고, 꺼낸 답은 같지만 The Amount 가 셋 다 8 ~ 12 로 움직인다(`ruler/ruler.test.ts` 의 *앱의 기본* describe).
 
 ## 0. 출발점과 도착점
 
@@ -46,22 +46,21 @@ The Rule 은 `Apply Order` 로 하나씩 더 켠다. 받은 값만 읽는 둘과
 | 2 *The child 가 낼 수 있는 The Amount 의 합이 The parent 가 받는 The Amount 의 합 이상이다* | 85,184 / 85,184 | — |
 | 3 *이어진 번호* | (끔) / 46,656 | — |
 | 4 *두 끝에서 같은 차례* | (끔) / 520 | — / 10 |
-| 5 *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* | (끔) / 520 | — / 10 |
-| 6 *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* | 37,056 / 490 | 64 / 10 |
-| 7 *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* | 25,476 / 490 | 63 / 10 |
-| 8 *The parent 는 모두 다 받는다* | 24,318 / 392 | 63 / 10 |
-| 9 *The child 한 대는 낼 수 있는 The Amount 까지* | 15,048 / 104 | 303 / 27 |
-| 10 *The Belt Line 하나는 The Belt Line Cap 까지* | 9,936 / 40 | 294 / 24 |
-| 11 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 4,368 / 18 | 692 / 32 |
+| 5 *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* | 37,056 / 490 | 64 / 10 |
+| 6 *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* | 25,476 / 490 | 63 / 10 |
+| 7 *The parent 는 모두 다 받는다* | 24,318 / 392 | 63 / 10 |
+| 8 *The child 한 대는 낼 수 있는 The Amount 까지* | 15,048 / 104 | 303 / 27 |
+| 9 *The Belt Line 하나는 The Belt Line Cap 까지* | 9,936 / 40 | 294 / 24 |
+| 10 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 4,368 / 18 | 692 / 32 |
 
-`Confirmed Count` 는 옛 셈과 같다 — 경우와 The Rule 은 그대로이고 보는 차례만 바뀌었다. 다만 11 행은 옛 셈이 앞 행이 4,000 을 넘으면 다 세지 못해 *1(하나 이상)* 로 적던 자리다. 행 5 가 행 4 와 같은 것은 *두 끝에서 같은 차례* 를 켜면 *한 머신을 나눠 갖는 …* 이 더 지우는 것이 없어서다([[The-State]] §6.2).
+`Confirmed Count` 는 옛 셈과 같다 — 경우와 The Rule 은 그대로이고 보는 차례만 바뀌었다. 다만 10 행은 옛 셈이 앞 행이 4,000 을 넘으면 다 세지 못해 *1(하나 이상)* 로 적던 자리다.
 
-**차례(2026-12-07).** `Apply Order` 는 한 자리 안에서 The Interim Rule 을 앞에 둔다(그 전에는 뒤에 — 2026-11-18). 그래서 켬 칸의 4 ~ 7 행이 바뀌었다 — 옛 차례에서는 4 *The Small Share Rule 1* 20,928 · 5 *The Small Share Rule 2* 14,388 · 6 *두 끝에서 같은 차례* 490 · 7 490 이었고 `State Count` 는 64 · 54 · 10 · 10 이었다. 7 행부터는 옛 차례와 같다 — 그 행까지 켠 The Rule 이 같아서다. 끔 칸은 The Interim Rule 이 꺼져 차례가 바뀌어도 수가 그대로다. 까닭은 [rules.ts](../../../src/autoLayout/lineTable/make/rules.ts) 머리말.
+**차례(2026-12-07).** `Apply Order` 는 한 자리 안에서 The Interim Rule 을 앞에 둔다(그 전에는 뒤에 — 2026-11-18). 그래서 켬 칸의 4 ~ 6 행이 바뀌었다 — 옛 차례에서는 4 *The Small Share Rule 1* 20,928 · 5 *The Small Share Rule 2* 14,388 · 6 *두 끝에서 같은 차례* 490 이었고 `State Count` 는 64 · 54 · 10 이었다. 6 행부터는 옛 차례와 같다 — 그 행까지 켠 The Rule 이 같아서다. 끔 칸은 The Interim Rule 이 꺼져 차례가 바뀌어도 수가 그대로다. 까닭은 [rules.ts](../../../src/autoLayout/lineTable/make/rules.ts) 머리말. 2026-12-20 에는 4 행 뒤에 있던 *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* 를 걷어 뒤 행의 번호가 하나씩 당겨졌다 — 늘 4 행과 같은 수였으므로 다른 행의 수는 그대로다.
 
 ## 2. 한 경우를 끝까지 — The Rule 을 다 켜고
 
 - **물음.** The Rule 을 다 켜면 한 경우는 Unit 마다 어떻게 움직이나?
-- **앞에서 받는 것.** Field 셋([[The-State]] §6) · Unit 을 볼 때 판정하는 것(§7).
+- **앞에서 받는 것.** Field 둘([[The-State]] §6) · Unit 을 볼 때 판정하는 것(§7).
 - **다음에 넘기는 것.** Unit 마다 The State · 양이 하나로 정해지는 모습.
 
 The Rule 을 다 켠 셈(*The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 까지)에서 §3 이 꺼내는 답이다.

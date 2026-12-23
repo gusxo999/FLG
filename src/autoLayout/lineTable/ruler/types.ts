@@ -12,9 +12,15 @@
  * Field 이름은 영어다(2026-11-20) — 코드의 field 는 그 이름을 camelCase 로 쓴다(`Confirmed Count` → `confirmedCount`).
  */
 import type { AmountRangeRow, CandidateAmounts, CandidateRow, CumulativeRow } from "../types";
-import type { ChosenRow, ItemLinkInput, Reads, RuleId, VisitSequenceRow } from "../make/types";
+import type { ChosenRow, ItemLinkInput, Reads, RuleId as AppRuleId, VisitSequenceRow } from "../make/types";
 
-export type { ChosenRow, ItemLinkInput, Reads, RuleId, VisitSequenceRow };
+export type { ChosenRow, ItemLinkInput, Reads, VisitSequenceRow };
+
+/**
+ * 잣대의 The Rule — 앱의 The Rule 과 같되, 앱이 뜻마다 셋으로 나눈 *한 끝에서 겹치지 않는다* · *두 끝 사이에서 교차하지 않는다* · *번호만 다른 것은 하나로*(2026-12-10)를
+ * 옛 한 줄 `sameOrder`(*두 끝에서 같은 차례*)로 센다. 잣대의 셈과 `Confirmed Count` 는 바꾸지 않는다 — 앱의 세 걸음을 다 건 수가 이 한 줄의 수다.
+ */
+export type RuleId = Exclude<AppRuleId, "noOverlap" | "noCross" | "lineNumber"> | "sameOrder";
 
 /** 이 The Rule 까지 남은 경우를 어떻게 세나 — 받은 값 · Visit Sequence 하나만 읽으면 식으로, 나머지는 The State 로(2026-11-27 — 옛 값 *하나씩 확인* 은 걷었다) */
 export type CountingMethod = "식으로 셈" | "The State 로 셈";

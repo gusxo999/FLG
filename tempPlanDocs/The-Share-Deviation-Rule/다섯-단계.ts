@@ -1,9 +1,10 @@
 // 물음 (가) — 세 양(계획한 양 · 팔 운반량 · 실제 흐름)이 처리되는 다섯 단계를 판 하나(6/s 판)의 값으로 낸다(2026-12-05).
-//   npx vite-node tempPlanDocs/The-Share-Deviation-Rule/다섯-단계.ts   →  초안/데이터.html 의 /*FIVE:시작*/ … /*FIVE:끝*/ 사이를 바꿔 쓴다.
+//   npx vite-node tempPlanDocs/The-Share-Deviation-Rule/다섯-단계.ts   →  src/UI/components/lineTable/tempFiveStages.data.ts 를 새로 쓴다.
+//   줄 표 화면의 접는 임시 단계(TempFiveStages.tsx)가 그 값을 읽는다(2026-12-10 — 초안을 쓰지 않아 앱 화면으로 옮겼다). (가)가 끝나면 셋을 함께 걷는다.
 // ① 받은 값  ② 계획한 양 — 앱의 선형 계획(amount.ts 의 rangesOf · The Small Share Rule 3 은 앱처럼 끈 채)
 // ③ 팔 운반량 → 두 줄 머신의 나눔 범위  ④ 실제 흐름 — 두 끝 셈(두-끝-셈.ts · AI 유도 · 확인 전)  ⑤ 가동률과 판정.
 // 시간 셈은 잣대로만 댄다 — 아래 SIM 은 그 값을 옮겨 적은 것이고, 조건으로 쓰지 않는다.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rangesOf } from '../../src/autoLayout/lineTable/make/amount';
@@ -94,10 +95,13 @@ const T = both(board(true), { child: { 1: 4 }, parent: { 2: TP } });
 const traceOf = { assign: '②', s: 4, p: TP, pRange: [parentRange(ASSIGN[1]).lo, parentRange(ASSIGN[1]).hi], rounds: T.trace.map((t) => ({ D: t.D, loaded: t.loaded, take: Object.fromEntries(Object.entries(t.take).map(([i, x]) => [name('child', i), x])), next: t.next })), parent: Object.fromEntries(Object.entries(T.parent).map(([j, x]) => [name('parent', j), x])) };
 
 const FIVE = { step1, step2, step3, step4, trace: traceOf };
-const file = join(here, '초안', '데이터.html');
-const html = readFileSync(file, 'utf8');
-const start = '/*FIVE:시작*/', end = '/*FIVE:끝*/';
-const a = html.indexOf(start), z = html.indexOf(end);
-if (a < 0 || z < a) throw new Error(`데이터.html 에 ${start} … ${end} 가 없다`);
-writeFileSync(file, html.slice(0, a + start.length) + `const FIVE = ${JSON.stringify(FIVE)};` + html.slice(z));
-console.log(`씀 — 데이터.html 의 FIVE (${JSON.stringify(FIVE).length} 자) · 배정마다 범위 어디여도: ${step4.map((x) => `${x.id} ${x.holds ? '선다' : '어긴다'}`).join(' · ')} · 시간 셈: ${step4.flatMap((x) => x.rows.filter((r) => r.sim !== null).map((r) => `${x.id} s=${r.s} ${r.sim ? '같다' : '갈린다'}`)).join(' · ')}`);
+// 셈의 잔돈(2.9999999999999996 따위)은 백만분의 일에서 끊는다 — 판정(불 값)은 끊기 전에 셈했다.
+const json = JSON.stringify(FIVE, (_, v) => (typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v), 2);
+const file = join(here, '..', '..', 'src', 'UI', 'components', 'lineTable', 'tempFiveStages.data.ts');
+writeFileSync(file, `// 생성 파일 — 손으로 고치지 않는다. tempPlanDocs/The-Share-Deviation-Rule/다섯-단계.ts 가 쓴다.
+// 물음 (가)의 다섯 단계를 6/s 판 하나로 미리 셈한 값이다(임시 — 줄 표 화면의 접는 단계 TempFiveStages.tsx 가 읽는다).
+import type { FiveStages } from "./TempFiveStages";
+
+export const FIVE: FiveStages = ${json};
+`);
+console.log(`씀 — tempFiveStages.data.ts (${json.length} 자) · 배정마다 범위 어디여도: ${step4.map((x) => `${x.id} ${x.holds ? '선다' : '어긴다'}`).join(' · ')} · 시간 셈: ${step4.flatMap((x) => x.rows.filter((r) => r.sim !== null).map((r) => `${x.id} s=${r.s} ${r.sim ? '같다' : '갈린다'}`)).join(' · ')}`);

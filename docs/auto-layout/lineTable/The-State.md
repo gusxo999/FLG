@@ -8,7 +8,7 @@ education: education/auto-layout/lineTable/The-State-교육.md
 > **다음 문서:** [[The-Extracting]] — The Rule 을 차례로 켜 가며 센 수(Result Table 들)와, 뒤에서부터 센 수로 답 하나를 꺼내는 일.
 > **곁 문서:** [[The-Region-Building]] — 양의 영역을 헛일 없이 짓고 같은 영역은 한 가지로 적는다(§8 의 자세한 것) · [[The-Forgetting]] — 뒤의 판정이 가르지 않는 차이를 The State 에서 잊는다(§7 의 *마지막 Unit 바로 앞* · 지은 The State 와 가장 작은 기억).
 > **코드:** [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) · [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) · [rules.ts](../../../src/autoLayout/lineTable/ruler/rules.ts) · [visit.ts](../../../src/autoLayout/lineTable/make/visit.ts)
-> **상태(2026-12-07):** 앱은 이 문서의 셈을 부르지 않는다 — 경우의 수 식 초안 1 의 뼈대([make/build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink`)로 바꿨고, 이 셈은 시험 전용 잣대 `lineTable/ruler/` 로 옮겼다(식의 값을 대조하는 시험 · 배열 시험만 부른다). 셈과 수는 그대로라 이 문서는 잣대의 설명으로 읽는다. 왜 바꿨나는 `tempPlanDocs/경우의-수-식/CLAUDE.md` 의 2026-12-07 결정.
+> **상태(2026-12-07):** 앱은 이 문서의 셈을 부르지 않는다 — 경우의 수 식의 뼈대([make/build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink`)로 바꿨고, 이 셈은 시험 전용 잣대 `lineTable/ruler/` 로 옮겼다(식의 값을 대조하는 시험 · 배열 시험만 부른다). 셈과 수는 그대로라 이 문서는 잣대의 설명으로 읽는다. 왜 바꿨나는 `tempPlanDocs/경우의-수-식/CLAUDE.md` 의 2026-12-07 결정.
 
 # The State — 머신을 하나씩 보며, The Belt Line 마다 기억하는 것만 남겨 어긴 것을 지운다
 
@@ -124,10 +124,10 @@ Belt Line 3: { child: [3, 1], parent: [1] }
 - **The Small Share Rule 2:** The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다.
 - **The Small Share Rule 3:** 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다.
 
-**임시로 거는 셋 — The Interim Rule.** 게임 사실도 앱의 목적도 아니지만, 지금 아는 셈 가운데 가장 나아간 것이라 건다. 화면에서 켜고 끈다.
+**임시로 거는 둘 — The Interim Rule.** 게임 사실도 앱의 목적도 아니지만, 지금 아는 셈 가운데 가장 나아간 것이라 건다. 앱은 늘 켜고, 켜고 끄는 것은 시험 전용 잣대에만 있다.
 - *이어진 번호* — 한 Visit Sequence 가 들르는 머신은 번호가 이어진다(`[1, 3]` 이 없어진다).
 - *두 끝에서 같은 차례* — The Belt Line k 는 두 끝에서 다 위에서 k 째다. 끝마다, 뒤 The Belt Line 이 들르는 가장 작은 번호는 바로 앞 The Belt Line 이 들른 가장 큰 번호보다 작지 않다(같으면 그 머신을 둘이 나눠 갖는다).
-- *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* — 끝마다 둘을 본다. 한 머신을 들르는 The Belt Line 들은 번호가 이어진다(1 과 3 이 들르면 2 도 들른다). 위아래 이웃한 두 머신(m 과 m + 1)을 둘 다 들르는 The Belt Line 은 많아야 하나다. 둘째는 이름에 없지만 같은 The Rule 로 건다(출처 — [조사-방문-순서](../../../tempPlanDocs/줄-표/조사-방문-순서.md) 의 셋째 형태).
+- 셋째이던 *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* 는 2026-12-20 에 걷었다 — *두 끝에서 같은 차례* 를 지키면 늘 지켜 지우는 것이 없다(유도 — [The Rule Book](The-Rule-Book/lineNumber.html) 6.5). 이 The Rule 만 읽던 Field(바로 앞 머신을 들른 The Belt Line)도 함께 걷었다.
 
 The Rule 은 개발하며 는다 — 더할 때 고칠 곳은 §9.2.
 
@@ -140,7 +140,7 @@ The Rule 은 무엇 하나를 두고 읽는다. 그것이 무엇이냐가 §5 �
 |---|---|---|
 | 받은 값만 | 받은 값만 읽는 둘 | 경우를 하나도 보기 전 — 식으로 셈 |
 | Visit Sequence 하나 | *이어진 번호* | Unit 의 값을 늘어놓을 때 — 들르는 중인 The Belt Line 은 다음 머신을 건너뛰지 않는다 |
-| 머신 하나(그 머신을 들르는 The Belt Line 들) | *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* · *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* · *The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 그 머신 Unit 을 볼 때 |
+| 머신 하나(그 머신을 들르는 The Belt Line 들) | *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* · *The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 그 머신 Unit 을 볼 때 |
 | 이웃한 The Belt Line 둘 | *두 끝에서 같은 차례* | 뒤 The Belt Line 이 처음 들르는 머신 Unit 을 볼 때 |
 | The Belt Line 하나 | *The Belt Line 하나는 The Belt Line Cap 까지* · *The Belt Line 은 실은 만큼 내준다*(게임 사실) | 늘 — 양의 영역에 든다(§8) |
 
@@ -225,7 +225,7 @@ The State 가 기억해야 하는 것은 *본 Unit 들과 아직 보지 않은 U
 
 가 는 The parent 1 에 오는 것이 모두 The child 1 이 실은 것이라 많아야 12 — 다 받지 못한다. 나 는 지킨다. 뒤 Unit 이 The child 1 을 다시 들를 수 있어서 앞이 *어느 머신과* 주고받았나가 판정을 가른다. 그래서 옛 셈의 The State 는 머신 무리마다 수를 들었고(The Parent-Child Pair — 머신이 한 대 늘 때마다 두 배), 본 것마다 거의 하나씩 갈렸다(머신 다섯 대씩 · The Belt Line 셋에서 본 것 239,121 개가 The State 235,975 가지). 여섯 대씩에서는 메모리가 모자라 멈췄다. *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 는 한 머신을 들르는 The Belt Line 들이 여러 Unit 에 흩어져 The State 위에서 지우지 못했다.
 
-**머신 하나가 Unit 이면 The Frontier 는 The Belt Line 이다.** 머신은 본 쪽에 있거나 아직 보지 않은 쪽에 있지 둘 다에 있지 않다. 머신 하나를 들르는 The Belt Line 은 모두 그 머신 Unit 에서 정해져, 머신을 두고 읽는 The Rule 은 그 머신을 볼 때 판정이 끝나고 그 머신은 다시 나오지 않는다. 그 머신이 뒤에 남기는 것은 *The Belt Line 마다 얼마를 실었나(집었나)* 뿐이다. 위 가 · 나 의 차이도 The child 를 다 본 뒤에는 *누가 실었나* 가 아니라 *The Belt Line 마다 실린 양과 그 사이의 묶임* 으로 남는다(§6.3 보기).
+**머신 하나가 Unit 이면 The Frontier 는 The Belt Line 이다.** 머신은 본 쪽에 있거나 아직 보지 않은 쪽에 있지 둘 다에 있지 않다. 머신 하나를 들르는 The Belt Line 은 모두 그 머신 Unit 에서 정해져, 머신을 두고 읽는 The Rule 은 그 머신을 볼 때 판정이 끝나고 그 머신은 다시 나오지 않는다. 그 머신이 뒤에 남기는 것은 *The Belt Line 마다 얼마를 실었나(집었나)* 뿐이다. 위 가 · 나 의 차이도 The child 를 다 본 뒤에는 *누가 실었나* 가 아니라 *The Belt Line 마다 실린 양과 그 사이의 묶임* 으로 남는다(§6.2 보기).
 
 **The Interim Rule 을 켜면** 옛 셈에서도 The Frontier 가 끝마다 머신 하나로 줄었다 — *두 끝에서 같은 차례* 때문에 뒤 The Belt Line 은 앞 The Belt Line 이 끝난 머신보다 위를 들르지 못한다(철회한 계획 *띄엄띄엄한 범위* 의 *경계 머신* 이 이것이다). 그러나 끄면 줄지 않는다. 머신을 Unit 으로 보면 켜든 끄든 The Frontier 는 The Belt Line 을 넘지 않는다.
 
@@ -252,7 +252,7 @@ The Interim Rule 을 켜면 어느 차례든 한두 자릿수다. 끄면 The Bel
 | 12 × 3 / 12 × 3 · 셋 | 켬 | 셈하지 않음 | 729 | 3.2 초 |
 | 4 × 9 / 4 × 9 · 셋 | 끔 | 셈하지 않음 | 2,932 | 22 초 |
 
-**헛일을 덜어 낸 뒤**(2026-11-27 — [[The-Forgetting]] §2 의 *마지막 Unit 바로 앞* · [[The-Region-Building]] 의 몫 지우기 · 군더더기 · 한 가지로 적기). 앱의 기본(The Interim Rule 켬 · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 끔)과 The Interim Rule 을 끈 판에서 `countItemLink` 하나의 시간(node · 같은 컴퓨터 · 앞은 덜어 내기 전). 남은 경우의 수와 꺼낸 답은 모두 같다. The State 가 가장 많은 것은 판마다 9 행 *The child 한 대는 낼 수 있는 The Amount 까지* 다.
+**헛일을 덜어 낸 뒤**(2026-11-27 — [[The-Forgetting]] §2 의 *마지막 Unit 바로 앞* · [[The-Region-Building]] 의 몫 지우기 · 군더더기 · 한 가지로 적기). 앱의 기본(The Interim Rule 켬 · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* 끔)과 The Interim Rule 을 끈 판에서 `countItemLink` 하나의 시간(node · 같은 컴퓨터 · 앞은 덜어 내기 전). 남은 경우의 수와 꺼낸 답은 모두 같다. The State 가 가장 많은 것은 판마다 8 행 *The child 한 대는 낼 수 있는 The Amount 까지* 다.
 
 | 판(The parent / The child) | The Interim Rule | 답의 The Belt Line 수 | 가장 많은 The State | 덜어 내기 전 | 덜어 낸 뒤 |
 |---|---|---|---|---|---|
@@ -265,13 +265,13 @@ The Interim Rule 을 켜면 어느 차례든 한두 자릿수다. 끄면 The Bel
 | 3 × 15 / 5 × 9 | 끔 | 3 | 2,223 | 14.9 초 | 3.1 초 |
 | 6 × 6 / 6 × 6 | 끔 | 3 | 3,545 | 52.2 초 | 24.0 초 |
 
-**지은 The State 와 가장 작은 기억.** 지은 수가 가장 작은 기억의 몇 배인가(The Interim Rule 을 끈 2 × 12 / 3 × 9 의 9 행 2,364 대 278 · 앱의 기본 10 × 6 / 10 × 6 의 9 행 2,988 대 1,159), 그 차이를 잊는 길(아직 모른다), 남은 시간이 어디서 오나(9 행이 묻는 것 자체의 크기)는 [[The-Forgetting]] §1 · §3 · §4.
+**지은 The State 와 가장 작은 기억.** 지은 수가 가장 작은 기억의 몇 배인가(The Interim Rule 을 끈 2 × 12 / 3 × 9 의 8 행 2,364 대 278 · 앱의 기본 10 × 6 / 10 × 6 의 8 행 2,988 대 1,159), 그 차이를 잊는 길(아직 모른다), 남은 시간이 어디서 오나(8 행이 묻는 것 자체의 크기)는 [[The-Forgetting]] §1 · §3 · §4.
 
-## 6. The State 가 기억하는 것 — Field 셋
+## 6. The State 가 기억하는 것 — Field 둘
 
 - **물음.** 머신 Unit 을 볼 때 The State 는 무엇을 기억하고, 왜 그것만으로 앞으로의 판정이 같나?
 - **앞에서 받는 것.** The Frontier 는 The Belt Line 이다(§5.1).
-- **다음에 넘기는 것.** Field 셋의 정의 · 판정이 같은 근거 · 보기.
+- **다음에 넘기는 것.** Field 둘의 정의 · 판정이 같은 근거 · 보기.
 
 Field 이름은 임시다 — 용어 선정이 필요하다.
 
@@ -283,14 +283,7 @@ Field 이름은 임시다 — 용어 선정이 필요하다.
 - **판정이 같은 근거.** 이 The Belt Line 이 뒤 머신에서 할 수 있는 일과 그 머신을 마지막으로 들르나는 들르는 쪽과 *더 들르나* 만으로 정해진다 — 앞에서 어느 머신을 들렀나는 읽지 않는다.
 - **버린 차이.** 앞에서 들른 머신의 모음 · 몇 대를 들렀나.
 
-### 6.2 `Previous Machine Visitors` — 바로 앞 머신을 들른 The Belt Line
-
-- **묻는 것.** 같은 끝의 바로 앞 머신을 들른 The Belt Line 은 어느 것인가.
-- **읽는 것.** *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* 의 둘째(위아래 이웃한 두 머신을 둘 다 들르는 The Belt Line 은 많아야 하나). 이 The Rule 의 첫째(한 머신을 들르는 The Belt Line 은 번호가 이어진다)는 그 머신만 읽어 기억이 필요 없다.
-- **두지 않을 때.** *두 끝에서 같은 차례* 를 켜면 이 The Rule 이 어기는 경우는 그것도 어겨(2판 §6.2 곁 사실 — 커밋 `a520962`) 두지 않는다. 앱의 기본에서는 늘 비어 있다.
-- **판정이 같은 근거.** 둘째는 바로 앞 머신과 이 머신만 읽는다.
-
-### 6.3 `Amount Region` — The Belt Line 마다의 양이 함께 될 수 있는 곳
+### 6.2 `Amount Region` — The Belt Line 마다의 양이 함께 될 수 있는 곳
 
 - **묻는 것.** 지금까지 본 머신들과 켠 The Rule 을 지키는 양 가운데, The Belt Line 마다의 양은 함께 어디까지 될 수 있나. The child 쪽을 보는 동안은 *실린 양*, The parent 쪽을 보는 동안은 *아직 집히지 않은 양* 이다.
 - **값.** The Belt Line 수만큼의 축 위의 부등식들 — 적는 법은 §8.
@@ -318,7 +311,7 @@ The child 2 까지 본 뒤 둘은 같은 The State 다 — `Visit Status` 도 �
 ## 7. Unit 하나를 볼 때 판정하는 것
 
 - **물음.** 머신 Unit 하나를 볼 때 켠 The Rule 마다 무엇을 보나?
-- **앞에서 받는 것.** Field 셋(§6).
+- **앞에서 받는 것.** Field 둘(§6).
 - **다음에 넘기는 것.** The Rule 마다의 판정 · 새 The State.
 
 그 머신을 들르는 The Belt Line 마다 그 머신과 주고받는 양을 모르는 수로 둔다(*몫*). 들르는 머신은 0 보다 많이 주고받으므로 몫은 0 보다 크다(§1.2).
@@ -328,14 +321,13 @@ The child 2 까지 본 뒤 둘은 같은 The State 다 — `Visit Status` 도 �
 | *이어진 번호* | 들르는 중인 The Belt Line 은 이 머신을 건너뛰지 않는다(Unit 의 값을 늘어놓을 때) |
 | *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* | 이 머신을 들르는 The Belt Line 가운데 이 머신을 마지막으로 들르지 않는 것이 많아야 하나 |
 | *두 끝에서 같은 차례* | The Belt Line b 가 이 머신에서 처음 들르면, b − 1 은 이미 끝났거나 이 머신에서 끝난다 |
-| *한 머신을 나눠 갖는 The Belt Line 은 번호가 이어진다* | 이 머신을 들르는 The Belt Line 번호가 이어지고, 바로 앞 머신과 이 머신을 둘 다 들르는 것은 많아야 하나(`Previous Machine Visitors`) |
 | *The child 한 대는 낼 수 있는 The Amount 까지* | The child 이면 몫의 합 ≤ 한 대가 내는 양 |
 | *The parent 는 모두 다 받는다* | The parent 이면 들르는 The Belt Line 이 있고 몫의 합 = 한 대가 받는 양 |
 | *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 이 머신을 마지막으로 들르지 않는 The Belt Line 이 하나 있으면, 그 몫 ≥ 다른 몫 하나하나 |
 | *The Belt Line 하나는 The Belt Line Cap 까지* | 실린 양 ≤ The Belt Line Cap(The child 쪽) |
 | *The Belt Line 은 실은 만큼 내준다* | The parent 쪽에서 이 머신에서 끝나는 The Belt Line 은 아직 집히지 않은 양이 0, 더 들르는 것은 0 보다 많이 |
 
-**남은 합 — 받은 값에서 나오는 조건.** The parent 가 모두 다 받으면 실린 양의 합은 끝에 The parent 가 받는 합(이 보기 32)과 같다. 그래서 The child 쪽을 보는 동안 실린 양의 합은 32 이하이고, 남은 The child 가 다 내도 모자라지 않을 만큼(32 − 12 × 남은 The child 수) 이상이다. The child 를 다 본 뒤에는 32 와 같고, The parent 쪽에서는 아직 집히지 않은 양의 합이 16 × 남은 The parent 수와 같다. 끝까지 지키는 경우를 하나도 지우지 않고, 뒤에서 어길 것을 일찍 지운다(§6.3 의 가).
+**남은 합 — 받은 값에서 나오는 조건.** The parent 가 모두 다 받으면 실린 양의 합은 끝에 The parent 가 받는 합(이 보기 32)과 같다. 그래서 The child 쪽을 보는 동안 실린 양의 합은 32 이하이고, 남은 The child 가 다 내도 모자라지 않을 만큼(32 − 12 × 남은 The child 수) 이상이다. The child 를 다 본 뒤에는 32 와 같고, The parent 쪽에서는 아직 집히지 않은 양의 합이 16 × 남은 The parent 수와 같다. 끝까지 지키는 경우를 하나도 지우지 않고, 뒤에서 어길 것을 일찍 지운다(§6.2 의 가).
 
 Unit 하나를 보면 몫을 영역에 더하고(The child 쪽 — 실린 양 + 몫, The parent 쪽 — 아직 집히지 않은 양 − 몫) 몫을 지운다(§8). 영역이 비면 어긴 것이다.
 
@@ -349,7 +341,6 @@ Unit 하나를 보면 몫을 영역에 더하고(The child 쪽 — 실린 양 + 
 | *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* | 37,056 | 54 · 63 · 1 · 64 · 1 |
 | *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* | 58,564 | 64 · 64 · 1 · 54 · 1 |
 | *두 끝에서 같은 차례* | 580 | 10 · 10 · 1 · 10 · 1 |
-| *한 머신을 나눠 갖는 …* | 8,954 | 55 · 298 · 1 · 55 · 1 |
 | 양을 읽는 셋(*The parent 는 모두 다 받는다* · *The child 한 대는 낼 수 있는 The Amount 까지* · *The Belt Line 하나는 The Belt Line Cap 까지*) | 48,664 | 63 · 459 · 29 · 44 · 1 |
 | *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* 와 양을 읽는 셋 | 9,936 | 53 · 294 · 29 · 34 · 1 |
 | 위에 *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* | 4,368 | 53 · 384 · 65 · 692 · 1 |
@@ -389,14 +380,13 @@ Unit 하나를 보면 몫을 영역에 더하고(The child 쪽 — 실린 양 + 
 | Field (이름은 임시) | 묻는 것 | 값 | 읽는 The Rule | 코드(`MState`) |
 |---|---|---|---|---|
 | `Visit Status` | The Belt Line 마다 끝마다 — 아직 · 들르는 중(커지는 쪽 · 작아지는 쪽) · 끝났다 | 넷 가운데 하나 | 늘(경우의 꼴) · *The Small Share Rule 1: The child 하나가 The Belt Line 여럿에 실으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The child 를 마지막으로 들른다* · *The Small Share Rule 2: The parent 하나가 The Belt Line 여럿에서 집으면, 그 The Belt Line 들 가운데 많아야 하나를 빼고는 모두 그 The parent 를 마지막으로 들른다* · *The Small Share Rule 3: 머신 하나와 주고받는 The Belt Line 가운데 그 머신을 마지막으로 들르지 않는 것이 하나 있으면, 그 머신이 그 The Belt Line 과 주고받는 The Amount 는 다른 The Belt Line 하나하나와 주고받는 The Amount 보다 작지 않다* · *두 끝에서 같은 차례* | `st` |
-| `Previous Machine Visitors` | 같은 끝의 바로 앞 머신을 들른 The Belt Line | The Belt Line 의 모음 | *한 머신을 나눠 갖는 …*(*두 끝에서 같은 차례* 를 끄면) | `prev` |
 | `Amount Region` | The Belt Line 마다의 양이 함께 될 수 있는 곳 | 축 위의 부등식들(열림 · 닫힘) | 양을 읽는 넷 · *The Belt Line 은 실은 만큼 내준다* | `ineqs` |
 
 ### 9.2 The Rule 하나를 더할 때 고치는 곳
 
 1. **§3.1 의 목록에 문장 한 행**, §3.2 의 표에 무엇을 두고 읽나 · 판정하는 때.
 2. **머신 하나를 두고 읽으면** 그 머신 Unit 을 볼 때 판정한다(`machine.ts` 의 `view`) — 기억이 필요 없거나 `Visit Status` 로 된다. 양을 읽으면 그 머신의 몫 위의 부등식으로 쓴다 — `Amount Region` 이 받는다.
-3. **머신 둘 이상을 함께 읽으면**(바로 앞 머신 등) 그 머신들이 The Frontier 에 무엇을 남기나를 새 Field 로 둔다 — 근거를 §6 에 적는다. 다른 켠 The Rule 이 판정을 함의하면 함께 켠 판에서는 두지 않는다(`Previous Machine Visitors` 처럼).
+3. **머신 둘 이상을 함께 읽으면**(바로 앞 머신 등) 그 머신들이 The Frontier 에 무엇을 남기나를 새 Field 로 둔다 — 근거를 §6 에 적는다. 다른 켠 The Rule 이 판정을 함의하면 함께 켠 판에서는 두지 않는다.
 4. **코드** — `rules.ts` 의 `ruleTable` · `machine.ts` 의 `MachineRules` · `view` · `keyOf` · `build.ts` 의 `BY_STATE`.
 5. **시험** — `ruler/ruler.test.ts` 에 그 The Rule 만 켠 남은 경우의 수(경우마다 판정한 수와 같은지).
 

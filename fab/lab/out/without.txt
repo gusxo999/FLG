@@ -1,0 +1,33 @@
+hand high/basic: 187개 가운데 2개 모자람 — kovarex-enrichment-process 85%+ · spidertron 76%+
+none high/basic: 187개 가운데 2개 모자람 — kovarex-enrichment-process 85%+ · spidertron 48%+
+all high/one: 187개 가운데 30개 모자람 — kovarex-enrichment-process 0% · fluid-wagon 98% · display-panel 96% · burner-inserter 96% · repair-pack 96% · heat-pipe 87% · medium-electric-pole 99% · decider-combinator 85% · construction-robot 96% · bulk-inserter 88% · storage-chest 96% · iron-gear-wheel 96%
+drop high/one: 187개 가운데 2개 모자람 — refined-hazard-concrete 94% · hazard-concrete 94%
+hand high/one: 187개 가운데 1개 모자람 — bulk-inserter 97%
+none high/one: 187개 가운데 0개 모자람 — 
+prefer high/one: 187개 가운데 1개 모자람 — kovarex-enrichment-process 0%
+slack high/one: 187개 가운데 0개 모자람 — 
+spare high/one: 187개 가운데 0개 모자람 — 
+turns high/one: 187개 가운데 0개 모자람 — 
+all mid/basic: 187개 가운데 1개 모자람 — kovarex-enrichment-process 0%
+drop mid/basic: 187개 가운데 2개 모자람 — kovarex-enrichment-process 80%+ · spidertron 20%+
+hand mid/basic: 187개 가운데 2개 모자람 — kovarex-enrichment-process 80%+ · spidertron 20%+
+none mid/basic: 187개 가운데 2개 모자람 — kovarex-enrichment-process 80%+ · spidertron 20%+
+prefer mid/basic: 187개 가운데 2개 모자람 — kovarex-enrichment-process 0% · spidertron 20%+
+spare mid/basic: 187개 가운데 2개 모자람 — kovarex-enrichment-process 78%+ · spidertron 20%+
+turns mid/basic: 187개 가운데 2개 모자람 — kovarex-enrichment-process 80%+ · spidertron 79%+
+all mid/one: 187개 가운데 2개 모자람 — kovarex-enrichment-process 0% · cargo-landing-pad 87%
+drop mid/one: 187개 가운데 0개 모자람 — 
+hand mid/one: 187개 가운데 0개 모자람 — 
+none mid/one: 187개 가운데 0개 모자람 — 
+prefer mid/one: 187개 가운데 1개 모자람 — kovarex-enrichment-process 0%
+slack mid/one: 187개 가운데 0개 모자람 — 
+spare mid/one: 187개 가운데 1개 모자람 — cargo-landing-pad 87%
+turns mid/one: 187개 가운데 0개 모자람 — 
+all 지어낸 것 1~320: 13개 모자람 — 실패 6 · 모자람 32 · 모자람 80 · 모자람 88 · 모자람 133 · 모자람 137 · 모자람 151 · 실패 208 · 모자람 215 · 모자람 260 · 모자람 289 · 모자람 313 · 모자람 317
+drop 지어낸 것 1~320: 2개 모자람 — 실패 6 · 실패 208
+hand 지어낸 것 1~320: 2개 모자람 — 실패 6 · 실패 208
+prefer 지어낸 것 1~320: 13개 모자람 — 실패 6 · 모자람 49 · 모자람 58 · 모자람 107 · 모자람 137 · 모자람 143 · 모자람 151 · 모자람 166 · 모자람 177 · 실패 208 · 모자람 289 · 모자람 293 · 모자람 317
+slack 지어낸 것 1~320: 2개 모자람 — 실패 6 · 실패 208
+spare 지어낸 것 1~320: 2개 모자람 — 실패 6 · 실패 208
+pair 지어낸 것 1~320: 2개 모자람 — 실패 6 · 실패 208
+pair 지어낸 것 1~320(규칙으로 지음): 4개 모자람 — 실패 6 · 모자람 7 · 실패 208 · 모자람 289

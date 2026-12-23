@@ -227,6 +227,7 @@ export default function AutoLayoutSidebar() {
       <div className="shrink-0 border-l border-gray-700 bg-gray-900 flex flex-col items-center gap-2 h-full w-7 py-2">
         <button
           type="button"
+          aria-expanded={false}
           onClick={() => setCollapsed(false)}
           title="위저드를 다시 연다"
           className="text-gray-400 hover:text-white hover:bg-gray-800 rounded px-1.5 py-0.5 text-sm leading-none"
@@ -304,6 +305,7 @@ export default function AutoLayoutSidebar() {
           </button>
           <button
             type="button"
+            aria-expanded={true}
             onClick={() => { setFullscreen(false); setCollapsed(true); }}
             title="위저드를 숨긴다"
             className="shrink-0 text-gray-400 hover:text-white hover:bg-gray-800 rounded px-1.5 py-0.5 text-sm leading-none"

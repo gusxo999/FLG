@@ -1,4 +1,5 @@
 /**
+ * [개발용 — 완성 뒤 삭제: 이 파일 전체]
  * 보기 판 — 게임 데이터 없이 줄 표의 다섯 걸음을 여는 가상의 값(사용자 2026-12-07 *"초안처럼 가상의 값, 문제점을 보여주는 가상값들을 앱에서 선택할수있게 해주세요.
  * 판 (가) 같은 예시말입니다. 어떤 특징을 보여주고싶었는지 간단한 설명이 포함되면좋겠습니다."*).
  *
@@ -66,7 +67,7 @@ export const EXAMPLES: readonly Example[] = [
   },
   {
     id: "short", title: "자식이 모자란 판",
-    note: "The child 가 다 내도(2 × 8 = 16/s) The parent 가 받을 양(2 × 10 = 20/s)에 모자랍니다. 걸음 2 에서 모든 줄 수의 경우를 지우고 멈춥니다.",
+    note: "The child 가 다 내도(2 × 8 = 16/s) The parent 가 받을 양(2 × 10 = 20/s)에 모자랍니다. 걸음 2(줄 수)에서 모든 줄 수의 경우를 지우고 멈춥니다.",
     spec: { childCount: 2, childRate: 8, parentCount: 2, parentRate: 10, lineCap: 15 }, arms: FAST,
   },
 ];

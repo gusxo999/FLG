@@ -1,0 +1,6270 @@
+{
+ "version": "2.0.77",
+ "source": "base/prototypes (recipe · item · fluid · item-groups) + locale/ko",
+ "goods": {
+  "stone-brick": {
+   "kind": "item",
+   "ko": "벽돌",
+   "color": "#767671",
+   "group": "terrain",
+   "order": "a[stone-brick]",
+   "stack": 100
+  },
+  "wood": {
+   "kind": "item",
+   "ko": "목재",
+   "color": "#af7735",
+   "group": "raw-resource",
+   "order": "a[wood]",
+   "stack": 100,
+   "fuel": 2000000
+  },
+  "coal": {
+   "kind": "item",
+   "ko": "석탄",
+   "color": "#2d2925",
+   "group": "raw-resource",
+   "order": "b[coal]",
+   "stack": 50,
+   "fuel": 4000000
+  },
+  "stone": {
+   "kind": "item",
+   "ko": "돌",
+   "color": "#998257",
+   "group": "raw-resource",
+   "order": "d[stone]",
+   "stack": 50
+  },
+  "iron-ore": {
+   "kind": "item",
+   "ko": "철 광석",
+   "color": "#63808d",
+   "group": "raw-resource",
+   "order": "e[iron-ore]",
+   "stack": 50
+  },
+  "copper-ore": {
+   "kind": "item",
+   "ko": "구리 광석",
+   "color": "#be6f46",
+   "group": "raw-resource",
+   "order": "f[copper-ore]",
+   "stack": 50
+  },
+  "iron-plate": {
+   "kind": "item",
+   "ko": "철 판",
+   "color": "#878786",
+   "group": "raw-material",
+   "order": "a[smelting]-a[iron-plate]",
+   "stack": 100
+  },
+  "copper-plate": {
+   "kind": "item",
+   "ko": "구리 판",
+   "color": "#c87c62",
+   "group": "raw-material",
+   "order": "a[smelting]-b[copper-plate]",
+   "stack": 100
+  },
+  "copper-cable": {
+   "kind": "item",
+   "ko": "구리 전선",
+   "color": "#cc866a",
+   "group": "intermediate-product",
+   "order": "a[basic-intermediates]-c[copper-cable]",
+   "stack": 200
+  },
+  "iron-stick": {
+   "kind": "item",
+   "ko": "철 막대기",
+   "color": "#7e7f7f",
+   "group": "intermediate-product",
+   "order": "a[basic-intermediates]-b[iron-stick]",
+   "stack": 100
+  },
+  "iron-gear-wheel": {
+   "kind": "item",
+   "ko": "철 톱니바퀴",
+   "color": "#63655f",
+   "group": "intermediate-product",
+   "order": "a[basic-intermediates]-a[iron-gear-wheel]",
+   "stack": 100
+  },
+  "electronic-circuit": {
+   "kind": "item",
+   "ko": "전자 회로",
+   "color": "#66a12a",
+   "group": "intermediate-product",
+   "order": "b[circuits]-a[electronic-circuit]",
+   "stack": 200
+  },
+  "wooden-chest": {
+   "kind": "item",
+   "ko": "나무 상자",
+   "color": "#ad8441",
+   "group": "storage",
+   "order": "a[items]-a[wooden-chest]",
+   "stack": 50
+  },
+  "stone-furnace": {
+   "kind": "item",
+   "ko": "돌 용광로",
+   "color": "#957d3d",
+   "group": "smelting-machine",
+   "order": "a[stone-furnace]",
+   "stack": 50
+  },
+  "burner-mining-drill": {
+   "kind": "item",
+   "ko": "화력 채광 드릴",
+   "color": "#685b56",
+   "group": "extraction-machine",
+   "order": "a[items]-a[burner-mining-drill]",
+   "stack": 50
+  },
+  "electric-mining-drill": {
+   "kind": "item",
+   "ko": "전기 채광 드릴",
+   "color": "#7e7e52",
+   "group": "extraction-machine",
+   "order": "a[items]-b[electric-mining-drill]",
+   "stack": 50
+  },
+  "burner-inserter": {
+   "kind": "item",
+   "ko": "화력 투입기",
+   "color": "#66605b",
+   "group": "inserter",
+   "order": "a[burner-inserter]",
+   "stack": 50
+  },
+  "inserter": {
+   "kind": "item",
+   "ko": "투입기",
+   "color": "#c5993b",
+   "group": "inserter",
+   "order": "b[inserter]",
+   "stack": 50
+  },
+  "fast-inserter": {
+   "kind": "item",
+   "ko": "빠른 투입기",
+   "color": "#47a4c0",
+   "group": "inserter",
+   "order": "d[fast-inserter]",
+   "stack": 50
+  },
+  "long-handed-inserter": {
+   "kind": "item",
+   "ko": "긴 팔 투입기",
+   "color": "#c24d3e",
+   "group": "inserter",
+   "order": "c[long-handed-inserter]",
+   "stack": 50
+  },
+  "offshore-pump": {
+   "kind": "item",
+   "ko": "해안 펌프",
+   "color": "#7e6a46",
+   "group": "extraction-machine",
+   "order": "b[fluids]-a[offshore-pump]",
+   "stack": 20
+  },
+  "pipe": {
+   "kind": "item",
+   "ko": "파이프",
+   "color": "#71654c",
+   "group": "energy-pipe-distribution",
+   "order": "a[pipe]-a[pipe]",
+   "stack": 100
+  },
+  "boiler": {
+   "kind": "item",
+   "ko": "보일러",
+   "color": "#817a4c",
+   "group": "energy",
+   "order": "b[steam-power]-a[boiler]",
+   "stack": 50
+  },
+  "steam-engine": {
+   "kind": "item",
+   "ko": "증기 기관",
+   "color": "#726551",
+   "group": "energy",
+   "order": "b[steam-power]-b[steam-engine]",
+   "stack": 10
+  },
+  "small-electric-pole": {
+   "kind": "item",
+   "ko": "소형 전신주",
+   "color": "#8a6737",
+   "group": "energy-pipe-distribution",
+   "order": "a[energy]-a[small-electric-pole]",
+   "stack": 50
+  },
+  "radar": {
+   "kind": "item",
+   "ko": "레이더",
+   "color": "#887e61",
+   "group": "defensive-structure",
+   "order": "d[radar]-a[radar]",
+   "stack": 50
+  },
+  "small-lamp": {
+   "kind": "item",
+   "ko": "조명",
+   "color": "#9f9b98",
+   "group": "circuit-network",
+   "order": "a[light]-a[small-lamp]",
+   "stack": 50
+  },
+  "pipe-to-ground": {
+   "kind": "item",
+   "ko": "지하 파이프",
+   "color": "#87785b",
+   "group": "energy-pipe-distribution",
+   "order": "a[pipe]-b[pipe-to-ground]",
+   "stack": 50
+  },
+  "assembling-machine-1": {
+   "kind": "item",
+   "ko": "조립 기계 1",
+   "color": "#715949",
+   "group": "production-machine",
+   "order": "a[assembling-machine-1]",
+   "stack": 50
+  },
+  "assembling-machine-2": {
+   "kind": "item",
+   "ko": "조립 기계 2",
+   "color": "#505160",
+   "group": "production-machine",
+   "order": "b[assembling-machine-2]",
+   "stack": 50
+  },
+  "raw-fish": {
+   "kind": "item",
+   "ko": "생선",
+   "color": "#af9763",
+   "group": "raw-resource",
+   "order": "h[raw-fish]",
+   "stack": 100
+  },
+  "repair-pack": {
+   "kind": "item",
+   "ko": "복구 팩",
+   "color": "#b59e67",
+   "group": "tool",
+   "order": "b[repair]-a[repair-pack]",
+   "stack": 100
+  },
+  "stone-wall": {
+   "kind": "item",
+   "ko": "벽",
+   "color": "#5d523b",
+   "group": "defensive-structure",
+   "order": "a[stone-wall]-a[stone-wall]",
+   "stack": 100
+  },
+  "lab": {
+   "kind": "item",
+   "ko": "연구소",
+   "color": "#4d79b0",
+   "group": "production-machine",
+   "order": "z[lab]",
+   "stack": 10
+  },
+  "automation-science-pack": {
+   "kind": "item",
+   "ko": "자동화 과학 팩",
+   "color": "#c15454",
+   "group": "science-pack",
+   "order": "a[automation-science-pack]",
+   "stack": 200
+  },
+  "logistic-science-pack": {
+   "kind": "item",
+   "ko": "물류 과학 팩",
+   "color": "#5fc363",
+   "group": "science-pack",
+   "order": "b[logistic-science-pack]",
+   "stack": 200
+  },
+  "steel-plate": {
+   "kind": "item",
+   "ko": "강철 판",
+   "color": "#7a7a76",
+   "group": "raw-material",
+   "order": "a[smelting]-c[steel-plate]",
+   "stack": 100
+  },
+  "car": {
+   "kind": "item",
+   "ko": "자동차",
+   "color": "#98692b",
+   "group": "transport",
+   "order": "b[personal-transport]-a[car]",
+   "stack": 1
+  },
+  "engine-unit": {
+   "kind": "item",
+   "ko": "엔진 유닛",
+   "color": "#817148",
+   "group": "intermediate-product",
+   "order": "c[advanced-intermediates]-a[engine-unit]",
+   "stack": 50
+  },
+  "electric-furnace": {
+   "kind": "item",
+   "ko": "전기 용광로",
+   "color": "#736448",
+   "group": "smelting-machine",
+   "order": "c[electric-furnace]",
+   "stack": 50
+  },
+  "solid-fuel": {
+   "kind": "item",
+   "ko": "고체 연료",
+   "color": "#4a4a4a",
+   "group": "raw-material",
+   "order": "b[chemistry]-a[solid-fuel]",
+   "stack": 50,
+   "fuel": 12000000
+  },
+  "rocket-fuel": {
+   "kind": "item",
+   "ko": "로켓 연료",
+   "color": "#927427",
+   "group": "intermediate-product",
+   "order": "d[rocket-parts]-b[rocket-fuel]",
+   "stack": 20,
+   "fuel": 100000000
+  },
+  "iron-chest": {
+   "kind": "item",
+   "ko": "철 상자",
+   "color": "#806c5b",
+   "group": "storage",
+   "order": "a[items]-b[iron-chest]",
+   "stack": 50
+  },
+  "big-electric-pole": {
+   "kind": "item",
+   "ko": "대형 전신주",
+   "color": "#6e787d",
+   "group": "energy-pipe-distribution",
+   "order": "a[energy]-c[big-electric-pole]",
+   "stack": 50
+  },
+  "medium-electric-pole": {
+   "kind": "item",
+   "ko": "중형 전신주",
+   "color": "#9c7450",
+   "group": "energy-pipe-distribution",
+   "order": "a[energy]-b[medium-electric-pole]",
+   "stack": 50
+  },
+  "grenade": {
+   "kind": "item",
+   "ko": "수류탄",
+   "color": "#747751",
+   "group": "capsule",
+   "order": "a[grenade]-a[normal]",
+   "stack": 100
+  },
+  "steel-furnace": {
+   "kind": "item",
+   "ko": "강철 용광로",
+   "color": "#897144",
+   "group": "smelting-machine",
+   "order": "b[steel-furnace]",
+   "stack": 50
+  },
+  "gate": {
+   "kind": "item",
+   "ko": "출입구",
+   "color": "#7c6f26",
+   "group": "defensive-structure",
+   "order": "a[wall]-b[gate]",
+   "stack": 50
+  },
+  "steel-chest": {
+   "kind": "item",
+   "ko": "강철 상자",
+   "color": "#7e6c69",
+   "group": "storage",
+   "order": "a[items]-c[steel-chest]",
+   "stack": 50
+  },
+  "solar-panel": {
+   "kind": "item",
+   "ko": "태양 전지판",
+   "color": "#4b92a4",
+   "group": "energy",
+   "order": "d[solar-panel]-a[solar-panel]",
+   "stack": 50
+  },
+  "locomotive": {
+   "kind": "item",
+   "ko": "기관차",
+   "color": "#83433f",
+   "group": "train-transport",
+   "order": "c[rolling-stock]-a[locomotive]",
+   "stack": 5
+  },
+  "cargo-wagon": {
+   "kind": "item",
+   "ko": "화물차",
+   "color": "#5b5857",
+   "group": "train-transport",
+   "order": "c[rolling-stock]-b[cargo-wagon]",
+   "stack": 5
+  },
+  "rail": {
+   "kind": "item",
+   "ko": "철도",
+   "color": "#89774a",
+   "group": "train-transport",
+   "order": "a[rail]-a[rail]",
+   "stack": 100
+  },
+  "train-stop": {
+   "kind": "item",
+   "ko": "기차 정류장",
+   "color": "#bb6043",
+   "group": "train-transport",
+   "order": "b[train-automation]-a[train-stop]",
+   "stack": 10
+  },
+  "rail-signal": {
+   "kind": "item",
+   "ko": "철도 신호",
+   "color": "#7b7c2b",
+   "group": "train-transport",
+   "order": "b[train-automation]-b[rail-signal]",
+   "stack": 50
+  },
+  "rail-chain-signal": {
+   "kind": "item",
+   "ko": "철도 연속 신호",
+   "color": "#37abbe",
+   "group": "train-transport",
+   "order": "b[train-automation]-c[rail-chain-signal]",
+   "stack": 50
+  },
+  "concrete": {
+   "kind": "item",
+   "ko": "콘크리트",
+   "color": "#7a7c7e",
+   "group": "terrain",
+   "order": "b[concrete]-a[plain]",
+   "stack": 100
+  },
+  "refined-concrete": {
+   "kind": "item",
+   "ko": "정제된 콘크리트",
+   "color": "#737575",
+   "group": "terrain",
+   "order": "b[concrete]-c[refined]",
+   "stack": 100
+  },
+  "hazard-concrete": {
+   "kind": "item",
+   "ko": "위험지역 콘크리트",
+   "color": "#a0935d",
+   "group": "terrain",
+   "order": "b[concrete]-b[hazard]",
+   "stack": 100
+  },
+  "refined-hazard-concrete": {
+   "kind": "item",
+   "ko": "정제된 위험지역 콘크리트",
+   "color": "#b2995c",
+   "group": "terrain",
+   "order": "b[concrete]-d[refined-hazard]",
+   "stack": 100
+  },
+  "landfill": {
+   "kind": "item",
+   "ko": "매립",
+   "color": "#785a44",
+   "group": "terrain",
+   "order": "c[landfill]-a[dirt]",
+   "stack": 100
+  },
+  "accumulator": {
+   "kind": "item",
+   "ko": "축전지",
+   "color": "#83c2c0",
+   "group": "energy",
+   "order": "e[accumulator]-a[accumulator]",
+   "stack": 50
+  },
+  "uranium-ore": {
+   "kind": "item",
+   "ko": "우라늄 광석",
+   "color": "#71b825",
+   "group": "raw-resource",
+   "order": "g[uranium-ore]",
+   "stack": 50
+  },
+  "defender-capsule": {
+   "kind": "item",
+   "ko": "방어 로봇 캡슐",
+   "color": "#609abc",
+   "group": "capsule",
+   "order": "d[defender]-b[capsule]",
+   "stack": 100
+  },
+  "transport-belt": {
+   "kind": "item",
+   "ko": "운송 벨트",
+   "color": "#8c703d",
+   "group": "belt",
+   "order": "a[transport-belt]-a[transport-belt]",
+   "stack": 100
+  },
+  "fast-transport-belt": {
+   "kind": "item",
+   "ko": "빠른 운송 벨트",
+   "color": "#91473b",
+   "group": "belt",
+   "order": "a[transport-belt]-b[fast-transport-belt]",
+   "stack": 100
+  },
+  "express-transport-belt": {
+   "kind": "item",
+   "ko": "고속 운송 벨트",
+   "color": "#427587",
+   "group": "belt",
+   "order": "a[transport-belt]-c[express-transport-belt]",
+   "stack": 100
+  },
+  "bulk-inserter": {
+   "kind": "item",
+   "ko": "대용량 투입기",
+   "color": "#93bc4b",
+   "group": "inserter",
+   "order": "f[bulk-inserter]",
+   "stack": 50
+  },
+  "assembling-machine-3": {
+   "kind": "item",
+   "ko": "조립 기계 3",
+   "color": "#5f663c",
+   "group": "production-machine",
+   "order": "c[assembling-machine-3]",
+   "stack": 50
+  },
+  "fluid-wagon": {
+   "kind": "item",
+   "ko": "유체 화물차",
+   "color": "#6c6865",
+   "group": "train-transport",
+   "order": "c[rolling-stock]-c[fluid-wagon]",
+   "stack": 5
+  },
+  "artillery-wagon": {
+   "kind": "item",
+   "ko": "대포 화물차",
+   "color": "#9c8832",
+   "group": "train-transport",
+   "order": "c[rolling-stock]-d[artillery-wagon]",
+   "stack": 5
+  },
+  "tank": {
+   "kind": "item",
+   "ko": "탱크",
+   "color": "#936420",
+   "group": "transport",
+   "order": "b[personal-transport]-b[tank]",
+   "stack": 1
+  },
+  "chemical-science-pack": {
+   "kind": "item",
+   "ko": "화학 과학 팩",
+   "color": "#59b3c9",
+   "group": "science-pack",
+   "order": "d[chemical-science-pack]",
+   "stack": 200
+  },
+  "military-science-pack": {
+   "kind": "item",
+   "ko": "군사 과학 팩",
+   "color": "#787982",
+   "group": "science-pack",
+   "order": "c[military-science-pack]",
+   "stack": 200
+  },
+  "production-science-pack": {
+   "kind": "item",
+   "ko": "생산 과학 팩",
+   "color": "#a24dc7",
+   "group": "science-pack",
+   "order": "e[production-science-pack]",
+   "stack": 200
+  },
+  "utility-science-pack": {
+   "kind": "item",
+   "ko": "다용도 과학 팩",
+   "color": "#cbb261",
+   "group": "science-pack",
+   "order": "f[utility-science-pack]",
+   "stack": 200
+  },
+  "underground-belt": {
+   "kind": "item",
+   "ko": "지하 벨트",
+   "color": "#997e47",
+   "group": "belt",
+   "order": "b[underground-belt]-a[underground-belt]",
+   "stack": 50
+  },
+  "fast-underground-belt": {
+   "kind": "item",
+   "ko": "빠른 지하 벨트",
+   "color": "#96403c",
+   "group": "belt",
+   "order": "b[underground-belt]-b[fast-underground-belt]",
+   "stack": 50
+  },
+  "express-underground-belt": {
+   "kind": "item",
+   "ko": "고속 지하 벨트",
+   "color": "#577a89",
+   "group": "belt",
+   "order": "b[underground-belt]-c[express-underground-belt]",
+   "stack": 50
+  },
+  "splitter": {
+   "kind": "item",
+   "ko": "분배기",
+   "color": "#998444",
+   "group": "belt",
+   "order": "c[splitter]-a[splitter]",
+   "stack": 50
+  },
+  "fast-splitter": {
+   "kind": "item",
+   "ko": "빠른 분배기",
+   "color": "#9f524c",
+   "group": "belt",
+   "order": "c[splitter]-b[fast-splitter]",
+   "stack": 50
+  },
+  "express-splitter": {
+   "kind": "item",
+   "ko": "고속 분배기",
+   "color": "#688994",
+   "group": "belt",
+   "order": "c[splitter]-c[express-splitter]",
+   "stack": 50
+  },
+  "advanced-circuit": {
+   "kind": "item",
+   "ko": "고급 회로",
+   "color": "#c13c24",
+   "group": "intermediate-product",
+   "order": "b[circuits]-b[advanced-circuit]",
+   "stack": 200
+  },
+  "processing-unit": {
+   "kind": "item",
+   "ko": "처리 유닛",
+   "color": "#3b67cb",
+   "group": "intermediate-product",
+   "order": "b[circuits]-c[processing-unit]",
+   "stack": 100
+  },
+  "logistic-robot": {
+   "kind": "item",
+   "ko": "물류 로봇",
+   "color": "#7d5f50",
+   "group": "logistic-network",
+   "order": "a[robot]-a[logistic-robot]",
+   "stack": 50
+  },
+  "construction-robot": {
+   "kind": "item",
+   "ko": "건설 로봇",
+   "color": "#928168",
+   "group": "logistic-network",
+   "order": "a[robot]-b[construction-robot]",
+   "stack": 50
+  },
+  "passive-provider-chest": {
+   "kind": "item",
+   "ko": "수동형 공급 상자",
+   "color": "#9c5144",
+   "group": "logistic-network",
+   "order": "b[storage]-c[passive-provider-chest]",
+   "stack": 50
+  },
+  "active-provider-chest": {
+   "kind": "item",
+   "ko": "능동형 공급 상자",
+   "color": "#784e81",
+   "group": "logistic-network",
+   "order": "b[storage]-c[active-provider-chest]",
+   "stack": 50
+  },
+  "storage-chest": {
+   "kind": "item",
+   "ko": "보관 상자",
+   "color": "#96823e",
+   "group": "logistic-network",
+   "order": "b[storage]-c[storage-chest]",
+   "stack": 50
+  },
+  "buffer-chest": {
+   "kind": "item",
+   "ko": "완충 상자",
+   "color": "#548f59",
+   "group": "logistic-network",
+   "order": "b[storage]-d[buffer-chest]",
+   "stack": 50
+  },
+  "requester-chest": {
+   "kind": "item",
+   "ko": "요청 상자",
+   "color": "#587b81",
+   "group": "logistic-network",
+   "order": "b[storage]-e[requester-chest]",
+   "stack": 50
+  },
+  "rocket-silo": {
+   "kind": "item",
+   "ko": "로켓 격납고",
+   "color": "#8d7f57",
+   "group": "space-related",
+   "order": "a[rocket-silo]",
+   "stack": 1
+  },
+  "cargo-landing-pad": {
+   "kind": "item",
+   "ko": "화물 착륙 패드",
+   "color": "#665e52",
+   "group": "space-related",
+   "order": "c[cargo-landing-pad]",
+   "stack": 1
+  },
+  "roboport": {
+   "kind": "item",
+   "ko": "로보포트",
+   "color": "#756860",
+   "group": "logistic-network",
+   "order": "c[signal]-a[roboport]",
+   "stack": 10
+  },
+  "substation": {
+   "kind": "item",
+   "ko": "변전소",
+   "color": "#4f5760",
+   "group": "energy-pipe-distribution",
+   "order": "a[energy]-d[substation]",
+   "stack": 50
+  },
+  "beacon": {
+   "kind": "item",
+   "ko": "신호기",
+   "color": "#675c54",
+   "group": "module",
+   "order": "a[beacon]",
+   "stack": 20
+  },
+  "storage-tank": {
+   "kind": "item",
+   "ko": "저장 탱크",
+   "color": "#82755d",
+   "group": "storage",
+   "order": "b[fluid]-a[storage-tank]",
+   "stack": 50
+  },
+  "pump": {
+   "kind": "item",
+   "ko": "펌프",
+   "color": "#79624e",
+   "group": "energy-pipe-distribution",
+   "order": "b[pipe]-c[pump]",
+   "stack": 50
+  },
+  "pumpjack": {
+   "kind": "item",
+   "ko": "시추기",
+   "color": "#758e4e",
+   "group": "extraction-machine",
+   "order": "b[fluids]-b[pumpjack]",
+   "stack": 20
+  },
+  "oil-refinery": {
+   "kind": "item",
+   "ko": "정유 공장",
+   "color": "#8c6136",
+   "group": "production-machine",
+   "order": "d[refinery]",
+   "stack": 10
+  },
+  "chemical-plant": {
+   "kind": "item",
+   "ko": "화학 공장",
+   "color": "#727666",
+   "group": "production-machine",
+   "order": "e[chemical-plant]",
+   "stack": 10
+  },
+  "sulfur": {
+   "kind": "item",
+   "ko": "황",
+   "color": "#bcae16",
+   "group": "raw-material",
+   "order": "b[chemistry]-c[sulfur]",
+   "stack": 50
+  },
+  "barrel": {
+   "kind": "item",
+   "ko": "배럴",
+   "color": "#6c6c6b",
+   "group": "intermediate-product",
+   "order": "a[basic-intermediates]-d[empty-barrel]",
+   "stack": 10
+  },
+  "plastic-bar": {
+   "kind": "item",
+   "ko": "플라스틱 막대",
+   "color": "#c5c5c5",
+   "group": "raw-material",
+   "order": "b[chemistry]-b[plastic-bar]",
+   "stack": 100
+  },
+  "electric-engine-unit": {
+   "kind": "item",
+   "ko": "전기 엔진 유닛",
+   "color": "#925956",
+   "group": "intermediate-product",
+   "order": "c[advanced-intermediates]-b[electric-engine-unit]",
+   "stack": 50
+  },
+  "explosives": {
+   "kind": "item",
+   "ko": "폭발물",
+   "color": "#bd442e",
+   "group": "raw-material",
+   "order": "b[chemistry]-e[explosives]",
+   "stack": 50
+  },
+  "battery": {
+   "kind": "item",
+   "ko": "건전지",
+   "color": "#7c6256",
+   "group": "raw-material",
+   "order": "b[chemistry]-d[battery]",
+   "stack": 200
+  },
+  "flying-robot-frame": {
+   "kind": "item",
+   "ko": "비행 로봇 프레임",
+   "color": "#6b756d",
+   "group": "intermediate-product",
+   "order": "c[advanced-intermediates]-c[flying-robot-frame]",
+   "stack": 50
+  },
+  "low-density-structure": {
+   "kind": "item",
+   "ko": "저밀도 구조물",
+   "color": "#9f8461",
+   "group": "intermediate-product",
+   "order": "d[rocket-parts]-a[low-density-structure]",
+   "stack": 50
+  },
+  "nuclear-fuel": {
+   "kind": "item",
+   "ko": "핵 연료",
+   "color": "#50a631",
+   "group": "uranium-processing",
+   "order": "r[uranium-processing]-e[nuclear-fuel]",
+   "stack": 1,
+   "fuel": 1210000000
+  },
+  "rocket-part": {
+   "kind": "item",
+   "ko": "로켓 부품",
+   "color": "#8f8254",
+   "group": "intermediate-product",
+   "order": "d[rocket-parts]-d[rocket-part]",
+   "stack": 5
+  },
+  "satellite": {
+   "kind": "item",
+   "ko": "인공위성",
+   "color": "#738da8",
+   "group": "space-related",
+   "order": "d[rocket-parts]-e[satellite]",
+   "stack": 1
+  },
+  "spidertron": {
+   "kind": "item",
+   "ko": "스파이더트론",
+   "color": "#9a652e",
+   "group": "transport",
+   "order": "b[personal-transport]-c[spidertron]-a[spider]",
+   "stack": 1
+  },
+  "nuclear-reactor": {
+   "kind": "item",
+   "ko": "원자로",
+   "color": "#7c8548",
+   "group": "energy",
+   "order": "f[nuclear-energy]-a[reactor]",
+   "stack": 10
+  },
+  "uranium-235": {
+   "kind": "item",
+   "ko": "우라늄-235",
+   "color": "#66b63f",
+   "group": "uranium-processing",
+   "order": "a[uranium-processing]-b[uranium-235]",
+   "stack": 100
+  },
+  "uranium-238": {
+   "kind": "item",
+   "ko": "우라늄-238",
+   "color": "#427541",
+   "group": "uranium-processing",
+   "order": "a[uranium-processing]-c[uranium-238]",
+   "stack": 100
+  },
+  "centrifuge": {
+   "kind": "item",
+   "ko": "원심 분리기",
+   "color": "#639659",
+   "group": "production-machine",
+   "order": "f[centrifuge]",
+   "stack": 50
+  },
+  "uranium-fuel-cell": {
+   "kind": "item",
+   "ko": "우라늄 연료 전지",
+   "color": "#3da231",
+   "group": "uranium-processing",
+   "order": "b[uranium-products]-a[uranium-fuel-cell]",
+   "stack": 50
+  },
+  "depleted-uranium-fuel-cell": {
+   "kind": "item",
+   "ko": "사용된 우라늄 연료 전지",
+   "color": "#354434",
+   "group": "uranium-processing",
+   "order": "b[uranium-products]-b[depleted-uranium-fuel-cell]",
+   "stack": 50
+  },
+  "heat-exchanger": {
+   "kind": "item",
+   "ko": "열 교환기",
+   "color": "#a94c28",
+   "group": "energy",
+   "order": "f[nuclear-energy]-c[heat-exchanger]",
+   "stack": 50
+  },
+  "steam-turbine": {
+   "kind": "item",
+   "ko": "증기 터빈",
+   "color": "#5c5b54",
+   "group": "energy",
+   "order": "f[nuclear-energy]-d[steam-turbine]",
+   "stack": 10
+  },
+  "heat-pipe": {
+   "kind": "item",
+   "ko": "열 파이프",
+   "color": "#ba5a43",
+   "group": "energy",
+   "order": "f[nuclear-energy]-b[heat-pipe]",
+   "stack": 50
+  },
+  "speed-module": {
+   "kind": "item",
+   "ko": "속도 모듈",
+   "color": "#4994a6",
+   "group": "module",
+   "order": "a[speed]-a[speed-module-1]",
+   "stack": 50
+  },
+  "speed-module-2": {
+   "kind": "item",
+   "ko": "속도 모듈 2",
+   "color": "#469cb1",
+   "group": "module",
+   "order": "a[speed]-b[speed-module-2]",
+   "stack": 50
+  },
+  "speed-module-3": {
+   "kind": "item",
+   "ko": "속도 모듈 3",
+   "color": "#45aabd",
+   "group": "module",
+   "order": "a[speed]-c[speed-module-3]",
+   "stack": 50
+  },
+  "efficiency-module": {
+   "kind": "item",
+   "ko": "효율 모듈",
+   "color": "#6ca048",
+   "group": "module",
+   "order": "c[efficiency]-a[efficiency-module-1]",
+   "stack": 50
+  },
+  "efficiency-module-2": {
+   "kind": "item",
+   "ko": "효율 모듈 2",
+   "color": "#75ab4e",
+   "group": "module",
+   "order": "c[efficiency]-b[efficiency-module-2]",
+   "stack": 50
+  },
+  "efficiency-module-3": {
+   "kind": "item",
+   "ko": "효율 모듈 3",
+   "color": "#7fb94c",
+   "group": "module",
+   "order": "c[efficiency]-c[efficiency-module-3]",
+   "stack": 50
+  },
+  "productivity-module": {
+   "kind": "item",
+   "ko": "생산 모듈",
+   "color": "#b1733d",
+   "group": "module",
+   "order": "c[productivity]-a[productivity-module-1]",
+   "stack": 50
+  },
+  "productivity-module-2": {
+   "kind": "item",
+   "ko": "생산 모듈 2",
+   "color": "#b77e41",
+   "group": "module",
+   "order": "c[productivity]-b[productivity-module-2]",
+   "stack": 50
+  },
+  "productivity-module-3": {
+   "kind": "item",
+   "ko": "생산 모듈 3",
+   "color": "#c28b3c",
+   "group": "module",
+   "order": "c[productivity]-c[productivity-module-3]",
+   "stack": 50
+  },
+  "uranium-rounds-magazine": {
+   "kind": "item",
+   "ko": "우라늄 탄창",
+   "color": "#15ac15",
+   "group": "ammo",
+   "order": "a[basic-clips]-c[uranium-rounds-magazine]",
+   "stack": 100
+  },
+  "flamethrower-ammo": {
+   "kind": "item",
+   "ko": "화염 방사기 탄약",
+   "color": "#9c7b6f",
+   "group": "ammo",
+   "order": "e[flamethrower]",
+   "stack": 100
+  },
+  "rocket": {
+   "kind": "item",
+   "ko": "로켓",
+   "color": "#ae9834",
+   "group": "ammo",
+   "order": "d[rocket-launcher]-a[basic]",
+   "stack": 100
+  },
+  "explosive-rocket": {
+   "kind": "item",
+   "ko": "폭발형 로켓",
+   "color": "#ab5249",
+   "group": "ammo",
+   "order": "d[rocket-launcher]-b[explosive]",
+   "stack": 100
+  },
+  "atomic-bomb": {
+   "kind": "item",
+   "ko": "원자 폭탄",
+   "color": "#53bb36",
+   "group": "ammo",
+   "order": "d[rocket-launcher]-d[atomic-bomb]",
+   "stack": 10
+  },
+  "piercing-shotgun-shell": {
+   "kind": "item",
+   "ko": "관통형 산탄총 탄약",
+   "color": "#6a8a68",
+   "group": "ammo",
+   "order": "b[shotgun]-b[piercing]",
+   "stack": 100
+  },
+  "cannon-shell": {
+   "kind": "item",
+   "ko": "포탄",
+   "color": "#786445",
+   "group": "ammo",
+   "order": "d[cannon-shell]-a[basic]",
+   "stack": 100
+  },
+  "explosive-cannon-shell": {
+   "kind": "item",
+   "ko": "폭발형 포탄",
+   "color": "#ae5f40",
+   "group": "ammo",
+   "order": "d[cannon-shell]-c[explosive]",
+   "stack": 100
+  },
+  "uranium-cannon-shell": {
+   "kind": "item",
+   "ko": "우라늄 포탄",
+   "color": "#507b2d",
+   "group": "ammo",
+   "order": "d[cannon-shell]-c[uranium]",
+   "stack": 100
+  },
+  "explosive-uranium-cannon-shell": {
+   "kind": "item",
+   "ko": "폭발형 우라늄 포탄",
+   "color": "#8a6f31",
+   "group": "ammo",
+   "order": "d[explosive-cannon-shell]-c[uranium]",
+   "stack": 100
+  },
+  "artillery-shell": {
+   "kind": "item",
+   "ko": "대포용 포탄",
+   "color": "#c29167",
+   "group": "ammo",
+   "order": "d[explosive-cannon-shell]-d[artillery]",
+   "stack": 1
+  },
+  "flamethrower": {
+   "kind": "item",
+   "ko": "화염 방사기",
+   "color": "#72615a",
+   "group": "gun",
+   "order": "e[flamethrower]",
+   "stack": 5
+  },
+  "land-mine": {
+   "kind": "item",
+   "ko": "지뢰",
+   "color": "#7b6851",
+   "group": "defensive-structure",
+   "order": "f[land-mine]",
+   "stack": 100
+  },
+  "rocket-launcher": {
+   "kind": "item",
+   "ko": "로켓 발사기",
+   "color": "#6e6c5f",
+   "group": "gun",
+   "order": "d[rocket-launcher]",
+   "stack": 5
+  },
+  "combat-shotgun": {
+   "kind": "item",
+   "ko": "전투 산탄총",
+   "color": "#9d6d57",
+   "group": "gun",
+   "order": "b[shotgun]-a[combat]",
+   "stack": 5
+  },
+  "modular-armor": {
+   "kind": "item",
+   "ko": "모듈형 아머",
+   "color": "#bf8235",
+   "group": "armor",
+   "order": "c[modular-armor]",
+   "stack": 1
+  },
+  "power-armor": {
+   "kind": "item",
+   "ko": "파워 아머",
+   "color": "#a8641a",
+   "group": "armor",
+   "order": "d[power-armor]",
+   "stack": 1
+  },
+  "power-armor-mk2": {
+   "kind": "item",
+   "ko": "파워 아머 MK2",
+   "color": "#a6641d",
+   "group": "armor",
+   "order": "e[power-armor-mk2]",
+   "stack": 1
+  },
+  "cluster-grenade": {
+   "kind": "item",
+   "ko": "집속 수류탄",
+   "color": "#8c4b36",
+   "group": "capsule",
+   "order": "a[grenade]-b[cluster]",
+   "stack": 100
+  },
+  "poison-capsule": {
+   "kind": "item",
+   "ko": "독 캡슐",
+   "color": "#35acc6",
+   "group": "capsule",
+   "order": "b[poison-capsule]",
+   "stack": 100
+  },
+  "slowdown-capsule": {
+   "kind": "item",
+   "ko": "감속 캡슐",
+   "color": "#c3a336",
+   "group": "capsule",
+   "order": "c[slowdown-capsule]",
+   "stack": 100
+  },
+  "distractor-capsule": {
+   "kind": "item",
+   "ko": "견제 로봇 캡슐",
+   "color": "#9d9c42",
+   "group": "capsule",
+   "order": "e[distractor]-b[capsule]",
+   "stack": 100
+  },
+  "destroyer-capsule": {
+   "kind": "item",
+   "ko": "파괴 로봇 캡슐",
+   "color": "#ab4a30",
+   "group": "capsule",
+   "order": "f[destroyer]-b[capsule]",
+   "stack": 100
+  },
+  "cliff-explosives": {
+   "kind": "item",
+   "ko": "절벽 폭발물",
+   "color": "#2e91bd",
+   "group": "terrain",
+   "order": "d[cliff-explosives]",
+   "stack": 20
+  },
+  "firearm-magazine": {
+   "kind": "item",
+   "ko": "화기용 탄창",
+   "color": "#92851a",
+   "group": "ammo",
+   "order": "a[basic-clips]-a[firearm-magazine]",
+   "stack": 100
+  },
+  "piercing-rounds-magazine": {
+   "kind": "item",
+   "ko": "관통형 탄창",
+   "color": "#a91717",
+   "group": "ammo",
+   "order": "a[basic-clips]-b[piercing-rounds-magazine]",
+   "stack": 100
+  },
+  "shotgun-shell": {
+   "kind": "item",
+   "ko": "산탄총 탄약",
+   "color": "#b05239",
+   "group": "ammo",
+   "order": "b[shotgun]-a[basic]",
+   "stack": 100
+  },
+  "light-armor": {
+   "kind": "item",
+   "ko": "라이트 아머",
+   "color": "#986b2f",
+   "group": "armor",
+   "order": "a[light-armor]",
+   "stack": 1
+  },
+  "heavy-armor": {
+   "kind": "item",
+   "ko": "헤비 아머",
+   "color": "#b3722c",
+   "group": "armor",
+   "order": "b[heavy-armor]",
+   "stack": 1
+  },
+  "submachine-gun": {
+   "kind": "item",
+   "ko": "기관단총",
+   "color": "#5b5652",
+   "group": "gun",
+   "order": "a[basic-clips]-b[submachine-gun]",
+   "stack": 5
+  },
+  "shotgun": {
+   "kind": "item",
+   "ko": "산탄총",
+   "color": "#9c5d41",
+   "group": "gun",
+   "order": "b[shotgun]-a[basic]",
+   "stack": 5
+  },
+  "solar-panel-equipment": {
+   "kind": "item",
+   "ko": "휴대용 태양 전지판",
+   "color": "#4d8aa3",
+   "group": "equipment",
+   "order": "a[energy-source]-a[solar-panel]",
+   "stack": 20
+  },
+  "fission-reactor-equipment": {
+   "kind": "item",
+   "ko": "휴대용 핵분열로",
+   "color": "#988450",
+   "group": "equipment",
+   "order": "a[energy-source]-b[fission-reactor]",
+   "stack": 20
+  },
+  "battery-equipment": {
+   "kind": "item",
+   "ko": "개인용 건전지",
+   "color": "#818461",
+   "group": "equipment",
+   "order": "b[battery]-a[battery-equipment]",
+   "stack": 20
+  },
+  "battery-mk2-equipment": {
+   "kind": "item",
+   "ko": "개인용 건전지 MK2",
+   "color": "#7a7c5a",
+   "group": "equipment",
+   "order": "b[battery]-b[battery-equipment-mk2]",
+   "stack": 20
+  },
+  "belt-immunity-equipment": {
+   "kind": "item",
+   "ko": "벨트 내성 장비",
+   "color": "#528a8d",
+   "group": "utility-equipment",
+   "order": "c[belt-immunity]-a[belt-immunity]",
+   "stack": 20
+  },
+  "exoskeleton-equipment": {
+   "kind": "item",
+   "ko": "외골격",
+   "color": "#7d6b68",
+   "group": "utility-equipment",
+   "order": "d[exoskeleton]-a[exoskeleton-equipment]",
+   "stack": 20
+  },
+  "personal-roboport-equipment": {
+   "kind": "item",
+   "ko": "개인용 로보포트",
+   "color": "#87755a",
+   "group": "utility-equipment",
+   "order": "e[robotics]-a[personal-roboport-equipment]",
+   "stack": 20
+  },
+  "personal-roboport-mk2-equipment": {
+   "kind": "item",
+   "ko": "개인용 로보포트 MK2",
+   "color": "#697d86",
+   "group": "utility-equipment",
+   "order": "e[robotics]-b[personal-roboport-mk2-equipment]",
+   "stack": 20
+  },
+  "night-vision-equipment": {
+   "kind": "item",
+   "ko": "야간 투시경",
+   "color": "#5b8c4b",
+   "group": "utility-equipment",
+   "order": "f[night-vision]-a[night-vision-equipment]",
+   "stack": 20
+  },
+  "energy-shield-equipment": {
+   "kind": "item",
+   "ko": "에너지 보호막",
+   "color": "#45aebf",
+   "group": "military-equipment",
+   "order": "a[shield]-a[energy-shield-equipment]",
+   "stack": 20
+  },
+  "energy-shield-mk2-equipment": {
+   "kind": "item",
+   "ko": "에너지 보호막 MK2",
+   "color": "#cd7138",
+   "group": "military-equipment",
+   "order": "a[shield]-b[energy-shield-equipment-mk2]",
+   "stack": 20
+  },
+  "personal-laser-defense-equipment": {
+   "kind": "item",
+   "ko": "개인용 레이저 방어 장치",
+   "color": "#997834",
+   "group": "military-equipment",
+   "order": "b[active-defense]-a[personal-laser-defense-equipment]",
+   "stack": 20
+  },
+  "discharge-defense-equipment": {
+   "kind": "item",
+   "ko": "방전 방어 장치",
+   "color": "#78b2a1",
+   "group": "military-equipment",
+   "order": "b[active-defense]-b[discharge-defense-equipment]-a[equipment]",
+   "stack": 20
+  },
+  "gun-turret": {
+   "kind": "item",
+   "ko": "기관 포탑",
+   "color": "#a87a24",
+   "group": "turret",
+   "order": "b[turret]-a[gun-turret]",
+   "stack": 50
+  },
+  "laser-turret": {
+   "kind": "item",
+   "ko": "레이저 포탑",
+   "color": "#b49518",
+   "group": "turret",
+   "order": "b[turret]-b[laser-turret]",
+   "stack": 50
+  },
+  "flamethrower-turret": {
+   "kind": "item",
+   "ko": "화염 방사 포탑",
+   "color": "#8e7352",
+   "group": "turret",
+   "order": "b[turret]-c[flamethrower-turret]",
+   "stack": 50
+  },
+  "artillery-turret": {
+   "kind": "item",
+   "ko": "대포 포탑",
+   "color": "#947e34",
+   "group": "turret",
+   "order": "b[turret]-d[artillery-turret]-a[turret]",
+   "stack": 10
+  },
+  "arithmetic-combinator": {
+   "kind": "item",
+   "ko": "산술 연산 조합기",
+   "color": "#757e44",
+   "group": "circuit-network",
+   "order": "c[combinators]-a[arithmetic-combinator]",
+   "stack": 50
+  },
+  "decider-combinator": {
+   "kind": "item",
+   "ko": "수량 비교 조합기",
+   "color": "#8c8534",
+   "group": "circuit-network",
+   "order": "c[combinators]-b[decider-combinator]",
+   "stack": 50
+  },
+  "constant-combinator": {
+   "kind": "item",
+   "ko": "일정 신호 조합기",
+   "color": "#8f4a45",
+   "group": "circuit-network",
+   "order": "c[combinators]-d[constant-combinator]",
+   "stack": 50
+  },
+  "selector-combinator": {
+   "kind": "item",
+   "ko": "선택 선별 조합기",
+   "color": "#847c3c",
+   "group": "circuit-network",
+   "order": "c[combinators]-c[selector-combinator]",
+   "stack": 50
+  },
+  "power-switch": {
+   "kind": "item",
+   "ko": "전원 스위치",
+   "color": "#6a6154",
+   "group": "circuit-network",
+   "order": "d[other]-a[power-switch]",
+   "stack": 10
+  },
+  "programmable-speaker": {
+   "kind": "item",
+   "ko": "프로그래밍 가능한 스피커",
+   "color": "#746f62",
+   "group": "circuit-network",
+   "order": "d[other]-b[programmable-speaker]",
+   "stack": 10
+  },
+  "display-panel": {
+   "kind": "item",
+   "ko": "디스플레이 패널",
+   "color": "#575043",
+   "group": "circuit-network",
+   "order": "s[display-panel]",
+   "stack": 10
+  },
+  "water": {
+   "kind": "fluid",
+   "ko": "물",
+   "color": "#3c8ca2",
+   "group": "fluid",
+   "order": "a[fluid]-a[water]-a[water]"
+  },
+  "steam": {
+   "kind": "fluid",
+   "ko": "증기",
+   "color": "#838383",
+   "group": "fluid",
+   "order": "a[fluid]-a[water]-b[steam]"
+  },
+  "sulfuric-acid": {
+   "kind": "fluid",
+   "ko": "황산",
+   "color": "#b65020",
+   "group": "fluid",
+   "order": "a[fluid]-b[oil]-f[sulfuric-acid]"
+  },
+  "crude-oil": {
+   "kind": "fluid",
+   "ko": "원유",
+   "color": "#3c3c3c",
+   "group": "fluid",
+   "order": "a[fluid]-b[oil]-a[crude-oil]"
+  },
+  "heavy-oil": {
+   "kind": "fluid",
+   "ko": "중유",
+   "color": "#a85629",
+   "group": "fluid",
+   "order": "a[fluid]-b[oil]-d[heavy-oil]"
+  },
+  "light-oil": {
+   "kind": "fluid",
+   "ko": "경유",
+   "color": "#a28232",
+   "group": "fluid",
+   "order": "a[fluid]-b[oil]-c[light-oil]"
+  },
+  "petroleum-gas": {
+   "kind": "fluid",
+   "ko": "석유 가스",
+   "color": "#696969",
+   "group": "fluid",
+   "order": "a[fluid]-b[oil]-b[petroleum-gas]"
+  },
+  "lubricant": {
+   "kind": "fluid",
+   "ko": "윤활유",
+   "color": "#489631",
+   "group": "fluid",
+   "order": "a[fluid]-b[oil]-e[lubricant]"
+  }
+ },
+ "groups": {
+  "storage": {
+   "top": "logistics",
+   "order": "a|a"
+  },
+  "belt": {
+   "top": "logistics",
+   "order": "a|b"
+  },
+  "inserter": {
+   "top": "logistics",
+   "order": "a|c"
+  },
+  "energy-pipe-distribution": {
+   "top": "logistics",
+   "order": "a|d"
+  },
+  "train-transport": {
+   "top": "logistics",
+   "order": "a|e"
+  },
+  "transport": {
+   "top": "logistics",
+   "order": "a|f"
+  },
+  "logistic-network": {
+   "top": "logistics",
+   "order": "a|g"
+  },
+  "circuit-network": {
+   "top": "logistics",
+   "order": "a|h"
+  },
+  "terrain": {
+   "top": "logistics",
+   "order": "a|i"
+  },
+  "tool": {
+   "top": "production",
+   "order": "b|a"
+  },
+  "energy": {
+   "top": "production",
+   "order": "b|b"
+  },
+  "extraction-machine": {
+   "top": "production",
+   "order": "b|c"
+  },
+  "smelting-machine": {
+   "top": "production",
+   "order": "b|d"
+  },
+  "production-machine": {
+   "top": "production",
+   "order": "b|e"
+  },
+  "module": {
+   "top": "production",
+   "order": "b|f"
+  },
+  "space-related": {
+   "top": "production",
+   "order": "b|g"
+  },
+  "fluid-recipes": {
+   "top": "intermediate-products",
+   "order": "c|a"
+  },
+  "raw-resource": {
+   "top": "intermediate-products",
+   "order": "c|b"
+  },
+  "raw-material": {
+   "top": "intermediate-products",
+   "order": "c|c"
+  },
+  "barrel": {
+   "top": "intermediate-products",
+   "order": "c|d"
+  },
+  "fill-barrel": {
+   "top": "intermediate-products",
+   "order": "c|e"
+  },
+  "empty-barrel": {
+   "top": "intermediate-products",
+   "order": "c|f"
+  },
+  "intermediate-product": {
+   "top": "intermediate-products",
+   "order": "c|g"
+  },
+  "intermediate-recipe": {
+   "top": "intermediate-products",
+   "order": "c|h"
+  },
+  "uranium-processing": {
+   "top": "intermediate-products",
+   "order": "c|i"
+  },
+  "science-pack": {
+   "top": "intermediate-products",
+   "order": "c|y"
+  },
+  "internal-process": {
+   "top": "intermediate-products",
+   "order": "c|z"
+  },
+  "gun": {
+   "top": "combat",
+   "order": "e|a"
+  },
+  "ammo": {
+   "top": "combat",
+   "order": "e|b"
+  },
+  "capsule": {
+   "top": "combat",
+   "order": "e|c"
+  },
+  "armor": {
+   "top": "combat",
+   "order": "e|d"
+  },
+  "equipment": {
+   "top": "combat",
+   "order": "e|e"
+  },
+  "utility-equipment": {
+   "top": "combat",
+   "order": "e|f"
+  },
+  "military-equipment": {
+   "top": "combat",
+   "order": "e|g"
+  },
+  "defensive-structure": {
+   "top": "combat",
+   "order": "e|h"
+  },
+  "turret": {
+   "top": "combat",
+   "order": "e|i"
+  },
+  "ammo-category": {
+   "top": "combat",
+   "order": "e|j"
+  },
+  "fluid": {
+   "top": "fluids",
+   "order": "f|a"
+  },
+  "virtual-signal-special": {
+   "top": "signals",
+   "order": "g|a"
+  },
+  "virtual-signal-number": {
+   "top": "signals",
+   "order": "g|b"
+  },
+  "virtual-signal-letter": {
+   "top": "signals",
+   "order": "g|c"
+  },
+  "virtual-signal-punctuation": {
+   "top": "signals",
+   "order": "g|cb"
+  },
+  "virtual-signal-math": {
+   "top": "signals",
+   "order": "g|cd"
+  },
+  "virtual-signal-color": {
+   "top": "signals",
+   "order": "g|d"
+  },
+  "virtual-signal": {
+   "top": "signals",
+   "order": "g|e"
+  },
+  "shapes": {
+   "top": "signals",
+   "order": "g|f"
+  },
+  "arrows": {
+   "top": "signals",
+   "order": "g|g"
+  },
+  "arrows-misc": {
+   "top": "signals",
+   "order": "g|h"
+  },
+  "pictographs": {
+   "top": "signals",
+   "order": "g|i"
+  },
+  "bullets": {
+   "top": "signals",
+   "order": "g|j"
+  },
+  "enemies": {
+   "top": "enemies",
+   "order": "h|a"
+  },
+  "creatures": {
+   "top": "environment",
+   "order": "l|a"
+  },
+  "cliffs": {
+   "top": "environment",
+   "order": "l|a"
+  },
+  "trees": {
+   "top": "environment",
+   "order": "l|aa"
+  },
+  "grass": {
+   "top": "environment",
+   "order": "l|b"
+  },
+  "mineable-fluids": {
+   "top": "environment",
+   "order": "l|ba"
+  },
+  "obstacles": {
+   "top": "environment",
+   "order": "l|bb"
+  },
+  "corpses": {
+   "top": "environment",
+   "order": "l|c"
+  },
+  "remnants": {
+   "top": "environment",
+   "order": "l|dz"
+  },
+  "storage-remnants": {
+   "top": "environment",
+   "order": "l|da"
+  },
+  "belt-remnants": {
+   "top": "environment",
+   "order": "l|db"
+  },
+  "inserter-remnants": {
+   "top": "environment",
+   "order": "l|dc"
+  },
+  "energy-pipe-distribution-remnants": {
+   "top": "environment",
+   "order": "l|dd"
+  },
+  "train-transport-remnants": {
+   "top": "environment",
+   "order": "l|de"
+  },
+  "transport-remnants": {
+   "top": "environment",
+   "order": "l|df"
+  },
+  "logistic-network-remnants": {
+   "top": "environment",
+   "order": "l|dg"
+  },
+  "circuit-network-remnants": {
+   "top": "environment",
+   "order": "l|dh"
+  },
+  "energy-remnants": {
+   "top": "environment",
+   "order": "l|di"
+  },
+  "extraction-machine-remnants": {
+   "top": "environment",
+   "order": "l|di"
+  },
+  "smelting-machine-remnants": {
+   "top": "environment",
+   "order": "l|dj"
+  },
+  "production-machine-remnants": {
+   "top": "environment",
+   "order": "l|dk"
+  },
+  "defensive-structure-remnants": {
+   "top": "environment",
+   "order": "l|dl"
+  },
+  "generic-remnants": {
+   "top": "environment",
+   "order": "l|dl"
+  },
+  "scorchmarks": {
+   "top": "environment",
+   "order": "l|dm"
+  },
+  "wrecks": {
+   "top": "environment",
+   "order": "l|e"
+  },
+  "artificial-tiles": {
+   "top": "tiles",
+   "order": "i|a"
+  },
+  "nauvis-tiles": {
+   "top": "tiles",
+   "order": "i|b"
+  },
+  "vulcanus-tiles": {
+   "top": "tiles",
+   "order": "i|c"
+  },
+  "gleba-water-tiles": {
+   "top": "tiles",
+   "order": "i|d-a"
+  },
+  "gleba-tiles": {
+   "top": "tiles",
+   "order": "i|d-b"
+  },
+  "fulgora-tiles": {
+   "top": "tiles",
+   "order": "i|e"
+  },
+  "aquilo-tiles": {
+   "top": "tiles",
+   "order": "i|f"
+  },
+  "special-tiles": {
+   "top": "tiles",
+   "order": "i|g"
+  },
+  "storage-explosions": {
+   "top": "effects",
+   "order": "y|aa"
+  },
+  "belt-explosions": {
+   "top": "effects",
+   "order": "y|ab"
+  },
+  "inserter-explosions": {
+   "top": "effects",
+   "order": "y|ac"
+  },
+  "energy-pipe-distribution-explosions": {
+   "top": "effects",
+   "order": "y|ad"
+  },
+  "train-transport-explosions": {
+   "top": "effects",
+   "order": "y|ae"
+  },
+  "transport-explosions": {
+   "top": "effects",
+   "order": "y|af"
+  },
+  "logistic-network-explosions": {
+   "top": "effects",
+   "order": "y|ag"
+  },
+  "circuit-network-explosions": {
+   "top": "effects",
+   "order": "y|ah"
+  },
+  "energy-explosions": {
+   "top": "effects",
+   "order": "y|ba"
+  },
+  "extraction-machine-explosions": {
+   "top": "effects",
+   "order": "y|bb"
+  },
+  "smelting-machine-explosions": {
+   "top": "effects",
+   "order": "y|bc"
+  },
+  "production-machine-explosions": {
+   "top": "effects",
+   "order": "y|bd"
+  },
+  "module-explosions": {
+   "top": "effects",
+   "order": "y|be"
+  },
+  "campaign-explosions": {
+   "top": "effects",
+   "order": "y|bf"
+  },
+  "gun-explosions": {
+   "top": "effects",
+   "order": "y|ca"
+  },
+  "defensive-structure-explosions": {
+   "top": "effects",
+   "order": "y|cb"
+  },
+  "capsule-explosions": {
+   "top": "effects",
+   "order": "y|cc"
+  },
+  "tree-explosions": {
+   "top": "effects",
+   "order": "y|cd"
+  },
+  "rock-explosions": {
+   "top": "effects",
+   "order": "y|da"
+  },
+  "ground-explosions": {
+   "top": "effects",
+   "order": "y|db"
+  },
+  "decorative-explosions": {
+   "top": "effects",
+   "order": "y|dc"
+  },
+  "enemy-death-explosions": {
+   "top": "effects",
+   "order": "y|de"
+  },
+  "fluid-explosions": {
+   "top": "effects",
+   "order": "y|df"
+  },
+  "explosions": {
+   "top": "effects",
+   "order": "y|dg"
+  },
+  "hit-effects": {
+   "top": "effects",
+   "order": "y|e"
+  },
+  "particles": {
+   "top": "effects",
+   "order": "y|e"
+  },
+  "parameters": {
+   "top": "other",
+   "order": "z|a"
+  },
+  "qualities": {
+   "top": "other",
+   "order": "z|b"
+  },
+  "spawnables": {
+   "top": "other",
+   "order": "z|c"
+  },
+  "other": {
+   "top": "other",
+   "order": "z|d"
+  }
+ },
+ "recipes": {
+  "speed-module": {
+   "category": "crafting",
+   "time": 15,
+   "in": [
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "speed-module",
+     "amount": 1
+    }
+   ]
+  },
+  "speed-module-2": {
+   "category": "crafting",
+   "time": 30,
+   "in": [
+    {
+     "name": "speed-module",
+     "amount": 4
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "processing-unit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "speed-module-2",
+     "amount": 1
+    }
+   ]
+  },
+  "speed-module-3": {
+   "category": "crafting",
+   "time": 60,
+   "in": [
+    {
+     "name": "speed-module-2",
+     "amount": 4
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "processing-unit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "speed-module-3",
+     "amount": 1
+    }
+   ]
+  },
+  "productivity-module": {
+   "category": "crafting",
+   "time": 15,
+   "in": [
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "productivity-module",
+     "amount": 1
+    }
+   ]
+  },
+  "productivity-module-2": {
+   "category": "crafting",
+   "time": 30,
+   "in": [
+    {
+     "name": "productivity-module",
+     "amount": 4
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "processing-unit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "productivity-module-2",
+     "amount": 1
+    }
+   ]
+  },
+  "productivity-module-3": {
+   "category": "crafting",
+   "time": 60,
+   "in": [
+    {
+     "name": "productivity-module-2",
+     "amount": 4
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "processing-unit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "productivity-module-3",
+     "amount": 1
+    }
+   ]
+  },
+  "efficiency-module": {
+   "category": "crafting",
+   "time": 15,
+   "in": [
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "efficiency-module",
+     "amount": 1
+    }
+   ]
+  },
+  "efficiency-module-2": {
+   "category": "crafting",
+   "time": 30,
+   "in": [
+    {
+     "name": "efficiency-module",
+     "amount": 4
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "processing-unit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "efficiency-module-2",
+     "amount": 1
+    }
+   ]
+  },
+  "efficiency-module-3": {
+   "category": "crafting",
+   "time": 60,
+   "in": [
+    {
+     "name": "efficiency-module-2",
+     "amount": 4
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "processing-unit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "efficiency-module-3",
+     "amount": 1
+    }
+   ]
+  },
+  "bulk-inserter": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 15
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 15
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 1
+    },
+    {
+     "name": "fast-inserter",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "bulk-inserter",
+     "amount": 1
+    }
+   ]
+  },
+  "basic-oil-processing": {
+   "category": "oil-processing",
+   "time": 5,
+   "in": [
+    {
+     "name": "crude-oil",
+     "amount": 100,
+     "box": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "petroleum-gas",
+     "amount": 45,
+     "box": 3
+    }
+   ],
+   "ko": "기본 원유 처리"
+  },
+  "advanced-oil-processing": {
+   "category": "oil-processing",
+   "time": 5,
+   "in": [
+    {
+     "name": "water",
+     "amount": 50
+    },
+    {
+     "name": "crude-oil",
+     "amount": 100
+    }
+   ],
+   "out": [
+    {
+     "name": "heavy-oil",
+     "amount": 25
+    },
+    {
+     "name": "light-oil",
+     "amount": 45
+    },
+    {
+     "name": "petroleum-gas",
+     "amount": 55
+    }
+   ],
+   "ko": "고급 원유 처리"
+  },
+  "coal-liquefaction": {
+   "category": "oil-processing",
+   "time": 5,
+   "in": [
+    {
+     "name": "coal",
+     "amount": 10
+    },
+    {
+     "name": "heavy-oil",
+     "amount": 25
+    },
+    {
+     "name": "steam",
+     "amount": 50
+    }
+   ],
+   "out": [
+    {
+     "name": "heavy-oil",
+     "amount": 90
+    },
+    {
+     "name": "light-oil",
+     "amount": 20
+    },
+    {
+     "name": "petroleum-gas",
+     "amount": 10
+    }
+   ],
+   "ko": "석탄 액화"
+  },
+  "heavy-oil-cracking": {
+   "category": "chemistry",
+   "time": 2,
+   "in": [
+    {
+     "name": "water",
+     "amount": 30
+    },
+    {
+     "name": "heavy-oil",
+     "amount": 40
+    }
+   ],
+   "out": [
+    {
+     "name": "light-oil",
+     "amount": 30
+    }
+   ],
+   "ko": "중유를 경유로 열분해"
+  },
+  "light-oil-cracking": {
+   "category": "chemistry",
+   "time": 2,
+   "in": [
+    {
+     "name": "water",
+     "amount": 30
+    },
+    {
+     "name": "light-oil",
+     "amount": 30
+    }
+   ],
+   "out": [
+    {
+     "name": "petroleum-gas",
+     "amount": 20
+    }
+   ],
+   "ko": "경유를 석유 가스로 열분해"
+  },
+  "sulfuric-acid": {
+   "category": "chemistry",
+   "time": 1,
+   "in": [
+    {
+     "name": "sulfur",
+     "amount": 5
+    },
+    {
+     "name": "iron-plate",
+     "amount": 1
+    },
+    {
+     "name": "water",
+     "amount": 100
+    }
+   ],
+   "out": [
+    {
+     "name": "sulfuric-acid",
+     "amount": 50
+    }
+   ]
+  },
+  "plastic-bar": {
+   "category": "chemistry",
+   "time": 1,
+   "in": [
+    {
+     "name": "petroleum-gas",
+     "amount": 20
+    },
+    {
+     "name": "coal",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "plastic-bar",
+     "amount": 2
+    }
+   ]
+  },
+  "solid-fuel-from-light-oil": {
+   "category": "chemistry",
+   "time": 1,
+   "in": [
+    {
+     "name": "light-oil",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "solid-fuel",
+     "amount": 1
+    }
+   ],
+   "ko": "경유로 고체 연료 제작"
+  },
+  "solid-fuel-from-petroleum-gas": {
+   "category": "chemistry",
+   "time": 1,
+   "in": [
+    {
+     "name": "petroleum-gas",
+     "amount": 20
+    }
+   ],
+   "out": [
+    {
+     "name": "solid-fuel",
+     "amount": 1
+    }
+   ],
+   "ko": "석유 가스로 고체 연료 제작"
+  },
+  "solid-fuel-from-heavy-oil": {
+   "category": "chemistry",
+   "time": 1,
+   "in": [
+    {
+     "name": "heavy-oil",
+     "amount": 20
+    }
+   ],
+   "out": [
+    {
+     "name": "solid-fuel",
+     "amount": 1
+    }
+   ],
+   "ko": "중유로 고체 연료 제작"
+  },
+  "sulfur": {
+   "category": "chemistry",
+   "time": 1,
+   "in": [
+    {
+     "name": "water",
+     "amount": 30
+    },
+    {
+     "name": "petroleum-gas",
+     "amount": 30
+    }
+   ],
+   "out": [
+    {
+     "name": "sulfur",
+     "amount": 2
+    }
+   ]
+  },
+  "lubricant": {
+   "category": "chemistry",
+   "time": 1,
+   "in": [
+    {
+     "name": "heavy-oil",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "lubricant",
+     "amount": 10
+    }
+   ]
+  },
+  "barrel": {
+   "category": "crafting",
+   "time": 1,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "barrel",
+     "amount": 1
+    }
+   ]
+  },
+  "night-vision-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "steel-plate",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "night-vision-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "belt-immunity-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "steel-plate",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "belt-immunity-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "energy-shield-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "steel-plate",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "energy-shield-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "energy-shield-mk2-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "energy-shield-equipment",
+     "amount": 10
+    },
+    {
+     "name": "processing-unit",
+     "amount": 5
+    },
+    {
+     "name": "low-density-structure",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "energy-shield-mk2-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "battery-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "battery",
+     "amount": 5
+    },
+    {
+     "name": "steel-plate",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "battery-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "battery-mk2-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "battery-equipment",
+     "amount": 10
+    },
+    {
+     "name": "processing-unit",
+     "amount": 15
+    },
+    {
+     "name": "low-density-structure",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "battery-mk2-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "solar-panel-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "solar-panel",
+     "amount": 1
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 2
+    },
+    {
+     "name": "steel-plate",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "solar-panel-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "fission-reactor-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "processing-unit",
+     "amount": 200
+    },
+    {
+     "name": "low-density-structure",
+     "amount": 50
+    },
+    {
+     "name": "uranium-fuel-cell",
+     "amount": 4
+    }
+   ],
+   "out": [
+    {
+     "name": "fission-reactor-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "personal-laser-defense-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "processing-unit",
+     "amount": 20
+    },
+    {
+     "name": "low-density-structure",
+     "amount": 5
+    },
+    {
+     "name": "laser-turret",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "personal-laser-defense-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "discharge-defense-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "processing-unit",
+     "amount": 5
+    },
+    {
+     "name": "steel-plate",
+     "amount": 20
+    },
+    {
+     "name": "laser-turret",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "discharge-defense-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "exoskeleton-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "processing-unit",
+     "amount": 10
+    },
+    {
+     "name": "electric-engine-unit",
+     "amount": 30
+    },
+    {
+     "name": "steel-plate",
+     "amount": 20
+    }
+   ],
+   "out": [
+    {
+     "name": "exoskeleton-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "personal-roboport-equipment": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "advanced-circuit",
+     "amount": 10
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 40
+    },
+    {
+     "name": "steel-plate",
+     "amount": 20
+    },
+    {
+     "name": "battery",
+     "amount": 45
+    }
+   ],
+   "out": [
+    {
+     "name": "personal-roboport-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "personal-roboport-mk2-equipment": {
+   "category": "crafting",
+   "time": 20,
+   "in": [
+    {
+     "name": "personal-roboport-equipment",
+     "amount": 5
+    },
+    {
+     "name": "processing-unit",
+     "amount": 100
+    },
+    {
+     "name": "low-density-structure",
+     "amount": 20
+    }
+   ],
+   "out": [
+    {
+     "name": "personal-roboport-mk2-equipment",
+     "amount": 1
+    }
+   ]
+  },
+  "laser-turret": {
+   "category": "crafting",
+   "time": 20,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 20
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 20
+    },
+    {
+     "name": "battery",
+     "amount": 12
+    }
+   ],
+   "out": [
+    {
+     "name": "laser-turret",
+     "amount": 1
+    }
+   ]
+  },
+  "flamethrower-turret": {
+   "category": "crafting",
+   "time": 20,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 30
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 15
+    },
+    {
+     "name": "pipe",
+     "amount": 10
+    },
+    {
+     "name": "engine-unit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "flamethrower-turret",
+     "amount": 1
+    }
+   ]
+  },
+  "artillery-turret": {
+   "category": "crafting",
+   "time": 40,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 60
+    },
+    {
+     "name": "concrete",
+     "amount": 60
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 40
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 20
+    }
+   ],
+   "out": [
+    {
+     "name": "artillery-turret",
+     "amount": 1
+    }
+   ]
+  },
+  "gun-turret": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    },
+    {
+     "name": "copper-plate",
+     "amount": 10
+    },
+    {
+     "name": "iron-plate",
+     "amount": 20
+    }
+   ],
+   "out": [
+    {
+     "name": "gun-turret",
+     "amount": 1
+    }
+   ]
+  },
+  "wooden-chest": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "wood",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "wooden-chest",
+     "amount": 1
+    }
+   ]
+  },
+  "display-panel": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 1
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "display-panel",
+     "amount": 1
+    }
+   ]
+  },
+  "iron-stick": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "iron-stick",
+     "amount": 2
+    }
+   ]
+  },
+  "stone-furnace": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "stone",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "stone-furnace",
+     "amount": 1
+    }
+   ]
+  },
+  "boiler": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "stone-furnace",
+     "amount": 1
+    },
+    {
+     "name": "pipe",
+     "amount": 4
+    }
+   ],
+   "out": [
+    {
+     "name": "boiler",
+     "amount": 1
+    }
+   ]
+  },
+  "steam-engine": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 8
+    },
+    {
+     "name": "pipe",
+     "amount": 5
+    },
+    {
+     "name": "iron-plate",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "steam-engine",
+     "amount": 1
+    }
+   ]
+  },
+  "iron-gear-wheel": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 1
+    }
+   ]
+  },
+  "electronic-circuit": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 1
+    },
+    {
+     "name": "copper-cable",
+     "amount": 3
+    }
+   ],
+   "out": [
+    {
+     "name": "electronic-circuit",
+     "amount": 1
+    }
+   ]
+  },
+  "transport-belt": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 1
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "transport-belt",
+     "amount": 2
+    }
+   ]
+  },
+  "electric-mining-drill": {
+   "category": "crafting",
+   "time": 2,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 3
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 5
+    },
+    {
+     "name": "iron-plate",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "electric-mining-drill",
+     "amount": 1
+    }
+   ]
+  },
+  "burner-mining-drill": {
+   "category": "crafting",
+   "time": 2,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 3
+    },
+    {
+     "name": "stone-furnace",
+     "amount": 1
+    },
+    {
+     "name": "iron-plate",
+     "amount": 3
+    }
+   ],
+   "out": [
+    {
+     "name": "burner-mining-drill",
+     "amount": 1
+    }
+   ]
+  },
+  "inserter": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 1
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 1
+    },
+    {
+     "name": "iron-plate",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "inserter",
+     "amount": 1
+    }
+   ]
+  },
+  "fast-inserter": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 2
+    },
+    {
+     "name": "iron-plate",
+     "amount": 2
+    },
+    {
+     "name": "inserter",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "fast-inserter",
+     "amount": 1
+    }
+   ]
+  },
+  "long-handed-inserter": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 1
+    },
+    {
+     "name": "iron-plate",
+     "amount": 1
+    },
+    {
+     "name": "inserter",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "long-handed-inserter",
+     "amount": 1
+    }
+   ]
+  },
+  "burner-inserter": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 1
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "burner-inserter",
+     "amount": 1
+    }
+   ]
+  },
+  "pipe": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "pipe",
+     "amount": 1
+    }
+   ]
+  },
+  "offshore-pump": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "pipe",
+     "amount": 3
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "offshore-pump",
+     "amount": 1
+    }
+   ]
+  },
+  "copper-cable": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "copper-plate",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "copper-cable",
+     "amount": 2
+    }
+   ]
+  },
+  "small-electric-pole": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "wood",
+     "amount": 1
+    },
+    {
+     "name": "copper-cable",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "small-electric-pole",
+     "amount": 2
+    }
+   ]
+  },
+  "submachine-gun": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    },
+    {
+     "name": "copper-plate",
+     "amount": 5
+    },
+    {
+     "name": "iron-plate",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "submachine-gun",
+     "amount": 1
+    }
+   ]
+  },
+  "firearm-magazine": {
+   "category": "crafting",
+   "time": 1,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 4
+    }
+   ],
+   "out": [
+    {
+     "name": "firearm-magazine",
+     "amount": 1
+    }
+   ]
+  },
+  "light-armor": {
+   "category": "crafting",
+   "time": 3,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 40
+    }
+   ],
+   "out": [
+    {
+     "name": "light-armor",
+     "amount": 1
+    }
+   ]
+  },
+  "radar": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 5
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 5
+    },
+    {
+     "name": "iron-plate",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "radar",
+     "amount": 1
+    }
+   ]
+  },
+  "small-lamp": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 1
+    },
+    {
+     "name": "copper-cable",
+     "amount": 3
+    },
+    {
+     "name": "iron-plate",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "small-lamp",
+     "amount": 1
+    }
+   ]
+  },
+  "pipe-to-ground": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "pipe",
+     "amount": 10
+    },
+    {
+     "name": "iron-plate",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "pipe-to-ground",
+     "amount": 2
+    }
+   ]
+  },
+  "assembling-machine-1": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 3
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 5
+    },
+    {
+     "name": "iron-plate",
+     "amount": 9
+    }
+   ],
+   "out": [
+    {
+     "name": "assembling-machine-1",
+     "amount": 1
+    }
+   ]
+  },
+  "repair-pack": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 2
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "repair-pack",
+     "amount": 1
+    }
+   ]
+  },
+  "automation-science-pack": {
+   "category": "crafting",
+   "time": 5,
+   "in": [
+    {
+     "name": "copper-plate",
+     "amount": 1
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "automation-science-pack",
+     "amount": 1
+    }
+   ]
+  },
+  "logistic-science-pack": {
+   "category": "crafting",
+   "time": 6,
+   "in": [
+    {
+     "name": "inserter",
+     "amount": 1
+    },
+    {
+     "name": "transport-belt",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "logistic-science-pack",
+     "amount": 1
+    }
+   ]
+  },
+  "lab": {
+   "category": "crafting",
+   "time": 2,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 10
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    },
+    {
+     "name": "transport-belt",
+     "amount": 4
+    }
+   ],
+   "out": [
+    {
+     "name": "lab",
+     "amount": 1
+    }
+   ]
+  },
+  "stone-wall": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "stone-brick",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "stone-wall",
+     "amount": 1
+    }
+   ]
+  },
+  "assembling-machine-2": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 2
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 3
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 5
+    },
+    {
+     "name": "assembling-machine-1",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "assembling-machine-2",
+     "amount": 1
+    }
+   ]
+  },
+  "splitter": {
+   "category": "crafting",
+   "time": 1,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 5
+    },
+    {
+     "name": "iron-plate",
+     "amount": 5
+    },
+    {
+     "name": "transport-belt",
+     "amount": 4
+    }
+   ],
+   "out": [
+    {
+     "name": "splitter",
+     "amount": 1
+    }
+   ]
+  },
+  "underground-belt": {
+   "category": "crafting",
+   "time": 1,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 10
+    },
+    {
+     "name": "transport-belt",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "underground-belt",
+     "amount": 2
+    }
+   ]
+  },
+  "car": {
+   "category": "crafting",
+   "time": 2,
+   "in": [
+    {
+     "name": "engine-unit",
+     "amount": 8
+    },
+    {
+     "name": "iron-plate",
+     "amount": 20
+    },
+    {
+     "name": "steel-plate",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "car",
+     "amount": 1
+    }
+   ]
+  },
+  "engine-unit": {
+   "category": "advanced-crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 1
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 1
+    },
+    {
+     "name": "pipe",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "engine-unit",
+     "amount": 1
+    }
+   ]
+  },
+  "iron-chest": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 8
+    }
+   ],
+   "out": [
+    {
+     "name": "iron-chest",
+     "amount": 1
+    }
+   ]
+  },
+  "big-electric-pole": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-stick",
+     "amount": 8
+    },
+    {
+     "name": "steel-plate",
+     "amount": 5
+    },
+    {
+     "name": "copper-cable",
+     "amount": 4
+    }
+   ],
+   "out": [
+    {
+     "name": "big-electric-pole",
+     "amount": 1
+    }
+   ]
+  },
+  "medium-electric-pole": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-stick",
+     "amount": 4
+    },
+    {
+     "name": "steel-plate",
+     "amount": 2
+    },
+    {
+     "name": "copper-cable",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "medium-electric-pole",
+     "amount": 1
+    }
+   ]
+  },
+  "shotgun": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 15
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 5
+    },
+    {
+     "name": "copper-plate",
+     "amount": 10
+    },
+    {
+     "name": "wood",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "shotgun",
+     "amount": 1
+    }
+   ]
+  },
+  "shotgun-shell": {
+   "category": "crafting",
+   "time": 3,
+   "in": [
+    {
+     "name": "copper-plate",
+     "amount": 2
+    },
+    {
+     "name": "iron-plate",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "shotgun-shell",
+     "amount": 1
+    }
+   ]
+  },
+  "piercing-rounds-magazine": {
+   "category": "crafting",
+   "time": 6,
+   "in": [
+    {
+     "name": "firearm-magazine",
+     "amount": 2
+    },
+    {
+     "name": "steel-plate",
+     "amount": 1
+    },
+    {
+     "name": "copper-plate",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "piercing-rounds-magazine",
+     "amount": 2
+    }
+   ]
+  },
+  "grenade": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 5
+    },
+    {
+     "name": "coal",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "grenade",
+     "amount": 1
+    }
+   ]
+  },
+  "steel-furnace": {
+   "category": "crafting",
+   "time": 3,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 6
+    },
+    {
+     "name": "stone-brick",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "steel-furnace",
+     "amount": 1
+    }
+   ]
+  },
+  "gate": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "stone-wall",
+     "amount": 1
+    },
+    {
+     "name": "steel-plate",
+     "amount": 2
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "gate",
+     "amount": 1
+    }
+   ]
+  },
+  "heavy-armor": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "copper-plate",
+     "amount": 100
+    },
+    {
+     "name": "steel-plate",
+     "amount": 50
+    }
+   ],
+   "out": [
+    {
+     "name": "heavy-armor",
+     "amount": 1
+    }
+   ]
+  },
+  "steel-chest": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 8
+    }
+   ],
+   "out": [
+    {
+     "name": "steel-chest",
+     "amount": 1
+    }
+   ]
+  },
+  "fast-underground-belt": {
+   "category": "crafting",
+   "time": 2,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 40
+    },
+    {
+     "name": "underground-belt",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "fast-underground-belt",
+     "amount": 2
+    }
+   ]
+  },
+  "fast-splitter": {
+   "category": "crafting",
+   "time": 2,
+   "in": [
+    {
+     "name": "splitter",
+     "amount": 1
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "fast-splitter",
+     "amount": 1
+    }
+   ]
+  },
+  "concrete": {
+   "category": "crafting-with-fluid",
+   "time": 10,
+   "in": [
+    {
+     "name": "stone-brick",
+     "amount": 5
+    },
+    {
+     "name": "iron-ore",
+     "amount": 1
+    },
+    {
+     "name": "water",
+     "amount": 100
+    }
+   ],
+   "out": [
+    {
+     "name": "concrete",
+     "amount": 10
+    }
+   ]
+  },
+  "hazard-concrete": {
+   "category": "crafting",
+   "time": 0.25,
+   "in": [
+    {
+     "name": "concrete",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "hazard-concrete",
+     "amount": 10
+    }
+   ]
+  },
+  "refined-concrete": {
+   "category": "crafting-with-fluid",
+   "time": 15,
+   "in": [
+    {
+     "name": "concrete",
+     "amount": 20
+    },
+    {
+     "name": "iron-stick",
+     "amount": 8
+    },
+    {
+     "name": "steel-plate",
+     "amount": 1
+    },
+    {
+     "name": "water",
+     "amount": 100
+    }
+   ],
+   "out": [
+    {
+     "name": "refined-concrete",
+     "amount": 10
+    }
+   ]
+  },
+  "refined-hazard-concrete": {
+   "category": "crafting",
+   "time": 0.25,
+   "in": [
+    {
+     "name": "refined-concrete",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "refined-hazard-concrete",
+     "amount": 10
+    }
+   ]
+  },
+  "landfill": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "stone",
+     "amount": 50
+    }
+   ],
+   "out": [
+    {
+     "name": "landfill",
+     "amount": 1
+    }
+   ]
+  },
+  "fast-transport-belt": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 5
+    },
+    {
+     "name": "transport-belt",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "fast-transport-belt",
+     "amount": 1
+    }
+   ]
+  },
+  "solar-panel": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 5
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 15
+    },
+    {
+     "name": "copper-plate",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "solar-panel",
+     "amount": 1
+    }
+   ]
+  },
+  "rail": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "stone",
+     "amount": 1
+    },
+    {
+     "name": "iron-stick",
+     "amount": 1
+    },
+    {
+     "name": "steel-plate",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "rail",
+     "amount": 2
+    }
+   ]
+  },
+  "locomotive": {
+   "category": "crafting",
+   "time": 4,
+   "in": [
+    {
+     "name": "engine-unit",
+     "amount": 20
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 10
+    },
+    {
+     "name": "steel-plate",
+     "amount": 30
+    }
+   ],
+   "out": [
+    {
+     "name": "locomotive",
+     "amount": 1
+    }
+   ]
+  },
+  "cargo-wagon": {
+   "category": "crafting",
+   "time": 1,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    },
+    {
+     "name": "iron-plate",
+     "amount": 20
+    },
+    {
+     "name": "steel-plate",
+     "amount": 20
+    }
+   ],
+   "out": [
+    {
+     "name": "cargo-wagon",
+     "amount": 1
+    }
+   ]
+  },
+  "rail-signal": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 1
+    },
+    {
+     "name": "iron-plate",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "rail-signal",
+     "amount": 1
+    }
+   ]
+  },
+  "rail-chain-signal": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 1
+    },
+    {
+     "name": "iron-plate",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "rail-chain-signal",
+     "amount": 1
+    }
+   ]
+  },
+  "train-stop": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 5
+    },
+    {
+     "name": "iron-plate",
+     "amount": 6
+    },
+    {
+     "name": "iron-stick",
+     "amount": 6
+    },
+    {
+     "name": "steel-plate",
+     "amount": 3
+    }
+   ],
+   "out": [
+    {
+     "name": "train-stop",
+     "amount": 1
+    }
+   ]
+  },
+  "copper-plate": {
+   "category": "smelting",
+   "time": 3.2,
+   "in": [
+    {
+     "name": "copper-ore",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "copper-plate",
+     "amount": 1
+    }
+   ]
+  },
+  "iron-plate": {
+   "category": "smelting",
+   "time": 3.2,
+   "in": [
+    {
+     "name": "iron-ore",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "iron-plate",
+     "amount": 1
+    }
+   ]
+  },
+  "stone-brick": {
+   "category": "smelting",
+   "time": 3.2,
+   "in": [
+    {
+     "name": "stone",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "stone-brick",
+     "amount": 1
+    }
+   ]
+  },
+  "steel-plate": {
+   "category": "smelting",
+   "time": 16,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "steel-plate",
+     "amount": 1
+    }
+   ]
+  },
+  "arithmetic-combinator": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "copper-cable",
+     "amount": 5
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "arithmetic-combinator",
+     "amount": 1
+    }
+   ]
+  },
+  "decider-combinator": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "copper-cable",
+     "amount": 5
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "decider-combinator",
+     "amount": 1
+    }
+   ]
+  },
+  "constant-combinator": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "copper-cable",
+     "amount": 5
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "constant-combinator",
+     "amount": 1
+    }
+   ]
+  },
+  "selector-combinator": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "advanced-circuit",
+     "amount": 2
+    },
+    {
+     "name": "decider-combinator",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "selector-combinator",
+     "amount": 1
+    }
+   ]
+  },
+  "power-switch": {
+   "category": "crafting",
+   "time": 2,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 5
+    },
+    {
+     "name": "copper-cable",
+     "amount": 5
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "power-switch",
+     "amount": 1
+    }
+   ]
+  },
+  "programmable-speaker": {
+   "category": "crafting",
+   "time": 2,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 3
+    },
+    {
+     "name": "iron-stick",
+     "amount": 4
+    },
+    {
+     "name": "copper-cable",
+     "amount": 5
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 4
+    }
+   ],
+   "out": [
+    {
+     "name": "programmable-speaker",
+     "amount": 1
+    }
+   ]
+  },
+  "poison-capsule": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 3
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 3
+    },
+    {
+     "name": "coal",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "poison-capsule",
+     "amount": 1
+    }
+   ]
+  },
+  "slowdown-capsule": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 2
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 2
+    },
+    {
+     "name": "coal",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "slowdown-capsule",
+     "amount": 1
+    }
+   ]
+  },
+  "cluster-grenade": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "grenade",
+     "amount": 7
+    },
+    {
+     "name": "explosives",
+     "amount": 5
+    },
+    {
+     "name": "steel-plate",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "cluster-grenade",
+     "amount": 1
+    }
+   ]
+  },
+  "defender-capsule": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "piercing-rounds-magazine",
+     "amount": 3
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 3
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 3
+    }
+   ],
+   "out": [
+    {
+     "name": "defender-capsule",
+     "amount": 1
+    }
+   ]
+  },
+  "distractor-capsule": {
+   "category": "crafting",
+   "time": 15,
+   "in": [
+    {
+     "name": "defender-capsule",
+     "amount": 4
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 3
+    }
+   ],
+   "out": [
+    {
+     "name": "distractor-capsule",
+     "amount": 1
+    }
+   ]
+  },
+  "destroyer-capsule": {
+   "category": "crafting",
+   "time": 15,
+   "in": [
+    {
+     "name": "distractor-capsule",
+     "amount": 4
+    },
+    {
+     "name": "speed-module",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "destroyer-capsule",
+     "amount": 1
+    }
+   ]
+  },
+  "cliff-explosives": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "explosives",
+     "amount": 10
+    },
+    {
+     "name": "grenade",
+     "amount": 1
+    },
+    {
+     "name": "barrel",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "cliff-explosives",
+     "amount": 1
+    }
+   ]
+  },
+  "uranium-rounds-magazine": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "piercing-rounds-magazine",
+     "amount": 1
+    },
+    {
+     "name": "uranium-238",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "uranium-rounds-magazine",
+     "amount": 1
+    }
+   ]
+  },
+  "rocket": {
+   "category": "crafting",
+   "time": 4,
+   "in": [
+    {
+     "name": "explosives",
+     "amount": 1
+    },
+    {
+     "name": "iron-plate",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "rocket",
+     "amount": 1
+    }
+   ]
+  },
+  "explosive-rocket": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "rocket",
+     "amount": 1
+    },
+    {
+     "name": "explosives",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "explosive-rocket",
+     "amount": 1
+    }
+   ]
+  },
+  "atomic-bomb": {
+   "category": "crafting",
+   "time": 50,
+   "in": [
+    {
+     "name": "processing-unit",
+     "amount": 10
+    },
+    {
+     "name": "explosives",
+     "amount": 10
+    },
+    {
+     "name": "uranium-235",
+     "amount": 30
+    }
+   ],
+   "out": [
+    {
+     "name": "atomic-bomb",
+     "amount": 1
+    }
+   ]
+  },
+  "piercing-shotgun-shell": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "shotgun-shell",
+     "amount": 2
+    },
+    {
+     "name": "copper-plate",
+     "amount": 5
+    },
+    {
+     "name": "steel-plate",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "piercing-shotgun-shell",
+     "amount": 1
+    }
+   ]
+  },
+  "cannon-shell": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 2
+    },
+    {
+     "name": "plastic-bar",
+     "amount": 2
+    },
+    {
+     "name": "explosives",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "cannon-shell",
+     "amount": 1
+    }
+   ]
+  },
+  "explosive-cannon-shell": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 2
+    },
+    {
+     "name": "plastic-bar",
+     "amount": 2
+    },
+    {
+     "name": "explosives",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "explosive-cannon-shell",
+     "amount": 1
+    }
+   ]
+  },
+  "uranium-cannon-shell": {
+   "category": "crafting",
+   "time": 12,
+   "in": [
+    {
+     "name": "cannon-shell",
+     "amount": 1
+    },
+    {
+     "name": "uranium-238",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "uranium-cannon-shell",
+     "amount": 1
+    }
+   ]
+  },
+  "explosive-uranium-cannon-shell": {
+   "category": "crafting",
+   "time": 12,
+   "in": [
+    {
+     "name": "explosive-cannon-shell",
+     "amount": 1
+    },
+    {
+     "name": "uranium-238",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "explosive-uranium-cannon-shell",
+     "amount": 1
+    }
+   ]
+  },
+  "artillery-shell": {
+   "category": "crafting",
+   "time": 15,
+   "in": [
+    {
+     "name": "explosive-cannon-shell",
+     "amount": 4
+    },
+    {
+     "name": "radar",
+     "amount": 1
+    },
+    {
+     "name": "explosives",
+     "amount": 8
+    }
+   ],
+   "out": [
+    {
+     "name": "artillery-shell",
+     "amount": 1
+    }
+   ]
+  },
+  "flamethrower-ammo": {
+   "category": "chemistry",
+   "time": 6,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 5
+    },
+    {
+     "name": "crude-oil",
+     "amount": 100
+    }
+   ],
+   "out": [
+    {
+     "name": "flamethrower-ammo",
+     "amount": 1
+    }
+   ]
+  },
+  "express-transport-belt": {
+   "category": "crafting-with-fluid",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    },
+    {
+     "name": "fast-transport-belt",
+     "amount": 1
+    },
+    {
+     "name": "lubricant",
+     "amount": 20
+    }
+   ],
+   "out": [
+    {
+     "name": "express-transport-belt",
+     "amount": 1
+    }
+   ]
+  },
+  "assembling-machine-3": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "speed-module",
+     "amount": 4
+    },
+    {
+     "name": "assembling-machine-2",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "assembling-machine-3",
+     "amount": 1
+    }
+   ]
+  },
+  "tank": {
+   "category": "crafting",
+   "time": 5,
+   "in": [
+    {
+     "name": "engine-unit",
+     "amount": 32
+    },
+    {
+     "name": "steel-plate",
+     "amount": 50
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 15
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "tank",
+     "amount": 1
+    }
+   ]
+  },
+  "spidertron": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "exoskeleton-equipment",
+     "amount": 4
+    },
+    {
+     "name": "fission-reactor-equipment",
+     "amount": 2
+    },
+    {
+     "name": "rocket-launcher",
+     "amount": 4
+    },
+    {
+     "name": "processing-unit",
+     "amount": 16
+    },
+    {
+     "name": "low-density-structure",
+     "amount": 150
+    },
+    {
+     "name": "radar",
+     "amount": 2
+    },
+    {
+     "name": "efficiency-module-3",
+     "amount": 2
+    },
+    {
+     "name": "raw-fish",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "spidertron",
+     "amount": 1
+    }
+   ]
+  },
+  "fluid-wagon": {
+   "category": "crafting",
+   "time": 1.5,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    },
+    {
+     "name": "steel-plate",
+     "amount": 16
+    },
+    {
+     "name": "pipe",
+     "amount": 8
+    },
+    {
+     "name": "storage-tank",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "fluid-wagon",
+     "amount": 1
+    }
+   ]
+  },
+  "artillery-wagon": {
+   "category": "crafting",
+   "time": 4,
+   "in": [
+    {
+     "name": "engine-unit",
+     "amount": 64
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    },
+    {
+     "name": "steel-plate",
+     "amount": 40
+    },
+    {
+     "name": "pipe",
+     "amount": 16
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 20
+    }
+   ],
+   "out": [
+    {
+     "name": "artillery-wagon",
+     "amount": 1
+    }
+   ]
+  },
+  "modular-armor": {
+   "category": "crafting",
+   "time": 15,
+   "in": [
+    {
+     "name": "advanced-circuit",
+     "amount": 30
+    },
+    {
+     "name": "steel-plate",
+     "amount": 50
+    }
+   ],
+   "out": [
+    {
+     "name": "modular-armor",
+     "amount": 1
+    }
+   ]
+  },
+  "power-armor": {
+   "category": "crafting",
+   "time": 20,
+   "in": [
+    {
+     "name": "processing-unit",
+     "amount": 40
+    },
+    {
+     "name": "electric-engine-unit",
+     "amount": 20
+    },
+    {
+     "name": "steel-plate",
+     "amount": 40
+    }
+   ],
+   "out": [
+    {
+     "name": "power-armor",
+     "amount": 1
+    }
+   ]
+  },
+  "power-armor-mk2": {
+   "category": "crafting",
+   "time": 25,
+   "in": [
+    {
+     "name": "efficiency-module-2",
+     "amount": 25
+    },
+    {
+     "name": "speed-module-2",
+     "amount": 25
+    },
+    {
+     "name": "processing-unit",
+     "amount": 60
+    },
+    {
+     "name": "electric-engine-unit",
+     "amount": 40
+    },
+    {
+     "name": "low-density-structure",
+     "amount": 30
+    }
+   ],
+   "out": [
+    {
+     "name": "power-armor-mk2",
+     "amount": 1
+    }
+   ]
+  },
+  "flamethrower": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 5
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "flamethrower",
+     "amount": 1
+    }
+   ]
+  },
+  "land-mine": {
+   "category": "crafting",
+   "time": 5,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 1
+    },
+    {
+     "name": "explosives",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "land-mine",
+     "amount": 4
+    }
+   ]
+  },
+  "rocket-launcher": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 5
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 5
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "rocket-launcher",
+     "amount": 1
+    }
+   ]
+  },
+  "combat-shotgun": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 15
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 5
+    },
+    {
+     "name": "copper-plate",
+     "amount": 10
+    },
+    {
+     "name": "wood",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "combat-shotgun",
+     "amount": 1
+    }
+   ]
+  },
+  "chemical-science-pack": {
+   "category": "crafting",
+   "time": 24,
+   "in": [
+    {
+     "name": "engine-unit",
+     "amount": 2
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 3
+    },
+    {
+     "name": "sulfur",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "chemical-science-pack",
+     "amount": 2
+    }
+   ]
+  },
+  "military-science-pack": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "piercing-rounds-magazine",
+     "amount": 1
+    },
+    {
+     "name": "grenade",
+     "amount": 1
+    },
+    {
+     "name": "stone-wall",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "military-science-pack",
+     "amount": 2
+    }
+   ]
+  },
+  "production-science-pack": {
+   "category": "crafting",
+   "time": 21,
+   "in": [
+    {
+     "name": "electric-furnace",
+     "amount": 1
+    },
+    {
+     "name": "productivity-module",
+     "amount": 1
+    },
+    {
+     "name": "rail",
+     "amount": 30
+    }
+   ],
+   "out": [
+    {
+     "name": "production-science-pack",
+     "amount": 3
+    }
+   ]
+  },
+  "utility-science-pack": {
+   "category": "crafting",
+   "time": 21,
+   "in": [
+    {
+     "name": "low-density-structure",
+     "amount": 3
+    },
+    {
+     "name": "processing-unit",
+     "amount": 2
+    },
+    {
+     "name": "flying-robot-frame",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "utility-science-pack",
+     "amount": 3
+    }
+   ]
+  },
+  "express-underground-belt": {
+   "category": "crafting-with-fluid",
+   "time": 2,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 80
+    },
+    {
+     "name": "fast-underground-belt",
+     "amount": 2
+    },
+    {
+     "name": "lubricant",
+     "amount": 40
+    }
+   ],
+   "out": [
+    {
+     "name": "express-underground-belt",
+     "amount": 2
+    }
+   ]
+  },
+  "express-splitter": {
+   "category": "crafting-with-fluid",
+   "time": 2,
+   "in": [
+    {
+     "name": "fast-splitter",
+     "amount": 1
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 10
+    },
+    {
+     "name": "lubricant",
+     "amount": 80
+    }
+   ],
+   "out": [
+    {
+     "name": "express-splitter",
+     "amount": 1
+    }
+   ]
+  },
+  "advanced-circuit": {
+   "category": "crafting",
+   "time": 6,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 2
+    },
+    {
+     "name": "plastic-bar",
+     "amount": 2
+    },
+    {
+     "name": "copper-cable",
+     "amount": 4
+    }
+   ],
+   "out": [
+    {
+     "name": "advanced-circuit",
+     "amount": 1
+    }
+   ]
+  },
+  "processing-unit": {
+   "category": "crafting-with-fluid",
+   "time": 10,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 20
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 2
+    },
+    {
+     "name": "sulfuric-acid",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "processing-unit",
+     "amount": 1
+    }
+   ]
+  },
+  "logistic-robot": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "flying-robot-frame",
+     "amount": 1
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "logistic-robot",
+     "amount": 1
+    }
+   ]
+  },
+  "construction-robot": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "flying-robot-frame",
+     "amount": 1
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "construction-robot",
+     "amount": 1
+    }
+   ]
+  },
+  "passive-provider-chest": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "steel-chest",
+     "amount": 1
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 3
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "passive-provider-chest",
+     "amount": 1
+    }
+   ]
+  },
+  "active-provider-chest": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "steel-chest",
+     "amount": 1
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 3
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "active-provider-chest",
+     "amount": 1
+    }
+   ]
+  },
+  "storage-chest": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "steel-chest",
+     "amount": 1
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 3
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "storage-chest",
+     "amount": 1
+    }
+   ]
+  },
+  "buffer-chest": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "steel-chest",
+     "amount": 1
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 3
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "buffer-chest",
+     "amount": 1
+    }
+   ]
+  },
+  "requester-chest": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "steel-chest",
+     "amount": 1
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 3
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "requester-chest",
+     "amount": 1
+    }
+   ]
+  },
+  "rocket-silo": {
+   "category": "crafting",
+   "time": 30,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 1000
+    },
+    {
+     "name": "concrete",
+     "amount": 1000
+    },
+    {
+     "name": "pipe",
+     "amount": 100
+    },
+    {
+     "name": "processing-unit",
+     "amount": 200
+    },
+    {
+     "name": "electric-engine-unit",
+     "amount": 200
+    }
+   ],
+   "out": [
+    {
+     "name": "rocket-silo",
+     "amount": 1
+    }
+   ]
+  },
+  "cargo-landing-pad": {
+   "category": "crafting",
+   "time": 30,
+   "in": [
+    {
+     "name": "concrete",
+     "amount": 200
+    },
+    {
+     "name": "steel-plate",
+     "amount": 25
+    },
+    {
+     "name": "processing-unit",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "cargo-landing-pad",
+     "amount": 1
+    }
+   ]
+  },
+  "roboport": {
+   "category": "crafting",
+   "time": 5,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 45
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 45
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 45
+    }
+   ],
+   "out": [
+    {
+     "name": "roboport",
+     "amount": 1
+    }
+   ]
+  },
+  "substation": {
+   "category": "crafting",
+   "time": 0.5,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 10
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "copper-cable",
+     "amount": 6
+    }
+   ],
+   "out": [
+    {
+     "name": "substation",
+     "amount": 1
+    }
+   ]
+  },
+  "accumulator": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 2
+    },
+    {
+     "name": "battery",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "accumulator",
+     "amount": 1
+    }
+   ]
+  },
+  "electric-furnace": {
+   "category": "crafting",
+   "time": 5,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 10
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 5
+    },
+    {
+     "name": "stone-brick",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "electric-furnace",
+     "amount": 1
+    }
+   ]
+  },
+  "beacon": {
+   "category": "crafting",
+   "time": 15,
+   "in": [
+    {
+     "name": "electronic-circuit",
+     "amount": 20
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 20
+    },
+    {
+     "name": "steel-plate",
+     "amount": 10
+    },
+    {
+     "name": "copper-cable",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "beacon",
+     "amount": 1
+    }
+   ]
+  },
+  "pumpjack": {
+   "category": "crafting",
+   "time": 5,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 5
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 5
+    },
+    {
+     "name": "pipe",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "pumpjack",
+     "amount": 1
+    }
+   ]
+  },
+  "oil-refinery": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 15
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 10
+    },
+    {
+     "name": "stone-brick",
+     "amount": 10
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 10
+    },
+    {
+     "name": "pipe",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "oil-refinery",
+     "amount": 1
+    }
+   ]
+  },
+  "electric-engine-unit": {
+   "category": "crafting-with-fluid",
+   "time": 10,
+   "in": [
+    {
+     "name": "engine-unit",
+     "amount": 1
+    },
+    {
+     "name": "lubricant",
+     "amount": 15
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 2
+    }
+   ],
+   "out": [
+    {
+     "name": "electric-engine-unit",
+     "amount": 1
+    }
+   ]
+  },
+  "flying-robot-frame": {
+   "category": "crafting",
+   "time": 20,
+   "in": [
+    {
+     "name": "electric-engine-unit",
+     "amount": 1
+    },
+    {
+     "name": "battery",
+     "amount": 2
+    },
+    {
+     "name": "steel-plate",
+     "amount": 1
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 3
+    }
+   ],
+   "out": [
+    {
+     "name": "flying-robot-frame",
+     "amount": 1
+    }
+   ]
+  },
+  "explosives": {
+   "category": "chemistry",
+   "time": 4,
+   "in": [
+    {
+     "name": "sulfur",
+     "amount": 1
+    },
+    {
+     "name": "coal",
+     "amount": 1
+    },
+    {
+     "name": "water",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "explosives",
+     "amount": 2
+    }
+   ]
+  },
+  "battery": {
+   "category": "chemistry",
+   "time": 4,
+   "in": [
+    {
+     "name": "sulfuric-acid",
+     "amount": 20
+    },
+    {
+     "name": "iron-plate",
+     "amount": 1
+    },
+    {
+     "name": "copper-plate",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "battery",
+     "amount": 1
+    }
+   ]
+  },
+  "storage-tank": {
+   "category": "crafting",
+   "time": 3,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 20
+    },
+    {
+     "name": "steel-plate",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "storage-tank",
+     "amount": 1
+    }
+   ]
+  },
+  "pump": {
+   "category": "crafting",
+   "time": 2,
+   "in": [
+    {
+     "name": "engine-unit",
+     "amount": 1
+    },
+    {
+     "name": "steel-plate",
+     "amount": 1
+    },
+    {
+     "name": "pipe",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "pump",
+     "amount": 1
+    }
+   ]
+  },
+  "chemical-plant": {
+   "category": "crafting",
+   "time": 5,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 5
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 5
+    },
+    {
+     "name": "electronic-circuit",
+     "amount": 5
+    },
+    {
+     "name": "pipe",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "chemical-plant",
+     "amount": 1
+    }
+   ]
+  },
+  "low-density-structure": {
+   "category": "crafting",
+   "time": 15,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 2
+    },
+    {
+     "name": "copper-plate",
+     "amount": 20
+    },
+    {
+     "name": "plastic-bar",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "low-density-structure",
+     "amount": 1
+    }
+   ]
+  },
+  "rocket-fuel": {
+   "category": "crafting-with-fluid",
+   "time": 15,
+   "in": [
+    {
+     "name": "solid-fuel",
+     "amount": 10
+    },
+    {
+     "name": "light-oil",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "rocket-fuel",
+     "amount": 1
+    }
+   ]
+  },
+  "rocket-part": {
+   "category": "rocket-building",
+   "time": 3,
+   "in": [
+    {
+     "name": "processing-unit",
+     "amount": 10
+    },
+    {
+     "name": "low-density-structure",
+     "amount": 10
+    },
+    {
+     "name": "rocket-fuel",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "rocket-part",
+     "amount": 1
+    }
+   ]
+  },
+  "satellite": {
+   "category": "crafting",
+   "time": 5,
+   "in": [
+    {
+     "name": "low-density-structure",
+     "amount": 100
+    },
+    {
+     "name": "solar-panel",
+     "amount": 100
+    },
+    {
+     "name": "accumulator",
+     "amount": 100
+    },
+    {
+     "name": "radar",
+     "amount": 5
+    },
+    {
+     "name": "processing-unit",
+     "amount": 100
+    },
+    {
+     "name": "rocket-fuel",
+     "amount": 50
+    }
+   ],
+   "out": [
+    {
+     "name": "satellite",
+     "amount": 1
+    }
+   ]
+  },
+  "nuclear-reactor": {
+   "category": "crafting",
+   "time": 8,
+   "in": [
+    {
+     "name": "concrete",
+     "amount": 500
+    },
+    {
+     "name": "steel-plate",
+     "amount": 500
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 500
+    },
+    {
+     "name": "copper-plate",
+     "amount": 500
+    }
+   ],
+   "out": [
+    {
+     "name": "nuclear-reactor",
+     "amount": 1
+    }
+   ]
+  },
+  "centrifuge": {
+   "category": "crafting",
+   "time": 4,
+   "in": [
+    {
+     "name": "concrete",
+     "amount": 100
+    },
+    {
+     "name": "steel-plate",
+     "amount": 50
+    },
+    {
+     "name": "advanced-circuit",
+     "amount": 100
+    },
+    {
+     "name": "iron-gear-wheel",
+     "amount": 100
+    }
+   ],
+   "out": [
+    {
+     "name": "centrifuge",
+     "amount": 1
+    }
+   ]
+  },
+  "uranium-processing": {
+   "category": "centrifuging",
+   "time": 12,
+   "in": [
+    {
+     "name": "uranium-ore",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "uranium-235",
+     "amount": 1,
+     "probability": 0.007
+    },
+    {
+     "name": "uranium-238",
+     "amount": 1,
+     "probability": 0.993
+    }
+   ],
+   "ko": "우라늄 가공"
+  },
+  "kovarex-enrichment-process": {
+   "category": "centrifuging",
+   "time": 60,
+   "in": [
+    {
+     "name": "uranium-235",
+     "amount": 40
+    },
+    {
+     "name": "uranium-238",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "uranium-235",
+     "amount": 41
+    },
+    {
+     "name": "uranium-238",
+     "amount": 2
+    }
+   ],
+   "ko": "Kovarex 농축 과정"
+  },
+  "nuclear-fuel": {
+   "category": "centrifuging",
+   "time": 90,
+   "in": [
+    {
+     "name": "uranium-235",
+     "amount": 1
+    },
+    {
+     "name": "rocket-fuel",
+     "amount": 1
+    }
+   ],
+   "out": [
+    {
+     "name": "nuclear-fuel",
+     "amount": 1
+    }
+   ]
+  },
+  "nuclear-fuel-reprocessing": {
+   "category": "centrifuging",
+   "time": 60,
+   "in": [
+    {
+     "name": "depleted-uranium-fuel-cell",
+     "amount": 5
+    }
+   ],
+   "out": [
+    {
+     "name": "uranium-238",
+     "amount": 3
+    }
+   ],
+   "ko": "핵연료 재처리"
+  },
+  "uranium-fuel-cell": {
+   "category": "crafting",
+   "time": 10,
+   "in": [
+    {
+     "name": "iron-plate",
+     "amount": 10
+    },
+    {
+     "name": "uranium-235",
+     "amount": 1
+    },
+    {
+     "name": "uranium-238",
+     "amount": 19
+    }
+   ],
+   "out": [
+    {
+     "name": "uranium-fuel-cell",
+     "amount": 10
+    }
+   ]
+  },
+  "heat-exchanger": {
+   "category": "crafting",
+   "time": 3,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 10
+    },
+    {
+     "name": "copper-plate",
+     "amount": 100
+    },
+    {
+     "name": "pipe",
+     "amount": 10
+    }
+   ],
+   "out": [
+    {
+     "name": "heat-exchanger",
+     "amount": 1
+    }
+   ]
+  },
+  "heat-pipe": {
+   "category": "crafting",
+   "time": 1,
+   "in": [
+    {
+     "name": "steel-plate",
+     "amount": 10
+    },
+    {
+     "name": "copper-plate",
+     "amount": 20
+    }
+   ],
+   "out": [
+    {
+     "name": "heat-pipe",
+     "amount": 1
+    }
+   ]
+  },
+  "steam-turbine": {
+   "category": "crafting",
+   "time": 3,
+   "in": [
+    {
+     "name": "iron-gear-wheel",
+     "amount": 50
+    },
+    {
+     "name": "copper-plate",
+     "amount": 50
+    },
+    {
+     "name": "pipe",
+     "amount": 20
+    }
+   ],
+   "out": [
+    {
+     "name": "steam-turbine",
+     "amount": 1
+    }
+   ]
+  }
+ }
+}

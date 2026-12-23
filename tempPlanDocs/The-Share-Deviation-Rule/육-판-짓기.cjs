@@ -4,7 +4,7 @@
 //   자식 1 은 두 줄의 첫 머신, 부모 2 는 두 줄의 끝 머신.
 //   node 육-판-짓기.cjs  →  놓기/육-빠름.json · 놓기/육-부모2줄1팔2.json
 //   그다음(저장소 뿌리에서) node factoriolayoutgen.mjs place <놓기 파일> --as <이름> → flow <이름> compare · npx vite-node <이 폴더>/팔-모두.ts items 120 120 <이름…>
-//   물음 (가)의 단계 4(두 끝 셈)를 시간 셈(잣대)에 대 보려고 지었다(2026-12-05). 다섯-단계.ts 의 SIM 이 그 값이다.
+//   물음 (가)의 단계 4(두 끝 셈)를 시간 셈(잣대)에 대 보려고 지었다(2026-12-05).
 'use strict';
 const fs = require('fs'), path = require('path');
 const kitPath = path.join(__dirname, '..', 'split-belt-문제와-도달-가능-영역-배열-문제-정리', '놓기', 'kit.json');

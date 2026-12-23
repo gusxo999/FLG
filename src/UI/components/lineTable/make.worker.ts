@@ -3,14 +3,15 @@
  * 받는 것은 품목 줄 하나, 돌려주는 것은 [MakeResult] 그대로다(식의 걸음은 함수를 빼고 담았다 — bigint · Map 도 structured clone 으로 건넌다).
  */
 import { makeItemLink } from "../../../autoLayout/lineTable/make/build";
-import type { ItemLinkInput, MakeResult } from "../../../autoLayout/lineTable/make/types";
+import type { ItemLinkInput, LinePick, MakeResult } from "../../../autoLayout/lineTable/make/types";
 
-export interface MakeRequest { id: number; input: ItemLinkInput }
+/** `pick` — 원점의 띠에서 고른 줄 수(없으면 바닥) */
+export interface MakeRequest { id: number; input: ItemLinkInput; pick?: LinePick }
 export type MakeResponse = { id: number; ok: true; result: MakeResult } | { id: number; ok: false; error: string };
 
 self.onmessage = (e: MessageEvent<MakeRequest>) => {
-  const { id, input } = e.data;
+  const { id, input, pick } = e.data;
   let out: MakeResponse;
-  try { out = { id, ok: true, result: makeItemLink(input) }; } catch (err) { out = { id, ok: false, error: (err as Error).message }; }
+  try { out = { id, ok: true, result: makeItemLink(input, pick) }; } catch (err) { out = { id, ok: false, error: (err as Error).message }; }
   (self as unknown as Worker).postMessage(out);
 };

@@ -1,0 +1,133 @@
+다름 {"recipe":"aai-storehouse-active-provider","tier":"high","depth":"0","machines":7,"mine":1.1288734567901235,"ok":true,"minutes":3,"theirs":0.8000000000001373,"amount":1.130833333333534,"theirMinutes":24,"dead":0,"headOn":0,"ms":4246}
+@기존의 낱개 셈만 모자람
+@둘 다 채움
+@분배기
+@거르는 팔
+@거르는 팔
+다름 {"recipe":"big-rock-dustyrose","tier":"high","depth":"0","machines":9,"mine":1.1596296296296293,"ok":true,"minutes":3,"theirs":0.8000000000000848,"amount":1.159104938271771,"theirMinutes":24,"dead":0,"headOn":0,"ms":8748}
+@기존의 낱개 셈만 모자람
+@분배기
+@둘 다 채움
+@거르는 팔
+@둘 다 채움
+@분배기
+@분배기
+@둘 다 채움
+@둘 다 채움
+@거르는 팔
+@분배기
+다름 {"recipe":"huge-rock-grey","tier":"high","depth":"0","machines":9,"mine":1.1596296296296293,"ok":true,"minutes":3,"theirs":0.8000000000000848,"amount":1.159104938271771,"theirMinutes":24,"dead":0,"headOn":0,"ms":8671}
+@기존의 낱개 셈만 모자람
+다름 {"recipe":"iron-chest","tier":"high","depth":"0","machines":12,"mine":1.1034722222222222,"ok":true,"minutes":3,"theirs":0.7499999999999978,"amount":1.0994753086421605,"theirMinutes":24,"dead":0,"headOn":0,"ms":13945}
+@기존의 낱개 셈만 모자람
+@분배기
+@거르는 팔
+@분배기
+@분배기
+@거르는 팔
+@분배기
+@분배기
+@유체만
+@거르는 팔
+@거르는 팔
+@거르는 팔
+@거르는 팔
+@유체만
+@둘 다 채움
+@둘 다 채움
+@둘 다 채움
+@못 봄
+@못 봄
+@못 봄
+@분배기
+@분배기
+@분배기
+@거르는 팔
+@둘 다 채움
+@분배기
+@분배기
+@유체만
+다름 {"recipe":"landfill-iron-ore","tier":"high","depth":"0","machines":8,"mine":1.170756172839506,"ok":true,"minutes":3,"theirs":0.800000000000128,"amount":1.168966049382847,"theirMinutes":24,"dead":0,"headOn":0,"ms":6325}
+@기존의 낱개 셈만 모자람
+@유체만
+@둘 다 채움
+@분배기
+@둘 다 채움
+@분배기
+@분배기
+@거르는 팔
+다름 {"recipe":"sand-big-rock-tan","tier":"high","depth":"0","machines":9,"mine":1.1596296296296293,"ok":true,"minutes":3,"theirs":0.8000000000000848,"amount":1.159104938271771,"theirMinutes":24,"dead":0,"headOn":0,"ms":9709}
+@기존의 낱개 셈만 모자람
+@거르는 팔
+@분배기
+@거르는 팔
+@유체만
+@못 봄
+@유체만
+@거르는 팔
+@거르는 팔
+@거르는 팔
+@거르는 팔
+@거르는 팔
+@못 봄
+@못 봄
+다름 {"recipe":"se-cryonite-crystal","tier":"high","depth":"0","machines":7,"mine":1.134020061728395,"ok":true,"minutes":3,"theirs":0.9375000000001581,"amount":1.1350462962965004,"theirMinutes":24,"dead":0,"headOn":0,"ms":2786}
+@기존의 낱개 셈만 모자람
+@못 봄
+@못 봄
+@둘 다 채움
+@분배기
+@거르는 팔
+@거르는 팔
+@거르는 팔
+@거르는 팔
+@못 봄
+@못 봄
+@분배기
+@분배기
+@못 봄
+@둘 다 채움
+@거르는 팔
+@거르는 팔
+@못 봄
+@거르는 팔
+@못 봄
+@거르는 팔
+@유체만
+@못 봄
+@유체만
+@못 봄
+@못 봄
+@거르는 팔
+@거르는 팔
+@못 봄
+@못 봄
+@거르는 팔
+@둘 다 채움
+@둘 다 채움
+@분배기
+@유체만
+@못 봄
+@거르는 팔
+@못 봄
+@못 봄
+@분배기
+@유체만
+@분배기
+@분배기
+@거르는 팔
+@거르는 팔
+@분배기
+@분배기
+@거르는 팔
+@못 봄
+@거르는 팔
+@유체만
+@분배기
+@못 봄
+@거르는 팔
+@분배기
+@분배기
+다름 {"recipe":"stone-wall","tier":"high","depth":"0","machines":8,"mine":1.1811882716049382,"ok":true,"minutes":3,"theirs":0.7999382716050664,"amount":1.180077160493967,"theirMinutes":24,"dead":0,"headOn":0,"ms":8253}
+@기존의 낱개 셈만 모자람
+@분배기

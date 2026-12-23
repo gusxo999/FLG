@@ -1,0 +1,20 @@
+rule 돎 43.0 없는 것 copper-cable 57.0
+자리 41 18 옆 1 크기 5 12
+팔 (0,-1) ↓ 짧은  
+팔 (1,-1) ↓ 긴 거름 kr-steel-beam 
+팔 (2,-1) ↓ 긴 거름 concrete 
+팔 (3,-1) ↓ 짧은  
+팔 (4,-1) ↓ 긴 거름 kr-steel-beam 
+팔 (0,5) ↓ 짧은  냄 big-electric-pole
+팔 (1,5) ↓ 짧은  냄 big-electric-pole
+팔 (2,5) ↓ 짧은  냄 big-electric-pole
+팔 (3,5) ↑ 긴  
+팔 (4,5) ↑ 긴  
+열 -2.88 kr-steel-beam 1.2개
+열 -2.63 kr-steel-beam 1.2개
+열 -2.38 kr-steel-beam 1.4개
+열 -2.13 kr-steel-beam 1.3개
+열 -1.95 kr-steel-beam 1.0개
+열 -1.85 kr-steel-beam 1.0개
+열 -1.78 kr-steel-beam 1.0개
+열 -1.74 kr-steel-beam 1.0개

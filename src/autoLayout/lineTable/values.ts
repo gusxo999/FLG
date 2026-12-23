@@ -148,7 +148,7 @@ export function lineTableRows(rows: readonly ValueRow[], ids: SeedIds | null): V
     };
   }, [{ strong: "자식마다 덜 내는 몫의 위 끝" }]);
   // 행이 여럿인 값(머신 칸 · 자식마다 덜 낸 몫)은 식과 칸의 수 · 범위만 적는다(그 행을 늘어놓던 표는 2026-11-11 걷었다). 이름 *자식마다 덜 낸 몫* 은 임시다
-  derive({ id: DERIVED.shift, name: "자식마다 덜 낸 몫", reads: [DERIVED.slack], rule: "이름은 임시다" }, () => {
+  derive({ id: DERIVED.shift, name: "자식마다 덜 낸 몫", reads: [DERIVED.slack], rule: "[개발용 — 완성 뒤 삭제: 이름은 임시다]" }, () => {
     const s = Math.max(0, num(DERIVED.slack)!);
     return {
       num: null, text: s > 1e-9 ? `자식마다 0 ~ ${fmt(s)} · 합 ${fmt(s)}` : "모두 0",

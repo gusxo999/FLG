@@ -15,7 +15,7 @@
  * 옛 묶는 값 · 줄 수마다 split belt 후보를 다 늘어놓던 줄 표 · SQL 은 걷었다(2026-11-20 — 경우를 하나씩 늘어놓지 않는다).
  * 화면의 글에는 정의 문서의 번호(C4 등)를 쓰지 않는다 — 처음 보는 사람이 읽는 문장으로 쓴다(사용자 2026-11-01).
  */
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLineTableStore } from "../../store/lineTableStore";
 import { useWizardStore } from "../../store/wizardStore";
 import { useGameDataStore } from "../../store/gameDataStore";
@@ -23,7 +23,7 @@ import { useLineTableModules } from "./useLineTableModules";
 import type { LineLink, LineModule } from "../../../autoLayout/lineTable/gamedata/modules";
 import { fmt, sumRangeOf, tiesOf } from "../../../autoLayout/lineTable/query";
 import { lineRecord, orderText } from "../../../autoLayout/lineTable/record";
-import type { ChosenOne, ItemLinkInput, MakeResult } from "../../../autoLayout/lineTable/make/types";
+import type { ChosenOne, ItemLinkInput, LinePick, MakeResult } from "../../../autoLayout/lineTable/make/types";
 import type { MakeRequest, MakeResponse } from "./make.worker";
 import { baseOf, type BaseState, type LinkValues, type Missing } from "../../../autoLayout/lineTable/base";
 import type { Bound, CandidateAmounts, CandidateRow, LinkSpec, NumberInfo, Piece, ValueRow } from "../../../autoLayout/lineTable/types";
@@ -37,6 +37,7 @@ import ArrangeBlock from "./ArrangeBlock";
 import { NumberBook, NumberBookMore, Pieces } from "./pieces";
 import FormulaView, { type Arm } from "./FormulaView";
 import { EXAMPLES, exampleOf, type Example } from "./examples";
+import DevOnly from "../DevOnly";
 
 /**
  * 이 품목 줄에서 줄 표가 바로 읽는 값 표 행의 id — 준비 상자 · 줄 표의 수를 그 행의 색으로 칠한다.
@@ -92,13 +93,14 @@ export default function LineTablePanel() {
       : tables.length === 0 ? "자식 모듈이 있는 부모 모듈이 아직 없다 — 1. 레시피의 재료 트리에서 재료를 자체 생산으로 바꾸면 생긴다."
         : "어느 부모 모듈의 줄 표인지 아직 안 골랐다 — 1. 레시피의 재료 트리에서 *줄 표* 단추로 고른다.";
 
+  // [개발용 — 완성 뒤 삭제: 이 if 전체 — 보기 판과 함께]
   if (example) {
     return (
       <section className="border-t border-gray-700 pt-3 space-y-3 text-xs">
-        <div className="min-w-0">
+        <DevOnly><div className="min-w-0">
           <h3 className="font-bold text-amber-300 truncate">줄 표 — 보기 판 · {example.title}</h3>
           <div className="text-[10px] text-gray-400">게임 데이터 없이 가상의 값으로 연다 — 위저드에서 고른 값은 그대로 있다.</div>
-        </div>
+        </div></DevOnly>
         <ExamplePicker example={example} onPick={pickExample} />
         <ExampleBody key={example.id} example={example} />
       </section>
@@ -138,24 +140,24 @@ export default function LineTablePanel() {
   );
 }
 
-/** 입력 — 위저드의 값 또는 보기 판(가상의 값). 판의 설명은 단추에 마우스를 올리면 보이고, 고르면 걸음 1 머리에 적는다 */
+/** [개발용 — 완성 뒤 삭제: 보기 판이 없으면 고를 입력이 위저드 하나라 이 줄 전체] 입력 — 위저드의 값 또는 보기 판(가상의 값). 판의 설명은 단추에 마우스를 올리면 보이고, 고르면 걸음 1 머리에 적는다 */
 function ExamplePicker({ example, onPick }: { example: Example | null; onPick: (id: string | null) => void }) {
   const btn = (on: boolean) => `px-1.5 py-0.5 rounded border ${on ? "bg-orange-700 border-orange-500 text-white" : "border-gray-700 text-gray-300 hover:bg-gray-800"}`;
   return (
-    <div className="flex flex-wrap items-center gap-1 text-[11px]">
+    <DevOnly><div className="flex flex-wrap items-center gap-1 text-[11px]">
       <span className="text-gray-400 mr-0.5">입력</span>
       <button onClick={() => onPick(null)} className={btn(example === null)} title="위저드에서 고른 레시피 · 머신 · 벨트의 값">위저드</button>
       <span className="text-gray-500 ml-1 mr-0.5">보기 판</span>
       {EXAMPLES.map((e) => (
         <button key={e.id} onClick={() => onPick(e.id)} className={btn(example?.id === e.id)} title={e.note}>{e.title}</button>
       ))}
-    </div>
+    </div></DevOnly>
   );
 }
 
-/** 보기 판 하나 — 다섯 걸음만. 걸음 1 머리에 그 판이 무엇을 보이려고 있나 */
+/** [개발용 — 완성 뒤 삭제: 보기 판과 함께] 보기 판 하나 — 다섯 걸음만. 걸음 1 머리에 그 판이 무엇을 보이려고 있나 */
 function ExampleBody({ example }: { example: Example }) {
-  const note = <p className="note"><b>{example.title}</b> — {example.note}</p>;
+  const note = <DevOnly><p className="note"><b>{example.title}</b> — {example.note}</p></DevOnly>;
   return <MakeView spec={example.spec} roles={null} arms={example.arms} note={note} />;
 }
 
@@ -172,7 +174,7 @@ function ModuleTables({ links, belt, how, arms, childOf, nameOf, moduleName }: {
   return (
     <>
       <div className="text-[11px] text-gray-400 leading-snug">
-        이 모듈이 받는 품목마다 줄을 따로 셈한다 — 같은 면을 나눠 쓰는 품목들을 함께 보는 셈은 아직 없다.
+        이 모듈이 받는 품목마다 줄을 따로 셈한다 <DevOnly inline>— 같은 면을 나눠 쓰는 품목들을 함께 보는 셈은 아직 없다.</DevOnly>
       </div>
       <div className="flex flex-wrap gap-1 text-[11px]">
         {links.map((l) => (
@@ -251,7 +253,7 @@ const specKey = (s: LinkSpec) => `${s.parentCount}:${s.parentRate}:${s.childCoun
 function Fold({ open, onToggle, title, note, children }: { open: boolean; onToggle: () => void; title: string; note: string; children: ReactNode }) {
   return (
     <section className="space-y-1">
-      <button onClick={onToggle} className="text-left text-[11px] text-gray-300 hover:text-gray-100">
+      <button aria-expanded={open} onClick={onToggle} className="text-left text-[11px] text-gray-300 hover:text-gray-100">
         <span className="text-gray-500">{open ? "▾" : "▸"}</span> <span className="font-semibold text-gray-100">{title}</span>
         <span className="text-gray-400"> — {note}</span>
       </button>
@@ -319,8 +321,8 @@ function ReadyBox({ base, values, belt, how, relation, item, parentName }: {
           줄 수 ≥ <Pieces p={[{ ref: DERIVED.minLines, text: String(base.minLines), key: true }]} /> — 받는 합{" "}
           <Pieces p={[{ ref: ids.parentTotal, text: fmt(base.spec.parentCount * base.spec.parentRate) }]} /> ÷ 줄 상한{" "}
           <Pieces p={[{ ref: ids.lineCap, text: fmt(base.spec.lineCap) }]} /> 올림
-          {base.minLines > 1 ? " — 이보다 적은 줄로는 줄 상한을 넘는다" : " — 줄 하나로 다 나른다"}. The Belt Line 수는 여기부터 셈하고, 처음으로 남는 경우가 있는 수에서 멈춘다 —
-          가장 적은 수에 남는 경우가 없을 수도 있다(켠 The Rule 이 다 지울 때).
+          {base.minLines > 1 ? " — 이보다 적은 줄로는 줄 상한을 넘는다" : " — 줄 하나로 다 나른다"}. The Belt Line 수는 여기부터 센다 — 줄 표의 원점 띠가 이 수 하나에서 시작하고 「한 줄 추가하기」 로 늘리며,
+          고른 줄 수로 뒤 걸음을 모두 센다. 가장 적은 수에 남는 경우가 없을 수도 있다(켠 The Rule 이 다 지울 때).
         </div>
       )}
       {base.kind === "waiting" && (
@@ -332,37 +334,46 @@ function ReadyBox({ base, values, belt, how, relation, item, parentName }: {
 
 /**
  * 다섯 걸음 — 품목 줄 하나를 *경우의 수 식 초안 1* 의 화면으로 보인다([FormulaView] · 2026-12-07). 셈은 화면 밖(worker)에서 한다.
- * 위저드의 값과 보기 판이 함께 쓴다 — `note` 는 걸음 1 머리의 글. 자식이 모자라면 셈이 줄 수에서 멈추고 화면도 걸음 2 에서 멈췄다고 보인다.
+ * 위저드의 값과 보기 판이 함께 쓴다 — `note` 는 걸음 1 머리의 글. 자식이 모자라면 셈이 줄 수에서 멈추고 화면도 걸음 2(줄 수)에서 멈췄다고 보인다(원점은 걸음 3 — 2026-12-18 한때 바꿨다가 되돌렸다).
  * 배열에 넘기는 하나(`chosen`)가 생기면 그 아래에 고른 하나 · 두 범위 표 · 축 · 배열 보기 — 지금은 미구현이라 늘 없다.
  * 미구현은 미구현으로 보인다 — 옛 셈(The State)의 수로 메우지 않는다(옛 셈은 시험 전용 잣대 autoLayout/lineTable/ruler/).
+ * 줄 수는 화면이 고른다(`LinePick` — 원점 띠의 칸 · 「한 줄 추가하기」). 고르면 다시 세는 동안 앞 결과를 그대로 두어 탭 · 스크롤이 남는다. 판이 바뀌면 바닥으로 돌아간다.
  */
 function MakeView({ spec, roles, arms, note }: { spec: LinkSpec; roles: { parentKey: string; childKey: string } | null; arms: Arm[]; note: ReactNode }) {
   const input = useMemo<ItemLinkInput>(() => ({
     itemLink: roles?.childKey ?? "child", childModule: roles?.childKey ?? "child", parentModule: roles?.parentKey ?? "parent", spec,
   }), [spec, roles]);
-  const [state, setState] = useState<{ kind: "running" } | { kind: "done"; result: MakeResult } | { kind: "error"; error: string }>({ kind: "running" });
+  const [pick, setPick] = useState<{ input: ItemLinkInput; p: LinePick } | null>(null);
+  const lp = pick?.input === input ? pick.p : undefined;
+  // 셈한 결과와 그것을 셈한 판 · 줄 수 — 지금 판 · 줄 수와 다르면 다시 세는 중이다
+  const want = lp ? `${lp.at}/${lp.top}` : "min";
+  const [state, setState] = useState<{ input: ItemLinkInput | null; want: string; result: MakeResult | null; error: string | null }>({ input: null, want: "", result: null, error: null });
   useEffect(() => {
-    setState({ kind: "running" });
     const worker = new Worker(new URL("./make.worker.ts", import.meta.url), { type: "module" });
     worker.onmessage = (e: MessageEvent<MakeResponse>) => {
-      setState(e.data.ok ? { kind: "done", result: e.data.result } : { kind: "error", error: e.data.error });
+      setState(e.data.ok ? { input, want, result: e.data.result, error: null } : { input, want, result: null, error: e.data.error });
       worker.terminate();
     };
-    worker.onerror = (e) => { setState({ kind: "error", error: e.message || "셈하다 멈췄다" }); worker.terminate(); };
-    const req: MakeRequest = { id: 0, input };
+    worker.onerror = (e) => { setState({ input, want, result: null, error: e.message || "셈하다 멈췄다" }); worker.terminate(); };
+    const req: MakeRequest = { id: 0, input, pick: lp };
     worker.postMessage(req);
     return () => worker.terminate();
-  }, [input]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 고른 줄 수는 값(want)으로 본다
+  }, [input, want]);
+  const onPick = useCallback((p: LinePick) => setPick({ input, p }), [input]);
   const [axis, setAxis] = useState(false);
   const [arr, setArr] = useState(false);
-  if (state.kind === "running") return <div className="text-[11px] text-gray-400">셈하는 중 — The Rule 마다 식을 짓는다…</div>;
-  if (state.kind === "error") return <div className="rounded border border-red-800/60 bg-red-950/30 text-red-200 px-2 py-1">셈하지 못했다 — {state.error}</div>;
-  const r = state.result;
+  // 다른 판의 결과는 보이지 않는다 — 같은 판에서 줄 수만 다시 세는 동안은 앞 결과를 둔다
+  const mine = state.input === input ? state : null;
+  const busy = mine?.want !== want;
+  if (mine?.error) return <div className="rounded border border-red-800/60 bg-red-950/30 text-red-200 px-2 py-1">셈하지 못했다 — {mine.error}</div>;
+  if (!mine?.result) return <div className="text-[11px] text-gray-400">셈하는 중 — The Rule 마다 식을 짓는다…</div>;
+  const r = mine.result;
   const one = r.chosen;
   const title = one ? `The Belt Line ${one.beltLineCount} 개` : "";
   return (
     <div className="space-y-3">
-      <FormulaView result={r} arms={arms} note={note} />
+      <FormulaView result={r} arms={arms} note={note} onPick={onPick} busy={busy} />
       {one && (
         <>
           {arr && <ArrangeBlock name={title} spec={spec} cand={one.candidate} amounts={one.amounts} onClose={() => setArr(false)} />}
@@ -404,7 +415,7 @@ function ChosenBlock({ input, one, axis, onAxis, arranged, onArrange }: {
         <div className="text-[11px] text-gray-300">
           <span className="font-semibold text-gray-100">Result Table : The Chosen Split Belt Candidate Table</span>
           <span className="text-gray-400">
-            {" "}— The Rule 을 다 지키는 것 가운데 Visit Sequence 번호가 작은 값부터 고른 하나(The Goal 이 아직 없다). 행 하나는 고른 The Belt Line 하나의 한 끝이고,
+            {" "}— The Rule 을 다 지키는 것 가운데 Visit Sequence 번호가 작은 값부터 고른 하나<DevOnly inline>(The Goal 이 아직 없다)</DevOnly>. 행 하나는 고른 The Belt Line 하나의 한 끝이고,
             여기서는 두 끝을 한 행에 모아 Option Table : The Visit Sequence Table 과 이은 머신(벨트가 들르는 차례)을 함께 보인다. 양은 Result Table : The range of Amount Table,
             Cumulative 는 Result Table : The Cumulative Table 에서 온다 — 계획한 양의 범위이고, 게임에서 인서터가 그 안에 나눈다는 보장은 없다.
           </span>
@@ -413,7 +424,7 @@ function ChosenBlock({ input, one, axis, onAxis, arranged, onArrange }: {
           <b>{`The Belt Line ${one.beltLineCount} 개`}</b>
           {ties.length > 0 && <span className="ml-1 text-[9.5px] px-1 rounded bg-pink-950 text-pink-300">묶임</span>}
           <button onClick={onAxis} className={btn(axis)}>축</button>
-          <button onClick={onArrange} className={btn(arranged)} title="고른 하나를 실제 칸에 지은 모양(도달 가능 영역 배열)">배열 보기</button>
+          <DevOnly inline><button onClick={onArrange} className={btn(arranged)} title="고른 하나를 실제 칸에 지은 모양(도달 가능 영역 배열)">배열 보기</button></DevOnly>
           <button onClick={() => void navigator.clipboard?.writeText(record)} className="ml-2 text-[10px] text-gray-500 hover:text-gray-200" title={record}>줄 기록 복사</button>
         </div>
         <div className="overflow-x-auto">

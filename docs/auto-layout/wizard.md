@@ -113,7 +113,7 @@ education: education/auto-layout/wizard-교육.md
 - ✅ 레시피 트리 펼치기 (`expandRecipeTree`)
 - ✅ 최소 / 처리량 모드 머신 수 계산
 - ✅ 인서터 처리량 사용자 override (`inserterThroughput`)
-- ✅ 줄 표 — 위저드 아래(`LineTablePanel`) · 다섯 걸음 화면 `FormulaView`(경우의 수 식 초안 1 의 화면을 옮겼다 · 입력은 위저드의 값 또는 게임 데이터 없이 여는 **보기 판** `examples.ts`) · 품목 줄마다의 셈은 `lineTable/make/`
+- ✅ 줄 표 — 위저드 아래(`LineTablePanel`) · 다섯 걸음 화면 `FormulaView`(The Rule 을 보이는 곳은 이것 하나 · 입력은 위저드의 값 또는 게임 데이터 없이 여는 **보기 판** `examples.ts`) · 품목 줄마다의 셈은 `lineTable/make/`
 
 ### 구현 위치
 

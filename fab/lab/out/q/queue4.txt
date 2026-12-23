@@ -1,0 +1,117 @@
+WILD=1 ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 116 116 1 0 3 > lab/out/q/f-116.txt 2>&1 || echo 끊김 >> lab/out/q/f-116.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/again-2-search.json timeout 1500 npx vite-node lab/mods.ts 0 0 4 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/k-0.txt 2>&1 || echo 끊김 >> lab/out/q/k-0.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/again-2-search.json timeout 1500 npx vite-node lab/mods.ts 1 0 4 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/k-1.txt 2>&1 || echo 끊김 >> lab/out/q/k-1.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/again-2-search.json timeout 1500 npx vite-node lab/mods.ts 2 0 4 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/k-2.txt 2>&1 || echo 끊김 >> lab/out/q/k-2.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/again-2-search.json timeout 1500 npx vite-node lab/mods.ts 3 0 4 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/k-3.txt 2>&1 || echo 끊김 >> lab/out/q/k-3.txt
+SKIP=1 HOLD=1 ONLY=lab/out/q/high-hold.json timeout 1500 npx vite-node lab/mods.ts 0 0 8 high 0 6 lab/out/mods-high-hold.jsonl > lab/out/q/c-0.txt 2>&1 || echo 끊김 >> lab/out/q/c-0.txt
+SKIP=1 HOLD=1 ONLY=lab/out/q/high-hold.json timeout 1500 npx vite-node lab/mods.ts 1 0 8 high 0 6 lab/out/mods-high-hold.jsonl > lab/out/q/c-1.txt 2>&1 || echo 끊김 >> lab/out/q/c-1.txt
+SKIP=1 HOLD=1 ONLY=lab/out/q/high-hold.json timeout 1500 npx vite-node lab/mods.ts 2 0 8 high 0 6 lab/out/mods-high-hold.jsonl > lab/out/q/c-2.txt 2>&1 || echo 끊김 >> lab/out/q/c-2.txt
+SKIP=1 HOLD=1 ONLY=lab/out/q/high-hold.json timeout 1500 npx vite-node lab/mods.ts 3 0 8 high 0 6 lab/out/mods-high-hold.jsonl > lab/out/q/c-3.txt 2>&1 || echo 끊김 >> lab/out/q/c-3.txt
+SKIP=1 HOLD=1 ONLY=lab/out/q/high-hold.json timeout 1500 npx vite-node lab/mods.ts 4 0 8 high 0 6 lab/out/mods-high-hold.jsonl > lab/out/q/c-4.txt 2>&1 || echo 끊김 >> lab/out/q/c-4.txt
+SKIP=1 HOLD=1 ONLY=lab/out/q/high-hold.json timeout 1500 npx vite-node lab/mods.ts 5 0 8 high 0 6 lab/out/mods-high-hold.jsonl > lab/out/q/c-5.txt 2>&1 || echo 끊김 >> lab/out/q/c-5.txt
+SKIP=1 HOLD=1 ONLY=lab/out/q/high-hold.json timeout 1500 npx vite-node lab/mods.ts 6 0 8 high 0 6 lab/out/mods-high-hold.jsonl > lab/out/q/c-6.txt 2>&1 || echo 끊김 >> lab/out/q/c-6.txt
+SKIP=1 HOLD=1 ONLY=lab/out/q/high-hold.json timeout 1500 npx vite-node lab/mods.ts 7 0 8 high 0 6 lab/out/mods-high-hold.jsonl > lab/out/q/c-7.txt 2>&1 || echo 끊김 >> lab/out/q/c-7.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 1 320 32 0 6 > lab/out/q/e-0.txt 2>&1 || echo 끊김 >> lab/out/q/e-0.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 2 320 32 0 6 > lab/out/q/e-1.txt 2>&1 || echo 끊김 >> lab/out/q/e-1.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 3 320 32 0 6 > lab/out/q/e-2.txt 2>&1 || echo 끊김 >> lab/out/q/e-2.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 4 320 32 0 6 > lab/out/q/e-3.txt 2>&1 || echo 끊김 >> lab/out/q/e-3.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 5 320 32 0 6 > lab/out/q/e-4.txt 2>&1 || echo 끊김 >> lab/out/q/e-4.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 6 320 32 0 6 > lab/out/q/e-5.txt 2>&1 || echo 끊김 >> lab/out/q/e-5.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 7 320 32 0 6 > lab/out/q/e-6.txt 2>&1 || echo 끊김 >> lab/out/q/e-6.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 8 320 32 0 6 > lab/out/q/e-7.txt 2>&1 || echo 끊김 >> lab/out/q/e-7.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 9 320 32 0 6 > lab/out/q/e-8.txt 2>&1 || echo 끊김 >> lab/out/q/e-8.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 10 320 32 0 6 > lab/out/q/e-9.txt 2>&1 || echo 끊김 >> lab/out/q/e-9.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 11 320 32 0 6 > lab/out/q/e-10.txt 2>&1 || echo 끊김 >> lab/out/q/e-10.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 12 320 32 0 6 > lab/out/q/e-11.txt 2>&1 || echo 끊김 >> lab/out/q/e-11.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 13 320 32 0 6 > lab/out/q/e-12.txt 2>&1 || echo 끊김 >> lab/out/q/e-12.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 14 320 32 0 6 > lab/out/q/e-13.txt 2>&1 || echo 끊김 >> lab/out/q/e-13.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 15 320 32 0 6 > lab/out/q/e-14.txt 2>&1 || echo 끊김 >> lab/out/q/e-14.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 16 320 32 0 6 > lab/out/q/e-15.txt 2>&1 || echo 끊김 >> lab/out/q/e-15.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 17 320 32 0 6 > lab/out/q/e-16.txt 2>&1 || echo 끊김 >> lab/out/q/e-16.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 18 320 32 0 6 > lab/out/q/e-17.txt 2>&1 || echo 끊김 >> lab/out/q/e-17.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 19 320 32 0 6 > lab/out/q/e-18.txt 2>&1 || echo 끊김 >> lab/out/q/e-18.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 20 320 32 0 6 > lab/out/q/e-19.txt 2>&1 || echo 끊김 >> lab/out/q/e-19.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 21 320 32 0 6 > lab/out/q/e-20.txt 2>&1 || echo 끊김 >> lab/out/q/e-20.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 22 320 32 0 6 > lab/out/q/e-21.txt 2>&1 || echo 끊김 >> lab/out/q/e-21.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 23 320 32 0 6 > lab/out/q/e-22.txt 2>&1 || echo 끊김 >> lab/out/q/e-22.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 24 320 32 0 6 > lab/out/q/e-23.txt 2>&1 || echo 끊김 >> lab/out/q/e-23.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 25 320 32 0 6 > lab/out/q/e-24.txt 2>&1 || echo 끊김 >> lab/out/q/e-24.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 26 320 32 0 6 > lab/out/q/e-25.txt 2>&1 || echo 끊김 >> lab/out/q/e-25.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 27 320 32 0 6 > lab/out/q/e-26.txt 2>&1 || echo 끊김 >> lab/out/q/e-26.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 28 320 32 0 6 > lab/out/q/e-27.txt 2>&1 || echo 끊김 >> lab/out/q/e-27.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 29 320 32 0 6 > lab/out/q/e-28.txt 2>&1 || echo 끊김 >> lab/out/q/e-28.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 30 320 32 0 6 > lab/out/q/e-29.txt 2>&1 || echo 끊김 >> lab/out/q/e-29.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 31 320 32 0 6 > lab/out/q/e-30.txt 2>&1 || echo 끊김 >> lab/out/q/e-30.txt
+WIRING=rule ROOM=1400 timeout 1500 npx vite-node lab/fuzz.ts 32 320 32 0 6 > lab/out/q/e-31.txt 2>&1 || echo 끊김 >> lab/out/q/e-31.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 0 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-0.txt 2>&1 || echo 끊김 >> lab/out/q/d-0.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 1 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-1.txt 2>&1 || echo 끊김 >> lab/out/q/d-1.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 2 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-2.txt 2>&1 || echo 끊김 >> lab/out/q/d-2.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 3 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-3.txt 2>&1 || echo 끊김 >> lab/out/q/d-3.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 4 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-4.txt 2>&1 || echo 끊김 >> lab/out/q/d-4.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 5 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-5.txt 2>&1 || echo 끊김 >> lab/out/q/d-5.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 6 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-6.txt 2>&1 || echo 끊김 >> lab/out/q/d-6.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 7 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-7.txt 2>&1 || echo 끊김 >> lab/out/q/d-7.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 8 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-8.txt 2>&1 || echo 끊김 >> lab/out/q/d-8.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 9 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-9.txt 2>&1 || echo 끊김 >> lab/out/q/d-9.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 10 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-10.txt 2>&1 || echo 끊김 >> lab/out/q/d-10.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 11 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-11.txt 2>&1 || echo 끊김 >> lab/out/q/d-11.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 12 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-12.txt 2>&1 || echo 끊김 >> lab/out/q/d-12.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 13 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-13.txt 2>&1 || echo 끊김 >> lab/out/q/d-13.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 14 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-14.txt 2>&1 || echo 끊김 >> lab/out/q/d-14.txt
+SKIP=1 HOLD=1 QUICK=1 ONLY=lab/out/q/d2-hold.json timeout 900 npx vite-node lab/mods.ts 15 0 16 high 2 25 lab/out/mods-d2-hold.jsonl > lab/out/q/d-15.txt 2>&1 || echo 끊김 >> lab/out/q/d-15.txt
+ timeout 1500 npx vite-node lab/rule.ts 0 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-0.txt 2>&1 || echo 끊김 >> lab/out/q/g-0.txt
+ timeout 1500 npx vite-node lab/rule.ts 1 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-1.txt 2>&1 || echo 끊김 >> lab/out/q/g-1.txt
+ timeout 1500 npx vite-node lab/rule.ts 2 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-2.txt 2>&1 || echo 끊김 >> lab/out/q/g-2.txt
+ timeout 1500 npx vite-node lab/rule.ts 3 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-3.txt 2>&1 || echo 끊김 >> lab/out/q/g-3.txt
+ timeout 1500 npx vite-node lab/rule.ts 4 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-4.txt 2>&1 || echo 끊김 >> lab/out/q/g-4.txt
+ timeout 1500 npx vite-node lab/rule.ts 5 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-5.txt 2>&1 || echo 끊김 >> lab/out/q/g-5.txt
+ timeout 1500 npx vite-node lab/rule.ts 6 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-6.txt 2>&1 || echo 끊김 >> lab/out/q/g-6.txt
+ timeout 1500 npx vite-node lab/rule.ts 7 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-7.txt 2>&1 || echo 끊김 >> lab/out/q/g-7.txt
+ timeout 1500 npx vite-node lab/rule.ts 8 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-8.txt 2>&1 || echo 끊김 >> lab/out/q/g-8.txt
+ timeout 1500 npx vite-node lab/rule.ts 9 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-9.txt 2>&1 || echo 끊김 >> lab/out/q/g-9.txt
+ timeout 1500 npx vite-node lab/rule.ts 10 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-10.txt 2>&1 || echo 끊김 >> lab/out/q/g-10.txt
+ timeout 1500 npx vite-node lab/rule.ts 11 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-11.txt 2>&1 || echo 끊김 >> lab/out/q/g-11.txt
+ timeout 1500 npx vite-node lab/rule.ts 12 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-12.txt 2>&1 || echo 끊김 >> lab/out/q/g-12.txt
+ timeout 1500 npx vite-node lab/rule.ts 13 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-13.txt 2>&1 || echo 끊김 >> lab/out/q/g-13.txt
+ timeout 1500 npx vite-node lab/rule.ts 14 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-14.txt 2>&1 || echo 끊김 >> lab/out/q/g-14.txt
+ timeout 1500 npx vite-node lab/rule.ts 15 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-15.txt 2>&1 || echo 끊김 >> lab/out/q/g-15.txt
+ timeout 1500 npx vite-node lab/rule.ts 16 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-16.txt 2>&1 || echo 끊김 >> lab/out/q/g-16.txt
+ timeout 1500 npx vite-node lab/rule.ts 17 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-17.txt 2>&1 || echo 끊김 >> lab/out/q/g-17.txt
+ timeout 1500 npx vite-node lab/rule.ts 18 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-18.txt 2>&1 || echo 끊김 >> lab/out/q/g-18.txt
+ timeout 1500 npx vite-node lab/rule.ts 19 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-19.txt 2>&1 || echo 끊김 >> lab/out/q/g-19.txt
+ timeout 1500 npx vite-node lab/rule.ts 20 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-20.txt 2>&1 || echo 끊김 >> lab/out/q/g-20.txt
+ timeout 1500 npx vite-node lab/rule.ts 21 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-21.txt 2>&1 || echo 끊김 >> lab/out/q/g-21.txt
+ timeout 1500 npx vite-node lab/rule.ts 22 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-22.txt 2>&1 || echo 끊김 >> lab/out/q/g-22.txt
+ timeout 1500 npx vite-node lab/rule.ts 23 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-23.txt 2>&1 || echo 끊김 >> lab/out/q/g-23.txt
+ timeout 1500 npx vite-node lab/rule.ts 24 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-24.txt 2>&1 || echo 끊김 >> lab/out/q/g-24.txt
+ timeout 1500 npx vite-node lab/rule.ts 25 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-25.txt 2>&1 || echo 끊김 >> lab/out/q/g-25.txt
+ timeout 1500 npx vite-node lab/rule.ts 26 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-26.txt 2>&1 || echo 끊김 >> lab/out/q/g-26.txt
+ timeout 1500 npx vite-node lab/rule.ts 27 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-27.txt 2>&1 || echo 끊김 >> lab/out/q/g-27.txt
+ timeout 1500 npx vite-node lab/rule.ts 28 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-28.txt 2>&1 || echo 끊김 >> lab/out/q/g-28.txt
+ timeout 1500 npx vite-node lab/rule.ts 29 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-29.txt 2>&1 || echo 끊김 >> lab/out/q/g-29.txt
+ timeout 1500 npx vite-node lab/rule.ts 30 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-30.txt 2>&1 || echo 끊김 >> lab/out/q/g-30.txt
+ timeout 1500 npx vite-node lab/rule.ts 31 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-31.txt 2>&1 || echo 끊김 >> lab/out/q/g-31.txt
+ timeout 1500 npx vite-node lab/rule.ts 32 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-32.txt 2>&1 || echo 끊김 >> lab/out/q/g-32.txt
+ timeout 1500 npx vite-node lab/rule.ts 33 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-33.txt 2>&1 || echo 끊김 >> lab/out/q/g-33.txt
+ timeout 1500 npx vite-node lab/rule.ts 34 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-34.txt 2>&1 || echo 끊김 >> lab/out/q/g-34.txt
+ timeout 1500 npx vite-node lab/rule.ts 35 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-35.txt 2>&1 || echo 끊김 >> lab/out/q/g-35.txt
+ timeout 1500 npx vite-node lab/rule.ts 36 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-36.txt 2>&1 || echo 끊김 >> lab/out/q/g-36.txt
+ timeout 1500 npx vite-node lab/rule.ts 37 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-37.txt 2>&1 || echo 끊김 >> lab/out/q/g-37.txt
+ timeout 1500 npx vite-node lab/rule.ts 38 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-38.txt 2>&1 || echo 끊김 >> lab/out/q/g-38.txt
+ timeout 1500 npx vite-node lab/rule.ts 39 0 40 low,mid,high one,basic,raw 6,25,25 lab/out/q/van-judge.jsonl > lab/out/q/g-39.txt 2>&1 || echo 끊김 >> lab/out/q/g-39.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 0 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-0.txt 2>&1 || echo 끊김 >> lab/out/q/b-0.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 1 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-1.txt 2>&1 || echo 끊김 >> lab/out/q/b-1.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 2 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-2.txt 2>&1 || echo 끊김 >> lab/out/q/b-2.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 3 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-3.txt 2>&1 || echo 끊김 >> lab/out/q/b-3.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 4 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-4.txt 2>&1 || echo 끊김 >> lab/out/q/b-4.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 5 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-5.txt 2>&1 || echo 끊김 >> lab/out/q/b-5.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 6 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-6.txt 2>&1 || echo 끊김 >> lab/out/q/b-6.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 7 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-7.txt 2>&1 || echo 끊김 >> lab/out/q/b-7.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 8 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-8.txt 2>&1 || echo 끊김 >> lab/out/q/b-8.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 9 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-9.txt 2>&1 || echo 끊김 >> lab/out/q/b-9.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 10 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-10.txt 2>&1 || echo 끊김 >> lab/out/q/b-10.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 11 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-11.txt 2>&1 || echo 끊김 >> lab/out/q/b-11.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 12 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-12.txt 2>&1 || echo 끊김 >> lab/out/q/b-12.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 13 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-13.txt 2>&1 || echo 끊김 >> lab/out/q/b-13.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 14 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-14.txt 2>&1 || echo 끊김 >> lab/out/q/b-14.txt
+SKIP=1 WIRING=rule QUICK=1 ONLY=lab/out/q/d2.json timeout 600 npx vite-node lab/mods.ts 15 0 16 high 2 25 lab/out/mods-d2-rule.jsonl > lab/out/q/b-15.txt 2>&1 || echo 끊김 >> lab/out/q/b-15.txt

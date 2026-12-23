@@ -1,0 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { cellsOfPlacements, gridFromPayload, prototypesOf, type LayoutLinkPayload } from '../../src/layoutLink/codec';
+import { FlowSim } from '../../src/analysis/flow/simulate';
+const d = JSON.parse(readFileSync('lab/out/braid3.json', 'utf8'));
+const merged = { v: 1, entities: d.entities, recipes: d.recipes, modules: [], cells: [] } as unknown as LayoutLinkPayload, lookup = prototypesOf(merged), { cells } = cellsOfPlacements(d.place, lookup.entityMap);
+const s = new FlowSim(gridFromPayload({ ...merged, cells }), { ...lookup, inserterOverrides: d.inserterOverrides, interiorBbox: null } as never, { window: 60 });
+for (let i = 0; i < 60 * 40; i++) s.step();
+const I = s.items.length;
+console.log('물건', s.items.join(' · '), '팔', s.g.arms.length, '상자', s.g.chests.length, '기계', s.machines.length);
+s.machines.forEach((m, k) => console.log('기계', k, m.status, m.ing.map((x) => `${s.items[x.i]} ${m.inputs[x.i].toFixed(0)}/${x.per}`).join(' · ')));
+for (const b of s.g.belts.filter((b) => b.x === 4).sort((a, b) => a.y - b.y)) console.log(b.x, b.y, b.lanes.map((l) => { const c = [...Array(I).keys()].filter((i) => s.lane[l * I + i] > 0.01).map((i) => `${s.items[i]}:${s.lane[l * I + i].toFixed(1)}`); return `${c.join('+') || '-'} →${s.g.lanes[l].next < 0 ? '끝' : JSON.stringify([s.g.belts[s.g.lanes[s.g.lanes[l].next].cell].x, s.g.belts[s.g.lanes[s.g.lanes[l].next].cell].y])}`; }).join(' | '));

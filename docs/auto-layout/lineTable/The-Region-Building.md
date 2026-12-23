@@ -4,10 +4,10 @@ education: education/auto-layout/lineTable/The-Region-Building-교육.md
 ---
 
 > **부모 문서:** [[lineTable-용어사전]] — 이 문서가 쓰는 말의 정의.
-> **앞 문서:** [[The-State]] — 보는 Unit 넓히기 · The State · `Amount Region`(양의 영역) · 몫 · 남은 합(§6.3 · §7 · §8). 이 문서는 그것을 안다고 놓는다.
+> **앞 문서:** [[The-State]] — 보는 Unit 넓히기 · The State · `Amount Region`(양의 영역) · 몫 · 남은 합(§6.2 · §7 · §8). 이 문서는 그것을 안다고 놓는다.
 > **짝 문서:** [[The-Forgetting]] — The State 가 무엇을 기억하나에서 헛일을 덜어 낸다. 이 문서는 영역을 어떻게 짓고 적나에서 덜어 낸다.
 > **코드:** [region.ts](../../../src/autoLayout/lineTable/ruler/region.ts) · [machine.ts](../../../src/autoLayout/lineTable/ruler/machine.ts) 의 `view`
-> **상태(2026-12-07):** 앱은 이 문서의 셈을 부르지 않는다 — 경우의 수 식 초안 1 의 뼈대([make/build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink`)로 바꿨고, 이 셈은 시험 전용 잣대 `lineTable/ruler/` 로 옮겼다(식의 값을 대조하는 시험 · 배열 시험만 부른다). 셈과 수는 그대로라 이 문서는 잣대의 설명으로 읽는다. 왜 바꿨나는 `tempPlanDocs/경우의-수-식/CLAUDE.md` 의 2026-12-07 결정.
+> **상태(2026-12-07):** 앱은 이 문서의 셈을 부르지 않는다 — 경우의 수 식의 뼈대([make/build.ts](../../../src/autoLayout/lineTable/make/build.ts) 의 `makeItemLink`)로 바꿨고, 이 셈은 시험 전용 잣대 `lineTable/ruler/` 로 옮겼다(식의 값을 대조하는 시험 · 배열 시험만 부른다). 셈과 수는 그대로라 이 문서는 잣대의 설명으로 읽는다. 왜 바꿨나는 `tempPlanDocs/경우의-수-식/CLAUDE.md` 의 2026-12-07 결정.
 
 # The Region Building(임시제목) — 양의 영역을 헛일 없이 짓고, 같은 영역은 한 가지로 적는다
 
@@ -32,7 +32,7 @@ education: education/auto-layout/lineTable/The-Region-Building-교육.md
 - **앞에서 받는 것.** [[The-State]] §8 — 몫 하나를 지울 때 그 몫이 양쪽에 든 부등식 둘을 더해 몫을 없앤 부등식을 모두 만든다(Fourier–Motzkin).
 - **다음에 넘기는 것.** 버린 것 둘 — 지었다가 버리는 부등식, 같은 영역의 다른 적힘.
 
-*느린 판* — The parent 2 대 × 12/s · The child 3 대 × 9/s · The Belt Line Cap 7.5/s · The Belt Line 넷 · The Interim Rule 끔. Result Table : The Remaining Count Table 의 9 행 *The child 한 대는 낼 수 있는 The Amount 까지* 를 셀 때 시간은 거의 The parent 1 Unit 하나에서 들었다 — 그 앞 The State 246 가지마다 값 256 가지를 보아 62,976 번 본다.
+*느린 판* — The parent 2 대 × 12/s · The child 3 대 × 9/s · The Belt Line Cap 7.5/s · The Belt Line 넷 · The Interim Rule 끔. Result Table : The Remaining Count Table 의 8 행 *The child 한 대는 낼 수 있는 The Amount 까지* 를 셀 때 시간은 거의 The parent 1 Unit 하나에서 들었다 — 그 앞 The State 246 가지마다 값 256 가지를 보아 62,976 번 본다.
 
 **지었다가 버리는 부등식.** The parent 1 을 들르는 The Belt Line 은 많으면 넷이라 몫이 넷이다. 몫을 하나 지울 때마다 둘씩 더한 부등식이 곱으로 불어나, 값마다 평균 **367 개** 를 짓고 같은 꼴을 합치면 19 개, 군더더기를 지우면 **7 개** 가 남았다(지우기 전 셈의 잰 것).
 
@@ -112,7 +112,7 @@ education: education/auto-layout/lineTable/The-Region-Building-교육.md
 - **몫을 하나씩 지우고 그때마다 군더더기를 지운다.** 지운 뒤마다 선형 계획을 부등식 수만큼 돌려, 짓지 않는 것보다 비싸다. Chernikov 규칙은 선형 계획 없이 처음 부등식의 수만 센다.
 - **합이 정해진 평면만 따로 맞춘다(옛 셈).** 다른 늘 같음(§1 의 보기)을 놓친다. 늘 같음을 모두 찾는 데 선형 계획이 부등식마다 하나씩 들지만, §2 · §3 이 줄인 것 안에서 남는다.
 - **영역을 방향 목록의 가장 큰 값으로 적는다.** [[The-State]] §8 — The Small Share Rule 3 이 한 머신에서 The Belt Line 셋 이상을 묶으면 목록이 모자란다.
-- **`Apply Order` 를 바꿔 느린 행을 거치지 않는다(A — 보류).** 셈을 줄이지 않고 Result Table : The Remaining Count Table 의 9 · 10 행이 다른 물음이 된다. 잰 것은 [[The-Forgetting]] §4 · 줄 표 결정 기록 2026-11-27.
+- **`Apply Order` 를 바꿔 느린 행을 거치지 않는다(A — 보류).** 셈을 줄이지 않고 Result Table : The Remaining Count Table 의 8 · 9 행이 다른 물음이 된다. 잰 것은 [[The-Forgetting]] §4 · 줄 표 결정 기록 2026-11-27.
 
 ## 7. 구현 위치
 

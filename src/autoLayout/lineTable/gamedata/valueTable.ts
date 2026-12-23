@@ -192,7 +192,7 @@ export function valueRowsOf(
       ? {
         id: machineId, moduleKey: key, name: "머신", num: mp.craftingSpeed,
         text: [`${entityLabel(machine.name)} · 제작 속도 `, own(machineId, fmt(mp.craftingSpeed))], formula: null,
-        rule: "고른 머신 가운데 이 레시피를 만들 수 있는 것 중 가장 빠른 것 · 모듈은 아직 넣지 않는다 — 제작 속도는 머신의 기본값",
+        rule: "고른 머신 가운데 이 레시피를 만들 수 있는 것 중 가장 빠른 것 · 제작 속도는 머신의 기본값 [개발용 — 완성 뒤 삭제: 모듈은 아직 넣지 않는다]",
         source: { kind: "wizard", stage: 2, auto: auto.machine }, reads: [],
       }
       : {

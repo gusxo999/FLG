@@ -1,10 +1,10 @@
 /*
  * 줄 표의 다섯 걸음 화면(FormulaView.tsx) — *경우의 수 식 초안 1* 의 틀(template.html)의 꼴을 옮겼다.
- * 모든 고르개는 .cf(화면) · .cf-modal(경우란 창 — body 에 그린다) 아래로 가둔다. 앱이 어두운 바탕이라 초안의 어두운 색만 옮겼다.
- * 배치: 걸음 다섯을 한 단으로 + 출처 창. 상자가 넓으면(860px 이상) 출처 창이 오른쪽에 붙어 따라오고, 좁으면 아래에 붙는다 —
+ * 모든 고르개는 .cf(화면) 아래로 가둔다. 출처 창은 body 에 붙는 모달이라 창 상자가 .cf 를 함께 단다(.cf.cf-modal). 앱이 어두운 바탕이라 초안의 어두운 색만 옮겼다.
+ * 배치: 걸음 다섯을 한 단으로 + 곁(조건 목록 · 후보). 상자가 넓으면(860px 이상) 곁이 오른쪽에 붙어 따라오고, 좁으면 아래에 붙는다 —
  * 위저드 옆 창의 폭은 화면 폭과 따로 움직이므로 media query 가 아니라 container query 로 본다.
  */
-.cf, .cf-modal {
+.cf {
   --bg: #0f1514; --panel: #162020; --fg: #e2eae9; --muted: #92a2a1; --line: #293735;
   --accent: #5cc7be; --accent-soft: #15332f; --key: #e3b45c; --key-soft: #382d16; --bad: #ee8d83; --bad-soft: #3b1e1b;
   --m1: #80b5e6; --chip-l: 74%; --chip-a: .2; --const: #93a2a1; --shade: rgb(0 0 0 / .6);
@@ -13,15 +13,19 @@
   color: var(--fg); font-family: var(--text); font-size: 14px; line-height: 1.65; color-scheme: dark;
 }
 .cf { container: cf / inline-size; background: var(--bg); border-radius: 6px; padding: 12px; }
-.cf *, .cf-modal * { box-sizing: border-box; }
-.cf-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.cf * { box-sizing: border-box; }
+.cf-wrap { display: grid; grid-template-columns: minmax(0, 1fr) clamp(380px, 36%, 560px); gap: 20px; align-items: start; }
+/* 곁에 둘 것이 없는 판(걸음 2 에서 멈춘 판)은 한 단으로 */
+.cf-wrap.solo { grid-template-columns: minmax(0, 1fr); }
+/* 오른쪽 곁 — 조건 목록(EndConds)과 후보(CandSide)가 따라온다(2026-12-18 사용자). 출처 창은 2026-12-19 모달로 옮겼다 */
+.cf-side { position: sticky; top: 0; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 140px); overflow-y: auto; min-width: 0; }
 .cf-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
-.cf h2, .cf-modal h2 { font-size: 17px; font-weight: 700; margin: 0; text-wrap: balance; }
-.cf h3, .cf-modal h3 { font-size: 14.5px; font-weight: 700; margin: 0; }
+.cf h2 { font-size: 17px; font-weight: 700; margin: 0; text-wrap: balance; }
+.cf h3 { font-size: 14.5px; font-weight: 700; margin: 0; }
 .cf h4 { font-size: 12.5px; font-weight: 700; margin: 0; color: var(--muted); letter-spacing: .02em; }
-.cf p, .cf-modal p { margin: 0; max-width: 72ch; }
-.cf .muted, .cf-modal .muted { color: var(--muted); }
+.cf p { margin: 0; max-width: 72ch; }
+.cf .muted { color: var(--muted); }
 .cf .thin { font-weight: 400; }
 .cf .small { font-size: 12.5px; }
 .cf .mt { margin-top: 4px; }
@@ -51,9 +55,7 @@
 .cf .full { grid-column: 1 / -1; }
 
 /* 넣는 값 */
-.cf button.pick, .cf-pick { font: inherit; font-size: 13px; padding: 4px 11px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 4px; cursor: pointer; }
-.cf button.pick:hover { border-color: var(--accent); }
-.cf button:focus-visible, .cf summary:focus-visible, .cf-modal button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cf button:focus-visible, .cf summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cf .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .cf .inputs div { border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
 .cf .inputs .arms { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; border: 0; padding: 6px 0; }
@@ -107,11 +109,9 @@
 .cf .rule .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cf .rule .sentence { font-size: 14px; }
 .cf .reads { font-size: 13px; color: var(--muted); }
-.cf .readsgrid { padding: 4px 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; }
 .cf .part { border-left: 3px solid var(--line); padding-left: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cf .part.removed { border-left-color: var(--bad); }
 .cf .part.calc { border-left-color: var(--accent); }
-.cf .part.make { border-left-color: var(--m1); }
 .cf .lines { font-family: var(--mono); font-size: 12.5px; }
 .cf .example { font-size: 13px; background: var(--bad-soft); color: var(--fg); border-radius: 4px; padding: 6px 9px; }
 .cf .count { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -122,11 +122,6 @@
 .cf .pending { border: 1px dashed var(--key); border-radius: 4px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
 .cf .pending h4 { color: var(--key); }
 /* 만드는 법의 고르기 */
-.cf .choice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; font-size: 13px; }
-.cf .choice .opt { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; background: var(--panel); }
-.cf .choice .opt.gone { text-decoration: line-through; color: var(--bad); border-color: var(--bad); }
-.cf .choice .what { font-weight: 500; }
-.cf .choices { display: flex; flex-direction: column; gap: 6px; }
 /* 걸음 4 — 규칙마다 탭 */
 .cf .tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); }
 .cf .tabs button.tab { font: inherit; font-size: 13px; background: transparent; color: var(--fg); border: 0; border-bottom: 3px solid transparent; padding: 7px 11px; cursor: pointer; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.3; }
@@ -138,12 +133,52 @@
 .cf .tabs button.tab:hover { background: var(--bg); }
 .cf .tabs button.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-/* 출처 창 */
-.cf aside.src { position: sticky; top: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 140px); overflow-y: auto; min-width: 0; }
-.cf aside.src .val { font-family: var(--mono); font-size: 19px; font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
-.cf aside.src .how { font-size: 13px; }
-.cf aside.src .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.cf button.close, .cf-modal button.close { font: inherit; font-size: 12.5px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 4px; padding: 2px 9px; cursor: pointer; }
+/* 읽는 값과 지운 값 — 값(모음) 칩. 지우는 값은 줄을 긋고 판정을 곁에 */
+.cf .vals { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.cf .vals .opt { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; background: var(--panel); white-space: nowrap; }
+.cf .vals .val { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+/* 합계 행(모음 수 · Visit Sequence 수) — k 행과 다른 바탕, 첫 합계 행 위에 굵은 선(2026-12-09 (4) 사용자) */
+.cf { --sum: #2a3533; }
+.cf tr.sum td { background: var(--sum); }
+.cf tr.sum td.n { color: var(--muted); font-weight: 500; }
+.cf tr:not(.sum) + tr.sum td { border-top: 2px solid var(--muted); }
+/* 판 표시(임시) — 초록: 이번 판에 바뀐 곳 · 빨강: 다음 판에서 지울 곳(초안과 같은 꼴 · 2026-12-08). 판이 바뀌면 지난 표시를 걷는다 */
+.cf { --fresh: #17311b; --fresh-line: #7fc777; --nd: #3d1a17; --nd-line: #f08a80; }
+.cf .fresh { background: var(--fresh); border-left: 3px solid var(--fresh-line); border-radius: 4px; padding: 6px 9px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cf .nd { background: var(--nd); border-left: 3px solid var(--nd-line); border-radius: 4px; padding: 6px 9px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cf .nd::before { content: "다음 판에서 삭제"; display: block; font-size: 11.5px; font-weight: 600; color: var(--nd-line); }
+.cf .fresh-in { background: var(--fresh); border-radius: 3px; padding: 1px 4px; box-shadow: inset 0 -2px 0 var(--fresh-line); }
+.cf .nd-in { background: var(--nd); border-radius: 3px; padding: 1px 4px; box-shadow: inset 0 -2px 0 var(--nd-line); }
+
+/* 값 표의 조건제시법(2026-12-09) — 펼치기 · 접기 · = 마다 줄 바꿈 */
+.cf .eqlines { display: inline-flex; flex-direction: column; }
+.cf .eqline { display: block; white-space: normal; }
+/* 행 안의 셈 한 줄은 꺾지 않는다 — 꺾이면 화면 밖 칸 하나가 행 높이를 들쭉날쭉하게 만든다(2026-12-09 큰 판). 긴 합계 행만 꺾인다 */
+.cf tr:not(.sum) .eqline { white-space: nowrap; }
+/* 펼치기 · 접기 — 값 칩({N} — 바탕 panel · 글자 fg · 고정폭)과 다르게: 바탕 없이 accent 글자 · 테(접는 상자 머리의 펼치기와 같은 꼴 · 2026-12-09 (4) 사용자) */
+.cf button.mini { font: inherit; font-size: 11.5px; font-weight: 500; padding: 0 7px; border: 1px solid var(--accent); border-radius: 10px; background: transparent; color: var(--accent); cursor: pointer; white-space: nowrap; }
+.cf button.mini:hover { background: var(--accent-soft); }
+
+/* 계산 표(2026-12-09) — 칸을 줄 바꾸지 않고, 좁으면 표 상자가 가로로 스크롤한다 */
+.cf table.calc th, .cf table.calc td { white-space: nowrap; }
+
+/* 출처 창 — 화면 위의 모달. 값 창(.cf-hvtip)보다 아래에 둔다. 위를 맞춘다 — 가운데에 맞추면 페이지마다 높이가 달라 이전 · 다음 단추가 움직인다 */
+.cf-modal-back { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 8vh 24px 24px; background: rgb(0 0 0 / .5); }
+.cf.cf-modal { width: min(820px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 16px 48px var(--shade); }
+.cf.cf-modal:focus { outline: none; }
+.cf .src-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.cf .src-bar .eyebrow { margin-right: 6px; }
+.cf .src-bar .end { margin-left: auto; }
+.cf .src { padding: 16px; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.cf .src > * { flex: none; }
+.cf .src .seqfold { overflow-x: auto; }
+.cf .src > .val { font-family: var(--mono); font-size: 19px; font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
+.cf .src > .how { font-size: 13px; }
+/* 지금 보는 수 — 창 안에서는 다른 수를 흐리지 않는다(누르면 옮겨 갈 곳이다) */
+.cf-modal button.num.hit, .cf-modal button.var.hit { border-color: currentColor; }
+.cf button.close { font: inherit; font-size: 12.5px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 4px; padding: 2px 9px; cursor: pointer; }
+.cf button.close:hover:not(:disabled) { color: var(--fg); border-color: var(--muted); }
+.cf button.close:disabled { opacity: .4; cursor: default; }
 .cf .badge { font-size: 11.5px; padding: 1px 7px; border-radius: 3px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
 .cf .badge.made { background: var(--key-soft); color: var(--key); }
 .cf .badge.c { background: transparent; border: 1px solid var(--line); color: var(--muted); }
@@ -167,19 +202,234 @@
 .cf .leaves { font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
 .cf .leaves .eq { font-family: var(--mono); color: var(--fg); }
 
-/* 누르면 뜨는 창 — 경우란 */
-.cf-modal { position: fixed; inset: 0; z-index: 60; background: var(--shade); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.cf-modal .sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; max-width: 640px; width: 100%; max-height: 100%; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
-.cf-modal .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.cf-modal .seqs { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); font-size: 13px; }
-.cf-modal .seqs span { border: 1px solid var(--line); border-radius: 4px; padding: 1px 7px; }
-.cf-modal sup { font-size: 75%; vertical-align: super; line-height: 0; }
 
-/* 좁은 상자 — 출처 창은 고른 수가 있을 때만 아래에 붙는다 */
+/* 좁은 상자 — 곁이 아래에 붙는다 */
 @container cf (max-width: 859px) {
   .cf-wrap { grid-template-columns: minmax(0, 1fr); }
-  .cf aside.src { top: auto; bottom: 0; max-height: 45vh; box-shadow: 0 -6px 24px rgb(0 0 0 / .35); }
-  .cf aside.src[data-open="0"] { display: none; }
+  .cf-side { top: auto; bottom: 0; max-height: 45vh; box-shadow: 0 -6px 24px rgb(0 0 0 / .35); }
   .cf .eqrow { grid-template-columns: minmax(0, 1fr); }
   .cf .vars { grid-template-columns: minmax(0, 1fr); }
 }
+/* 후보 비교(임시 · 2026-12-09 (9)) — 고른 후보 단추 · 펼친 줄 조합 행 */
+.cf button.mini.on { background: var(--accent-soft); font-weight: 700; box-shadow: inset 0 0 0 1px var(--accent); }
+.cf tr.items td { background: var(--panel); white-space: normal; }
+/* 두 끝을 함께 센 값 표의 겹(2026-12-10) — 줄 종류 → 칸 수 → 이웃 칸 쌍 → 같은 쌍 */
+.cf tr.lv2 > td:first-child { padding-left: 22px; }
+.cf tr.lv3 > td:first-child { padding-left: 40px; }
+.cf tr.lv4 > td:first-child { padding-left: 58px; }
+.cf tr.lv1 > td { border-top: 1px solid var(--muted); }
+/* 값 띄우기(2026-12-10 사용자 — 행에는 식만 적고, 마우스를 올린 자리의 값을 띄운다 · valueExpr.tsx) — 마우스 아래 가장 안쪽 단위를 밝힌다 */
+.cf span.hv-on { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); border-radius: 3px; }
+.cf td.hv-on { box-shadow: inset 0 0 0 1px var(--accent); }
+.cf-hvtip { position: fixed; z-index: 10000; pointer-events: none; font: 12.5px/1.35 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums;
+  background: #0b1110; color: #e2eae9; border: 1px solid #5cc7be; border-radius: 4px; padding: 3px 8px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
+/* 물음 나무(2026-12-11 사용자 — 네 걸음의 갈래를 같은 꼴로 · FormulaView 의 QuestionTree) — 가지는 물음의 답, 잎은 갈래 · 판정 · 수. 가지 선은 답마다 위아래 반쪽씩 그린다 */
+.cf .qtree { overflow-x: auto; padding: 4px 0; }
+.cf .qtree > .qask { width: max-content; }
+.cf .qask { display: flex; align-items: center; }
+.cf .qq { position: relative; margin-right: 14px; border: 1px solid var(--line); background: var(--panel); border-radius: 4px; padding: 5px 10px; font-size: 13px; font-weight: 600; max-width: 26ch; }
+.cf .qq::after { content: ""; position: absolute; right: -15px; top: 50%; width: 14px; border-top: 1px solid var(--muted); }
+.cf .qbranches { display: flex; flex-direction: column; padding-left: 22px; }
+.cf .qbranch { position: relative; display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.cf .qbranch::before { content: ""; position: absolute; left: -22px; top: 0; bottom: 0; border-left: 1px solid var(--muted); }
+.cf .qbranch:first-child::before { top: 50%; }
+.cf .qbranch:last-child::before { bottom: 50%; }
+.cf .qbranch:only-child::before { display: none; }
+.cf .qbranch::after { content: ""; position: absolute; left: -22px; top: 50%; width: 16px; border-top: 1px solid var(--muted); }
+.cf .qa { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.cf .qleaf { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; font-size: 13px; }
+.cf .qleaf.keep { background: var(--accent-soft); border-color: var(--accent); }
+.cf .qleaf.keep .qv { color: var(--accent); }
+.cf .qleaf.drop { background: var(--bad-soft); border-color: var(--bad); }
+.cf .qleaf.drop .qv { color: var(--bad); }
+.cf .qleaf.gone { border-style: dashed; opacity: .55; }
+.cf .qleaf .qrow { display: flex; align-items: baseline; gap: 10px; }
+.cf .qleaf .f { font-family: var(--mono); font-size: 12.5px; }
+.cf .scroll.fit { width: fit-content; max-width: 100%; }
+/* 물음의 덧말(2026-12-14 — QTree 의 hint) — 물음 글은 규칙 문장의 낱말, 마우스를 올리면 셈하는 판정법이 뜬다 */
+.cf .qq[data-hint] { cursor: help; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+.cf .qq.hv-on { box-shadow: 0 0 0 1px var(--accent); }
+.cf-hvtip.hint { font-family: inherit; white-space: normal; max-width: 40ch; }
+/* 합계 줄 사이의 얇은 선(2026-12-16 사용자 — 이어진 번호 표의 모음 수 · Visit Sequence 수를 가른다) */
+.cf tr.sum.sep td { border-bottom: 1px solid var(--muted); } /* 위 행의 아래 테두리로 — 겹친 테두리는 위 칸의 것이 이긴다 */
+/* 괄호로 묶은 항(2026-12-16 사용자 — 이어진 번호 (8 × 1)ₖ₌₁ · 한 끝에서 겹치지 않는다 (C(4, 0) × 2⁰ × 12⁴)) — 항 하나는 줄을 바꾸지 않는다 */
+.cf .pterm { white-space: nowrap; }
+.cf .pterm sub { font-size: 11px; }
+/* 한 끝에서 겹치지 않는다의 잎 — 관계마다의 조건제시법(2026-12-16 사용자 — 글자와 범위 · 원소의 꼴 · 원소 수의 식 · 펼치기). 둘 이상은 조건제시법이 둘이라 줄을 나눈다 */
+.cf .qforms { display: inline-flex; flex-direction: column; gap: 6px; }
+.cf .qform { display: inline-flex; flex-direction: column; gap: 2px; }
+.cf .qform .qfl { display: inline-flex; align-items: baseline; gap: 8px; }
+.cf .qform .lhint { cursor: help; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+.cf button.mini:disabled { opacity: .4; cursor: default; }
+/* 후보 모듈 표(2026-12-18 — 줄 수 띠 · 틀 · 조건 목록). 원점 걸음 · 줄 수 걸음 · 이어진 번호 탭이 같은 표를 쓴다(FormulaView 의 EndStateTable) */
+.cf .eswrap { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+.cf .esmain { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.cf .esband { display: flex; flex-wrap: wrap; gap: 6px; }
+.cf .lc[role="button"] { cursor: pointer; text-align: left; }
+.cf .lc[role="button"]:hover { border-color: var(--accent); }
+.cf .lc[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cf .esbody { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+.cf .esbody > .esf { flex: 0 1 auto; min-width: 0; }
+.cf table.esframe td.lines { white-space: nowrap; }
+.cf table.esframe td.bad { background: var(--bad-soft); color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+.cf table.esconds th.num, .cf table.esconds td.num { text-align: right; font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+.cf table.esconds td.fo { color: var(--bad); }
+/* 부분형태 열 — 걸음 안 묶음의 .part(왼쪽 선 · flex)와 이름이 겹쳐 칸이 깨졌다. 열은 partcol 로 */
+.cf table.esconds .partcol { min-width: 4.5em; }
+.cf table.esconds tbody tr.sel > td { background: var(--accent-soft); box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); }
+.cf table.esconds tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cf table.esconds .lhint { cursor: help; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+/* 후보 모듈 표 옆의 접는 상자 *왜 이 꼴인가* — 우리가 정한 표 꼴의 까닭(2026-12-17 사용자). 항목에 올리면 표의 그 자리가 빛난다(화면 .cf 의 data-hl — 조건 목록이 오른쪽 곁으로 갔다) */
+.cf details.why-aside { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; background: var(--panel); font-size: 12.5px; }
+.cf details.why-aside[open] { flex: 1 1 260px; padding-bottom: 8px; position: sticky; top: 8px; }
+.cf details.why-aside > summary { cursor: pointer; font-weight: 700; white-space: nowrap; }
+.cf details.why-aside .wi { display: flex; flex-direction: column; gap: 1px; margin: 6px -6px 0; padding: 2px 6px; border-radius: 4px; cursor: default; }
+.cf details.why-aside .wi:hover, .cf details.why-aside .wi:focus-visible { background: var(--key-soft); outline: none; }
+.cf .esband .lc, .cf table.esframe, .cf table.esconds { transition: box-shadow .15s, outline-color .15s, background .15s; }
+.cf table.esframe, .cf table.esconds { outline: 2px solid transparent; outline-offset: 2px; }
+.cf[data-hl="band"] .esband .lc { box-shadow: 0 0 0 2px var(--key); }
+.cf[data-hl="frame"] table.esframe { outline-color: var(--key); }
+.cf[data-hl="conds"] table.esconds { outline-color: var(--key); }
+.cf[data-hl="part"] table.esconds .partcol { background: var(--key-soft); }
+.cf[data-hl="nums"] table.esconds .num { background: var(--key-soft); }
+/* (임시) 걸음 2 의 고를 것(2026-12-18 사용자 — 고를 것은 앱에서 견줘 보며 고른다). 고르면 고른 갈래만 남기고 이 줄들을 걷는다 */
+.cf .tpick { border: 1px dashed var(--key); border-radius: 6px; background: var(--key-soft); padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.cf .tpick-h { margin: 0; }
+.cf .tpick-g { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.cf .tpick-q { font-weight: 700; }
+.cf .tpick-o { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.cf .esbody > .esf { overflow-x: auto; }
+.cf .seqfold { display: flex; flex-direction: column; gap: 4px; }
+.cf .seqfold p { margin: 0; }
+.cf .seqfold tr.items > td { white-space: normal; font-family: var(--mono); font-size: 12px; }
+/* 띠의 아주 긴 수(머신 12 대 판의 큰 줄 수)는 칸 안에서 줄을 바꾼다 — 띠가 상자 밖으로 밀리지 않게 */
+.cf .esband .lc { max-width: 100%; min-width: 0; }
+.cf .esband .lc b { overflow-wrap: anywhere; }
+/* 모듈 꼴(이어진 번호 탭) — 칸 안의 Filtered Out 무리 */
+.cf .seqfold td.fo, .cf .seqfold th.fo { color: var(--bad); }
+/* 원점 표(ModuleFrame) — 규칙 탭이 물려받는다. 칸은 그 모듈의 가짓수(s_c · s_p)의 출처 칩이라 button.num 의 색 · 밝힘을 그대로 쓴다(2026-12-18 사용자 — 모듈을 출처 표기처럼) */
+.cf button.num.mod { font-family: var(--text); padding: 1px 7px; }
+/* 포갠 칩(ModStack) — 같은 모듈이 줄마다 하나씩. 세 장까지 */
+.cf .modstack { position: relative; isolation: isolate; display: inline-block; }
+.cf .modstack > i { position: absolute; inset: 0; border: 1px solid hsl(var(--h) 60% 55% / .55); border-radius: 3px; background: var(--panel); }
+.cf .modstack:has(> .modnest) > i { border-radius: 5px; }
+/* 두 줄로 편 행(PairRows) — a 의 그림과 b 의 그림이 맞닿아, 같은 머신이 세로로 선다 */
+.cf table.esframe tr.pair > td { vertical-align: bottom; }
+.cf table.esframe tr.pair.a > td:not([rowspan]) { border-bottom: 0; padding-bottom: 1px; }
+.cf table.esframe tr.pair.b > td { vertical-align: top; padding-top: 1px; border-bottom: 0; }
+.cf table.esframe tr.pair > td { padding-left: 6px; padding-right: 6px; }
+.cf table.esframe tr.pair > td.n { padding-left: 2px; padding-right: 4px; }
+.cf table.esframe tr.pair > td[rowspan] { vertical-align: middle; border-bottom: 0; text-align: center; }
+.cf .relrow { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.cf .relpics { display: grid; gap: 1px 8px; }
+.cf tr.pair.b .relpics { margin-bottom: 6px; }
+.cf .relname { font-size: 12px; white-space: nowrap; }
+.cf .strip { display: inline-flex; cursor: pointer; touch-action: none; user-select: none; width: max-content; }
+.cf .strip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cf .relpics i { display: inline-block; height: 15px; font: normal 10px/13px var(--mono); text-align: center; border: 1px solid var(--line); color: var(--muted); }
+.cf .strip > i + i { border-left: 0; }
+.cf .relpics i.may { background: hsl(var(--h) 65% 60% / .28); }
+.cf .relpics i.on { background: hsl(var(--h) 65% 66%); color: #10201d; font-weight: 700; }
+.cf .relpics i.both { background: var(--accent); color: #10201d; }
+/* 함께 들르는 머신 하나(SharedMachine) — 줄의 꼴마다 한 행. 그 머신이 세로로 한 열에 선다 */
+/* 머신 단위 표(MachineChip) — 머신 칩 안에 함께 들르는 머신(들르는 줄 2 이상), 그 안에 규칙 4 의 Filtered In(셋째 열을 감싼 상자) */
+.cf table.esframe tr.unit > th.n { text-align: right; vertical-align: top; padding-top: 10px; font-weight: 600; }
+.cf table.esframe tr.unit > td { border-top: 1px solid var(--line); padding: 8px 4px; }
+.cf .mchip { display: inline-flex; flex-direction: column; gap: 4px; padding: 4px 4px 5px; border: 1px solid hsl(var(--h) 60% 55% / .55); border-radius: 5px; background: hsl(var(--h) 70% 50% / var(--chip-a)); font-size: 12px; }
+.cf .mchip .mline { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; white-space: nowrap; }
+.cf .mchip .mline b { font: 700 12px var(--mono); }
+.cf .mshared { display: flex; flex-direction: column; gap: 4px; padding: 3px 6px 5px 4px; border: 1px dashed hsl(var(--h) 60% 60% / .6); border-radius: 4px; }
+.cf .mgrid { position: relative; display: grid; grid-template-columns: max-content max-content max-content; gap: 1px 6px; align-items: center; justify-items: start; }
+.cf .mgrid .mfin { grid-column: 3; justify-self: stretch; align-self: stretch; margin: -2px -5px; border: 1px solid hsl(var(--h) 60% 55% / .7); border-radius: 4px; background: hsl(var(--h) 70% 50% / .14); }
+.cf .mgrid .mh { font-size: 11px; color: var(--muted); position: relative; }
+.cf .mgrid .mh.fin { color: hsl(var(--h) 70% 68%); font-weight: 600; font-size: 10.5px; }
+.cf .mgrid .mv { position: relative; font: 11px var(--mono); white-space: nowrap; }
+.cf .mgrid .mv.fin.cut { color: hsl(var(--h) 70% 68%); font-weight: 700; }
+.cf .mgrid .mk { display: inline-flex; }
+.cf .mgrid .mk.lbl { display: block; max-width: 72px; font-size: 11px; line-height: 1.25; white-space: normal; word-break: keep-all; }
+.cf .sidetable .esmain { flex-basis: auto; }
+.cf .mgrid .none { color: var(--muted); }
+.cf .mgrid .mk.none .strip { opacity: .45; }
+/* 후보 하나의 줄 × 머신 격자(VisitGrid) — 고른 머신의 열은 위아래 줄까지 테를 두른다 */
+.cf table.esframe tr.vhead > td { border-bottom: 0; padding-bottom: 2px; }
+.cf tr.vhead .eyebrow { margin-right: 10px; }
+.cf tr.vhead button.mini { margin-right: 4px; }
+.cf table.esframe tr.vgridrow > th.n { text-align: right; vertical-align: top; font-weight: 600; }
+.cf table.esframe tr.vgridrow > td { padding: 4px; border-bottom: 0; }
+.cf .vgrid { display: inline-grid; grid-template-columns: max-content minmax(0, max-content) max-content; gap: 2px 4px; align-items: center; }
+.cf .vgrid .vn { font: 700 11px var(--mono); }
+.cf .vgrid .vq { font: 11px/1.2 var(--mono); max-width: 68px; }
+.cf .vgrid .vt { grid-column: 1 / 3; justify-self: end; font-size: 11.5px; color: var(--muted); }
+.cf .vgrid .vcount i { border-color: transparent; font-size: 11px; }
+.cf .vgrid .vcount i.two { color: var(--accent); font-weight: 700; }
+.cf .vgrid i.at { box-shadow: inset 1px 0 0 var(--fg), inset -1px 0 0 var(--fg); }
+/* 줄마다 한 행(LineRows) — 줄의 그림이 위아래로 맞닿아 계단이 되고, 관계 단추는 두 줄의 경계에 걸친다 */
+.cf table.esframe tr.chainhead > td { border-bottom: 0; padding-bottom: 8px; }
+.cf table.esframe tr.chain-line > td { border-bottom: 0; padding-top: 1px; padding-bottom: 0; vertical-align: middle; }
+.cf .relpics.one { display: flex; align-items: center; gap: 8px; height: 17px; }
+.cf .relpics.one > button.rel { flex: none; transform: translateY(9px); padding: 0 6px; font-size: 11px; line-height: 14px; }
+.cf table.esframe tr.chain-line + tr.pairall > td { border-top: 0; padding-top: 12px; }
+.cf .strip.still { cursor: default; }
+.cf table.esframe tr.pairall > td { border-top: 1px solid var(--line); border-bottom: 0; padding: 6px 8px; }
+.cf tr.pairkey > td { font-size: 12px; color: var(--muted); }
+.cf .relpics.key { --h: 265; display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; }
+.cf .relpics.key i { width: 13px; height: 13px; }
+/* 모듈 속 모듈(ModNest) — 바깥 칩의 바탕 · 테 · 누르는 면이 ::after 로 칸의 테두리 안을 다 덮고, 안쪽 칩은 그 위에 놓인다. 흐려짐 · 밝힘도 ::after 가 바깥 칩을 따라간다 */
+.cf .modnest { position: relative; isolation: isolate; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 4px 5px 5px; border-radius: 5px; }
+.cf .modnest > button.num.mod { position: relative; z-index: 1; padding: 1px 5px; white-space: normal; word-break: keep-all; text-align: left; }
+.cf .modnest > button.num.mod:first-child { position: static; padding: 0; border: 0; background: none; box-shadow: none; }
+.cf .modnest > button.num.mod:first-child::after { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid hsl(var(--h) 60% 55% / .55); border-radius: inherit; background: hsl(var(--h) 70% 50% / var(--chip-a)); }
+.cf .modnest > button.num.mod:first-child:hover::after { border-color: currentColor; }
+.cf.focus .modnest > button.num.mod.hit:first-child::after { border-color: currentColor; box-shadow: 0 0 0 2px hsl(var(--h) 70% 50% / .35); }
+/* 오른쪽 조건 목록(EndConds) — 걸음 안에서 되풀이되던 조건 목록을 하나로. 칠한 행은 걸음 안의 고른 행과 같은 꼴(tr.sel) */
+/* 곁의 머리(SideNav) — 곁이 보는 걸음 · 탭과 앞뒤 단추. 곁이 굴러도 위에 남는다 */
+/* 원점에 규칙 6 만(PairOrder) — 두 끝의 위아래 셋씩의 짝 아홉 칸. Filtered In 은 남는 칸 */
+.cf .ordchip { display: inline-flex; flex-direction: column; gap: 5px; padding: 5px 7px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); font-size: 12px; }
+.cf .ordchip .mline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.cf table.ordgrid { width: auto; border-collapse: separate; border-spacing: 2px; }
+.cf table.ordgrid th { font-size: 11.5px; font-weight: 600; padding: 2px 6px; white-space: nowrap; color: var(--muted); text-align: center; }
+.cf table.ordgrid tbody th { text-align: right; }
+.cf table.ordgrid th.corner { font-size: 10.5px; font-weight: 400; text-align: left; }
+.cf table.ordgrid td { min-width: 52px; padding: 3px 6px; text-align: center; border: 1px solid var(--line); border-radius: 3px; font-size: 12px; color: var(--muted); }
+.cf table.ordgrid td.keep, .cf .ordkey .keep { background: color-mix(in srgb, var(--accent) 26%, transparent); border-color: var(--accent); color: var(--fg); font-weight: 700; }
+.cf table.ordgrid td.tie { background: color-mix(in srgb, var(--accent) 11%, transparent); border-style: dashed; border-color: var(--accent); color: var(--fg); font-size: 11px; white-space: nowrap; }
+.cf .ordkey { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.cf .ordkey .keep { display: inline-block; padding: 0 5px; border: 1px solid; border-radius: 3px; }
+.cf .side-nav { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.cf .side-nav .where { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cf .side-nav .where b { font-size: 13px; }
+.cf .side-nav .where .ord { font-family: var(--mono); color: var(--accent); }
+.cf .side-nav button.close { padding: 2px 10px; font-size: 15px; line-height: 1; }
+.cf .conds-side { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cf .conds-side .top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.cf .conds-side .top .close { margin-left: auto; }
+.cf .conds-side .tscroll { overflow-x: auto; }
+.cf .conds-side table.esconds { width: 100%; font-size: 12.5px; }
+.cf .conds-side table.esconds th { white-space: normal; vertical-align: bottom; }
+.cf .conds-side table.esconds th, .cf .conds-side table.esconds td { padding: 5px 6px; }
+.cf .conds-side table.esconds td.num { white-space: normal; }
+.cf .conds-side table.esconds td:nth-child(2) { min-width: 6.5em; }
+/* 받은 값의 행(CondValueRows) — 규칙의 행보다 낮게 */
+.cf .conds-side table.esconds tr.valrow > td { padding-top: 3px; padding-bottom: 3px; }
+.cf .conds-side table.esconds tr.valrow > td.num { white-space: nowrap; }
+/* 거듭제곱 꼴 — 괄호 하나((밑^L))는 끊지 않고, × · − 에서만 줄을 바꾼다 */
+.cf .pg { white-space: nowrap; }
+
+/* 남은 후보 하나 · 지운 후보 하나 — 오른쪽 곁(조건 목록 아래)에서 보는 자리를 따라온다 */
+.cf .cands { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cf .cand { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; overflow-x: auto; }
+.cf .cand.keep { border-left: 3px solid var(--accent); }
+.cf .cand.gone { border-left: 3px solid var(--bad); }
+.cf .cand-h { margin: 0 0 4px; font-size: 13px; }
+.cf table.candt { border-collapse: collapse; font-size: 12.5px; }
+.cf table.candt th, .cf table.candt td { padding: 3px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.cf table.candt td.lines { font-family: var(--mono, monospace); white-space: nowrap; }
+.cf .cands table.candt td.lines { white-space: normal; }
+.cf table.candt td.bad { background: var(--bad-soft); color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+
+/* 원점 띠의 「한 줄 추가하기」 — 가장 적은 줄 수 하나에서 시작해 한 줄씩 늘린다. 늘린 줄 수가 골라지고 뒤 걸음을 그 줄 수로 다시 센다 */
+.cf .esband .lc.add { border: 1px dashed var(--accent); background: transparent; color: var(--accent); cursor: pointer; font: inherit; text-align: left; }
+.cf .esband .lc.add:hover:not(:disabled) { background: var(--accent-soft); }
+.cf .esband .lc.add:disabled { cursor: wait; opacity: .6; }
+.cf .esband .lc[aria-disabled="true"] { cursor: wait; }
+.cf .esband .lc.add b { font-family: var(--text); font-size: 13.5px; }

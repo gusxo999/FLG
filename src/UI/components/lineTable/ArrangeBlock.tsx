@@ -20,6 +20,7 @@ import type { Built, Dir, RowOwner, Stuck } from "../../../autoLayout/lineTable/
 import type { CandidateAmounts, CandidateRow, LinkSpec } from "../../../autoLayout/lineTable/types";
 import { cellsOfPlacements, gridFromPayload, layoutLinkUrl, payloadFromGrid, prototypesOf, type LayoutLinkPayload, type Placement } from "../../../layoutLink/codec";
 import { simulateLayout } from "../../../analysis/flow/simulate";
+import { DevOnlyTag } from "../DevOnly";
 
 const CELL = 20, PAD = 12, HEAD = 18;
 const LINE_COLORS = ["#f0a04f", "#5cc28a", "#a68cf0", "#f07882", "#6cb6e8", "#e3c552", "#4fd1c5", "#d58ad8"];
@@ -111,6 +112,7 @@ export default function ArrangeBlock({ name, spec, cand, amounts, onClose }: {
       >
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <span className="font-semibold text-gray-100 text-[13px]">배열 보기</span>
+          <DevOnlyTag what="이 창 전체" />
           <span className="text-gray-400">— 고른 하나({name})를 배열로 풀어 실제 칸에 지은 모양</span>
           {layout && (
             <button onClick={openCanvas} className="text-[10.5px] px-1.5 rounded border border-sky-700 text-sky-300 hover:bg-sky-950" title="같은 배치를 링크로 새 탭의 캔버스에 연다 — 지금 배치를 덮지 않는다">

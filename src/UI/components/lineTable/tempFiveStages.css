@@ -1,0 +1,29 @@
+/*
+ * (임시) 물음 (가)의 다섯 단계(TempFiveStages.tsx) — 줄 표 화면(.cf) 안에서만 쓴다. (가)가 끝나면 컴포넌트와 함께 걷는다.
+ * 양 세 가지의 칩 색은 옛 데이터 초안의 어두운 바탕 색을 옮겼다(그때 밝기 띠 검사를 거친 값).
+ */
+.cf { --q5-plan: #7f86ea; --q5-arm: #c98a2e; --q5-flow: #d265a8; }
+.cf .q5 { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; line-height: 1.6; padding: 0 8px 0 6px; border: 1px solid var(--line); border-radius: 10px; white-space: nowrap; margin: 0 4px 3px 0; vertical-align: baseline; color: var(--fg); font-weight: 500; }
+.cf .q5::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--qc); flex: none; }
+.cf .q5.plan { --qc: var(--q5-plan); }
+.cf .q5.arm { --qc: var(--q5-arm); }
+.cf .q5.flow { --qc: var(--q5-flow); }
+.cf ol.stages5 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.cf .stage5 { display: flex; flex-direction: column; gap: 10px; min-width: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+.cf .stage5-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.cf .stage5-head .no { font: 600 13px var(--mono); color: var(--muted); }
+.cf .io5 { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; font-size: 13.5px; }
+.cf .io5 > b { font-weight: 500; color: var(--muted); font-size: 12.5px; }
+.cf .eqs5 { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.cf .eqs5-row { display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: 4px 12px; align-items: baseline; }
+.cf .eq5 { font-family: var(--mono); font-size: 12.5px; background: var(--bg); border-radius: 4px; padding: 3px 8px; }
+.cf p.eq5 { max-width: none; }
+.cf ol.how5 { margin: 0; padding-left: 22px; font-size: 13.5px; display: flex; flex-direction: column; gap: 3px; max-width: 80ch; }
+.cf tr.grp5 th { background: var(--bg); font-size: 13.5px; color: var(--fg); padding-top: 12px; white-space: normal; }
+.cf tr.grp5 th small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.cf td.low5 { background: var(--bad-soft); color: var(--bad); }
+.cf .stage5 td.f { white-space: nowrap; line-height: 1.65; }
+.cf .marks5 { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+@container cf (max-width: 560px) {
+  .cf .eqs5-row { grid-template-columns: minmax(0, 1fr); }
+}

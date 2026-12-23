@@ -37,6 +37,7 @@ export default function CellNoteList() {
     <div className="absolute bottom-2 left-2 z-30 max-w-xs bg-gray-950/90 border border-sky-800/70 rounded-lg shadow-lg text-xs">
       <div className="flex items-center gap-2 pr-1.5">
         <button
+          aria-expanded={open}
           onClick={() => setOpen(!open)}
           className="flex-1 flex items-center justify-between gap-3 px-2.5 py-1 text-sky-300 font-semibold"
         >
